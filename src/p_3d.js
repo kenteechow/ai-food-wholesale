@@ -193,7 +193,7 @@ function buildShop() {
   const zb = -D.load - 0.4, depth = Dd - D.load - 0.6;
   if (G.sc === 'solo') {
     [0, 1, 2, 3].forEach(i => chest(g, W / 2 - 1.0 - (i % 2) * 1.6, -0.9 - Math.floor(i / 2) * 1.0 - 0.2));
-    rack(g, 1.0, -Dd + 0.6, 4.2, 3); box(g, 1.6, 0.05, 0.8, '#c7ccd1', 0.2, 0.85, -3.4); box(g, 1.5, 0.85, 0.05, '#8a9299', 0.2, 0, -3.05);
+    rack(g, 1.0, -Dd + 0.6, 4.2, 3); W3.rk = null; W3.coldDoor = [W / 2 - 1.0, -0.9]; box(g, 1.6, 0.05, 0.8, '#c7ccd1', 0.2, 0.85, -3.4); box(g, 1.5, 0.85, 0.05, '#8a9299', 0.2, 0, -3.05);
     box(g, 0.4, 0.08, 0.35, '#e9e9e6', 0.6, 0.9, -3.4); crate(g, -0.1, 0.9, -3.4, '#2f6f8f');
     desk(g, W / 2 - 1.1, -Dd + 1.2, Math.PI);
     W3.spots = { desk: [[W / 2 - 1.1, -Dd + 1.75]], pick: [[0.2, -2.8], [1.0, -Dd + 1.4], [W / 2 - 1.0, -2.0], [W / 2 - 2.6, -2.0]], idle: [[-1, -1.5]] };
@@ -202,7 +202,8 @@ function buildShop() {
     coldRoom(g, -W / 2 + 0.3 + cw / 2, zb - depth / 2, cw, depth, '凍房 −18°C', '#eef2f4');
     coldRoom(g, -W / 2 + 0.6 + cw + crw / 2, zb - depth / 2, crw, depth * 0.75, '冷房 0–4°C', '#e6f0f2');
     const rx0 = -W / 2 + 1.2 + cw + crw, rx1 = W / 2 - (G.sc === 'family' ? 1 : 6.5), rl = rx1 - rx0;
-    for (let z = zb - 1.2, k = 0; z > -Dd + 1; z -= 3.2, k++) rack(g, rx0 + rl / 2, z, rl, 7 + k);
+    W3.rk = { x0: rx0, x1: rx1, zs: [], wx: W / 2 }; for (let z = zb - 2.6, k = 0; z > -Dd + 1; z -= 3.2, k++) { rack(g, rx0 + rl / 2, z, rl, 7 + k); W3.rk.zs.push(z); }   /* W3.rk：人物繞貨架用（v0.7） */
+    W3.coldDoor = [-W / 2 + 0.3 + cw / 2, zb];
     const tz = -D.load - 0.2 - 1.0, tx0 = rx0 + 0.5;
     W3.spots = { pick: [], desk: [], idle: [] };
     for (let i = 0; i < Math.min(4, Math.ceil(G.s.staff.filter(p => p.role === 'picker').length / 2) + 1); i++) {
@@ -210,7 +211,7 @@ function buildShop() {
       box(g, 0.45, 0.08, 0.38, '#e9e9e6', tx + 0.5, 0.9, tz); crate(g, tx - 0.3, 0.9, tz, ['#2f6f8f', '#c0392b', '#d9a441'][i % 3]); W3.spots.pick.push([tx, tz - 0.6]);
     }
     W3.spots.pick.push([-W / 2 + 0.3 + cw / 2, zb + 0.3], [-W / 2 + 0.6 + cw + crw / 2, zb - depth * 0.25 + 0.3 + depth * 0.375 - depth * 0.375]);
-    for (let z = zb - 2.8; z > -Dd + 1; z -= 3.2) W3.spots.pick.push([rx0 + rl * 0.3, z], [rx0 + rl * 0.7, z]);
+    for (let z = zb - 4.2; z > -Dd + 1; z -= 3.2) W3.spots.pick.push([rx0 + rl * 0.3, z], [rx0 + rl * 0.7, z]);
     pallet(g, rx0 + 0.8, zb - 0.1 + 0.2, 3, ['#c9a46a', '#d8c39a', '#b0845a'], 3); pallet(g, tx0 + 9.6 > rx1 ? rx0 + 2.4 : tx0 + 9.6, tz, 2, ['#e9e2cf', '#c9a46a'], 9);
     /* 寫字樓：右邊玻璃間隔 */
     const ow = G.sc === 'family' ? Math.min(5.5, W - (G.s.veh.length * 2.9) - 0.6) : 6.0, ox = W / 2 - ow / 2 - 0.2, oz = G.sc === 'family' ? -D.load / 2 - 0.4 : -Dd + 3.6, od = G.sc === 'family' ? D.load - 1.2 : 6.6;
@@ -324,7 +325,7 @@ function figsStep(dt, sp, run) {
     f.g.visible = on; if (!on) { f.path = null; return; }
     if (!f.path || !f.path.length) {
       if (zone === 'office') { const h = f.owner ? (s.desk[s.desk.length - 1] || s.idle[0]) : staffHome(f); f.path = [h]; f.sit = 1; }
-      else { const pts = s.pick, r = RNG(Math.floor(t / 7) * 31 + k * 7); f.path = [pts[Math.floor(r() * pts.length)]]; f.sit = 0; f.dwell = 2 + r() * 4; }
+      else { const pts = s.pick, r = RNG(Math.floor(t / 7) * 31 + k * 7); f.path = rkRoute([f.g.position.x, f.g.position.z], pts[Math.floor(r() * pts.length)]); f.sit = 0; f.dwell = 2 + r() * 4; }
     }
     const P = f.g.position, tg = f.path[0], dx = tg[0] - P.x, dz = tg[1] - P.z, L = Math.hypot(dx, dz), step = 1.25 * dt * (run ? Math.min(2, 0.6 + Math.sqrt(sp) * 0.4) : 0);
     if (L > 0.05 && step > 0) { const st = Math.min(L, step); P.x += dx / L * st; P.z += dz / L * st; figWalk(f, st); figFace(f, dx, dz, dt); }
@@ -347,7 +348,7 @@ function update3D(dt, run) {
   trafficStep(dt * sp, dt, sp); vehStep(dt, sp); figsStep(dt, sp, run);
   camKeys(dt); clampCam(); const c = camSmooth(dt), cp = Math.cos(c.pitch);
   W3.cam.position.set(c.tx + c.dist * Math.sin(c.yaw) * cp, c.dist * Math.sin(c.pitch), c.tz + c.dist * Math.cos(c.yaw) * cp); W3.cam.lookAt(c.tx, 0.8, c.tz);
-  bldFade();
+  bldFade(); if (typeof v7Frame === 'function') v7Frame(dt, run);
   W3.r.render(W3.scene, W3.cam);
 }
 /* 撳員工：講佢做緊咩 */

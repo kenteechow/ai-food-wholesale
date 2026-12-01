@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = (ROOT / 'dist' / 'standalone.html').as_uri()
 THREE = '/tmp/three/node_modules/three/build/three.min.js'
 SHOTS = 'shots' in sys.argv
-V = 'v0602'
+V = 'v0700'
 errs = []
 os.makedirs(ROOT / 'shots', exist_ok=True)
 def shot(pg, name):
@@ -225,6 +225,49 @@ with sync_playwright() as pw:
         if not pg.query_selector('#hands .hlog .hlrow') or not pg.query_selector('#hands .hwhy'): errs.append('冇做啱做錯紀錄或者點解咁做')
         shot(pg, 'hands_log'); pg.click('#hands [data-act="hQuit"]')
     pg.evaluate('window.NOPOP=true; G.autoEv=0')
+    # ---------- v0.7：存貨、員工特質士氣、限期任務、對手、商業模式、工時拆解、收入線、假期跟年份 ----------
+    v7 = pg.evaluate("""(()=>{const e=[];invInit();
+      const r0=invCalc(G.s,G.inv,G.s.week+1); if(Math.abs(r0.fillK-1)>0.03) e.push('預設存貨會缺貨 '+r0.fillK);
+      const sv=JSON.parse(JSON.stringify(G.inv)); CAT.forEach(c=>G.inv.days[c.id]=1); G.inv.sup.frozen='import'; const r1=invCalc(G.s,G.inv,G.s.week+1); if(r1.fillK>=r0.fillK) e.push('存貨唔夠冇影響齊貨');
+      CAT.forEach(c=>G.inv.days[c.id]=40); const r2=invCalc(G.s,G.inv,G.s.week+1); if(!(r2.over>0&&r2.extCold>0)) e.push('爆倉冇外判費'); if(!(r2.invSpK>r0.invSpK)) e.push('存多咗冇多損耗'); G.inv=sv;
+      if(!holOf(387)||holOf(387).n!=='農曆年初一') e.push('2028 農曆新年唔對');
+      if(cnyDayOf(400)!==387) e.push('cnyDayOf 唔對');
+      if(Math.abs(seasonOf(55,'cha')-seasonOf(4,'cha'))>1e-9||Math.abs(seasonOf(56,'cha')-seasonOf(5,'cha'))>1e-9) e.push('第二年新年旺季冇移');
+      staffInit(); if(!G.s.staff.every(p=>p.tr&&p.tr.length===2&&p.mo>0)) e.push('員工冇兩個特質或者士氣');
+      const p=G.s.staff[0], m0=moTarget(p); if(typeof m0!=='number') e.push('士氣目標唔係數');
+      const before=G.s.staff.map(p=>p.absAcc); const d0=G.day, rt=G.restToday; G.restToday={}; for(let i=0;i<40;i++){G.day++;staffDay();} G.day=d0; G.restToday=rt; staffDay(); if(!G.s.staff.some(p=>p.absAcc>0)) e.push('四十日冇人病或者遲');
+      if(MEAL.clerk&&offNow({name:'x',role:'clerk'},1120)!=='食飯') e.push('文員冇食飯');
+      return e})()""")
+    if v7: errs.append('v0.7 邏輯 %s' % v7)
+    pg.evaluate("closeModal(); openP('stock','plan')")
+    if not pg.query_selector('#panel .invr'): errs.append('存貨面板冇每類貨')
+    d0 = pg.evaluate("G.inv.days.frozen"); pg.click('#panel [data-act="invD"][data-k="frozen"][data-v="1"]')
+    if pg.evaluate("G.inv.days.frozen") != d0 + 1: errs.append('存貨＋掣冇用')
+    pos = pg.eval_on_selector('#panel [data-act="invD"][data-k="frozen"][data-v="1"]', 'e=>e.getBoundingClientRect().x'); pg.click('#panel [data-act="invD"][data-k="frozen"][data-v="1"]')
+    if abs(pg.eval_on_selector('#panel [data-act="invD"][data-k="frozen"][data-v="1"]', 'e=>e.getBoundingClientRect().x') - pos) > 0.5: errs.append('存貨＋掣連撳會郁位')
+    shot(pg, 'stock')
+    pg.evaluate("openP('staff','people')")
+    if not pg.query_selector('#panel .pcard'): errs.append('冇人際同士氣卡')
+    pg.evaluate("G.autoEv=1; G.evQ=[]; closeModal(); evFire('tenderInv'); G.autoEv=0; closeModal(); renderGameUI()")
+    tk = pg.evaluate("[(G.tasks||[]).some(t=>t.type==='tender'), !!document.querySelector('#hud-tl .tasks')]")
+    if not all(tk): errs.append('標書限期任務冇出 %s' % tk)
+    if pg.query_selector('#hud-tl [data-act="tPrep"]'):
+        h0 = pg.evaluate("(G.tasks.find(t=>t.type==='tender')||{}).done"); pg.click('#hud-tl [data-act="tPrep"] >> nth=0')
+        if pg.evaluate("(G.tasks.find(t=>t.type==='tender')||{}).done") <= h0: errs.append('準備標書冇進度')
+    pg.evaluate("openP('biz','model')")
+    if not pg.query_selector('#panel [data-act="set"][data-k="modelQ"][data-v="cashcarry"][disabled]'): errs.append('自取模式冇灰咗寫原因')
+    pg.evaluate("openP('biz','flow')")
+    if pg.eval_on_selector_all('#panel .lflow', 'e=>e.length') < 2: errs.append('收入線流程少過兩條')
+    pg.evaluate("openP('biz','rival')"); shot(pg, 'rival')
+    rv = pg.evaluate("(()=>{G.rv=null;rivalInit();const b=G.rv.br;for(let i=0;i<80;i++){G.s.week++;rivalWeek();}G.s.week-=80;return [G.rv.br>=b, G.rv.news.length>1]})()")
+    if not all(rv): errs.append('對手冇變化 %s' % rv)
+    pg.evaluate("G.autoEv=1; ffTo(1230); G.paused=true; openP('orders','tonight')")
+    if pg.query_selector('#panel [data-act="ordSel"]'):
+        pg.click('#panel [data-act="ordSel"] >> nth=0')
+        if pg.eval_on_selector_all('#panel .ostep', 'e=>e.length') < 5: errs.append('一張單工時拆解唔夠段')
+        shot(pg, 'order_one')
+    else: errs.append('訂單冇拆解掣')
+    pg.evaluate("G.autoEv=0")
     # ---------- v0.6.2：AI 顧問用卡片，panel 入面冇細捲動區 ----------
     pg.click('#dock [data-act="openP"][data-v="ai"]'); pg.click('#panel .psubs [data-act="sub"][data-v="adv"]')
     if pg.query_selector('#panel [data-act="advGo"]'): pg.click('#panel [data-act="advGo"] >> nth=0')
@@ -264,8 +307,8 @@ with sync_playwright() as pw:
     if not pg.query_selector('#modal input[type=range]'): errs.append('主選單設定冇音量')
     shot(pg, 'title_settings'); pg.click('#modal [data-act="closeM"]')
     pg.click('[data-act="demo"]'); pg.wait_for_selector('#demo .dcard')
-    for i in range(12):
-        if i in (1, 3, 7, 11): shot(pg, 'demo_%02d' % (i + 1))
+    for i in range(pg.evaluate('DEMO.length')):
+        if i in (1, 4, 6, 7, 10, 11, 13): shot(pg, 'demo_%02d' % (i + 1))
         bad(pg, 'demo %d' % i); pg.click('#demo [data-act="demoGo"][data-v="1"]')
     if pg.query_selector('#demo .dcard'): errs.append('示範冇完')
     print('demo week', pg.evaluate('G.s.week'), 'ai', pg.evaluate("DEPTS.map(d=>G.s.ai[d.id].lvl).join('')"), flush=True)

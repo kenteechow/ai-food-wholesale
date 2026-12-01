@@ -49,3 +49,8 @@
 47. 落手做：`hStart` 包咗安全聲明（`G.hSafe`；執貨同送貨次次彈；`G.hGoNow` 跳過一次）；`hAnswer` 記 `H.log` 同 `H.why`；`hRender` 之後加「做啱做錯」掣、紀錄、右上「點解咁做」；熟練度 `G.prof[k]`，`profLv` 每 120 分一級，最多 5 級，抓時間綠色位每級闊一成。
 48. 環境聲 `p_sound.js` 尾：循環聲用 WebAudio（`AMB.L[k]` 係 GainNode），本機 file:// 用 audio 元素（`AMB.el`）。音量全部由 `ambTarget()` 計（0–1），再乘 `SND2.av`；加新環境聲：`AMBF` 加一項、`ambTarget` 加規則。貨車一次性聲由 `ambTick` 睇 `W3.vehs[].st` 轉變觸發，唔好改 `vehStep`。音檔加工腳本做法：numpy 交叉淡化做循環，見 CHANGELOG v0.6.1。
 49. 面板 `.pbody` 係 flex column：入面任何有 overflow 嘅元素（例如 `.tw`）預設會被壓縮成細捲動區。v0.6.2 已經加 `.pbody > * { flex-shrink: 0; }`；唔好喺面板入面再整細捲動區（用戶話「上下滑一小塊區域不直觀」），長內容用卡片同 `details`，成頁一齊捲。
+50. 存貨：玩家計劃喺 `G.inv`（每類貨日數、入貨渠道、auto），每週一 `invApply` 寫入 `s.invW` 等欄。引擎冇設定就同以前一樣（沙盒、平衡測試唔受影響）。預設日數一定要令 `fillK` ≈ 1（測試有查），唔係一開局就缺貨。
+51. 員工：`p.tr`（兩個特質）、`p.rev`（幾時知）、`p.mo`（每人士氣）、`p.spd`、`p.absAcc`／`p.absH`、`p.leaveW`；`G.morale` 而家係平均值，`moraleAdd` 會加落每個人。加特質：`TRAITX` 加一項（spd、err、late、sick、rel、mo、aiFear、load）。3D 人物喺唔喺度用 `offNow(p, t)`。
+52. 限期任務 `G.tasks`：type `trial`（每週 `tasksWeek` 檢查）、`tender`（每日 `tasksDay`）；左上 `taskHTML` 跟 `hudTL`。加新任務類型要喺 `taskProg` 寫進度字。
+53. 3D 店內新嘢一律掛喺 `W3.shop` 入面嘅子 group（`W3.aiG`），用 key 判斷要唔要重砌；`v7Frame` 喺 `update3D` render 之前行，可以改燈光（落雨天暗）。貨架位置記喺 `W3.rk`，人物路線用 `rkRoute`。
+54. 公眾假期：`holOf` 用真實日期查 `HOLDATE`（2027 憲報、2028–2029 估）；2030 年後三年循環。新一年刊憲之後要更新 `HOLS_Y` 同 `CNY_ISO`、`MA_WK`。

@@ -81,7 +81,7 @@ function learnTax(s, id) { const a = s.ai[id]; return a.lvl > a.prev && s.week -
 function keepOf(s, id) { const d = DEPT[id]; return lv(s, id, s.review ? d.keep : d.keepN) * learnTax(s, id); }
 /* 資料質素：AI 嘅改善只有一部分做得到（舊資料差就打折） */
 function dqLv(s, id, arr) { return lerp(arr[0], lv(s, id, arr), 0.4 + 0.6 * s.dataQ); }
-function effH(p) { return p.h * (p.train > 0 ? 0.5 : 1) * (p.ramp > 0 ? 0.7 : 1); }
+function effH(p) { return Math.max(0, p.h - (p.absH || 0)) * (p.spd || 1) * (p.train > 0 ? 0.5 : 1) * (p.ramp > 0 ? 0.7 : 1); }   /* absH 病假遲到（v0.7）、spd 特質同士氣 */
 
 function staffCost(s) {
   let wage = 0, mpf = 0;
@@ -186,7 +186,7 @@ function shopStep(s, nz) {
   if (defOff > 0) ['ord', 'cs', 'buy', 'ar'].forEach(k => { const g = cover * def[k] / defOff; done[k] += g; def[k] -= g; cov[k] = g; });
   /* 老闆：管理、見大客、傾銀行（mgmt）唔可以交畀人，剩低先頂其他崗位 */
   const mgmtH = sc.owner.mgmt * lvx(s, 'mgmt', DEPT.mgmt.keep), ownX = xH(s, 'tender') + xH(s, 'train');
-  let oh = Math.max(0, sc.owner.h - mgmtH - ownX); const ownerBy = {};
+  let oh = Math.max(0, sc.owner.h - mgmtH - ownX - (s.ownXH || 0));   /* ownXH：限期任務（例如準備標書）用咗老闆幾多鐘（v0.7） */ const ownerBy = {};
   sc.owner.pri.forEach(k => {
     if (k === 'drv' && !sc.owner.drive) return;
     const room = k === 'drv' ? Math.max(0, vehH - done.drv) : 1e9;

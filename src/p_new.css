@@ -326,3 +326,49 @@ details.how { margin: 6px 0; font-size: 12.5px; } details.how summary { cursor: 
 .advbar { width: 46px; height: 6px; border-radius: 3px; background: var(--line); position: relative; flex: none; }
 .advbar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; } .advbar i.pos { left: 50%; background: var(--good); } .advbar i.neg { right: 50%; background: var(--crit); }
 @media (max-width: 860px) { .advpicks { grid-template-columns: 1fr; } .advcards { grid-template-columns: 1fr; } }
+
+/* ---------- v0.7 ---------- */
+/* 存貨 */
+.invtab { display: grid; gap: 6px; }
+.invr { display: grid; grid-template-columns: 110px 190px minmax(0, 1fr) 210px; gap: 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.invr.short { border-color: var(--warn); box-shadow: inset 3px 0 0 var(--warn); }
+.ivn b { display: block; font-size: 13px; } .ivn small { color: var(--mute); font-size: 11px; }
+.ivd { display: grid; grid-template-columns: 30px 58px 30px auto; align-items: center; gap: 4px; } .ivd b { text-align: center; font-size: 14px; } .ivd small { color: var(--mute); font-size: 11px; white-space: nowrap; }
+.ivd .mini { padding: 2px 0; text-align: center; }
+.ivs .seg { width: 100%; } .ivs .seg button { flex: 1; font-size: 12px; padding: 4px 6px; }
+.ivv { display: flex; gap: 8px; font-size: 12px; color: var(--ink2); justify-content: flex-end; flex-wrap: wrap; } .ivv b { color: var(--ink); }
+.pb.big { height: 12px; display: block; margin: 6px 0; }
+@media (max-width: 1180px) { .invr { grid-template-columns: 100px 1fr; } .ivs, .ivv { grid-column: 1 / -1; } .ivv { justify-content: flex-start; } }
+/* 員工人際同士氣 */
+.pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.pcard { border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; background: var(--panel2); display: grid; gap: 4px; min-width: 0; }
+.pch { display: flex; justify-content: space-between; gap: 6px; align-items: baseline; } .pch small { color: var(--mute); font-size: 11px; }
+.ptr { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .ptr small { flex-basis: 100%; color: var(--ink2); font-size: 11.5px; }
+.pmo { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; font-size: 12.5px; }
+.prel { color: var(--ink2); font-size: 11.5px; }
+/* 限期任務（左上，目標條下面） */
+.tasks { margin-top: 6px; padding: 6px 10px; border-radius: 12px; max-width: 330px; display: grid; gap: 6px; }
+.task { display: grid; gap: 3px; } .task .mini { justify-self: start; }
+.tkh { display: flex; justify-content: space-between; gap: 6px; } .tkh b { font-size: 12.5px; } .tkh small, .task > small { color: var(--ink2); font-size: 11px; }
+.task.urgent .tkh small { color: var(--crit); font-weight: 700; }
+/* 一張單工時拆解 */
+.odh { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; } .odh small { color: var(--ink2); font-size: 12px; flex-basis: 100%; }
+.osteps { display: grid; gap: 6px; }
+.ostep { display: grid; grid-template-columns: 170px minmax(0, 1fr) 80px; gap: 8px; align-items: center; border-bottom: 1px dashed var(--line); padding-bottom: 5px; }
+.osn b { display: block; font-size: 13px; } .osn small { color: var(--mute); font-size: 11px; }
+.md.h { color: var(--good); } .md.m { color: var(--k-time); } .md.a { color: var(--c4); }
+.osb { position: relative; height: 14px; } .osb span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.ob0 { background: var(--line); } .ob1.h { background: var(--good); } .ob1.m { background: var(--k-time); } .ob1.a { background: var(--c4); }
+.osm { text-align: right; } .osm b { display: block; font-size: 13px; } .osm small { color: var(--mute); font-size: 10.5px; }
+.osw { grid-column: 1 / -1; color: var(--ink2); font-size: 11.5px; }
+/* 收入線流程 */
+.lflow { border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; background: var(--panel2); display: grid; gap: 6px; }
+.lfh small { color: var(--ink2); font-size: 11.5px; margin-left: 6px; }
+.lfc { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; }
+.lfc .arr { align-self: center; width: 12px; height: 2px; background: var(--line); position: relative; } .lfc .arr::after { content: ''; position: absolute; right: -1px; top: -3px; border: 4px solid transparent; border-left-color: var(--line); }
+.lfn { flex: 1 1 110px; min-width: 104px; border-radius: 8px; padding: 5px 7px; display: grid; gap: 1px; font-size: 11.5px; border: 2px solid transparent; }
+.lfn b { font-size: 12.5px; } .lfn small { color: var(--ink2); font-size: 10.5px; } .lfn small.bad { color: var(--crit); font-weight: 700; }
+.lfn.man { background: color-mix(in srgb, var(--good) 14%, transparent); } .lfn.ai { background: color-mix(in srgb, var(--k-time) 18%, transparent); } .lfn.stuck { background: color-mix(in srgb, var(--crit) 18%, transparent); }
+.lfn.top { border-color: var(--ink); }
+.stcard.on { border-color: var(--s1); box-shadow: inset 3px 0 0 var(--s1); }
+@media (max-width: 860px) { .ostep { grid-template-columns: 1fr 70px; } .osb { grid-column: 1 / -1; order: 3; } }
