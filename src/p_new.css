@@ -372,3 +372,13 @@ details.how { margin: 6px 0; font-size: 12.5px; } details.how summary { cursor: 
 .lfn.top { border-color: var(--ink); }
 .stcard.on { border-color: var(--s1); box-shadow: inset 3px 0 0 var(--s1); }
 @media (max-width: 860px) { .ostep { grid-template-columns: 1fr 70px; } .osb { grid-column: 1 / -1; order: 3; } }
+
+/* ---------- v0.8 信用風險 ---------- */
+.crlist { display: grid; gap: 5px; }
+.crrow { display: grid; grid-template-columns: 64px minmax(120px, 1.2fr) minmax(150px, 1.3fr) 96px auto; gap: 8px; align-items: center; padding: 5px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); font-size: 12.5px; }
+.crn b { display: block; font-size: 13px; } .crn small { color: var(--mute); font-size: 11px; }
+.crs { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--ink2); } .crs .bad { color: var(--crit); font-weight: 700; } .crs small { color: var(--mute); flex-basis: 100%; font-size: 10.5px; }
+.cra { text-align: right; } .cra small { display: block; color: var(--k-time); font-size: 11px; }
+.crb { display: flex; gap: 4px; flex-wrap: nowrap; } .crb .mini.on { background: var(--s1); color: #fff; border-color: var(--s1); }
+.credy { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 7px 10px; border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 10px; margin: 8px 0; } .credy span { color: var(--ink2); font-size: 12px; }
+@media (max-width: 1180px) { .crrow { grid-template-columns: 64px 1fr 96px; } .crs, .crb { grid-column: 1 / -1; } .crb { flex-wrap: wrap; } }

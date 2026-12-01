@@ -6,7 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = (ROOT / 'dist' / 'standalone.html').as_uri()
 THREE = '/tmp/three/node_modules/three/build/three.min.js'
 SHOTS = 'shots' in sys.argv
-V = 'v0700'
+V = 'v0800'
 errs = []
 os.makedirs(ROOT / 'shots', exist_ok=True)
 def shot(pg, name):
@@ -225,6 +225,24 @@ with sync_playwright() as pw:
         if not pg.query_selector('#hands .hlog .hlrow') or not pg.query_selector('#hands .hwhy'): errs.append('冇做啱做錯紀錄或者點解咁做')
         shot(pg, 'hands_log'); pg.click('#hands [data-act="hQuit"]')
     pg.evaluate('window.NOPOP=true; G.autoEv=0')
+    # ---------- v0.8：客戶信用風險、平價凍肉事件、讀單樣本 ----------
+    v8 = pg.evaluate("""(()=>{const e=[];const c=liveCusts()[0];if(!c)return ['冇客'];
+      c.dis={w:G.s.week-6,close:G.s.week+1,ok:false};c.sig=[];for(let i=6;i>=0;i--)c.sig.push({w:G.s.week-i,late:10+(6-i)*8,vol:0.05*(6-i),ask:i<2?1:0});
+      const r0=credRisk(c);G.s.ai.ar.lvl=3;G.s.ai.ar.prev=3;const r3=credRisk(c);G.s.ai.ar.lvl=0;G.s.ai.ar.prev=0;
+      if(!(r3>r0)) e.push('收數 AI 冇令訊號早啲見到 '+r0+' '+r3);
+      const ar0=custAR(c);credDo(c,'tight');c.cred.w=G.s.week-5;credTick();const ar1=custAR(c);if(!c.closed&&!(ar1<ar0)) e.push('收緊數期冇減欠款');
+      if(!c.closed&&c.term>7) e.push('數期冇縮');
+      c.dis.close=G.s.week; const s0=G.credSaved||0; syncCusts(G.wk); if(!c.closed) e.push('出事到期冇執笠'); if(!((G.credSaved||0)>s0)) e.push('早察覺冇少咗壞帳');
+      const red=[0,40,80].map(x=>credLight(x)[0]).join(''); if(red!=='綠黃紅') e.push('燈號唔對 '+red);
+      return e})()""")
+    if v8: errs.append('v0.8 信用 %s' % v8)
+    pg.evaluate("openP('cust','cred')")
+    if not pg.query_selector('#panel .crrow'): errs.append('冇信用風險列表')
+    b = pg.query_selector('#panel .crrow [data-act="credDo"][data-k="limit"]')
+    if b:
+        x0 = b.bounding_box()['x']; b.click(); b2 = pg.query_selector('#panel .crrow [data-act="credDo"][data-k="limit"]')
+        if b2 and abs(b2.bounding_box()['x'] - x0) > 0.5: errs.append('信用掣撳完郁位')
+    shot(pg, 'cred')
     # ---------- v0.7：存貨、員工特質士氣、限期任務、對手、商業模式、工時拆解、收入線、假期跟年份 ----------
     v7 = pg.evaluate("""(()=>{const e=[];invInit();
       const r0=invCalc(G.s,G.inv,G.s.week+1); if(Math.abs(r0.fillK-1)>0.03) e.push('預設存貨會缺貨 '+r0.fillK);
@@ -285,7 +303,7 @@ with sync_playwright() as pw:
     # 追數
     pg.click('#dock [data-act="openP"][data-v="money"]'); pg.click('#panel .psubs [data-act="sub"][data-v="ar"]'); shot(pg, 'money_ar_dun')
     pg.click('#panel [data-act="dun"][data-k="call"] >> nth=0'); pg.click('#panel [data-act="dun"][data-k="stop"] >> nth=0')
-    pg.evaluate('advance(7); G.paused=true'); bad(pg, 'dun')
+    pg.evaluate('G.autoEv=1; advance(7); G.autoEv=0; G.paused=true; G.evQ=[]; closeModal()'); bad(pg, 'dun')
     pg.click('#panel .psubs [data-act="sub"][data-v="year"]'); shot(pg, 'money_year')
     pg.click('#dock [data-act="openP"][data-v="grow"]'); pg.click('#panel .psubs [data-act="sub"][data-v="unl"]'); shot(pg, 'grow_unl')
     pg.click('#dock [data-act="openP"][data-v="law"]'); pg.click('#panel [data-act="ins"][data-v="stock"]'); shot(pg, 'law_ins')

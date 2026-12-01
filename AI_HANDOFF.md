@@ -54,3 +54,5 @@
 52. 限期任務 `G.tasks`：type `trial`（每週 `tasksWeek` 檢查）、`tender`（每日 `tasksDay`）；左上 `taskHTML` 跟 `hudTL`。加新任務類型要喺 `taskProg` 寫進度字。
 53. 3D 店內新嘢一律掛喺 `W3.shop` 入面嘅子 group（`W3.aiG`），用 key 判斷要唔要重砌；`v7Frame` 喺 `update3D` render 之前行，可以改燈光（落雨天暗）。貨架位置記喺 `W3.rk`，人物路線用 `rkRoute`。
 54. 公眾假期：`holOf` 用真實日期查 `HOLDATE`（2027 憲報、2028–2029 估）；2030 年後三年循環。新一年刊憲之後要更新 `HOLS_Y` 同 `CNY_ISO`、`MA_WK`。
+55. 信用風險：真實狀態 `c.dis`（`w` 開始、`close` 到期、`ok` 捱得過），訊號 `c.sig`，玩家見到 `credSeen`（按收數 AI 等級延遲）。執笠由 `syncCusts` 包住先處理到期嘅出事客，唔改 `s.cust`（引擎淨數照舊，空位由新客補）。唔好喺第二度直接執客而唔經呢度，否則數字會同引擎嘅執笠率對唔上。
+56. 每間客嘅欠款係同類應收按 `arW` 權重分；收緊數期係減權重（`credK`），唔會改應收總數。「少咗壞帳」用 `custARraw`（冇收緊時嘅份額）減而家份額計。
