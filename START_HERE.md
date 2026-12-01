@@ -1,0 +1,44 @@
+# START HERE：AI 重構食材批發
+
+hoslab 用嚟拍片嘅經營模擬網頁遊戲，非牟利。市場香港，餐飲食材批發（凍肉、冰鮮、乾貨、蔬果、醬料，供應茶餐廳、酒樓、飯堂、酒店）。介面用香港粵語書面語繁體，唔用 emoji。
+
+而家版本：v0.6.2（2026-12-01，AI 顧問版面重做）；v0.6.1（2026-11-29，環境聲同貨車聲、所需音效表 `docs/SOUNDS.md`）；v0.6.0（2026-11-28）：跟新 skill 規條：AI 分「節省時間／增加收入／慳成本」三組（加七個附加崗位、可以跳級降級停用、每週帳單）、事件三個版本同連鎖對手、經營策略（生意面板）、營業日同公眾假期、開局目標條、轉崗減鐘、年結圖表、彈數字、音效同背景音樂（重用維修店檔）、三種語言、落手做安全聲明同熟練度。之前有：v0.5 事件、追數、落手做、挑戰、保險法規、參觀隔籬、示範、年度總結；引擎、3D 遊戲、沙盒。設計：`docs/game-design-v1.md`（v1.1，用戶已確認）。程式架構跟「AI 重構維修店」v1.8.3。
+
+**第一次接手請先讀 `HANDOFF.md`**。用戶要求：每次對話有改動，接手嘅 AI 都要更新 `HANDOFF.md`，規則喺佢第 0 節。
+
+| 想搵 | 去邊 |
+|---|---|
+| 完整交接 | `HANDOFF.md` |
+| 規則同陷阱 | `AI_HANDOFF.md` |
+| 架構 | `docs/ARCHITECTURE.md` |
+| 功能清單 | `docs/FEATURES.md` |
+| 數字同來源 | `docs/GAME_DATA.md` |
+| 設計同用戶決定 | `docs/game-design-v1.md` |
+| 改動記錄 | `docs/CHANGELOG.md` |
+| 估算同未做 | `docs/KNOWN_ISSUES.md` |
+| 點測試 | `docs/BALANCE_AND_TESTING.md` |
+
+| 系統 | 檔案 → function |
+|---|---|
+| 常數、客戶類型、渠道、貨品、季節、車、職位、開局、商業模式 | `src/p_consts.js` → `CTYPE` `CHAN` `CAT` `seasonOf` `VEH` `ROLES` `SCEN` `MODELS` `profitsTax` |
+| 六個 AI 崗位、顧問建議組合 | `src/p_depts.js` → `DEPTS` `SMART` |
+| 每週模擬 | `src/p_engine.js` → `newShop` `shopStep` `simulate` `summarize` `deployAI` `oneOff` `severance` `arAging` |
+| 沙盒介面 | `src/p_sandbox.js` → `compute` `sbRender` 同各個 `*HTML`、`lineChart` `funnelChart` `tornadoChart` `histChart` `agingBar` |
+| 社會背景 | `src/p_consts.js` → `SOC` `SOC_SENS` `HOLW` `socAt` `socDem` |
+| 3D 共用（由維修店抽出） | `src/p_3dbase.js` → `makeFig` `figWalk` `bindCam` `camSmooth` `bldFade` `lightPool` `streetLamp` `makeCar` `trafficStep` `shadowize` |
+| 3D 批發行 | `src/p_3d.js` → `init3D` `buildStreet` `buildShop` `makeTruck` `vehStep` `figsStep` `onShift` `update3D` `pickFig` `camFocus` |
+| 遊戲狀態、時鐘、訂單、客戶、排程、員工、存檔 | `src/p_game.js` → `newGame` `startWeek` `tick` `genOrders` `buildPlan` `planEta` `syncCusts` `custStory` `hireCV` `dismiss` `save` `startLoop` |
+| HUD、面板、主選單、彈窗、動作 | `src/p_ui.js` → `showTitle` `startGame` `renderGameUI` `renderPanel` `PDEF` `PBODY` `ACT` `moveStop` |
+| AI 面板、體驗 | `src/p_ai.js` → `PBODY.ai` `rolePage` `effTable` `advRun` `flowHTML` `aiDayHTML` `PBODY.exp` |
+| 事件、追數、挑戰、保險法規 | `src/p_events.js` → `EVENTS` `evPlanDay` `evFire` `dunHTML` `arCollect` `casesStep` `CHAL` `MILES` `UNLOCKS` `INS` `RULES` `weekHooks` |
+| 落手做 | `src/p_hands.js` → `HSC` `hBuild` `hStart` `hRender` `hFinish` `hAnim` |
+| 隔籬、總結、報告、示範、合成音效 | `src/p_demo.js` → `visitStart` `visitEnd` `yearHTML` `aiReport` `DEMO` `demoStart` `sfx` |
+| 目標、假期、營業日、彈數字、彈窗排隊、事件版本、對手、經營策略、轉崗減鐘、年結圖表、落手做安全聲明 | `src/p_v06.js` → `GOALS` `HOLS` `holOf` `popNum` `popQ` `EVAR` `STRATS` `PDEF.biz` `retrainHTML` `shadowSync` `donut` `hSafeHTML` |
+| 音效檔、背景音樂、音量 | `src/p_sound.js` → `SFILE` `sfxFile` `BGM` `sndHTML`；`src/sound/` |
+| 語言 | `src/p_i18n.js` → `ZH_W` `EN_D` `EN_R` `langSet` |
+| AI 附加崗位 | `src/p_depts.js` → `XDEPTS` `ALLD`；引擎 `xH`、`bill` |
+| 啟動 | `src/p_tail.js` |
+| 樣式 | `src/base.css`（照搬維修店），新樣式加 `src/p_new.css` 尾 |
+| 建置 | `python3 build.py` → `dist/index.html`、`dist/standalone.html` |
+
+用戶固定要求：社會背景（北上、回流）要影響生意；現實感第一（每個數合乎香港實際，估算要標明）；AI 要講真話（真實工具名、費用、限制、人把關）；崗位以清晰劃分職務為準；店名人名全部虛構；特殊客素材遲啲畀。

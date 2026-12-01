@@ -1,0 +1,284 @@
+"""遊戲煙霧測試：four 開局、所有 dock 面板同子目錄、推日子、部署 AI、拖站、請人、窄畫面。three.js 用本地 r128（swiftshader）。
+用法：python3 tests/game_test.py [shots]"""
+import sys, os, pathlib, json
+from playwright.sync_api import sync_playwright
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+URL = (ROOT / 'dist' / 'standalone.html').as_uri()
+THREE = '/tmp/three/node_modules/three/build/three.min.js'
+SHOTS = 'shots' in sys.argv
+V = 'v0602'
+errs = []
+os.makedirs(ROOT / 'shots', exist_ok=True)
+def shot(pg, name):
+    if SHOTS: pg.screenshot(path=str(ROOT / 'shots' / ('%s_%s.png' % (V, name))))
+def page(br, w=1440, h=900, gl=False):
+    pg = br.new_page(viewport={'width': w, 'height': h}, color_scheme='dark'); pg.set_default_timeout(15000)
+    pg.on('pageerror', lambda e: errs.append('pageerror ' + str(e)))
+    pg.on('console', lambda m: errs.append('console ' + m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+    pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
+    if gl: pg.route('https://cdnjs.cloudflare.com/**', lambda r: r.fulfill(path=THREE, content_type='application/javascript'))
+    else: pg.route('https://cdnjs.cloudflare.com/**', lambda r: r.abort())
+    pg.add_init_script('window.NOPOP = true')
+    pg.goto(URL); pg.wait_for_selector('.trow')
+    return pg
+def bad(pg, where):
+    for sel in ['#panel', '#hud-tl', '#hud-tr', '#hud-bl']:
+        t = pg.inner_text(sel) if pg.query_selector(sel) else ''
+        for w in ['NaN', 'undefined', 'Infinity', '[object']:
+            if w in t: errs.append('bad text %s in %s %s' % (w, sel, where))
+def allPanels(pg, tag):
+    docks = pg.eval_on_selector_all('#dock [data-act="openP"]', 'e=>e.map(x=>x.dataset.v)')
+    for d in docks:
+        pg.click('#dock [data-act="openP"][data-v="%s"]' % d)
+        subs = pg.eval_on_selector_all('#panel [data-act="sub"]', 'e=>e.map(x=>x.dataset.v)')
+        subs = [s for s in dict.fromkeys(subs)]
+        for s in subs:
+            sel = '#panel .psubs [data-act="sub"][data-v="%s"]' % s
+            if pg.query_selector(sel): pg.click(sel); pg.wait_for_timeout(30); bad(pg, '%s %s %s' % (tag, d, s))
+            ov = pg.evaluate("(()=>{const b=document.querySelector('#panel .pbody');return b?b.scrollWidth-b.clientWidth:0})()")
+            if ov > 4 and d not in ('orders',): errs.append('面板橫向溢出 %d %s %s %s' % (ov, tag, d, s))
+    pg.click('#panel [data-act="closeP"]') if pg.query_selector('#panel.show') else None
+# v0.6：頂層 function 名唔可以重複（同名後載入嗰個勝出）
+import re, collections
+_js = re.findall(r'<script>(.*?)</script>', open(ROOT / 'dist' / 'standalone.html', encoding='utf-8').read(), re.S)[-1]
+_dup = [k for k, n in collections.Counter(re.findall(r'^function ([A-Za-z0-9_]+)', _js, re.M)).items() if n > 1]
+if _dup: errs.append('頂層 function 重複 %s' % _dup)
+with sync_playwright() as pw:
+    br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
+    # 3D 截圖（swiftshader 好慢，只截重點；加 no3d 跳過）
+    def threeD():
+        pg = page(br, gl=True); pg.wait_for_timeout(2500); shot(pg, 'title')
+        if not pg.evaluate('W3.ok'): errs.append('3D 冇開到')
+        for sc in ['solo', 'family', 'mid']:
+            pg.click('[data-act="tsel"][data-v="%s"]' % sc); pg.click('[data-act="start"]'); pg.click('#modal [data-act="closeM"]')
+            for nm, a, b in [('day', 600, 610), ('night', 1320, 1330), ('dawn', 318, 328)]:
+                pg.evaluate("(()=>{G.paused=true; G.autoEv=1; let n=0; while(!(G.t>=%d && G.t<%d) && n++<3000) tick(1); G.autoEv=0})()" % (a, b)); pg.wait_for_timeout(2500); shot(pg, '3d_%s_%s' % (nm, sc))
+            pg.evaluate("G.paused=false; G.speed=1"); pg.wait_for_timeout(3000); shot(pg, '3d_move_%s' % sc)
+            pg.evaluate("G.paused=true; G.showFront=1; Object.assign(W3.c,{pitch:0.32,dist:13}); W3.cv=null"); pg.wait_for_timeout(2500); shot(pg, '3d_front_%s' % sc)
+            pg.keyboard.press('Escape'); pg.click('#modal [data-act="toTitle"]'); pg.wait_for_selector('.trow')
+        pg.close()
+    if 'no3d' not in sys.argv: threeD()
+    print('3d done', flush=True)
+    pg = page(br)
+    for sc in ['solo', 'family', 'mid', 'allai']:
+        pg.click('[data-act="tsel"][data-v="%s"]' % sc); pg.click('[data-act="tsoc"][data-v="north"]' if sc == 'family' else '[data-act="tsoc"][data-v="now"]')
+        pg.click('[data-act="start"]'); pg.wait_for_selector('#modal.show')
+        if sc == 'family': shot(pg, 'opening_modal')
+        pg.click('#modal [data-act="closeM"]')
+        pg.evaluate('G.paused=false; advance(1.3); G.paused=true'); pg.wait_for_timeout(400)
+        shot(pg, 'game_%s' % sc)
+        allPanels(pg, sc)
+        # 部署 AI：總覽「升」
+        pg.click('#dock [data-act="openP"][data-v="ai"]')
+        if pg.query_selector('#panel [data-act="aiDo"]'): pg.click('#panel [data-act="aiDo"] >> nth=0')
+        pg.click('#panel .psubs [data-act="sub"][data-v="adv"]'); pg.click('#panel [data-act="advGo"]'); pg.wait_for_timeout(100); bad(pg, sc + ' adv')
+        if sc == 'family': shot(pg, 'ai_adv')
+        pg.click('#panel .psubs [data-act="sub"][data-v="time"]'); pg.click('#panel .pbody [data-act="sub"][data-v="ord"] >> nth=0')
+        if sc == 'family': shot(pg, 'ai_role_ord')
+        pg.click('#panel .psubs [data-act="sub"][data-v="ov"]')
+        if sc == 'family': shot(pg, 'ai_overview')
+        # 推多幾週，部署上線，週結冇錯
+        pg.evaluate('advance(15); G.paused=true'); pg.wait_for_timeout(200)
+        lv = pg.evaluate("DEPTS.map(d=>G.s.ai[d.id].lvl).join('')")
+        cash = pg.evaluate('G.s.cash'); wk = pg.evaluate('G.s.week')
+        print(sc, 'week', wk, 'cash', round(cash), 'ai', lv, 'custs', pg.evaluate('liveCusts().length'), 'log', pg.evaluate('G.log.length'), flush=True)
+        if wk < 3: errs.append('週數冇推到 %s' % sc)
+        allPanels(pg, sc + '+15')
+        # 排程：去到截單後，拖站
+        pg.evaluate("(()=>{G.autoEv=1; while(!(G.t>=1385||G.t<290)) tick(1); G.autoEv=0})()")
+        pg.click('#dock [data-act="openP"][data-v="sched"]'); pg.click('#panel .psubs [data-act="sub"][data-v="deliver"]')
+        if sc in ('family', 'mid'):
+            r = pg.evaluate("""(()=>{const li=document.querySelector('#panel [data-oid]'); const tk=[...document.querySelectorAll('#panel .truck[data-drop]')]; if(!li||tk.length<2) return 'skip';
+              const oid=+li.dataset.oid; const dt=new DataTransfer(); li.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));
+              const tg=tk[tk.length-1].querySelector('li.add'); tg.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt,cancelable:true})); tg.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt,cancelable:true}));
+              return G.plan.trucks[tk.length-1].stops.includes(oid) && !G.plan.auto ? 'ok' : 'fail'})()""")
+            if r == 'fail': errs.append('拖站失敗 ' + sc)
+            print(' drag', r)
+            shot(pg, 'sched_' + sc)
+            pg.click('#panel .psubs [data-act="sub"][data-v="pick"]'); shot(pg, 'pick_' + sc) if sc == 'mid' else None
+        # 員工：睇 CV、請人
+        pg.click('#dock [data-act="openP"][data-v="staff"]'); pg.click('#panel .psubs [data-act="sub"][data-v="hire"]')
+        pg.click('#panel [data-act="cv"][data-v="picker"]'); pg.click('#panel [data-act="hire"][data-v="0"]')
+        if sc == 'family': shot(pg, 'staff_hire')
+        pg.click('#panel .psubs [data-act="sub"][data-v="list"]')
+        if pg.query_selector('#panel [data-act="dismissQ"]'): pg.click('#panel [data-act="dismissQ"] >> nth=-1'); pg.click('#modal [data-act="dismissDo"]')
+        # 客戶故事
+        pg.click('#dock [data-act="openP"][data-v="cust"]'); pg.click('#panel .psubs [data-act="sub"][data-v="story"]')
+        if sc == 'family': shot(pg, 'cust_story')
+        pg.click('#dock [data-act="openP"][data-v="exp"]')
+        if sc == 'mid': shot(pg, 'exp')
+        pg.click('#panel [data-act="closeP"]')
+        # 夜晚畫面
+        # 時鐘逐分鐘
+        t0 = pg.evaluate('G.speed=1;G.paused=false;G.t'); pg.wait_for_timeout(600); t1 = pg.evaluate('G.t')
+        if not (0 < (t1 - t0) % 1440 < 30): errs.append('時鐘唔郁或者跳太多 %s %s' % (t0, t1))
+        pg.keyboard.press('Space'); p = pg.evaluate('G.paused'); pg.keyboard.press('Space'); pg.evaluate('G.paused=true')
+        if not p: errs.append('空白鍵暫停冇效')
+        pg.keyboard.press('Escape'); pg.wait_for_selector('#modal.show'); pg.click('#modal [data-act="toTitle"]'); pg.wait_for_selector('.trow')
+    # 繼續存檔
+    if not pg.query_selector('[data-act="cont"]'): errs.append('冇「繼續」')
+    else:
+        pg.click('[data-act="cont"]'); pg.wait_for_timeout(300); bad(pg, 'cont')
+        pg.keyboard.press('Escape'); pg.click('#modal [data-act="toTitle"]')
+    pg.click('[data-act="sandbox"]'); pg.wait_for_selector('.tabs'); pg.click('[data-act="toTitle"]'); pg.wait_for_selector('.trow')
+    pg.close()
+    # ---------- v0.4／v0.5 ----------
+    pg = page(br)
+    pg.click('[data-act="tsel"][data-v="family"]'); pg.click('[data-act="start"]'); pg.click('#modal [data-act="closeM"]')
+    pg.evaluate('G.paused=false; advance(8); G.paused=true')
+    # 落手做選項規則：字數相近（相差 ≤ 4）、正確答案唔可以係唯一最長、每題得一個啱
+    rule = pg.evaluate("""(()=>{const bad=[];for(let n=0;n<60;n++){for(const k of Object.keys(HSC)){const b=hBuild(k);b.steps.forEach(s=>{if(!s.o)return;const L=s.o.map(o=>o[0].length),mx=Math.max(...L),mn=Math.min(...L),ok=s.o.filter(o=>o[1]);
+      if(mx-mn>4)bad.push('字數 '+s.q);if(ok.length!==1)bad.push('啱嘅唔係一個 '+s.q);const cl=ok[0]?ok[0][0].length:0;if(ok[0]&&cl===mx&&L.filter(x=>x===mx).length===1)bad.push('正確最長 '+s.q);});}}return [...new Set(bad)]})()""")
+    if rule: errs.append('落手做選項規則 %s' % rule[:5])
+    for k, tm in [('read', 1200), ('pick', 60), ('recv', 600), ('drop', 400)]:
+        pg.evaluate("(()=>{closeModal(); G.paused=true; G.autoEv=1; let n=0; while(Math.abs(G.t-%d)>0.5 && n++<2900) tick(1); while(!delivDay(G.day)||!delivDay(G.day+1)){advance(1)} let m=0; while(Math.abs(G.t-%d)>0.5 && m++<2900) tick(1); G.autoEv=0; closeModal();})()" % (tm, tm))
+        pg.click('#dock [data-act="openP"][data-v="hands"]')
+        sel = '#panel [data-act="hStart"][data-v="%s"]' % k
+        if pg.query_selector(sel + ':disabled'): errs.append('落手做開唔到 %s %s' % (k, pg.inner_text(sel))); continue
+        pg.click(sel)
+        t0 = pg.evaluate('G.paused=false; G.speed=30; G.t'); pg.keyboard.press('4'); pg.wait_for_timeout(500); t1 = pg.evaluate('G.t')
+        if t0 != t1: errs.append('落手做期間時間郁咗 %s %s→%s' % (k, t0, t1))
+        if not pg.evaluate("document.body.classList.contains('m-hands')"): errs.append('落手做冇收埋介面')
+        if k == 'pick': shot(pg, 'hands_pick')
+        for _ in range(12):
+            if pg.query_selector('#hands [data-act="hEnd"]'): break
+            if pg.query_selector('#hands [data-act="hTime"]'):
+                pg.evaluate("(()=>{const H=G.hands;H.ans={ok:true};hAnswer(true);hRender()})()")
+            elif pg.query_selector('#hands [data-act="hPick"]:not([disabled])'): pg.click('#hands [data-act="hPick"] >> nth=0')
+            if k == 'read' and _ == 0: shot(pg, 'hands_read_answer')
+            pg.click('#hands [data-act="hNext"]')
+        bad(pg, 'hands ' + k)
+        if k == 'recv': shot(pg, 'hands_done')
+        pg.click('#hands [data-act="hEnd"]')
+        if pg.evaluate('G.lock'): errs.append('落手做完冇解鎖')
+        pg.evaluate('G.paused=true')
+    # 事件：逐個開彈窗揀第一個
+    ids = pg.evaluate("EVENTS.filter(e=>e.id!=='coldFail'&&e.id!=='crash'?e.when():true).map(e=>e.id)")
+    for i in ids:
+        if i == 'coldFail': pg.evaluate('G.evCtx={x:52000}')
+        pg.evaluate("evFire('%s')" % i); pg.wait_for_selector('#modal.show')
+        if i == 'closure': shot(pg, 'event_closure')
+        pg.click('#modal [data-act="evPick"]:not([disabled]) >> nth=0'); bad(pg, 'event ' + i)
+        if pg.evaluate("document.getElementById('modal').classList.contains('show')"): errs.append('事件揀完冇關 ' + i)
+    print('events', ids, flush=True)
+    # ---------- v0.6：跟新 skill 規條 ----------
+    # 事件、示範、日誌唔寫具體 AI 名；每個事件最少三個版本
+    brand = pg.evaluate("""(()=>{const RX=/Claude|ChatGPT|GPT-|OpenAI|Anthropic|Gemini|Copilot|DeepSeek|Qwen|Whisper|Testo|Llama/;const bad=[],vars={};const d0=G.day;
+      for(let d=0;d<60;d++){G.day=d0+d;EVENTS.forEach(e=>{try{const m=e.make();const s=JSON.stringify([m.t,m.b,m.ai,(m.o||[]).map(o=>[o.l,o.pro,o.con])]);if(RX.test(s))bad.push(e.id);(vars[e.id]=vars[e.id]||new Set()).add(m.t+'|'+m.b);}catch(x){}});}
+      G.day=d0;const few=Object.keys(vars).filter(k=>vars[k].size<3);
+      DEMO.forEach(s=>{if(RX.test(s.t+s.d))bad.push('demo '+s.t)});G.log.forEach(l=>{if(RX.test(l.txt||''))bad.push('log')});return {bad:[...new Set(bad)],few:few}})()""")
+    if brand['bad']: errs.append('事件／示範／日誌有 AI 品牌名 %s' % brand['bad'])
+    if brand['few']: errs.append('事件少過三個版本 %s' % brand['few'])
+    # AI 三組、帳單、降級
+    pg.click('#dock [data-act="openP"][data-v="ai"]'); pg.click('#panel .psubs [data-act="sub"][data-v="ov"]')
+    if pg.eval_on_selector_all('#panel .kcard', 'e=>e.length') != 3: errs.append('AI 總覽唔係三組卡')
+    shot(pg, 'ai_overview')
+    for s in ['time', 'earn', 'cut', 'bill']:
+        if not pg.query_selector('#panel .psubs [data-act="sub"][data-v="%s"]' % s): errs.append('AI 冇子頁 ' + s)
+    pg.click('#panel .psubs [data-act="sub"][data-v="bill"]'); shot(pg, 'ai_bill')
+    dn = pg.evaluate("(()=>{G.s.cash+=5e5;G.s.ai.price.lvl=2;G.s.ai.price.p=null;const f0=aiFee(G.s,500);downAI(G.s,'price',0);const f1=aiFee(G.s,500);return [f0>f1, lvx(G.s,'price',[0,1,2,3])]})()")
+    if not dn[0]: errs.append('取消部署之後月費冇減')
+    # 經營策略：預先揀好，事件唔彈窗
+    pg.evaluate("closeModal(); G.strat={supplier:1}; G.stStat=[]; delete G.evDone.supplier; evFire('supplier')")
+    if pg.evaluate("document.getElementById('modal').classList.contains('show')") or pg.evaluate('G.stStat.length') != 1: errs.append('經營策略冇自動照做')
+    pg.evaluate("G.strat={}")
+    pg.click('#dock [data-act="openP"][data-v="biz"]'); shot(pg, 'biz_strat')
+    pg.click('#panel [data-act="strat"][data-k="wrong"][data-v="0"]')
+    if pg.evaluate('G.strat.wrong') != 0: errs.append('策略掣冇用')
+    pg.click('#panel .psubs [data-act="sub"][data-v="hours"]'); shot(pg, 'biz_hours')
+    # 公眾假期同營業日
+    hol = pg.evaluate("[holOf(33)&&holOf(33).n, delivDay(34), (G.holMode='close', delivDay(84)), (G.holMode='open', delivDay(84)), dateStr(33).indexOf('年初一')]")
+    if hol[0] != '農曆年初一' or hol[1] or hol[2] or not hol[3] or hol[4] != -1: errs.append('假期唔對 %s' % hol)
+    pg.evaluate("G.days7=1; advance(7); G.paused=true")
+    if not pg.evaluate("delivDay(Math.floor(G.day/7)*7+6)"): errs.append('7 日送貨冇生效')
+    pg.evaluate("G.days7=0; advance(7); G.paused=true")
+    # 目標條：做完消失
+    if not pg.query_selector('#hud-tl .goalbar'): errs.append('冇目標條')
+    pg.evaluate("G.goalDone='ok'; for(const k in UIC) delete UIC[k]; renderGameUI()")
+    if pg.query_selector('#hud-tl .goalbar'): errs.append('目標完成之後目標條冇消失')
+    pg.evaluate("G.goalDone=null")
+    # 轉崗、減鐘、員工睇法
+    st = pg.evaluate("(()=>{const i=G.s.staff.findIndex(p=>p.role==='clerk');if(i<0)return 'none';const m0=G.s.morale;ACT.retrainDo('sales',{dataset:{k:i}});const p=G.s.staff[i];ACT.cutHrs(i);const h=p.h;ACT.cutHrs(i);return [p.role,h<p.h,!!staffAIView(p)]})()")
+    if st != 'none' and (st[0] != 'sales' or not st[1] or not st[2]): errs.append('轉崗／減鐘唔對 %s' % st)
+    pg.click('#dock [data-act="openP"][data-v="staff"]'); shot(pg, 'staff_retrain')
+    # 年結圖表、設定拉條、主選單設定、語言
+    pg.click('#dock [data-act="openP"][data-v="money"]'); pg.click('#panel .psubs [data-act="sub"][data-v="year"]')
+    if not pg.query_selector('#panel .donut'): errs.append('年結冇環形圖')
+    shot(pg, 'year_charts')
+    pg.keyboard.press('Escape')
+    if pg.eval_on_selector_all('#modal input[type=range]', 'e=>e.length') != 3: errs.append('設定冇三條音量拉條（音樂、音效、環境聲）')
+    pg.fill('#modal input[data-snd="sv"]', '30'); pg.dispatch_event('#modal input[data-snd="sv"]', 'input')
+    if abs(pg.evaluate('SND2.sv') - 0.3) > 0.01: errs.append('音量拉條冇即時生效')
+    shot(pg, 'settings'); pg.click('#modal [data-act="closeM"]')
+    tx = pg.evaluate("(()=>{langSet('zh');const a=document.getElementById('hud-tl').innerText+document.getElementById('dock').innerText;langSet('en');const b=document.getElementById('dock').innerText;langSet('yue');const c=document.getElementById('dock').innerText;return [/[嘅咗喺]/.test(a), b.indexOf('Staff')>=0, c.indexOf('員工')>=0]})()")
+    if tx[0] or not tx[1] or not tx[2]: errs.append('語言轉換唔對 %s' % tx)
+    # 彈數字只喺正常速度
+    pg.evaluate("G.speed=30; popNum('+$1','cash',0,0,0)")
+    if pg.query_selector('#pops .popn'): errs.append('快進時都彈數字')
+    # 落手做安全聲明（暫時關 NOPOP）
+    pg.evaluate("(()=>{closeModal();window.NOPOP=false;G.hSafe={};let n=0;while(!hWinOK('read')&&n++<3000)tick(1);G.autoEv=1;closeModal();hStart('read');})()")
+    if '此為虛擬演示，非真實作業環境' not in pg.inner_text('#modal'): errs.append('落手做冇安全聲明')
+    shot(pg, 'hands_safety'); pg.click('#modal [data-act="hGo"]')
+    if not pg.evaluate('!!G.hands'): errs.append('安全聲明之後開唔到落手做')
+    else:
+        pg.click('#hands [data-act="hPick"] >> nth=0'); pg.click('#hands [data-act="hLog"]')
+        if not pg.query_selector('#hands .hlog .hlrow') or not pg.query_selector('#hands .hwhy'): errs.append('冇做啱做錯紀錄或者點解咁做')
+        shot(pg, 'hands_log'); pg.click('#hands [data-act="hQuit"]')
+    pg.evaluate('window.NOPOP=true; G.autoEv=0')
+    # ---------- v0.6.2：AI 顧問用卡片，panel 入面冇細捲動區 ----------
+    pg.click('#dock [data-act="openP"][data-v="ai"]'); pg.click('#panel .psubs [data-act="sub"][data-v="adv"]')
+    if pg.query_selector('#panel [data-act="advGo"]'): pg.click('#panel [data-act="advGo"] >> nth=0')
+    ad = pg.evaluate("[document.querySelectorAll('#panel .advc').length, [...document.querySelectorAll('#panel .pbody *')].filter(e=>{const s=getComputedStyle(e);return (s.overflowY=='auto'||s.overflowY=='scroll')&&e.scrollHeight>e.clientHeight+2}).length, Math.min(...[...document.querySelectorAll('#panel .advc')].map(e=>e.getBoundingClientRect().height))]")
+    if ad[0] < 3 or ad[1] or ad[2] < 60: errs.append('AI 顧問版面唔對 %s' % ad)
+    shot(pg, 'ai_adv')
+    # ---------- v0.6.1：環境聲同貨車聲 ----------
+    import os
+    miss = [n for n in pg.evaluate("Object.values(SFILE).concat(Object.values(AMBF), Object.values(VSFX), BGMF)") if not os.path.exists(ROOT / 'dist' / 'sound' / (n + '.mp3'))]
+    if miss: errs.append('音檔唔齊 %s' % miss)
+    am = pg.evaluate("(()=>{const T=ambTarget();return Object.values(T).every(x=>typeof x==='number'&&x>=0&&x<=1)})()")
+    if not am: errs.append('環境聲音量唔喺 0–1')
+    pg.evaluate("G.evQ=[]; G.mq=[]; closeModal(); G.autoEv=1; evFire('typhoon'); G.autoEv=0; closeModal()")
+    if not pg.evaluate("G.stormDay===G.day+1"): errs.append('颱風冇雨聲')
+    # 追數
+    pg.click('#dock [data-act="openP"][data-v="money"]'); pg.click('#panel .psubs [data-act="sub"][data-v="ar"]'); shot(pg, 'money_ar_dun')
+    pg.click('#panel [data-act="dun"][data-k="call"] >> nth=0'); pg.click('#panel [data-act="dun"][data-k="stop"] >> nth=0')
+    pg.evaluate('advance(7); G.paused=true'); bad(pg, 'dun')
+    pg.click('#panel .psubs [data-act="sub"][data-v="year"]'); shot(pg, 'money_year')
+    pg.click('#dock [data-act="openP"][data-v="grow"]'); pg.click('#panel .psubs [data-act="sub"][data-v="unl"]'); shot(pg, 'grow_unl')
+    pg.click('#dock [data-act="openP"][data-v="law"]'); pg.click('#panel [data-act="ins"][data-v="stock"]'); shot(pg, 'law_ins')
+    pg.click('#panel .psubs [data-act="sub"][data-v="law"]'); shot(pg, 'law_rules')
+    pg.click('#dock [data-act="openP"][data-v="ai"]'); pg.click('#panel .psubs [data-act="sub"][data-v="rep"]'); bad(pg, 'ai rep')
+    # 參觀隔籬
+    pg.keyboard.press('Escape'); pg.click('#modal [data-act="visit"]'); pg.wait_for_timeout(200)
+    if '你 vs 隔籬' not in pg.inner_text('#hud-bl'): errs.append('參觀隔籬冇比較表')
+    shot(pg, 'visit'); bad(pg, 'visit')
+    wk = pg.evaluate('G.s===G.sh'); pg.click('[data-act="visitEnd"]')
+    if not wk or pg.evaluate('G.s===G.sh'): errs.append('參觀隔籬切換有問題')
+    # 存檔讀返（有 tmp／fx／ins）
+    pg.evaluate('save()'); ok = pg.evaluate('!!loadGame() && loadGame().s.week===G.s.week')
+    if not ok: errs.append('存檔讀返唔對')
+    pg.keyboard.press('Escape'); pg.click('#modal [data-act="toTitle"]'); pg.wait_for_selector('.trow')
+    # 示範模式
+    if not pg.query_selector('#title .tset'): errs.append('主選單冇設定掣')
+    pg.click('#title .tset')
+    if not pg.query_selector('#modal input[type=range]'): errs.append('主選單設定冇音量')
+    shot(pg, 'title_settings'); pg.click('#modal [data-act="closeM"]')
+    pg.click('[data-act="demo"]'); pg.wait_for_selector('#demo .dcard')
+    for i in range(12):
+        if i in (1, 3, 7, 11): shot(pg, 'demo_%02d' % (i + 1))
+        bad(pg, 'demo %d' % i); pg.click('#demo [data-act="demoGo"][data-v="1"]')
+    if pg.query_selector('#demo .dcard'): errs.append('示範冇完')
+    print('demo week', pg.evaluate('G.s.week'), 'ai', pg.evaluate("DEPTS.map(d=>G.s.ai[d.id].lvl).join('')"), flush=True)
+    pg.close()
+    for w, h in [(1100, 680), (820, 700), (420, 800)]:
+        pg = page(br, w, h); shot(pg, 'title_w%d' % w)
+        pg.click('[data-act="tsel"][data-v="mid"]'); pg.click('[data-act="start"]'); pg.click('#modal [data-act="closeM"]')
+        pg.evaluate('G.paused=false; advance(2); G.paused=true'); pg.wait_for_timeout(300); shot(pg, 'game_w%d' % w)
+        for d in ['ai', 'orders', 'staff', 'money', 'grow', 'law', 'hands']:
+            pg.click('#dock [data-act="openP"][data-v="%s"]' % d); pg.wait_for_timeout(60); shot(pg, 'p_%s_w%d' % (d, w))
+        over = pg.evaluate('document.documentElement.scrollWidth - window.innerWidth')
+        if over > 2: errs.append('橫向溢出 %d px %d' % (over, w))
+        pg.close()
+    br.close()
+print('errs', errs)
+sys.exit(1 if errs else 0)

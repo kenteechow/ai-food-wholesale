@@ -1,0 +1,51 @@
+# AI_HANDOFF：規則同陷阱
+
+1. 全部 JS 係全域變數，`build.py` 按 `JS` 列表次序合併。唔好用全域 function 名做區域變數名；頂層同名 function 後載入嗰個會靜靜雞覆蓋前面。
+2. 一次性收支一律經 `oneOff(s, 金額, 原因)`，按字眼分類入 `s.ooBy`（`ooCat`）。`balance_test.js` 會對數。
+3. 引擎唔可以掂 DOM，要喺 node 直接跑得。隨機數只可以用傳入嘅 `nz.r`，唔好用 `Math.random`。
+4. **錢有兩條線**：`h.profit`（應計：賣咗就計收入，壞帳、損耗、凍房報廢都係費用）同 `h.cf`（現金：收到數、找供應商、付開支）。`s.cash` 只跟 `cf + oneoff` 郁。改任何收支要同時諗兩條線，`balance_test.js` 會用 `cf + oneoff` 對現金。
+5. 應收帳 `s.ar[客戶類型]` 係 26 格週齡陣列（最後一格係 25 週或以上）。每週：當週營業額入第 0 格 → 到期（`dueWeeks(數期)`）之後每週收返一部分 → 成個陣列向後移一格。現金交收（數期 0）唔入應收。開局 `warm: 1` 會預先填穩定狀態；改 `dueWeeks` 或者收數率要同時改 `newShop` 嘅預填公式。
+6. 應付帳 `s.ap` 長度 8，`supW` 週後找；`supCOD` 比例即時找。存貨 `s.inv` 跟 `invWk × cogsAvg` 慢慢調。
+7. 每個 AI 崗位對應一個職位（用戶要求「以清晰劃分職務爲準」）：`DEPTS[].role` 同 `ROLES[].dept` 要對得返。加崗位要改：`DEPTS`、`ROLES`、`shopStep` 嘅 `need0`／`need`／`cap`、`SMART`、沙盒 `staffHTML`。
+8. 人手分配次序（`shopStep` 第 3 段）：自己職位 → 寫字樓四個崗位（ord、cs、buy、ar）互相頂（慢一成半，記入 `cov`）→ 老闆（先扣 `owner.mgmt` 管理時間，按 `owner.pri` 次序頂，揸車要 `owner.drive` 同有空車）→ 剩低嘅變 `f[崗位] < 1`，即做唔晒。做唔晒嘅後果喺第 4 段（漏單、錯單、缺貨、遲到、送唔到）。
+9. 讀崗位效果用 `lv(s, id, arr)`（有磨合）或者 `dqLv`（再按資料質素打折）；工時比例用 `keepOf`（有學習期）。唔好直接讀 `s.ai[id].lvl` 去計數。
+10. AI 效果唔可以誇張。客量對體驗分嘅反應（`churnR`、`nNew`）已經調保守過兩次；改之前跑 `node /tmp` 類似嘅分解（只開一個崗位、keep 同 adjust 比較），睇清楚多賺嘅錢由邊度嚟。
+11. 示範店（`allai`）用 `SCEN.allai.preAI` 預先部署（冇建置費同磨合），其他開局用 `cfg.ai`。隔籬行（`sh`）一律冇 AI、`staffing: 'hire'`；示範店嘅隔籬行用中型店班人。
+12. 沙盒 `staffing: 'adjust'` 會請人（司機唔夠車會先買車）同請走年資最淺嗰個，照計一個月代通知金同 `severance()`。遊戲入面（v0.2 起）應該由玩家決定，用 `'keep'`。
+13. 圖表配色：你間行 `--s1`，隔籬行 `--s2`，跌／虧 `--neg`；帳齡用 `age0`–`age3` class。文字唔用系列色。全闊卡入面嘅 SVG 要加 `narrow`（`lineChart` 用 `opt.narrow`），唔係字會放到好大。
+14. 介面文字：香港粵語書面語、繁體、唔用 emoji，按鈕寫清楚撳咗會點。店名、人名虛構；AI 工具名同資料來源保留真名。
+15. 用 Python `str.replace` 改 code 之前要 assert 舊字串只出現一次。
+16. 季節 `seasonOf(週, 類型)`：遊戲第 1 週＝2027-01-04。節日週數寫死咗 2027 年；之後年份照用（已知簡化，見 KNOWN_ISSUES）。
+17. 社會背景 `SOC` 只經 `socDem`（需求）、`so.haz`（執笠）、`so.col`（找數）、`inflC`／`inflP`（成本同售價，售價遲兩個月）入引擎。加新背景只改 `SOC`；新聞 `news: [[週, 文字]]` 會以 `soc: 1` 入 `s.log`，遊戲會彈 toast。
+18. **遊戲唔准自己計錢**：`p_game.js` 嘅訂單、送貨、星數全部係由 `G.wk`（引擎嗰週結果）拆出嚟睇，唔會改 `s.cash`。要改錢就改引擎，再由 `startWeek()` 帶入遊戲。一次性收支（請人、遣散、買車、部署 AI）照用 `oneOff`，下個星期一結算。
+19. 時間：`G.t` 係分鐘（0–1440，可以有小數），`tick(dm)` 每次最多推 1 分鐘，用 `cross(x)` 判斷過咗某個時刻。日界 1440 → `endDay` → `G.day++` → `dayStart`（星期一 `startWeek`）。`advance(日數)`／`jumpKey()` 都係逐分鐘行，唔好直接改 `G.t`。
+20. 訂單屬於「收單嗰日」：`o.day` 晚上收、第二朝送（`o.day === G.day - 1`）。星期六晚唔收（星期日唔送）。`G.orders` 只留今日同尋日。
+21. 隨機：遊戲用 `grng(n)`（局種子 × n），每張單、每週、每個 CV 用固定 n；UI 渲染唔准用隨機數。
+22. 面板重畫：`renderPanel` 只喺 HTML 變咗先重砌；拖緊（`G.drag`）、撳緊（`PDOWN`）、揀緊 `<select>` 都唔重畫。撳完 `ACT` 會即刻重畫（記住清 `PDOWN`）。
+23. 面板加新頁：`PDEF[id] = { t, wide, subs() }`、`PBODY[id] = sub => html`、`DOCK` 加一項。子目錄徽章係 `subs()` 每項第三個值。按鈕用 `data-act`，喺 `ACT` 加 function（`p_ai.js` 用 `Object.assign(ACT, …)`；`set` 用包住舊嗰個嘅方法擴充）。
+24. 3D 門面（橫樑、招牌、捲閘箱）放 `W3.cutObjs`，預設收起，右下「門面」掣開返；冇天花嘅光管唔好畫（會浮喺半空）。
+25. 主選單背景係一局 `G.title = 1` 嘅真遊戲（10× 速度），唔存檔、唔彈 toast。`startGame` 會換走佢。
+26. 全域 `MODE`（'title'／'game'／'sandbox'）、`G`（遊戲）、`U`（沙盒）唔好再用做其他名。沙盒 click handler 只喺 `MODE === 'sandbox'` 先做嘢，遊戲用 `data-act`，兩邊唔好撞。
+27. HUD「每月盈虧預計」用近 4 週 `profit + coldLoss` 平均 × 4.33（凍房意外係一次性，唔計入預計），唔好用單一週乘。
+28. 事件 `EVENTS`：`when()` 篩走冇做嘅生意，`make()` 出內容同三個選項；選項 `f()` 只可以用 `oneOff`、`tmpAdd`（暫時，引擎 `tmpF`）、`fxSet`（長期，引擎 `fxOf`）、`loseCust`、`arCollect` 改數。每日開工 `evPlanDay` 決定（約一週一次），`tick` 入面 `evTick` 觸發。示範、主選單背景、`advance()` 用 `G.autoEv` 自動揀第一個。
+29. 追數：仲做緊嘅客收返錢用 `arCollect`（應收帳變現金，唔係利潤，即時加 `s.cash` 同 `G.cash0`）；已撇帳嘅客收返錢用 `badRecover`（壞帳收回，一次性收入）。唔好撈亂，否則利潤會虛高。
+30. 排程回饋：`buildPlan` 自動排嘅時候每張單記 `o.lw0`；送到時數 `lateW`（實際）同 `lw0`（自動）嘅差，下週一變 `s.playAdj` 加落引擎遲到率。唔郁排程就同引擎一樣；拖得好會減。唔好改返用絕對遲到比例（會同引擎越拉越開）。
+31. 超時 `s.ot`：倉務同司機每人最多多一成二，補水 1.2 倍時薪（`cost.ot`），`s.fatigue` 令執錯多、意外（`crash` 事件）、士氣跌。`staffLoad` 嘅 `short` 係做唔晒嘅鐘數。
+32. 士氣 `G.morale`：62 係中性，`s.moraleK = 1 + (士氣 − 62) × 0.0007`，影響全部員工產能。隔籬行冇士氣，所以 62 先公平。
+33. 落手做：`G.lock = 1` 鎖時間（`clockLoop`、速度掣、快捷鍵、`jumpKey` 都睇 `G.lock`）；`body.m-hands` 收埋其他介面。題目喺 `hBuild`，每題三個選項：字數相差 ≤ 4、正確答案唔可以係唯一最長、只得一個啱（`tests/game_test.py` 有檢查，60 次隨機）。加新題要照呢個規則。
+34. 參觀隔籬：`visitStart` 將 `G.s` 換成 `G.sh`、`G.wk` 換成隔籬最近一週，鎖時間，`buildShop` 用 `shopName()`（隔籬店名 `SH_NAME`）；`visitEnd` 還原。參觀期間 `save()` 唔存。隔籬行喺 `weekHooks('post')` 用同一套 `grng` 種子推一週。
+35. 示範 `DEMO`：每步 `go()` 用 `ffTo(分鐘)`（逐分鐘行、自動揀事件）同 `advance(日)`；`G.demo` 期間唔出隨機事件同升級彈窗。示範卡 `#demo` 放喺工時面板右邊、dock 上面，闊 236px，唔可以遮住面板。
+36. 音效 `sfx(kind)`：WebAudio 合成（click、close、alert、chime、good、bad），設定 `SND` 存 `localStorage` `aiws_snd`；主選單背景唔出聲。冇背景音樂。
+37. 自己啲車（`W3.vehs`）喺街上要入 `W3.cars` 先會同其他車互相避；轉彎、倒車時設 `userData.hold = 1`（`trafficStep` 唔郁佢，但其他車當佢係障礙）；返倉停車用 `userData.stopX`；等出車用睇唔到嘅佔位 `vehMark`（`userData.mk`，自己車唔理）。改 `vehStep` 要保持「一架車喺一個狀態」，同 `vehReset` 可以由任何狀態擺返去。車身字用 `truckSideTex`，唔好用 `signTex` 貼成個箱身。
+38. AI 崗位分 `DEPTS`（六個核心，有職位，引擎產能 loop 只用呢六個）同 `XDEPTS`（附加，冇職位，工時記落 `host` 崗位或者老闆）。凡係「所有崗位」嘅地方（費用、面板、存檔初始化、隔籬重設）一律用 `ALLD`；讀附加崗位效果用 `lvx(s, id, 數組)`，舊存檔冇呢個崗位都唔會炸。
+39. 每週 AI 帳單 `hist[].bill = {time:{id:[鐘, 時薪]}, earn:{id:$}, cut:{id:$}, fee, build, err}`；畫面用 `billOf(h, k)`、`bill4(k)`。節省時間唔係現金，淨效益只計 earn + cut − fee − build − err。
+40. 事件文字：`EVAR[id]` 係一列 function，每個收原本 `make()` 結果回傳要改嘅欄；用 `.replace` 改原文要確保原文真係有嗰段（測試會查每個事件最少三個版本），替換字串有 `$` 要用 function。事件、日誌、示範、彈窗唔可以寫 AI 品牌名（測試有 RX 檢查）。
+41. 彈窗一律經 `popQ(html)`（有彈窗開住就排隊）；事件 `evFire` 有彈窗開住就入 `G.evQ`；`closeModal` 會逐個出。測試同示範設 `window.NOPOP = true` 唔彈目標、安全聲明、彈數字。
+42. 經營策略 `G.strat[id]`（-1／冇＝每次問我）；`evFire` 遇到有策略就直接行 `o.f()`，記 `G.stStat`。加新策略：`STRATS` 加一項，事件選項次序要同 `o` 一樣。
+43. 公眾假期：`HOLS`（2027 年），`holOf(day)` 用 `day % 364`（第二年起照用 2027 年日子，估）；休息日 `closedDay`；`delivDay` 已經包住（星期日睇 `G.s.days7`，下星期一先生效）。引擎每週由 `weekHooks('pre')` 收 `s.holClose`、`s.holOpen`、`s.days7`。`dateStr` 冇改（好多地方 slice 佢），假期名喺 HUD 用 `holTag` 加。
+44. 對照店 `shadowSync()` 每週一抄玩家非 AI 決定（`pm`、`tmp`、`fx`、`insAdd`、`maint`、`noNew`、`ot`、`days7`、`holClose`、`holOpen`）；唔好抄 `ai`、`staff`、`rep`。
+45. 聲音：`sfx(kind)` 先試檔案（`SFILE`、`sound/*.mp3`），唔得先用合成；`order`、`cash` 快進同落手做唔響；拉條用 `data-snd` + `input`／`change` 事件，唔好用 `data-act`。背景音樂要撳過一下先開始（`pointerdown`）。
+46. 語言：原始碼照寫粵語；`p_i18n.js` 喺 DOM 層轉。新加嘅字唔使改 code，但書面語靠詞表，有怪字就加入 `ZH_W` 或者 `I18N_KEEP`；英文要入 `EN_D`（完整一粒掣嘅字）或者 `EN_R`（帶數字句式）。canvas 貼圖字唔轉。
+47. 落手做：`hStart` 包咗安全聲明（`G.hSafe`；執貨同送貨次次彈；`G.hGoNow` 跳過一次）；`hAnswer` 記 `H.log` 同 `H.why`；`hRender` 之後加「做啱做錯」掣、紀錄、右上「點解咁做」；熟練度 `G.prof[k]`，`profLv` 每 120 分一級，最多 5 級，抓時間綠色位每級闊一成。
+48. 環境聲 `p_sound.js` 尾：循環聲用 WebAudio（`AMB.L[k]` 係 GainNode），本機 file:// 用 audio 元素（`AMB.el`）。音量全部由 `ambTarget()` 計（0–1），再乘 `SND2.av`；加新環境聲：`AMBF` 加一項、`ambTarget` 加規則。貨車一次性聲由 `ambTick` 睇 `W3.vehs[].st` 轉變觸發，唔好改 `vehStep`。音檔加工腳本做法：numpy 交叉淡化做循環，見 CHANGELOG v0.6.1。
+49. 面板 `.pbody` 係 flex column：入面任何有 overflow 嘅元素（例如 `.tw`）預設會被壓縮成細捲動區。v0.6.2 已經加 `.pbody > * { flex-shrink: 0; }`；唔好喺面板入面再整細捲動區（用戶話「上下滑一小塊區域不直觀」），長內容用卡片同 `details`，成頁一齊捲。

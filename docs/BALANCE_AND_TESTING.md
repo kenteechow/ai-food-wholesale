@@ -1,0 +1,10 @@
+# 平衡同測試
+
+每次改完：
+1. `python3 build.py`，再抽 `<script>` 用 `new Function` 做語法檢查（build 後一行指令，見 CHANGELOG）。
+2. 改過數值就跑 `node tests/balance_test.js`（`-v` 印商業模式），要印 `balance ok`。檢查：顧問組合唔會死而且好過唔用 AI；一人公司唔用 AI 老闆超過 60 個鐘；老店唔改會蝕；示範店有審核好過冇審核；種子可重現；漏斗每步唔多過上一步；應收應付存貨唔負；現金對數（`cf + oneoff`）。
+3. `python3 tests/smoke_test.py`（加 `shots` 截圖去 `shots/`），要印 `errs []`。內容：淺色深色、四個開局 × 七個分頁、所有預設掣、商業模式、審核、重抽、售價滑桿、崗位詳情；1100、820、420 闊度冇橫向溢出；內容冇 NaN／undefined。
+4. 要 Python playwright 同 /usr/bin/google-chrome。
+5. `python3 tests/game_test.py`（加 `shots` 截圖；加 `no3d` 跳過 3D 部分），要印 `errs []`。要 `npm install three@0.128.0` 喺 `/tmp/three`（測試將 cdnjs 轉去本地檔）。內容：3D 日、夜、天光前、行緊、近鏡門面（swiftshader）；四個開局 × 所有 dock 面板同子目錄、推 15 日、部署 AI、顧問、拖站（`DragEvent` dispatch）、請人、請走、客戶故事、時鐘逐分鐘、空白鍵、Esc、返主選單、繼續存檔、沙盒來回；1100、820、420 闊度。全套約 8 分鐘，用 `nohup` 喺背景跑。
+6. v0.4 起 `game_test.py` 加埋：落手做選項規則（60 次隨機、四個場景）、四個場景由頭做到尾（時間唔郁、介面收埋、做完解鎖）、逐個事件開彈窗揀選項、追數、年度總結、成長、法規、成果報告、參觀隔籬（切換同還原）、存檔讀返、示範模式 12 步。推時間嘅測試要設 `G.autoEv = 1`，否則事件彈窗會擋住之後嘅撳掣。
+7. 遊戲同隔籬行對照（`/tmp/late.py` 做法）：同一種子、唔出事件，12 週遲到率、體驗分、利潤應該差唔多；v0.4 試過遊戲遲到率比引擎高一倍（排程太緊），已改做「同自動排程比較」嘅回饋。
