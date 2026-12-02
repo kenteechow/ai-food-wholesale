@@ -286,6 +286,12 @@ with sync_playwright() as pw:
     d83 = pg.evaluate("[MAP.dist, MAP.vb[2], !!document.querySelector('#map .mkpi'), document.querySelectorAll('#map .mcl li').length]")
     if d83[0] is None or d83[1] > 12 or not d83[2]: errs.append('v0.8.3 撳區冇放大或者冇資料 %s' % d83)
     shot(pg, 'mapdist')
+    # v0.8.8：揀區即刻顯示送呢區嘅全部路線，右邊可以逐條收埋；顯示咗嘅站有店名同要求時間
+    d88 = pg.evaluate("[Object.keys(MAP.dline||{}).length, document.querySelectorAll('#mdyn .mline:not(.past)').length, document.querySelectorAll('#map [data-act=mapDLine]').length, [...document.querySelectorAll('#mdyn .meta.sub')].some(t=>/要 /.test(t.textContent))]")
+    if d88[0] and (d88[1] != d88[0] or d88[2] < d88[0] or not d88[3]): errs.append('v0.8.8 揀區路線 %s' % d88)
+    if d88[0]:
+        pg.evaluate("ACT.mapDLine(Object.keys(MAP.dline)[0]); mapRender(1)")
+        if pg.evaluate("document.querySelectorAll('#mdyn .mline:not(.past)').length") != d88[0] - 1: errs.append('v0.8.8 收埋一條路線唔得')
     pg.evaluate("ACT.mapDist(-1); ACT.mapTab('line'); ACT.mapClose()")
     # ---------- v0.8.5：送貨 AI L2 用真實路程同收貨時間排，唔會差過人手排 ----------
     v85 = pg.evaluate("""(()=>{const e=[];const a=G.s.ai.drv,keep=JSON.stringify(a),P0=G.plan;if(!P0)return ['冇排程'];const d=P0.day;
