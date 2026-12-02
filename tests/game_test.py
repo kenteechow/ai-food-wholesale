@@ -53,6 +53,8 @@ with sync_playwright() as pw:
             pg.click('[data-act="tsel"][data-v="%s"]' % sc); pg.click('[data-act="start"]'); pg.click('#modal [data-act="closeM"]')
             for nm, a, b in [('day', 600, 610), ('night', 1320, 1330), ('dawn', 318, 328)]:
                 pg.evaluate("(()=>{G.paused=true; G.autoEv=1; let n=0; while(!(G.t>=%d && G.t<%d) && n++<3000) tick(1); G.autoEv=0})()" % (a, b)); pg.wait_for_timeout(2500); shot(pg, '3d_%s_%s' % (nm, sc))
+            # v0.8.6：夜晚光管要著
+            if pg.evaluate("(()=>{let n=0;while(!(G.t>=1320&&G.t<1330)&&n++<3000)tick(1);update3D(0.1,false);return !(W3.tubes&&W3.tubes.length&&W3.tubes[0].emissiveIntensity>0.8)})()"): errs.append('v0.8.6 夜晚光管冇著')
             pg.evaluate("G.paused=false; G.speed=1"); pg.wait_for_timeout(3000); shot(pg, '3d_move_%s' % sc)
             pg.evaluate("G.paused=true; G.showFront=1; Object.assign(W3.c,{pitch:0.32,dist:13}); W3.cv=null"); pg.wait_for_timeout(2500); shot(pg, '3d_front_%s' % sc)
             pg.keyboard.press('Escape'); pg.click('#modal [data-act="toTitle"]'); pg.wait_for_selector('.trow')
@@ -238,6 +240,12 @@ with sync_playwright() as pw:
       return e})()""")
     if v81: errs.append('v0.8.1 路線 %s' % v81)
     pg.evaluate("ACT.mapOpen(); mapFit(); mapRender(1)"); pg.wait_for_timeout(300)
+    # v0.8.6：預設唔畫路線，只有區牌同車；撳「顯示路線」先畫
+    d86 = pg.evaluate("[document.querySelectorAll('#map .mline').length, document.querySelectorAll('#mdist .mdb').length, document.querySelectorAll('#mtrucks .mtruck').length, G.plan.trucks.length, MAP.simple]")
+    if d86[0] != 0 or d86[1] < 1 or d86[2] != d86[3] or d86[4] != 1: errs.append('v0.8.6 地圖預設應該冇路線、有區牌同車 %s' % d86)
+    pg.evaluate("ACT.mapShow(0); mapRender(1)")
+    if pg.evaluate("document.querySelectorAll('#map .mline').length") != 1: errs.append('v0.8.6 顯示一條路線唔得')
+    pg.evaluate("ACT.mapShow('all'); mapRender(1)")
     if not pg.evaluate("document.getElementById('map').classList.contains('show')"): errs.append('地圖開唔到')
     else:
         nl = pg.evaluate("[document.querySelectorAll('#map .mline').length, document.querySelectorAll('#map .mtruck').length, G.plan.trucks.length]")

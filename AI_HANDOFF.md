@@ -61,3 +61,4 @@
 59. 地圖底圖係 canvas（`drawBase` 畫入快取 `MAP.cache`，範圍 `MAP.cvb` 比畫面大三成；`mapBase` 每幀只係將快取貼上畫面）。`MAP.need = 1`（`mapBaseDirty()`）會強制重畫，例如分區上色變咗。Canvas 2D 一條 path 塞幾千個多邊形會慢到幾百毫秒，一定要分批 fill／stroke。分區上色用 `source-atop`（只塗喺陸地上面），之後用 `destination-over` 補海。路線層 SVG 拖動期間用 CSS transform（`MAP.svb` 係上次 viewBox），停手先改 viewBox。十八區：`OSM.dist`（`nm`、`rings`、`bb`、`lab`），`distAt(座標)` 回傳區號，客嘅區快取喺 `OSM.cn`（key 'Q' + id）。
 60. 地圖路線層唔可以俾 CSS transform 放大太多倍（超過 1.6 倍即刻改 viewBox），否則有顯示卡嘅瀏覽器會用巨大尺寸重畫 SVG，一格卡一秒；無頭測試（冇顯示卡）重現唔到，要喺真瀏覽器量。地圖開住時 `update3D` 會直接返回（3D 唔畫）。
 61. 自動排車：`buildPlan` 最外一層喺 `p_map.js`：先 `manualOrder`（人手排法），送貨 AI L2 或以上（`aiPlanOn`）再 `aiPlan`。`aiPlan` 用估算時間搜尋，但揀方案同最後把關一定用 `planScore`（真實路線），保證唔差過人手排；改成本或者權重之後要跑 /tmp 式比較（每個開局人手 vs AI 遲到站同公里）。中型店一晚排車約 1 秒（23:00 一次）。
+62. 地圖路線顯唔顯示：`lineOn(i)`（`MAP.show[i]` 或者 `MAP.sel === i`）；`MAP.simple`（冇路線顯示又冇揀區）時底圖畫分區上色、粗區界、淡馬路，變咗要 `MAP.need = 1`。區牌喺 SVG `#mdist`，同車一齊每次時間變咗就重畫。倉內光管材質喺 `W3.tubes`（`k` 係倍數），夜晚強度喺 `update3D` 設定。

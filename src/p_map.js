@@ -211,8 +211,12 @@ const _schedBody = PBODY.sched; PBODY.sched = sub => { let h = _schedBody(sub); 
    - 路線、站、車仲係 SVG（細，郁得快），疊喺底圖上面。
    - 分區：十八區界線；「分區」分頁按今轉落單客數深淺上色；撳一區就放大去嗰區，右邊列出嗰區每間客（有冇落單、邊架車、幾點到）同去緊嗰區嘅車。 */
 const LCOL = ['#e8483f', '#2f8fe8', '#21a776', '#f2a516', '#a65be0', '#e0559b', '#14a6b8', '#8a6d3b', '#6e7f0f', '#d4561b', '#3a55c9', '#7a7a7a'];
-const MAP = { vb: null, sel: -1, hide: {}, drag: null, key: '', zk: '', raf: 0, tab: 'line', dist: null, cache: null, cvb: null, need: 1, settle: 0, lastT: -1, lastVb: '' };
+const MAP = { vb: null, sel: -1, hide: {}, show: {}, simple: 1, drag: null, key: '', zk: '', raf: 0, tab: 'line', dist: null, cache: null, cvb: null, need: 1, settle: 0, lastT: -1, lastVb: '' };
 function mapDirty() { MAP.key = ''; }
+/* v0.8.6 用戶：「地圖頁面先是簡化的不同區邊界，而且會顯示多少車在送，先不會顯示路綫，要在右側按顯示，才會顯示當前路綫」
+   預設：只見區界（按今轉站數上色）、每區幾多架車送緊、車仔位置；路線同站要喺右邊撳「顯示」先出。 */
+const lineOn = i => !!MAP.show[i] || MAP.sel === i;
+function anyLine() { return G.plan && G.plan.trucks.some((t, i) => lineOn(i)); }
 function mapBaseDirty() { MAP.need = 1; }
 /* 一個 SVG 單位（公里）喺畫面幾多像素嘅倒數 */
 function mapSW() { const el = document.getElementById('map'), W = (el && el.clientWidth) || innerWidth, vb = MAP.vb || [0, 0, 10, 8]; return vb[2] / Math.max(300, W); }
@@ -257,22 +261,23 @@ function drawBase(cv, vb) {
   const polys = (list, bbs, col) => { ctx.fillStyle = col; let n = 0; ctx.beginPath(); list.forEach((p, i) => { const b = bbs[i]; if ((b[2] - b[0] < minA && b[3] - b[1] < minA) || !bbHit(b, vb)) return; addPts(ctx, p, x0, y0, k, 1); if (++n % 30 === 0) { ctx.fill(); ctx.beginPath(); } }); ctx.fill(); };
   polys(O.land, O.landBB, '#f1efe9');
   /* 分區上色（只塗陸地：source-atop 只會畫喺已經有陸地嘅位）：分區分頁按落單客數；揀咗一區就突出嗰區 */
-  if (MAP.tab === 'dist' && O.dist) { const S = distStats(), mx = Math.max(1, ...S.map(s => s.ord)); ctx.globalCompositeOperation = 'source-atop';
+  if ((MAP.tab === 'dist' || MAP.simple) && O.dist) { const S = distStats(), mx = Math.max(1, ...S.map(s => s.ord)); ctx.globalCompositeOperation = 'source-atop';
     O.dist.forEach((d, i) => { const s = S[i]; let a = s.ord ? 0.1 + 0.32 * s.ord / mx : s.cust ? 0.05 : 0, col = '47,120,232'; if (MAP.dist !== null) { a = i === MAP.dist ? 0.14 : 0.1; col = i === MAP.dist ? col : '90,90,90'; } if (!a || !bbHit(d.bb, vb)) return; ctx.beginPath(); d.rings.forEach(r => addPts(ctx, r, x0, y0, k, 1)); ctx.fillStyle = 'rgba(' + col + ',' + a.toFixed(3) + ')'; ctx.fill('evenodd'); });
     ctx.globalCompositeOperation = 'source-over'; }
   ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = '#aadaff'; ctx.fillRect(0, 0, W, cv.height / dpr); ctx.globalCompositeOperation = 'source-over';
   polys(O.green, O.greenBB, '#c9e7c1'); polys(O.water, O.waterBB, '#aadaff');
   /* 區界 */
-  if (O.dist) { ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(110,110,120,0.55)'; ctx.beginPath(); O.dist.forEach(d => { if (bbHit(d.bb, vb)) d.rings.forEach(r => addPts(ctx, r, x0, y0, k, 1)); }); ctx.stroke(); ctx.setLineDash([]);
+  if (O.dist) { if (MAP.simple) { ctx.lineWidth = 1.8; ctx.strokeStyle = 'rgba(60,90,150,0.75)'; } else { ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(110,110,120,0.55)'; } ctx.beginPath(); O.dist.forEach(d => { if (bbHit(d.bb, vb)) d.rings.forEach(r => addPts(ctx, r, x0, y0, k, 1)); }); ctx.stroke(); ctx.setLineDash([]);
     if (MAP.dist !== null && O.dist[MAP.dist]) { ctx.lineWidth = 2.5; ctx.strokeStyle = '#2f78e8'; ctx.beginPath(); O.dist[MAP.dist].rings.forEach(r => addPts(ctx, r, x0, y0, k, 1)); ctx.stroke(); } }
   /* 道路：先畫晒邊線再畫路面；拉遠只畫大路 */
-  const lim = roadLim(k), z = clamp(Math.pow(k / 66, 0.6), 0.35, 2.4), ST = [null, ['#e3a73c', '#fcd66e', 6.6, 4.6], ['#e3a73c', '#fcd66e', 6.6, 4.6], ['#e5cc85', '#fff2bd', 5.6, 3.9], ['#d9d5cb', '#ffffff', 4.6, 3.2], ['#dedad0', '#ffffff', 3.8, 2.6], [null, '#ffffff', 0, 1.7]];
+  const lim = MAP.simple && k < 90 ? Math.min(roadLim(k), 3) : roadLim(k), z = clamp(Math.pow(k / 66, 0.6), 0.35, 2.4), ST = [null, ['#e3a73c', '#fcd66e', 6.6, 4.6], ['#e3a73c', '#fcd66e', 6.6, 4.6], ['#e5cc85', '#fff2bd', 5.6, 3.9], ['#d9d5cb', '#ffffff', 4.6, 3.2], ['#dedad0', '#ffffff', 3.8, 2.6], [null, '#ffffff', 0, 1.7]];
   const vis = []; for (let r = 0; r <= 6; r++) vis.push([]); const bb = O.ebb;
   for (let i = 0; i < O.nE; i++) { const r = O.erk[i]; if (r > lim) continue; const j = 4 * i; if (bb[j + 2] < vb[0] || bb[j] > vb[0] + vb[2] || bb[j + 3] < vb[1] || bb[j + 1] > vb[1] + vb[3]) continue; vis[r].push(i); }
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = MAP.simple ? 0.55 : 1;   /* 簡化圖：馬路淡啲，突出分區 */
   const stroke = (r, col, w) => { if (!col || !vis[r].length) return; ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.6, w * z * (lim <= 3 && r >= 3 ? 0.7 : 1)); ctx.beginPath(); vis[r].forEach((i, n) => { addPts(ctx, O.ept[i], x0, y0, k, 0); if (n % 250 === 249) { ctx.stroke(); ctx.beginPath(); } }); ctx.stroke(); };
   for (let r = 6; r >= 1; r--) if (!(r >= 4 && k < 45)) stroke(r, ST[r][0], ST[r][2]);
   for (let r = 6; r >= 1; r--) stroke(r, ST[r][1], ST[r][3]);
+  ctx.globalAlpha = 1;
   /* 字：區名、遊戲地區名、路名 */
   const boxes = [], hit = (x, y, w, h) => boxes.some(b => Math.abs(b[0] - x) < (b[2] + w) / 2 && Math.abs(b[1] - y) < (b[3] + h) / 2);
   const txt = (s, x, y, fs, col, wt, ang) => { ctx.save(); ctx.translate(x, y); if (ang) ctx.rotate(ang * Math.PI / 180); ctx.font = wt + ' ' + fs + 'px system-ui, "PingFang HK", "Microsoft JhengHei", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineJoin = 'round'; ctx.strokeText(s, 0, 0); ctx.fillStyle = col; ctx.fillText(s, 0, 0); ctx.restore(); };
@@ -315,12 +320,12 @@ function truckPos(tk, i) {
     prev = q; pt = o.leave; }
   const f = clamp((t - pt) / Math.max(1, tk.ret - pt), 0, 1); return { p: alongPts(routeN(prev, d0).pts, f), st: '返緊倉（' + hm(tk.ret) + '）' };
 }
-function mapKey() { const P = G.plan; return (P ? P.day + '|' + P.trucks.map(t => t.stops.join(',') + ':' + t.ret).join('/') + '|' + planLive() + '|' + P.trucks.map((t, i) => truckLocked(i)).join('') + '|' + G.orders.filter(o => o.day === P.day).map(o => o.st[0]).join('') : 'none') + '|' + MAP.sel + '|' + JSON.stringify(MAP.hide) + '|' + MAP.tab + '|' + MAP.dist + '|' + G.custs.length; }
+function mapKey() { const P = G.plan; return (P ? P.day + '|' + P.trucks.map(t => t.stops.join(',') + ':' + t.ret).join('/') + '|' + planLive() + '|' + P.trucks.map((t, i) => truckLocked(i)).join('') + '|' + G.orders.filter(o => o.day === P.day).map(o => o.st[0]).join('') : 'none') + '|' + MAP.sel + '|' + JSON.stringify(MAP.show) + '|' + MAP.tab + '|' + MAP.dist + '|' + G.custs.length; }
 function mapDyn(sw) {
   const P = G.plan, D = depotXY(), inD = c => MAP.dist === null || custDist(c) === MAP.dist; let h = '';
   const onRoute = new Set(); if (P) P.trucks.forEach(t => t.stops.forEach(id => { const o = oById(id); if (o) onRoute.add(o.cid); }));
-  liveCusts().forEach(c => { if (onRoute.has(c.id)) return; const p = custXY(c); h += '<circle class="mcust' + (inD(c) ? '' : ' dim') + '" cx="' + f3(p[0]) + '" cy="' + f3(p[1]) + '" r="' + f3(sw * 3.2) + '"><title>' + esc(c.name) + '（' + c.dist + '，今轉冇單）</title></circle>'; });
-  if (P) { const order = P.trucks.map((t, i) => i).filter(i => !MAP.hide[i]).sort((a, b) => (a === MAP.sel) - (b === MAP.sel));
+  if (anyLine() || MAP.dist !== null) liveCusts().forEach(c => { if (onRoute.has(c.id)) return; const p = custXY(c); h += '<circle class="mcust' + (inD(c) ? '' : ' dim') + '" cx="' + f3(p[0]) + '" cy="' + f3(p[1]) + '" r="' + f3(sw * 3.2) + '"><title>' + esc(c.name) + '（' + c.dist + '，今轉冇單）</title></circle>'; });
+  if (P) { const order = P.trucks.map((t, i) => i).filter(lineOn).sort((a, b) => (a === MAP.sel) - (b === MAP.sel));
     order.forEach(i => { const tk = P.trucks[i], col = LCOL[i % LCOL.length], dim = MAP.sel >= 0 && MAP.sel !== i, off = (i - (P.trucks.length - 1) / 2) * sw * 3.4, rd = routeD(tk, off, sw);
       h += '<path class="mlcase' + (dim ? ' dim' : '') + '" d="' + rd + '" stroke-width="' + f3(sw * (MAP.sel === i ? 9 : 6.5)) + '"/><path class="mline' + (dim ? ' dim' : '') + '" data-line="' + i + '" d="' + rd + '" stroke="' + col + '" stroke-width="' + f3(sw * (MAP.sel === i ? 6 : 4)) + '"/>'; });
     order.forEach(i => { const tk = P.trucks[i], col = LCOL[i % LCOL.length], dimL = MAP.sel >= 0 && MAP.sel !== i;
@@ -337,9 +342,9 @@ function mapSide() {
   if (MAP.tab === 'dist') return '<div class="mside glass">' + head + distSide() + '</div>';
   if (!P) return '<div class="mside glass">' + head + '<p class="empty">23:00 截單之後先有送貨排程。</p></div>';
   const lab = P.day === G.day ? '聽朝送（' + dateStr(G.day + 1).slice(5) + '）' : planLive() ? '今朝送緊' : '今朝已經送完';
-  let h = '<div class="mside glass">' + head + '<p class="hint">' + lab + ' · 自動排程 ' + seg2('autoPlan', P.auto, [[1, '開'], [0, '關']]) + '</p>' + planModeHTML() + '<p class="hint">撳一條線睇站；拖站點（地圖或者列表）去另一條線，放喺邊段就插喺邊個位。車沿真實街道行，跟單程路（行車時間係估算）。車出咗就改唔到。</p><div class="mlines">';
+  let h = '<div class="mside glass">' + head + '<p class="hint">' + lab + ' · 自動排程 ' + seg2('autoPlan', P.auto, [[1, '開'], [0, '關']]) + '</p>' + planModeHTML() + '<div class="mshowall"><button class="mini" data-act="mapShow" data-v="all">顯示全部路線</button><button class="mini ghost" data-act="mapShow" data-v="none">全部收埋</button></div><p class="hint">撳「顯示路線」先會畫出嗰架車嘅路線同站；撳號碼睇站序；拖站點（地圖或者列表）去另一條線，放喺邊段就插喺邊個位。車沿真實街道行，跟單程路（行車時間係估算）。車出咗就改唔到。</p><div class="mlines">';
   P.trucks.forEach((tk, i) => { const col = LCOL[i % LCOL.length], late = tk.stops.filter(id => { const o = oById(id); return o && o.lateW; }).length, pos = truckPos(tk, i);
-    h += '<div class="mlr' + (MAP.sel === i ? ' sel' : '') + (truckLocked(i) ? ' locked' : '') + '" data-drop="' + i + '"><button class="mlb" data-act="mapSel" data-v="' + i + '" style="--lc:' + col + '"><b>' + (i + 1) + '</b></button><div class="mli"><b>' + (i + 1) + ' 號車 · ' + (G.s.veh[i] === 'van' ? 'van' : '凍車') + '</b><small>' + tk.stops.length + ' 站 · ' + (tk.km || 0).toFixed(1) + ' 公里 · ' + hm(tk.dep) + '–' + hm(tk.ret) + (late ? ' · <span class="bad">' + late + ' 站會遲</span>' : '') + '</small><small class="mpos" data-pos="' + i + '">' + pos.st + '</small></div><button class="mini ghost" data-act="mapHide" data-v="' + i + '">' + (MAP.hide[i] ? '顯示' : '收埋') + '</button></div>';
+    h += '<div class="mlr' + (MAP.sel === i ? ' sel' : '') + (truckLocked(i) ? ' locked' : '') + '" data-drop="' + i + '"><button class="mlb" data-act="mapSel" data-v="' + i + '" style="--lc:' + col + '"><b>' + (i + 1) + '</b></button><div class="mli"><b>' + (i + 1) + ' 號車 · ' + (G.s.veh[i] === 'van' ? 'van' : '凍車') + '</b><small>' + tk.stops.length + ' 站 · ' + (tk.km || 0).toFixed(1) + ' 公里 · ' + hm(tk.dep) + '–' + hm(tk.ret) + (late ? ' · <span class="bad">' + late + ' 站會遲</span>' : '') + '</small><small class="mpos" data-pos="' + i + '">' + pos.st + '</small></div><button class="mini' + (lineOn(i) ? '' : ' ghost') + '" data-act="mapShow" data-v="' + i + '">' + (lineOn(i) ? '收埋路線' : '顯示路線') + '</button></div>';
     if (MAP.sel === i) h += '<ol class="mstops">' + tk.stops.map((id, k) => { const o = oById(id), c = custOf(o); if (!c) return ''; return '<li draggable="' + (!truckLocked(i)) + '" data-oid="' + id + '" class="' + (o.lateW ? 'late' : '') + '"><b>' + hm(o.eta) + '</b> ' + esc(c.name) + '<small>' + c.dist + ' · 要 ' + c.win + ' · ' + STN[o.st] + '</small></li>'; }).join('') + '<li class="add" data-drop="' + i + '">＋ 拖站過嚟（放喺最尾）</li></ol>'; });
   return h + '</div><button class="mini" data-act="replan">重新自動排</button> <button class="mini" data-act="mapFitB">睇晒全部</button></div>';
 }
@@ -359,18 +364,27 @@ function distSide() {
   h += '<h4>呢區嘅客（' + cs.length + '）</h4><ol class="mstops mcl">' + cs.map(c => { const x = os[c.id], ty = (CT[c.t] || {}).name || ''; return '<li data-act="mapCust" data-v="' + c.id + '" class="' + (x && x.o.lateW ? 'late' : '') + (x ? '' : ' none') + '">' + (x ? '<i style="--lc:' + LCOL[x.t % LCOL.length] + '">' + (x.t + 1) + '</i><b>' + hm(x.o.eta) + '</b> ' : '') + esc(c.name) + '<small>' + c.dist + ' · ' + ty + ' · ' + (x ? (x.t + 1) + ' 號車第 ' + (x.k + 1) + ' 站 · ' + STN[x.o.st] : day + '冇落單') + '</small></li>'; }).join('') + '</ol>';
   return h;
 }
+/* 每區幾多架車送緊（出咗車就按車而家喺邊區計；未出車就計負責嗰區嘅車）、幾多站 */
+function distBadges(sw) {
+  const O = osmInit(), P = G.plan; if (!O.dist || !P || MAP.dist !== null && MAP.tab === 'dist') return ''; const S = distStats(), live = planLive() && G.t >= Math.min(...P.trucks.map(t => t.dep)), now = O.dist.map(() => 0);
+  if (live) P.trucks.forEach((tk, i) => { if (G.t >= tk.dep && G.t < tk.ret) { const d = distAt(truckPos(tk, i).p); if (d >= 0) now[d]++; } });
+  let h = ''; O.dist.forEach((d, i) => { const s = S[i]; if (!s.ord && !now[i]) return; const p = d.lab, n = live ? now[i] : s.trucks.size, t1 = (live ? n + ' 架車喺度送' : n + ' 架車負責') , t2 = s.ord + ' 站' + (s.done ? ' · 送咗 ' + s.done : '') + (s.late ? ' · ' + s.late + ' 會遲' : ''), w = Math.max(t1.length, t2.length * 0.62) * 11.5 + 14;
+    h += '<g class="mdb' + (live && n ? ' on' : '') + '" data-dist="' + i + '"><rect x="' + f3(p[0] - w / 2 * sw) + '" y="' + f3(p[1] + 11 * sw) + '" width="' + f3(w * sw) + '" height="' + f3(34 * sw) + '" rx="' + f3(8 * sw) + '"/><text x="' + f3(p[0]) + '" y="' + f3(p[1] + 26 * sw) + '" style="font-size:' + f3(12 * sw) + 'px">' + t1 + '</text><text class="s" x="' + f3(p[0]) + '" y="' + f3(p[1] + 40 * sw) + '" style="font-size:' + f3(10.5 * sw) + 'px">' + t2 + '</text></g>'; });
+  return h;
+}
 /* ---------- 每幀 ---------- */
 function mapRender(force) {
   const el = document.getElementById('map'); if (!el) return; const on = G && G.mapOn && MODE === 'game' && !G.title && !G.visit && !G.hands;
   el.classList.toggle('show', !!on); document.body.classList.toggle('mapon', !!on); if (!on || !osmInit()) return;
   let svg = document.getElementById('mapsvg');
-  if (!svg) { if (!MAP.vb) mapFit(); el.innerHTML = '<canvas id="mbase"></canvas><div class="mwrap"><svg id="mapsvg" preserveAspectRatio="none"><g id="mdyn"></g><g id="mtrucks"></g><g id="mghost"></g></svg><div class="mattr" title="地圖數據 © OpenStreetMap 貢獻者，ODbL 授權；路線同行車時間係遊戲估算">© OpenStreetMap 貢獻者</div></div><div id="msidew"></div>'; svg = document.getElementById('mapsvg'); MAP.key = ''; MAP.zk = ''; MAP.cache = null; MAP.lastVb = ''; MAP.svb = null; force = 1; }
+  if (!svg) { if (!MAP.vb) mapFit(); el.innerHTML = '<canvas id="mbase"></canvas><div class="mwrap"><svg id="mapsvg" preserveAspectRatio="none"><g id="mdyn"></g><g id="mdist"></g><g id="mtrucks"></g><g id="mghost"></g></svg><div class="mattr" title="地圖數據 © OpenStreetMap 貢獻者，ODbL 授權；路線同行車時間係遊戲估算">© OpenStreetMap 貢獻者</div></div><div id="msidew"></div>'; svg = document.getElementById('mapsvg'); MAP.key = ''; MAP.zk = ''; MAP.cache = null; MAP.lastVb = ''; MAP.svb = null; force = 1; }
   mapAspect(); mapClamp(); const now = performance.now(), busy = MAP.drag || now - MAP.settle < 160, vb = MAP.vb;
   /* 拖動／縮放期間路線層只做 CSS transform（唔使重畫），停手先改 viewBox */
   /* CSS 放大太多倍（例如由全港一路放大到一條街）瀏覽器會用好大嘅尺寸重畫 SVG，卡成一秒；超過 1.6 倍就即刻改 viewBox */
   if (busy && MAP.svb && (MAP.svb[2] / vb[2] > 1.6 || MAP.svb[2] / vb[2] < 0.6)) { MAP.lastVb = ''; MAP.svb = null; }
   if (busy && MAP.svb && !(MAP.drag && MAP.drag.kind === 'stop')) { const W = el.clientWidth, k1 = W / vb[2], k0 = W / MAP.svb[2], tf = 'translate(' + ((MAP.svb[0] - vb[0]) * k1).toFixed(1) + 'px,' + ((MAP.svb[1] - vb[1]) * k1).toFixed(1) + 'px) scale(' + (k1 / k0).toFixed(5) + ')'; if (svg.style.transform !== tf) svg.style.transform = tf; }
   else { const vs = vb.map(v => v.toFixed(4)).join(' '); if (vs !== MAP.lastVb) { MAP.lastVb = vs; svg.setAttribute('viewBox', vs); MAP.svb = vb.slice(); } if (svg.style.transform) svg.style.transform = ''; }
+  { const sm = !anyLine() && MAP.dist === null ? 1 : 0; if (sm !== MAP.simple) { MAP.simple = sm; MAP.need = 1; } }
   mapBase(now);
   const sw = mapSW(), zk = sw.toPrecision(3), zc = !busy && zk !== MAP.zk; if (zc) MAP.zk = zk;
   const k = mapKey(); if (force || zc || k !== MAP.key) { MAP.key = k; if (!MAP.drag || MAP.drag.kind === 'pan') { document.getElementById('mdyn').innerHTML = mapDyn(+MAP.zk || sw); const sw0 = document.getElementById('msidew'), st = sw0.querySelector('.mside'), sc = st ? st.scrollTop : 0; sw0.innerHTML = mapSide(); const n2 = sw0.querySelector('.mside'); if (n2) n2.scrollTop = sc; } }
@@ -378,7 +392,8 @@ function mapRender(force) {
   /* 車：時間或者縮放變咗先重畫 */
   const P = G.plan, g = document.getElementById('mtrucks'); const tk = (P ? P.day : -1) + '|' + G.t.toFixed(2) + '|' + MAP.zk + '|' + MAP.key; if (tk === MAP.lastT && !force) return; MAP.lastT = tk;
   if (!P || !g) { if (g) g.innerHTML = ''; return; } const s2 = +MAP.zk || sw, D0 = depotXY(); let park = 0;
-  g.innerHTML = P.trucks.map((tk, i) => { if (MAP.hide[i]) return ''; const r = truckPos(tk, i), col = LCOL[i % LCOL.length]; let p = r.p;
+  const gd = document.getElementById('mdist'); if (gd) gd.innerHTML = distBadges(s2);
+  g.innerHTML = P.trucks.map((tk, i) => { const r = truckPos(tk, i), col = LCOL[i % LCOL.length]; let p = r.p;
     if (p[0] === D0[0] && p[1] === D0[1]) { p = [D0[0] + s2 * (16 + 25 * (park % 5)), D0[1] + s2 * (-8 + 17 * Math.floor(park / 5))]; park++; }   /* 喺倉嘅車排喺倉旁邊，唔好疊埋 */
     return '<g class="mtruck' + (r.unload ? ' un' : '') + '" transform="translate(' + f3(p[0]) + ' ' + f3(p[1]) + ')"><rect x="' + f3(-s2 * 11) + '" y="' + f3(-s2 * 7) + '" width="' + f3(s2 * 22) + '" height="' + f3(s2 * 14) + '" rx="' + f3(s2 * 3) + '" fill="' + col + '"/><text y="' + f3(s2 * 3.5) + '" style="font-size:' + f3(s2 * 10) + 'px">' + (i + 1) + '</text><title>' + (i + 1) + ' 號車：' + r.st + '</title></g>'; }).join('');
   document.querySelectorAll('#map .mpos').forEach(e => { const i = +e.dataset.pos; if (P.trucks[i]) { const s = truckPos(P.trucks[i], i).st; if (e.textContent !== s) e.textContent = s; } });
@@ -388,7 +403,7 @@ function svgPt(e) { const el = document.getElementById('map'), r = el.getBoundin
 function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L, 0, 1); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
 function nearestSeg(p, skipOid) {
   const P = G.plan; let best = null, bd = mapSW() * 16;
-  P.trucks.forEach((tk, i) => { if (MAP.hide[i]) return; truckLegs(tk, skipOid).forEach((l, k) => { for (let j = 2; j < l.length; j += 2) { const d = segDist(p, [l[j - 2], l[j - 1]], [l[j], l[j + 1]]); if (d < bd) { bd = d; best = [i, k]; } } }); });
+  P.trucks.forEach((tk, i) => { if (!lineOn(i)) return; truckLegs(tk, skipOid).forEach((l, k) => { for (let j = 2; j < l.length; j += 2) { const d = segDist(p, [l[j - 2], l[j - 1]], [l[j], l[j + 1]]); if (d < bd) { bd = d; best = [i, k]; } } }); });
   return best;
 }
 /* 放大去一區（只計陸地部分：用嗰區入面嘅路口範圍） */
@@ -407,6 +422,7 @@ document.addEventListener('pointermove', e => {
 document.addEventListener('pointerup', e => {
   const d = MAP.drag; if (!d) return; MAP.drag = null; MAP.settle = performance.now(); const g = document.getElementById('mghost'); if (g) g.innerHTML = '';
   if (d.kind === 'stop' && d.to) { moveStopTo(d.oid, d.to[0], d.to[1]); MAP.sel = d.to[0]; }
+  else if (d.kind === 'pan' && !d.moved && e.target.closest && e.target.closest('.mdb')) { ACT.mapDist(+e.target.closest('.mdb').dataset.dist); }
   else if (d.kind === 'pan' && !d.moved) { const ln = e.target.closest && e.target.closest('[data-line]');
     if (ln) MAP.sel = +ln.dataset.line; else if (MAP.tab === 'dist') { const i = distAt(svgPt(e)); if (i >= 0) { MAP.dist = i; mapZoomDist(i); } } else MAP.sel = -1; mapBaseDirty(); }
   mapDirty();
@@ -415,8 +431,9 @@ document.addEventListener('wheel', e => { if (!G || !G.mapOn || !(e.target.close
 Object.assign(ACT, {
   mapOpen: () => { G.mapOn = 1; G.panel = null; mapFit(); mapDirty(); },
   mapClose: () => { G.mapOn = 0; },
-  mapSel: v => { MAP.sel = MAP.sel === +v ? -1 : +v; if (MAP.tab === 'dist' && MAP.dist === null) MAP.tab = 'line'; mapDirty(); },
-  mapHide: v => { MAP.hide[+v] = !MAP.hide[+v]; mapDirty(); },
+  mapSel: v => { MAP.sel = MAP.sel === +v ? -1 : +v; if (MAP.sel >= 0) MAP.show[MAP.sel] = 1; if (MAP.tab === 'dist' && MAP.dist === null) MAP.tab = 'line'; mapDirty(); },
+  mapHide: v => ACT.mapShow(v),
+  mapShow: v => { const P = G.plan; if (!P) return; if (v === 'all') P.trucks.forEach((t, i) => MAP.show[i] = 1); else if (v === 'none') { MAP.show = {}; MAP.sel = -1; } else { const i = +v; if (lineOn(i)) { delete MAP.show[i]; if (MAP.sel === i) MAP.sel = -1; } else MAP.show[i] = 1; } mapDirty(); },
   mapFitB: () => { mapFit(); mapDirty(); },
   mapTab: v => { MAP.tab = v; if (v !== 'dist') MAP.dist = null; mapDirty(); mapBaseDirty(); },
   mapDist: v => { v = +v; if (v < 0) { MAP.dist = null; mapFit(); } else { MAP.dist = v; MAP.tab = 'dist'; mapZoomDist(v); } mapDirty(); mapBaseDirty(); },

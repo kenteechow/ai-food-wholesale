@@ -458,3 +458,8 @@ body.mapon #hud-bl + .mattr { display: none; }
 #mapsvg { transform-origin: 0 0; will-change: transform; }
 .pmode { font-size: 11.5px; line-height: 1.5; background: var(--panel2); border-left: 3px solid var(--ink3, #888); border-radius: 8px; padding: 6px 8px; margin: 6px 0; color: var(--ink2); }
 .pmode.ai { border-left-color: var(--s1); } .pmode b { color: var(--ink); } .pmode .needai { display: inline-flex; margin-top: 4px; }
+/* v0.8.6 地圖：每區車數牌、顯示路線掣 */
+.mdb rect { fill: rgba(255,255,255,0.92); stroke: rgba(60,90,150,0.55); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.mdb.on rect { fill: #2f78e8; stroke: #fff; } .mdb text { text-anchor: middle; fill: #1d2b45; font-weight: 700; pointer-events: none; } .mdb text.s { font-weight: 400; fill: #4a5670; }
+.mdb.on text { fill: #fff; } .mdb.on text.s { fill: #dfe9ff; } .mdb { cursor: pointer; }
+.mshowall { display: flex; gap: 6px; margin: 4px 0; } .mshowall button { flex: 1; }

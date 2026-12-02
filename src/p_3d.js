@@ -228,6 +228,17 @@ function buildShop() {
   W3.inLights = [];
   for (let i = 0; i < nL; i++) { const pl = new THREE.PointLight(0xf4f8ff, 0, 18, 1.6); pl.position.set(-W / 2 + (i + 0.5) * W / nL, 3.2, -Dd * 0.55); g.add(pl); W3.inLights.push(pl); }   /* 光管唔畫（冇天花會浮喺半空），只留燈光 */
   lightPool(g, 0, 0.14, 1.4, W, 3.2, 0xfff0d8, 0.35, W3.shopPools);
+  /* v0.8.6 光管：用戶「晚上店内開燈不太明顯」。屋頂鋼樑（左右牆之間）掛住一排排光管（有吊線，唔會浮喺半空）；
+     夜晚光管發光、地下每排光管下面有一條光帶、室內燈同地板跟住光（update3D 入面 W3.tubes／W3.floorM） */
+  W3.tubes = []; const tubeM = new THREE.MeshLambertMaterial({ color: 0xe9ecee, emissive: 0xfff6e0, emissiveIntensity: 0 }), houseM = new THREE.MeshLambertMaterial({ color: 0xdfe3e6, emissive: 0xfff1d6, emissiveIntensity: 0 }); houseM.k = 0.55; W3.tubes.push(tubeM, houseM);
+  const nB = Math.max(2, Math.round((Dd - 1.5) / 3.4)), nF = Math.max(2, Math.round(W / 3.2));
+  for (let b = 0; b < nB; b++) { const zb2 = -1.2 - (b + 0.5) * (Dd - 1.8) / nB;
+    box(g, W - 0.3, 0.06, 0.06, '#a3a9ae', 0, 3.5, zb2);
+    for (let f = 0; f < nF; f++) { const xf = -W / 2 + (f + 0.5) * W / nF;
+      box(g, 1.3, 0.05, 0.16, houseM, xf, 3.24, zb2); box(g, 1.2, 0.04, 0.07, tubeM, xf, 3.2, zb2);
+      box(g, 0.012, 0.21, 0.012, '#5d6368', xf - 0.5, 3.29, zb2); box(g, 0.012, 0.21, 0.012, '#5d6368', xf + 0.5, 3.29, zb2);
+      lightPool(g, xf, 0.13 + 0.002 * f, zb2, 3.0, 2.6, 0xfff0d2, 0.34, W3.shopPools); } }
+  W3.floorM = g.children[0].material;
   /* 人 */
   G.s.staff.forEach((p, i) => { const f = staffFig(p, i); f.p = p; g.add(f.g); W3.figsW.push(f); f.g.position.set(staffHome(f)[0], 0.12, staffHome(f)[1]); });
   const of = ownerFig(); of.owner = 1; of.p = { name: '你（老闆）', role: 'owner' }; g.add(of.g); W3.figsW.push(of); of.g.position.set(0, 0.12, -1.5);
@@ -342,7 +353,9 @@ function update3D(dt, run) {
   W3.sun.intensity = 0.12 + 0.66 * f; W3.sun.color.setHex(f > 0.3 ? 0xfffaf2 : 0x9fb4d8); W3.hemi.intensity = 0.16 + 0.36 * f; W3.fill.intensity = 0.05 + 0.25 * f;
   if (G.show) W3.c.yaw += dt * 0.06;
   W3.lamps.forEach(m => m.emissiveIntensity = night > 0.5 ? (night - 0.5) * 2 : 0); (W3.plights || []).forEach(p => p.intensity = night > 0.5 ? (night - 0.5) * 1.6 : 0);
-  const busy = G.t >= 240 || G.t < 60 ? 1 : 0.3; (W3.inLights || []).forEach(p => p.intensity = (0.15 + 0.35 * night) * busy);
+  /* 批發行通宵執貨（22:00–05:00），所以夜晚一定開燈；室內燈夜晚強啲，光管同地板跟住發光 */
+  const lit = 0.35 + 0.65 * night; (W3.inLights || []).forEach(p => { p.intensity = 0.2 + 0.95 * night; p.color.setHex(0xfff2dd); p.distance = 22; });
+  (W3.tubes || []).forEach(m => m.emissiveIntensity = lit * (m.k || 1)); if (W3.floorM) W3.floorM.emissiveIntensity = 0.05 + 0.14 * night;
   { const nl = night > 0.45 ? Math.min(1, (night - 0.45) * 2.2) : 0; (W3.pools || []).concat(W3.shopPools || []).forEach(p => { p.m.opacity = p.op * nl; p.mesh.visible = nl > 0.01; }); }
   W3.shF = (W3.shF || 0) + 1; W3.sun.castShadow = f > 0.2; if (W3.shF % 3 === 0) W3.r.shadowMap.needsUpdate = true;
   trafficStep(dt * sp, dt, sp); vehStep(dt, sp); figsStep(dt, sp, run);
