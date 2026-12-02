@@ -463,3 +463,5 @@ body.mapon #hud-bl + .mattr { display: none; }
 .mdb.on rect { fill: #2f78e8; stroke: #fff; } .mdb text { text-anchor: middle; fill: #1d2b45; font-weight: 700; pointer-events: none; } .mdb text.s { font-weight: 400; fill: #4a5670; }
 .mdb.on text { fill: #fff; } .mdb.on text.s { fill: #dfe9ff; } .mdb { cursor: pointer; }
 .mshowall { display: flex; gap: 6px; margin: 4px 0; } .mshowall button { flex: 1; }
+.capbar2 i.cov, .capbar2 i.bad { position: absolute; top: 0; border-radius: 0; } .capbar2 i.cov { background: #f2a516; } .capbar2 i:first-child { border-radius: 0; }
+.mline.past { opacity: 0.28; stroke-dasharray: none; } .mstop.done { opacity: 0.35; } .mstop.done .meta { opacity: 0.8; } .mstops li.done { opacity: 0.45; }

@@ -194,12 +194,12 @@ function rolesHTML() {
 
 function staffHTML() {
   const m = OUT.main, h = m.s.hist, sc = SCEN[U.sc], last = h[h.length - 1];
-  let o = '<div class="card"><h2>邊個崗位做唔切</h2><p class="sub">最後四週平均。條棒係要做幾多鐘，豎線係自己職位有幾多鐘（寫字樓四個崗位可以互相頂，慢一成半；再唔夠老闆頂）。紅色＝最後都做唔晒。</p><div class="caps">';
+  let o = '<div class="card"><h2>邊個崗位做唔切</h2><p class="sub">最後四週平均。條棒係要做幾多鐘，豎線係自己職位有幾多鐘（寫字樓四個崗位可以互相頂，慢一成半；再唔夠老闆頂）。藍＝自己職位做；橙＝超出咗，同事或者老闆頂；紅＝最後都做唔晒。</p><div class="caps">';
   DEPTS.forEach(d => {
     const nd = avgLast(h, r => r.need[d.id], 4), cp = avgLast(h, r => r.cap[d.id], 4), ff = avgLast(h, r => r.f[d.id], 4), ob = avgLast(h, r => r.ownerBy[d.id] || 0, 4), cv = avgLast(h, r => (r.cov || {})[d.id] || 0, 4);
     const mx = Math.max(nd, cp, 1) * 1.1;
     o += '<div class="caprow"><span class="seal">' + d.seal + '</span><span class="capn">' + d.name + '<br><span class="hint">' + d.who + ' ' + m.s.staff.filter(p => ROLES[p.role].dept === d.id).length + ' 人</span></span>' +
-      '<span class="capbar2"><i class="' + (ff < 0.98 ? 'bad' : '') + '" style="width:' + (nd / mx * 100).toFixed(1) + '%"></i><b style="left:' + (cp / mx * 100).toFixed(1) + '%"></b></span>' +
+      capBar(nd, cp, cv + ob, ff, mx) +
       '<span class="capv num">要 ' + nd.toFixed(0) + ' · 有 ' + cp.toFixed(0) + (cv > 0.5 ? ' · 同事頂 ' + cv.toFixed(0) : '') + (ob > 0.5 ? ' · 老闆頂 ' + ob.toFixed(0) : '') + (ff < 0.98 ? '<br><span class="down">做唔晒 ' + Math.round((1 - ff) * 100) + '%</span>' : '') + '</span></div>';
   });
   o += '</div><p class="hint">老闆每週最多 ' + sc.owner.h + ' 小時' + (sc.owner.drive ? '，識揸車' : '') + (sc.owner.mgmt ? '，其中 ' + sc.owner.mgmt + ' 小時係管理、見大客、傾銀行，唔可以交畀人' : '') + '；而家平均做 ' + avgLast(h, 'ownerH', 4).toFixed(0) + ' 小時。</p></div>';

@@ -241,14 +241,14 @@ with sync_playwright() as pw:
     if v81: errs.append('v0.8.1 路線 %s' % v81)
     pg.evaluate("ACT.mapOpen(); mapFit(); mapRender(1)"); pg.wait_for_timeout(300)
     # v0.8.6：預設唔畫路線，只有區牌同車；撳「顯示路線」先畫
-    d86 = pg.evaluate("[document.querySelectorAll('#map .mline').length, document.querySelectorAll('#mdist .mdb').length, document.querySelectorAll('#mtrucks .mtruck').length, G.plan.trucks.length, MAP.simple]")
+    d86 = pg.evaluate("[document.querySelectorAll('#map .mline:not(.past)').length, document.querySelectorAll('#mdist .mdb').length, document.querySelectorAll('#mtrucks .mtruck').length, G.plan.trucks.length, MAP.simple]")
     if d86[0] != 0 or d86[1] < 1 or d86[2] != d86[3] or d86[4] != 1: errs.append('v0.8.6 地圖預設應該冇路線、有區牌同車 %s' % d86)
     pg.evaluate("ACT.mapShow(0); mapRender(1)")
-    if pg.evaluate("document.querySelectorAll('#map .mline').length") != 1: errs.append('v0.8.6 顯示一條路線唔得')
+    if pg.evaluate("document.querySelectorAll('#map .mline:not(.past)').length") != 1: errs.append('v0.8.6 顯示一條路線唔得')
     pg.evaluate("ACT.mapShow('all'); mapRender(1)")
     if not pg.evaluate("document.getElementById('map').classList.contains('show')"): errs.append('地圖開唔到')
     else:
-        nl = pg.evaluate("[document.querySelectorAll('#map .mline').length, document.querySelectorAll('#map .mtruck').length, G.plan.trucks.length]")
+        nl = pg.evaluate("[document.querySelectorAll('#map .mline:not(.past)').length, document.querySelectorAll('#map .mtruck').length, G.plan.trucks.length]")
         if nl[0] != nl[2] or nl[1] != nl[2]: errs.append('地圖線數或者車數唔對 %s' % nl)
         shot(pg, 'map')
     pg.evaluate("ACT.mapClose&&ACT.mapClose()")
