@@ -279,6 +279,16 @@ with sync_playwright() as pw:
     if d83[0] is None or d83[1] > 12 or not d83[2]: errs.append('v0.8.3 撳區冇放大或者冇資料 %s' % d83)
     shot(pg, 'mapdist')
     pg.evaluate("ACT.mapDist(-1); ACT.mapTab('line'); ACT.mapClose()")
+    # ---------- v0.8.5：送貨 AI L2 用真實路程同收貨時間排，唔會差過人手排 ----------
+    v85 = pg.evaluate("""(()=>{const e=[];const a=G.s.ai.drv,keep=JSON.stringify(a),P0=G.plan;if(!P0)return ['冇排程'];const d=P0.day;
+      a.lvl=0;a.prev=0;a.p=null;buildPlan(d);const m=G.plan;if(m.mode!=='man')e.push('冇 AI 唔係人手排');if(!/人手排/.test(planModeHTML()))e.push('人手排冇說明');
+      a.lvl=2;a.prev=2;buildPlan(d);const P=G.plan,c=P.cmp;if(P.mode!=='ai')e.push('L2 冇用 AI 排');
+      if(c.ai.late*60+c.ai.km*2>c.man.late*60+c.man.km*2+0.01)e.push('AI 排差過人手 '+JSON.stringify(c));
+      const s=planScore(P.trucks);if(s.late!==c.ai.late)e.push('比較數唔對');
+      const ids=[].concat(...P.trucks.map(t=>t.stops)).sort((x,y)=>x-y),ids0=[].concat(...m.trucks.map(t=>t.stops)).sort((x,y)=>x-y);if(ids.join()!==ids0.join())e.push('AI 排漏咗或者重複咗單');
+      if(!/AI 路線優化排/.test(planModeHTML()))e.push('AI 排冇說明');
+      Object.assign(a,JSON.parse(keep));buildPlan(d);return e})()""")
+    if v85: errs.append('v0.8.5 AI 排車 %s' % v85)
     # ---------- v0.8：客戶信用風險、平價凍肉事件、讀單樣本 ----------
     v8 = pg.evaluate("""(()=>{const e=[];const c=liveCusts()[0];if(!c)return ['冇客'];
       c.dis={w:G.s.week-6,close:G.s.week+1,ok:false};c.sig=[];for(let i=6;i>=0;i--)c.sig.push({w:G.s.week-i,late:10+(6-i)*8,vol:0.05*(6-i),ask:i<2?1:0});

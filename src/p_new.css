@@ -456,3 +456,5 @@ body.mapon #hud-bl + .mattr { display: none; }
 .mside h4 { margin: 6px 0 0; font-size: 12.5px; color: var(--ink2); }
 .mcl li { cursor: pointer; } .mcl li.none { opacity: 0.6; }
 #mapsvg { transform-origin: 0 0; will-change: transform; }
+.pmode { font-size: 11.5px; line-height: 1.5; background: var(--panel2); border-left: 3px solid var(--ink3, #888); border-radius: 8px; padding: 6px 8px; margin: 6px 0; color: var(--ink2); }
+.pmode.ai { border-left-color: var(--s1); } .pmode b { color: var(--ink); } .pmode .needai { display: inline-flex; margin-top: 4px; }
