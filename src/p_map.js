@@ -297,6 +297,8 @@ function mapRender(force) {
   if (!svg) { if (!MAP.vb) mapFit(); el.innerHTML = '<canvas id="mbase"></canvas><div class="mwrap"><svg id="mapsvg" preserveAspectRatio="none"><g id="mdyn"></g><g id="mtrucks"></g><g id="mghost"></g></svg><div class="mattr" title="地圖數據 © OpenStreetMap 貢獻者，ODbL 授權；路線同行車時間係遊戲估算">© OpenStreetMap 貢獻者</div></div><div id="msidew"></div>'; svg = document.getElementById('mapsvg'); MAP.key = ''; MAP.zk = ''; MAP.cache = null; MAP.lastVb = ''; MAP.svb = null; force = 1; }
   mapAspect(); mapClamp(); const now = performance.now(), busy = MAP.drag || now - MAP.settle < 160, vb = MAP.vb;
   /* 拖動／縮放期間路線層只做 CSS transform（唔使重畫），停手先改 viewBox */
+  /* CSS 放大太多倍（例如由全港一路放大到一條街）瀏覽器會用好大嘅尺寸重畫 SVG，卡成一秒；超過 1.6 倍就即刻改 viewBox */
+  if (busy && MAP.svb && (MAP.svb[2] / vb[2] > 1.6 || MAP.svb[2] / vb[2] < 0.6)) { MAP.lastVb = ''; MAP.svb = null; }
   if (busy && MAP.svb && !(MAP.drag && MAP.drag.kind === 'stop')) { const W = el.clientWidth, k1 = W / vb[2], k0 = W / MAP.svb[2], tf = 'translate(' + ((MAP.svb[0] - vb[0]) * k1).toFixed(1) + 'px,' + ((MAP.svb[1] - vb[1]) * k1).toFixed(1) + 'px) scale(' + (k1 / k0).toFixed(5) + ')'; if (svg.style.transform !== tf) svg.style.transform = tf; }
   else { const vs = vb.map(v => v.toFixed(4)).join(' '); if (vs !== MAP.lastVb) { MAP.lastVb = vs; svg.setAttribute('viewBox', vs); MAP.svb = vb.slice(); } if (svg.style.transform) svg.style.transform = ''; }
   mapBase(now);
@@ -355,6 +357,8 @@ const _openP = ACT.openP; ACT.openP = (v, b) => { if (v === 'map') { G.mapOn = G
 DOCK.splice(DOCK.findIndex(d => d[0] === 'sched') + 1, 0, ['map', '地圖']);
 (function mapLoop() { try { if (G && G.mapOn) mapRender(); else { const el = document.getElementById('map'); if (el && el.classList.contains('show')) mapRender(); } } catch (err) { if (!MAP.err) { MAP.err = 1; console.warn('map', err); } } MAP.raf = requestAnimationFrame(mapLoop); })();
 addEventListener('resize', () => { MAP.need = 1; });
+/* 開住地圖時 3D 畫面俾地圖遮晒，唔使每幀畫（以前兩樣一齊畫，拖地圖會卡） */
+const _update3D = update3D; update3D = function (dt, run) { const el = document.getElementById('map'); if (G && G.mapOn && el && el.classList.contains('show')) return; return _update3D(dt, run); };
 /* 雙擊地圖：放大去嗰區，轉去分區分頁 */
 document.addEventListener('dblclick', e => { if (!G || !G.mapOn || !(e.target.closest && e.target.closest('#mapsvg')) || e.target.closest('.mstop')) return; const i = distAt(svgPt(e)); if (i < 0) return; MAP.tab = 'dist'; MAP.dist = i; mapZoomDist(i); mapDirty(); mapBaseDirty(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && G && G.mapOn && !G.modal && !document.getElementById('modal').classList.contains('show')) { G.mapOn = 0; e.stopImmediatePropagation(); } }, true);
