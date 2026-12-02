@@ -30,6 +30,7 @@ function moParts(p) {
   const mates = G.s.staff.filter(q => q !== p && ROLES[q.role].pool === ROLES[p.role].pool);
   if (mates.length) { const r = mates.reduce((a, q) => a + relOf(p.name, q.name), 0) / mates.length; if (Math.abs(r) >= 2) parts.push([r > 0 ? '同事夾得來' : '同事唔妥', Math.round(r / 4)]); }
   if (p.cut) parts.push(['被減鐘', -6]);
+  if (G.s.week5) parts.push(['五日工作周', 4]);
   if ((G.morale0Adj || 0) !== 0) parts.push(['最近公司嘅事', Math.round(G.morale0Adj)]);
   return parts;
 }

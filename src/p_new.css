@@ -468,3 +468,14 @@ body.mapon #hud-bl + .mattr { display: none; }
 .mstop .meta.sub { font-weight: 500; fill: #444; } .mstop .meta.sub.bad { fill: #c62828; font-weight: 700; }
 .mtruck.sup rect { stroke: #fff; stroke-width: 3px; stroke-dasharray: 4 2; }
 .pmode.warn { border-left-color: #f2a516; }
+/* v0.8.12 用戶：「訂單新增彈出的東西太暗」：以前用漸變字＋4px 深色描邊，Chrome 描邊蓋過字身，睇落成粒深色。
+   而家：訂單用亮黃色膠囊（深色字、發光）；收錢用白綠字、外圈用 text-shadow 描邊（唔食字身） */
+.popn { -webkit-text-stroke: 0; background: none; -webkit-text-fill-color: currentColor; color: #eafff0; font-size: 20px;
+  text-shadow: 0 0 2px #0b2a17, 1px 1px 0 #0b2a17, -1px -1px 0 #0b2a17, 1px -1px 0 #0b2a17, -1px 1px 0 #0b2a17, 0 2px 6px rgba(0,0,0,.6), 0 0 14px rgba(91,227,125,.9); }
+.popn.cashneg { color: #ffe3e3; text-shadow: 0 0 2px #3a0000, 1px 1px 0 #3a0000, -1px -1px 0 #3a0000, 1px -1px 0 #3a0000, -1px 1px 0 #3a0000, 0 2px 6px rgba(0,0,0,.6), 0 0 14px rgba(255,122,122,.9); }
+.popn.ord { background: #ffd23f; color: #2e2100; -webkit-text-fill-color: #2e2100; text-shadow: none; font-size: 15px; font-weight: 900; padding: 3px 11px; border-radius: 999px; border: 2px solid #fff6cf;
+  box-shadow: 0 0 0 2px rgba(46,33,0,.55), 0 4px 12px rgba(0,0,0,.45), 0 0 18px rgba(255,210,63,.85); }
+/* 以前由 0.24 秒起已經開始淡出，大部分時間係半透明，所以睇落暗；而家全亮停到 75% 先快快淡出 */
+@keyframes popn2 { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 22% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; transform: translate(-50%, -110%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -140%) scale(.95); } }
+.popn { animation: popn2 1.8s ease-out forwards; }
+.popn.cashneg, .popn.cash { background-image: none; }

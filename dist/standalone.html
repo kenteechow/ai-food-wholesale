@@ -580,6 +580,17 @@ body.mapon #hud-bl + .mattr { display: none; }
 .mstop .meta.sub { font-weight: 500; fill: #444; } .mstop .meta.sub.bad { fill: #c62828; font-weight: 700; }
 .mtruck.sup rect { stroke: #fff; stroke-width: 3px; stroke-dasharray: 4 2; }
 .pmode.warn { border-left-color: #f2a516; }
+/* v0.8.12 用戶：「訂單新增彈出的東西太暗」：以前用漸變字＋4px 深色描邊，Chrome 描邊蓋過字身，睇落成粒深色。
+   而家：訂單用亮黃色膠囊（深色字、發光）；收錢用白綠字、外圈用 text-shadow 描邊（唔食字身） */
+.popn { -webkit-text-stroke: 0; background: none; -webkit-text-fill-color: currentColor; color: #eafff0; font-size: 20px;
+  text-shadow: 0 0 2px #0b2a17, 1px 1px 0 #0b2a17, -1px -1px 0 #0b2a17, 1px -1px 0 #0b2a17, -1px 1px 0 #0b2a17, 0 2px 6px rgba(0,0,0,.6), 0 0 14px rgba(91,227,125,.9); }
+.popn.cashneg { color: #ffe3e3; text-shadow: 0 0 2px #3a0000, 1px 1px 0 #3a0000, -1px -1px 0 #3a0000, 1px -1px 0 #3a0000, -1px 1px 0 #3a0000, 0 2px 6px rgba(0,0,0,.6), 0 0 14px rgba(255,122,122,.9); }
+.popn.ord { background: #ffd23f; color: #2e2100; -webkit-text-fill-color: #2e2100; text-shadow: none; font-size: 15px; font-weight: 900; padding: 3px 11px; border-radius: 999px; border: 2px solid #fff6cf;
+  box-shadow: 0 0 0 2px rgba(46,33,0,.55), 0 4px 12px rgba(0,0,0,.45), 0 0 18px rgba(255,210,63,.85); }
+/* 以前由 0.24 秒起已經開始淡出，大部分時間係半透明，所以睇落暗；而家全亮停到 75% 先快快淡出 */
+@keyframes popn2 { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 22% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; transform: translate(-50%, -110%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -140%) scale(.95); } }
+.popn { animation: popn2 1.8s ease-out forwards; }
+.popn.cashneg, .popn.cash { background-image: none; }
 
 </style>
 </head>
@@ -599,7 +610,7 @@ body.mapon #hud-bl + .mattr { display: none; }
 <script>
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.8.11';
+const VERSION = '0.8.12';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -2340,7 +2351,15 @@ function genOrders(day) {
 /* 送貨排程：按區分車，站序按時間窗；手動改過嘅唔郁（G.plan.lock） */
 /* v0.8.11 用戶：「司機我只有10個，爲什麽即使我員工下星期一上班，我即使買了車，新的2台還是正常出車？」
    聽朝出幾多架車＝有幾多個司機返工（扣咗嗰日放假嘅；未返工嘅新人唔計），識揸車嘅老闆（一人公司、家族老店）可以頂一架。車多過司機嘅就停喺倉。 */
-function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => p.rest === dow).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
+/* v0.8.12 用戶：「怎麽休息日只是星期一到六，星期天不是都放假嗎，正常日子除了特殊事件是不會請假的吧，除非我安排5日工作周」
+   - 預設：六日工作周，星期日全部人放假（法定休息日），星期一至六全部返工。
+   - 「7 日都送」：要輪休（《僱傭條例》每 7 日 1 日休息），每人一個休息日 p.rest（0–6，可以係星期日）。
+   - 「5 日工作周」：每人喺星期一至六之間多一日輪休（p.rest）；7 日都送嘅話就輪休兩日。總工時唔變（每日返長啲），士氣加。
+   星期：0＝星期一 … 6＝星期日。 */
+function isRest(p, dow) { const s = G.s, sun = dow === 6;
+  if (!s.days7) { if (sun) return true; return !!s.week5 && (p.rest % 6) === dow; }
+  if (p.rest === dow) return true; return !!s.week5 && (p.rest + 3) % 7 === dow; }
+function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => isRest(p, dow) && !(dow === 6 && !G.s.days7)).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
   return { n: ds.length - rest.length + owner, rest, owner, q: G.hireQ.filter(q => q.p.role === 'driver').length }; }
 function buildPlan(day) {
   const os = G.orders.filter(o => o.day === day && !o.miss), dv = driversFor(day), nV = Math.max(1, Math.min(G.s.veh.length, dv.n)), trucks = []; G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q };
@@ -2443,7 +2462,7 @@ function shortSub(o) {
 function dayStart() {
   if (G.day % 7 === 0) { startWeek(); }
   if (typeof evPlanDay === 'function') evPlanDay();
-  const x = G.day % 7; G.restToday = {}; G.s.staff.forEach(p => { if (p.rest === x) G.restToday[p.name] = 1; });
+  const x = G.day % 7; G.restToday = {}; G.s.staff.forEach(p => { if (isRest(p, x)) G.restToday[p.name] = 1; });
   if (!delivDay(G.day)) glog((G.day % 7 === 6 ? '星期日' : '今日休息') + '唔送貨，司機同倉務放假', 'misc');
   save();
 }
@@ -2666,7 +2685,8 @@ PBODY.staff = sub => {
   if (sub === 'hours') { const h = G.wk; return '<p class="sub">今週按引擎計：條棒係要做幾多鐘，豎線係自己職位有幾多鐘。藍＝自己職位做；橙＝超出咗，同事或者老闆頂；紅＝最後做唔晒。</p><div class="caps">' + DEPTS.map(d => { const nd = h.need[d.id], cp = h.cap[d.id], ff = h.f[d.id], mx = Math.max(nd, cp, 1) * 1.1; return '<div class="caprow"><span class="seal">' + d.seal + '</span><span class="capn">' + d.name + '<br><span class="hint">' + d.who + '</span></span>' + capBar(nd, cp, ((h.cov || {})[d.id] || 0) + ((h.ownerBy || {})[d.id] || 0), ff, mx) + '<span class="capv num">要 ' + nd.toFixed(0) + ' · 有 ' + cp.toFixed(0) + ((h.cov || {})[d.id] > 0.5 ? ' · 同事頂 ' + h.cov[d.id].toFixed(0) : '') + ((h.ownerBy || {})[d.id] > 0.5 ? ' · 老闆頂 ' + h.ownerBy[d.id].toFixed(0) : '') + (ff < 0.98 ? '<br><span class="down">做唔晒 ' + Math.round((1 - ff) * 100) + '%</span>' : '') + '</span></div>'; }).join('') + '</div>'; }
   if (!G.s.staff.length) return '<p class="empty">冇員工，全部你一個人做。可以去「請人同買車」。</p>';
   const otRow = '<div class="prow"><span>准倉務同司機超時</span>' + seg2('ot', G.s.ot ? 1 : 0, [[1, '准'], [0, '唔准']]) + '<span class="hint">每人最多多做一成二，補水按時薪 1.2 倍（估）。超時多會執錯多、易出意外、士氣跌。香港冇法例限制貨車司機工時。</span></div>';
-  return otRow + '<p class="sub">每人每 7 日要有 1 日休息日（《僱傭條例》）；7 日返工只限老闆。請走要畀一個月代通知金，滿兩年要遣散費。</p><div class="scards">' + G.s.staff.map((p, i) => { const L = staffLoad(p), pc = L.use / L.cap, sv = severance(p); return '<div class="scard2"><div class="sh"><b>' + esc(p.name) + '</b><span>' + ROLES[p.role].name + ' · ' + fmt$(p.pay) + ' · 年資 ' + p.yrs + ' 年' + (p.ramp > 0 ? ' · 未熟手' : '') + '</span></div>' + (p.trait ? '<span class="hint">面試見到：' + p.trait + (p.ramp <= 0 && p.hid ? '；做落先知：' + p.hid : '') + '</span>' : '') + '<span class="pb"><i class="' + (pc >= 0.95 ? 'red' : pc >= 0.75 ? 'yel' : '') + '" style="width:' + Math.min(100, pc * 100).toFixed(0) + '%"></i></span><span class="hint num">今週約 ' + Math.round(L.use) + '／' + L.cap + ' 小時' + (L.short > 0.5 ? '，做唔晒 ' + Math.round(L.short) : '') + '</span><div class="prow"><span>休息日</span><span class="seg">' + DAYN.slice(0, 6).map((n, k) => '<button data-act="rest" data-k="' + i + '" data-v="' + k + '" aria-pressed="' + (p.rest === k) + '">' + n + '</button>').join('') + '</span></div><button class="mini" data-act="dismissQ" data-v="' + i + '">請走（代通知金 ' + fmtK(p.pay) + (sv ? '＋遣散費 ' + fmtK(sv) : '') + '）</button></div>'; }).join('') + '</div>';
+  const w5Row = '<div class="prow"><span>工作周</span>' + seg2('week5', G.s.week5 ? 1 : 0, [[0, '六日（星期日放）'], [1, '五日（多一日輪休）']]) + '<span class="hint">' + (G.s.days7 ? '你揀咗 7 日都送，所以要輪休：每人每 7 日最少 1 日休息（《僱傭條例》）' + (G.s.week5 ? '，五日工作周再多一日' : '') : '星期日全部人放假' + (G.s.week5 ? '；五日工作周：每人星期一至六再輪休一日' : '；星期一至六全部返工，除咗病假同特別事') ) + '。五日工作周總工時唔變（每日返長啲），士氣 ＋4；但每日返工人數少咗，可能少啲車出。</span></div>', restOn = !!(G.s.week5 || G.s.days7);
+  return otRow + w5Row + '<p class="sub">' + (restOn ? '下面揀每人嘅輪休日。' : '而家六日工作周，冇輪休日（星期日全部人放）。') + '7 日返工只限老闆。請走要畀一個月代通知金，滿兩年要遣散費。</p><div class="scards">' + G.s.staff.map((p, i) => { const L = staffLoad(p), pc = L.use / L.cap, sv = severance(p); return '<div class="scard2"><div class="sh"><b>' + esc(p.name) + '</b><span>' + ROLES[p.role].name + ' · ' + fmt$(p.pay) + ' · 年資 ' + p.yrs + ' 年' + (p.ramp > 0 ? ' · 未熟手' : '') + '</span></div>' + (p.trait ? '<span class="hint">面試見到：' + p.trait + (p.ramp <= 0 && p.hid ? '；做落先知：' + p.hid : '') + '</span>' : '') + '<span class="pb"><i class="' + (pc >= 0.95 ? 'red' : pc >= 0.75 ? 'yel' : '') + '" style="width:' + Math.min(100, pc * 100).toFixed(0) + '%"></i></span><span class="hint num">今週約 ' + Math.round(L.use) + '／' + L.cap + ' 小時' + (L.short > 0.5 ? '，做唔晒 ' + Math.round(L.short) : '') + '</span>' + (restOn ? '<div class="prow"><span>' + (G.s.days7 ? '休息日' : '輪休日') + '</span><span class="seg">' + DAYN.slice(0, G.s.days7 ? 7 : 6).map((n, k) => '<button data-act="rest" data-k="' + i + '" data-v="' + k + '" aria-pressed="' + ((G.s.days7 ? p.rest : p.rest % 6) === k) + '">' + n + '</button>').join('') + '</span></div>' : '<div class="prow"><span>休息日</span><span class="hint">星期日</span></div>') + '<button class="mini" data-act="dismissQ" data-v="' + i + '">請走（代通知金 ' + fmtK(p.pay) + (sv ? '＋遣散費 ' + fmtK(sv) : '') + '）</button></div>'; }).join('') + '</div>';
 };
 
 /* 財務 */
@@ -2703,7 +2723,7 @@ const ACT = {
   closeP: () => { G.panel = null; renderPanel(); }, sub: v => { G.panel.sub = v; UIC.panel = ''; },
   settings: () => modal(settingsHTML()), camReset: () => { camFocus(); closeModal(); }, saveNow: () => { save(); toast('已存檔'); },
   upVis: v => { G.upVis = v; }, front: v => { G.showFront = +v; },
-  set: (v, b) => { const k = b.dataset.k; if (k === 'ot') { G.s.ot = +v; glog((+v ? '准' : '唔准') + '倉務同司機超時', 'staff', { toast: 1 }); } if (k === 'noNew') { G.s.noNew = +v ? 0 : 1; glog(+v ? '重新接新客' : '暫停接新客', 'cust', { toast: 1 }); } if (k === 'autoSub') { G.autoSub = +v; G.s.autoSub = +v; } if (k === 'autoPlan') { G.plan.auto = +v; if (+v) { buildPlan(G.plan.day); glog('自動排程開返，送貨重新排過', 'order'); } } },
+  set: (v, b) => { const k = b.dataset.k; if (k === 'ot') { G.s.ot = +v; glog((+v ? '准' : '唔准') + '倉務同司機超時', 'staff', { toast: 1 }); } if (k === 'noNew') { G.s.noNew = +v ? 0 : 1; glog(+v ? '重新接新客' : '暫停接新客', 'cust', { toast: 1 }); } if (k === 'autoSub') { G.autoSub = +v; G.s.autoSub = +v; } if (k === 'week5') { G.s.week5 = +v; glog((+v ? '改做五日工作周：每人星期一至六多一日輪休' : '改返六日工作周：星期日放') + '（今日起生效）', 'staff', { toast: 1 }); const x = G.day % 7; G.restToday = {}; G.s.staff.forEach(p => { if (isRest(p, x)) G.restToday[p.name] = 1; }); } if (k === 'autoPlan') { G.plan.auto = +v; if (+v) { buildPlan(G.plan.day); glog('自動排程開返，送貨重新排過', 'order'); } } },
   replan: () => { buildPlan(G.plan.day); glog('送貨重新自動排過', 'order'); },
   custOpen: v => { G.cSel = +v; openP('cust', 'file'); }, cFilt: v => { G.cFilt = v; },
   consent: (v, b) => { const c = G.custs.find(x => x.id === +v); c.consent[b.dataset.k] = c.consent[b.dataset.k] ? 0 : 1; glog(c.name + ' 私隱設定：' + b.textContent.split('：')[0] + (c.consent[b.dataset.k] ? '改做同意' : '改做未同意'), 'cust'); },
@@ -3405,7 +3425,7 @@ function popNum(txt, cls, wx, wy, wz) {
   const v = new THREE.Vector3(wx, wy, wz).project(W3.cam); if (v.z > 1) return;
   const e = document.createElement('div'); e.className = 'popn ' + cls; e.textContent = txt;
   e.style.left = ((v.x + 1) / 2 * window.innerWidth) + 'px'; e.style.top = ((1 - v.y) / 2 * window.innerHeight) + 'px';
-  document.getElementById('pops').appendChild(e); setTimeout(() => e.remove(), 1700);
+  document.getElementById('pops').appendChild(e); setTimeout(() => e.remove(), 1900);
 }
 function officeXY() { const D = DIM[G.sc], sp = W3.spots || {}, d = sp.desk && sp.desk[0] ? sp.desk[0] : [0, -D.d / 2]; return [UX0 + D.w / 2 + d[0], 2.4, d[1]]; }
 let _popN = 0, _popT = 0;
@@ -3736,6 +3756,7 @@ function moParts(p) {
   const mates = G.s.staff.filter(q => q !== p && ROLES[q.role].pool === ROLES[p.role].pool);
   if (mates.length) { const r = mates.reduce((a, q) => a + relOf(p.name, q.name), 0) / mates.length; if (Math.abs(r) >= 2) parts.push([r > 0 ? '同事夾得來' : '同事唔妥', Math.round(r / 4)]); }
   if (p.cut) parts.push(['被減鐘', -6]);
+  if (G.s.week5) parts.push(['五日工作周', 4]);
   if ((G.morale0Adj || 0) !== 0) parts.push(['最近公司嘅事', Math.round(G.morale0Adj)]);
   return parts;
 }

@@ -37,7 +37,7 @@ function popNum(txt, cls, wx, wy, wz) {
   const v = new THREE.Vector3(wx, wy, wz).project(W3.cam); if (v.z > 1) return;
   const e = document.createElement('div'); e.className = 'popn ' + cls; e.textContent = txt;
   e.style.left = ((v.x + 1) / 2 * window.innerWidth) + 'px'; e.style.top = ((1 - v.y) / 2 * window.innerHeight) + 'px';
-  document.getElementById('pops').appendChild(e); setTimeout(() => e.remove(), 1700);
+  document.getElementById('pops').appendChild(e); setTimeout(() => e.remove(), 1900);
 }
 function officeXY() { const D = DIM[G.sc], sp = W3.spots || {}, d = sp.desk && sp.desk[0] ? sp.desk[0] : [0, -D.d / 2]; return [UX0 + D.w / 2 + d[0], 2.4, d[1]]; }
 let _popN = 0, _popT = 0;

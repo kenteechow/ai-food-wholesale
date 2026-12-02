@@ -54,7 +54,7 @@ with sync_playwright() as pw:
             for nm, a, b in [('day', 600, 610), ('night', 1320, 1330), ('dawn', 318, 328)]:
                 pg.evaluate("(()=>{G.paused=true; G.autoEv=1; let n=0; while(!(G.t>=%d && G.t<%d) && n++<3000) tick(1); G.autoEv=0})()" % (a, b)); pg.wait_for_timeout(2500); shot(pg, '3d_%s_%s' % (nm, sc))
             # v0.8.6：夜晚光管要著
-            if pg.evaluate("(()=>{let n=0;while(!(G.t>=1320&&G.t<1330)&&n++<3000)tick(1);update3D(0.1,false);return !(W3.tubes&&W3.tubes.length&&W3.tubes[0].emissiveIntensity>0.8)})()"): errs.append('v0.8.6 夜晚光管冇著')
+            if pg.evaluate("(()=>{G.autoEv=1;let n=0;while(!(G.t>=1320&&G.t<1330)&&n++<3000)tick(1);G.autoEv=0;update3D(0.1,false);return !(W3.tubes&&W3.tubes.length&&W3.tubes[0].emissiveIntensity>0.8)})()"): errs.append('v0.8.6 夜晚光管冇著')
             pg.evaluate("G.paused=false; G.speed=1"); pg.wait_for_timeout(3000); shot(pg, '3d_move_%s' % sc)
             pg.evaluate("G.paused=true; G.showFront=1; Object.assign(W3.c,{pitch:0.32,dist:13}); W3.cv=null"); pg.wait_for_timeout(2500); shot(pg, '3d_front_%s' % sc)
             pg.keyboard.press('Escape'); pg.click('#modal [data-act="toTitle"]'); pg.wait_for_selector('.trow')
@@ -320,6 +320,13 @@ with sync_playwright() as pw:
       if(G.plan.trucks.length>Math.min(G.s.veh.length,dv.n))e.push('出車數多過司機 '+G.plan.trucks.length+'>'+dv.n);if(G.plan.trucks.length===G.s.veh.length&&dv.n<G.s.veh.length)e.push('買咗車冇司機都出車');
       if(dv.n<G.s.veh.length&&!/停喺倉/.test(planModeHTML()))e.push('冇講邊幾架車停喺倉');G.s.veh=v0;buildPlan(d);return e})()""")
     if v811: errs.append('v0.8.11 司機 %s' % v811)
+    # ---------- v0.8.12：休息日：六日工作周星期日全部放；五日工作周先輪休；7 日送要輪休 ----------
+    v812 = pg.evaluate("""(()=>{const e=[],s=G.s,k5=s.week5,k7=s.days7,p=s.staff[0];if(!p)return [];
+      s.week5=0;s.days7=0;for(let d=0;d<6;d++)if(s.staff.some(q=>isRest(q,d)))e.push('六日工作周平日都有人放假');if(!s.staff.every(q=>isRest(q,6)))e.push('星期日唔係全部人放');
+      s.week5=1;if(!s.staff.every(q=>[0,1,2,3,4,5].filter(d=>isRest(q,d)).length===1))e.push('五日工作周唔係多一日輪休');
+      s.week5=0;s.days7=1;if(!s.staff.every(q=>[0,1,2,3,4,5,6].filter(d=>isRest(q,d)).length===1))e.push('7 日送唔係每人 1 日休息');
+      s.week5=k5;s.days7=k7;return e})()""")
+    if v812: errs.append('v0.8.12 休息日 %s' % v812)
     # ---------- v0.8：客戶信用風險、平價凍肉事件、讀單樣本 ----------
     v8 = pg.evaluate("""(()=>{const e=[];const c=liveCusts()[0];if(!c)return ['冇客'];
       c.dis={w:G.s.week-6,close:G.s.week+1,ok:false};c.sig=[];for(let i=6;i>=0;i--)c.sig.push({w:G.s.week-i,late:10+(6-i)*8,vol:0.05*(6-i),ask:i<2?1:0});

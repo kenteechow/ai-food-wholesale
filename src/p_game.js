@@ -73,7 +73,15 @@ function genOrders(day) {
 /* 送貨排程：按區分車，站序按時間窗；手動改過嘅唔郁（G.plan.lock） */
 /* v0.8.11 用戶：「司機我只有10個，爲什麽即使我員工下星期一上班，我即使買了車，新的2台還是正常出車？」
    聽朝出幾多架車＝有幾多個司機返工（扣咗嗰日放假嘅；未返工嘅新人唔計），識揸車嘅老闆（一人公司、家族老店）可以頂一架。車多過司機嘅就停喺倉。 */
-function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => p.rest === dow).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
+/* v0.8.12 用戶：「怎麽休息日只是星期一到六，星期天不是都放假嗎，正常日子除了特殊事件是不會請假的吧，除非我安排5日工作周」
+   - 預設：六日工作周，星期日全部人放假（法定休息日），星期一至六全部返工。
+   - 「7 日都送」：要輪休（《僱傭條例》每 7 日 1 日休息），每人一個休息日 p.rest（0–6，可以係星期日）。
+   - 「5 日工作周」：每人喺星期一至六之間多一日輪休（p.rest）；7 日都送嘅話就輪休兩日。總工時唔變（每日返長啲），士氣加。
+   星期：0＝星期一 … 6＝星期日。 */
+function isRest(p, dow) { const s = G.s, sun = dow === 6;
+  if (!s.days7) { if (sun) return true; return !!s.week5 && (p.rest % 6) === dow; }
+  if (p.rest === dow) return true; return !!s.week5 && (p.rest + 3) % 7 === dow; }
+function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => isRest(p, dow) && !(dow === 6 && !G.s.days7)).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
   return { n: ds.length - rest.length + owner, rest, owner, q: G.hireQ.filter(q => q.p.role === 'driver').length }; }
 function buildPlan(day) {
   const os = G.orders.filter(o => o.day === day && !o.miss), dv = driversFor(day), nV = Math.max(1, Math.min(G.s.veh.length, dv.n)), trucks = []; G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q };
@@ -176,7 +184,7 @@ function shortSub(o) {
 function dayStart() {
   if (G.day % 7 === 0) { startWeek(); }
   if (typeof evPlanDay === 'function') evPlanDay();
-  const x = G.day % 7; G.restToday = {}; G.s.staff.forEach(p => { if (p.rest === x) G.restToday[p.name] = 1; });
+  const x = G.day % 7; G.restToday = {}; G.s.staff.forEach(p => { if (isRest(p, x)) G.restToday[p.name] = 1; });
   if (!delivDay(G.day)) glog((G.day % 7 === 6 ? '星期日' : '今日休息') + '唔送貨，司機同倉務放假', 'misc');
   save();
 }

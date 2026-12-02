@@ -66,3 +66,4 @@
 64. 路線顯唔顯示有三個來源：`MAP.show`（路線分頁）、`MAP.sel`（撳車號）、`MAP.dline`（分區分頁揀咗區時，預設＝送呢區嘅車），全部經 `lineOn(i)` 判斷；`mapKey` 要包埋 `MAP.dline`。
 65. 送貨支援：`supportCheck()` 喺每個 `tick` 之後行（有間隔）。事件記喺 `tk.ev`（`hold` 喺忙車、`meet` 喺閒車，`idx` 係喺第幾個站之前發生，`meetT` 係會合時間），`planEta` 按事件砌 `tk.tl`。改車位置、路線、行過嘅路都要用 `tk.tl`，唔好再由 `tk.stops` 直接推。`seqTools`／`seqNoLate` 而家可以由任何路口同時間開始（第 3、4 個參數）。
 66. 畫面嘅出車數由 `driversFor(day)` 決定（送貨日＝day + 1，按 `p.rest` 扣放假，老闆 `SCEN.owner.drive` 頂一架），唔係 `G.s.veh.length`；即日病假未計。引擎嘅送貨能力喺 `shopStep`（`cap.drv` 同 `vehH` 揀細）。
+67. 放唔放假一律經 `isRest(人, 星期幾)`（0＝星期一，6＝星期日）：冇 7 日送就星期日全部人放，`G.s.week5` 先加 `p.rest % 6` 嗰日；7 日送就放 `p.rest`，五日再加 `(p.rest + 3) % 7`。`G.days7` 係玩家揀嘅（下星期一生效），`G.s.days7` 係本週實際用緊嘅，引擎同排班讀後者。
