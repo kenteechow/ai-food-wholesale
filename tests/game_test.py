@@ -230,7 +230,7 @@ with sync_playwright() as pw:
       const sv=JSON.stringify(P.trucks.map(t=>t.stops)), day0=P.day, t0=G.t;
       const tk=P.trucks.find(t=>t.stops.length>=3); if(!tk) return ['冇一架車有三站'];
       const a=oById(tk.stops[0]), b=oById(tk.stops[1]); const ca=G.custs.find(x=>x.id===a.cid), cb=G.custs.find(x=>x.id===b.cid);
-      if(Math.abs((b.arr-a.leave)-travelMin(custXY(ca),custXY(cb)))>1.01) e.push('到達時間唔係按距離計');
+      if(Math.abs((b.arr-a.leave)-legMin(custNode(ca),custNode(cb)))>1.01) e.push('到達時間唔係按路程計');
       if(!(tk.km>0)) e.push('冇計公里');
       P.day=G.day; const oid=P.trucks[0].stops[0]; if(!moveStopTo(oid,1,1)) e.push('未出車都改唔到站'); else if(P.trucks[1].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[1].stops.indexOf(oid));
       P.day=G.day-1; G.t=P.trucks[1].dep+5; const n1=P.trucks[1].stops.length; if(!truckLocked(1)) e.push('出咗車冇鎖'); if(moveStopTo(oid,0,0)||P.trucks[1].stops.length!==n1) e.push('出咗車仲改到站');
@@ -250,6 +250,20 @@ with sync_playwright() as pw:
       return !!document.querySelector('#panel [data-drop="1"] li[data-oid="'+oid+'"]')})()""")
     pg.evaluate("G.plan.day=G._pd; G.panel=null")
     if dr is not True and dr != 'skip': errs.append('排程拖站之後冇即刻顯示 %s' % dr)
+    # ---------- v0.8.2：真實街道（OpenStreetMap）、沿街道路線、出處 ----------
+    v82 = pg.evaluate("""(()=>{const e=[];const O=osmInit();if(!O)return ['冇街道數據'];if(O.nN<10000||O.nE<10000)e.push('街道太少 '+O.nN);
+      const cs=liveCusts();if(cs.some(c=>!O.ok[custNode(c)]))e.push('有客唔喺連通街道上');if(!O.ok[depotNode()])e.push('倉唔喺連通街道上');
+      for(let k=0;k<12;k++){const a=custNode(cs[k%cs.length]),b=custNode(cs[(k*7+3)%cs.length]);if(a===b)continue;const r=routeN(a,b),st=Math.hypot(O.nx[a]-O.nx[b],O.ny[a]-O.ny[b]);if(r.km<st*0.99)e.push('路線短過直線');if(r.pts.length<4)e.push('路線冇沿街');
+        if(r.min<=0)e.push('時間唔啱');}
+      /* 單程路：有向圖入面，單程路只可以順住行 */
+      for(let i=0;i<O.nE;i++){if(!O.eow[i])continue;const a=O.ea[i],b=O.eb[i];let back=false;for(let j=O.F.off[b];j<O.F.off[b+1];j++)if(O.F.ed[j]===~i)back=true;if(back){e.push('單程路可以逆行');break}}
+      if(!(G.plan&&G.plan.trucks.every(t=>t.km>0)))e.push('車冇公里數');
+      return e})()""")
+    if v82: errs.append('v0.8.2 街道 %s' % v82)
+    pg.evaluate("ACT.mapOpen(); mapRender(1)"); pg.wait_for_timeout(300)
+    a82 = pg.evaluate("[!!document.querySelector('#map .mattr')&&document.querySelector('#map .mattr').textContent.includes('OpenStreetMap'), document.querySelectorAll('#mapsvg .mroads path').length, document.querySelectorAll('#mapsvg .mroad').length]")
+    if not a82[0] or a82[1] < 12: errs.append('v0.8.2 地圖底圖或者出處唔見 %s' % a82)
+    pg.evaluate("ACT.mapClose()")
     # ---------- v0.8：客戶信用風險、平價凍肉事件、讀單樣本 ----------
     v8 = pg.evaluate("""(()=>{const e=[];const c=liveCusts()[0];if(!c)return ['冇客'];
       c.dis={w:G.s.week-6,close:G.s.week+1,ok:false};c.sig=[];for(let i=6;i>=0;i--)c.sig.push({w:G.s.week-i,late:10+(6-i)*8,vol:0.05*(6-i),ask:i<2?1:0});

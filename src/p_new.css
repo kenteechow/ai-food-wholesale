@@ -418,3 +418,23 @@ body.mapon #hud-vis { display: none; } body.mapon #hud-bl { display: none; }
 .mstops li.dragover, .trucks li.dragover { outline: 2px dashed var(--s1); }
 .truck.dragover { outline: 2px dashed var(--s1); } .truck.locked { opacity: 0.7; } .truck.locked li { cursor: not-allowed; }
 @media (max-width: 860px) { .mside { top: auto; bottom: 70px; left: 6px; right: 6px; width: auto; max-height: 42vh; } }
+/* ---------- v0.8.2 地圖：真實街道（OpenStreetMap），谷歌地圖式淺色 ---------- */
+#map { background: #aadaff; }
+.mwater, .mwat2 { fill: #aadaff; } .mland { fill: #f1efe9; stroke: none; } .mgreen { fill: #c9e7c1; }
+#mapsvg { --z: 1; }
+.mroads path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.rc1, .rc2 { stroke: #e3a73c; stroke-width: calc(6.6px * var(--z)); } .rf1, .rf2 { stroke: #fcd66e; stroke-width: calc(4.6px * var(--z)); }
+.rc3 { stroke: #e5cc85; stroke-width: calc(5.6px * var(--z)); } .rf3 { stroke: #fff2bd; stroke-width: calc(3.9px * var(--z)); }
+.rc4 { stroke: #d9d5cb; stroke-width: calc(4.6px * var(--z)); } .rf4 { stroke: #fff; stroke-width: calc(3.2px * var(--z)); }
+.rc5 { stroke: #dedad0; stroke-width: calc(3.8px * var(--z)); } .rf5 { stroke: #fff; stroke-width: calc(2.6px * var(--z)); }
+.rc6 { stroke: none; } .rf6 { stroke: #fff; stroke-width: calc(1.7px * var(--z)); }
+#mapsvg.mid .rc5, #mapsvg.mid .rc4 { stroke: none; }
+#mapsvg.far .rf6, #mapsvg.far .rc5 { display: none; } #mapsvg.far .rf5 { stroke-width: 1px; }
+.mdist { fill: #5c5c5c; text-anchor: middle; font-weight: 700; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; letter-spacing: 0.08em; }
+.mroad { fill: #6b6b6b; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mcust { fill: #9a958a; stroke: #fff; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.mlcase { fill: none; stroke: #fff; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; pointer-events: none; } .mlcase.dim { opacity: 0.15; }
+.mline { opacity: 0.95; } .mline.dim, .mstop.dim { opacity: 0.25; }
+.mattr { position: absolute; right: 8px; bottom: 4px; font-size: 10.5px; color: #444; background: rgba(255,255,255,0.75); padding: 1px 6px; border-radius: 4px; pointer-events: none; }
+body.mapon #hud-bl + .mattr { display: none; }
+@media (max-width: 860px) { .mattr { bottom: auto; top: 2px; right: 6px; } }
