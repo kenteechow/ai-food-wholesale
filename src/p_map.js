@@ -90,7 +90,7 @@ planEta = function () {
   G.plan.trucks.forEach((tk, i) => {
     /* tk.tl：成日嘅時間線（d 揸車、s 落貨、x 過貨、w 喺倉等），畫車位置同路線用；tk.ev：支援事件（v0.8.10） */
     const un = 8 * (1 - (i < helpers ? 0.3 : 0)), ev = tk.ev || [], tl = []; let t = tk.dep + 6, p = d0, km = 0;
-    const drive = (q, lab) => { if (q === p) return; const m = legMin(p, q); tl.push({ k: 'd', a: p, b: q, t0: t, t1: t + m, lab }); km += routeN(p, q).km; t += m; p = q; };
+    const drive = (q, lab) => { if (q === p) { if (lab !== '返倉') t += legMin(p, p); return; } const m = legMin(p, q);   /* 同一個路口兩間客：唔使揸車，但照計泊車 3 分鐘 */ tl.push({ k: 'd', a: p, b: q, t0: t, t1: t + m, lab }); km += routeN(p, q).km; t += m; p = q; };
     const doEv = k => ev.filter(e => e.idx === k).forEach(e => {
       if (e.k === 'meet') { if (e.fromNode === d0) { drive(d0, '返倉'); if (e.fromT > t) { tl.push({ k: 'w', n: d0, t0: t, t1: e.fromT }); t = e.fromT; } }
         else if (e.fromNode !== p) { const m = legMin(p, e.fromNode), t1 = Math.max(t + m, e.fromT); tl.push({ k: 'd', a: p, b: e.fromNode, t0: t, t1, lab: '返倉' }); km += routeN(p, e.fromNode).km; t = t1; p = e.fromNode; }
@@ -194,6 +194,7 @@ function aiPlanOn() { return lvlOf(G.s, 'drv') >= 2; }
 const _buildPlan = buildPlan; buildPlan = function (day) {
   const p = _buildPlan(day); if (!osmInit()) return p;
   manualOrder(p); const man = planScore(p.trucks); p.cmp = { man };
+  if (G.drvNote && G.drvNote.day === day && G.drvNote.veh > p.trucks.length) glog('聽朝得 ' + G.drvNote.n + ' 個人揸車，' + (G.drvNote.veh - p.trucks.length) + ' 架車停喺倉' + (G.drvNote.rest.length ? '（' + G.drvNote.rest.join('、') + ' 放假）' : ''), 'staff');
   if (aiPlanOn()) { const keep = p.trucks.map(t => t.stops.slice()); aiPlan(p); const ai = planScore(p.trucks);
     /* 估算同真實路線有差，萬一 AI 排出嚟仲差過人手排，就用返人手排 */
     if (ai.late * 60 + ai.km * 2 > man.late * 60 + man.km * 2) { p.trucks.forEach((t, i) => t.stops = keep[i]); p.cmp.ai = man; p.cmp.fallback = 1; } else p.cmp.ai = ai; p.mode = 'ai'; const a = p.cmp.ai; glog('送貨 AI 排好路線：人手排會遲 ' + man.late + ' 站、行 ' + man.km.toFixed(0) + ' 公里；AI 排 ' + a.late + ' 站、' + a.km.toFixed(0) + ' 公里', 'ai'); }
@@ -201,7 +202,11 @@ const _buildPlan = buildPlan; buildPlan = function (day) {
   G.planAuto = 1; planEta(); return p;
 };
 /* 排法說明（排程表同地圖用） */
-function planModeHTML() { const P = G.plan; if (!P || !P.cmp) return ''; const m = P.cmp.man, a = P.cmp.ai;
+/* 車多過返工司機：邊幾架停喺倉、點解 */
+function drvNoteHTML() { const n = G.drvNote, P = G.plan; if (!n || !P || n.day !== P.day || n.veh <= P.trucks.length) return '';
+  const idle = n.veh - P.trucks.length; return '<div class="pmode warn"><b>' + idle + ' 架車停喺倉</b>：有 ' + n.veh + ' 架車，但聽朝得 ' + (n.n - n.owner) + ' 個司機返工' + (n.owner ? '（加你自己揸一架）' : '') + (n.rest.length ? '，' + n.rest.join('、') + ' 放假' : '') + '。' + (n.q ? '新請嘅 ' + n.q + ' 個司機下星期一先返工，' : '') + '多咗嘅車冇人揸，唔會出車（牌費、保險、保養照計）。</div>'; }
+function planModeHTML() { const P = G.plan; if (!P || !P.cmp) return drvNoteHTML(); return drvNoteHTML() + planModeHTMLb(); }
+function planModeHTMLb() { const P = G.plan; const m = P.cmp.man, a = P.cmp.ai;
   if (P.mode === 'ai' && a) return '<div class="pmode ai"><b>AI 路線優化排</b>（送貨 AI L' + lvlOf(G.s, 'drv') + '）：先求唔遲到，再求最少路；會跨車調站，用真實行車時間核對。' + (P.auto ? '' : '（你改過，下面數係自動排嗰陣）') + '<br>人手排法：' + m.late + ' 站會遲、' + m.km.toFixed(0) + ' 公里 → AI：<b>' + a.late + ' 站會遲、' + a.km.toFixed(0) + ' 公里</b>' + (P.cmp.fallback ? '（今日 AI 排唔贏人手，用返人手排）' : '') + '</div>';
   return '<div class="pmode"><b>人手排</b>：文員按地區分車；每架車喺唔會多咗遲到嘅前提下揀最近嗰間先去，再拉直兜路。用估算車程，唔會跨車調站。' + (m ? '今日：' + m.late + ' 站會遲、' + m.km.toFixed(0) + ' 公里。' : '') + '<br>' + needAI('drv', 2, '按真實路程同收貨時間自動排') + '</div>'; }
 

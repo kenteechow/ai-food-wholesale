@@ -65,3 +65,4 @@
 63. 每架車嘅站序一律經 `seqNoLate(單, 車號, 出車時間)`：先保證遲到站唔多過「最早到期先送」，再揀最近，之後 `twoOpt`（先用直線距離篩，先計遲到）。改排程次序規則改呢度，人手同 AI 都會跟。`capBar(要, 有, 同事＋老闆頂, 完成率, 最大)` 係做唔切條棒。
 64. 路線顯唔顯示有三個來源：`MAP.show`（路線分頁）、`MAP.sel`（撳車號）、`MAP.dline`（分區分頁揀咗區時，預設＝送呢區嘅車），全部經 `lineOn(i)` 判斷；`mapKey` 要包埋 `MAP.dline`。
 65. 送貨支援：`supportCheck()` 喺每個 `tick` 之後行（有間隔）。事件記喺 `tk.ev`（`hold` 喺忙車、`meet` 喺閒車，`idx` 係喺第幾個站之前發生，`meetT` 係會合時間），`planEta` 按事件砌 `tk.tl`。改車位置、路線、行過嘅路都要用 `tk.tl`，唔好再由 `tk.stops` 直接推。`seqTools`／`seqNoLate` 而家可以由任何路口同時間開始（第 3、4 個參數）。
+66. 畫面嘅出車數由 `driversFor(day)` 決定（送貨日＝day + 1，按 `p.rest` 扣放假，老闆 `SCEN.owner.drive` 頂一架），唔係 `G.s.veh.length`；即日病假未計。引擎嘅送貨能力喺 `shopStep`（`cap.drv` 同 `vehH` 揀細）。

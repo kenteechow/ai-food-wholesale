@@ -71,8 +71,12 @@ function genOrders(day) {
   return out.sort((a, b) => a.at - b.at);
 }
 /* 送貨排程：按區分車，站序按時間窗；手動改過嘅唔郁（G.plan.lock） */
+/* v0.8.11 用戶：「司機我只有10個，爲什麽即使我員工下星期一上班，我即使買了車，新的2台還是正常出車？」
+   聽朝出幾多架車＝有幾多個司機返工（扣咗嗰日放假嘅；未返工嘅新人唔計），識揸車嘅老闆（一人公司、家族老店）可以頂一架。車多過司機嘅就停喺倉。 */
+function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => p.rest === dow).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
+  return { n: ds.length - rest.length + owner, rest, owner, q: G.hireQ.filter(q => q.p.role === 'driver').length }; }
 function buildPlan(day) {
-  const os = G.orders.filter(o => o.day === day && !o.miss), nV = Math.max(1, G.s.veh.length), trucks = [];
+  const os = G.orders.filter(o => o.day === day && !o.miss), dv = driversFor(day), nV = Math.max(1, Math.min(G.s.veh.length, dv.n)), trucks = []; G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q };
   for (let i = 0; i < nV; i++) trucks.push({ dep: DEP0 + i * 4, ret: DEP0 + 60, stops: [] });
   const ds = DIST[G.sc]; const byD = {}; os.forEach(o => { const c = G.custs.find(x => x.id === o.cid); (byD[c.dist] = byD[c.dist] || []).push(o); });
   /* 每區盡量一架車（司機熟路），大區先分畀最輕嗰架；一區太多就拆 */
@@ -202,7 +206,7 @@ function dismiss(i) {
   oneOff(G.s, -p.pay, p.name + ' 離職：一個月代通知金'); const sv = severance(p); if (sv) oneOff(G.s, -sv, p.name + ' 遣散費（年資 ' + p.yrs + ' 年）');
   glog(p.name + ' 離職：代通知金 ' + fmt$(p.pay) + (sv ? '、遣散費 ' + fmt$(sv) : '') + '，下週一結算', 'staff', { toast: 1 });
 }
-function buyVeh(k) { G.s.veh.push(k); oneOff(G.s, -(k === 'truck' ? 280000 : 120000), '買車：二手' + VEH[k].name); glog('買咗一架二手' + VEH[k].name, 'money', { toast: 1 }); }
+function buyVeh(k) { G.s.veh.push(k); oneOff(G.s, -(k === 'truck' ? 280000 : 120000), '買車：二手' + VEH[k].name); glog('買咗一架二手' + VEH[k].name, 'money', { toast: 1 }); const nd = G.s.staff.filter(p => p.role === 'driver').length + (SCEN[G.sc].owner.drive ? 1 : 0); if (nd < G.s.veh.length) glog('提醒：而家 ' + G.s.veh.length + ' 架車，得 ' + nd + ' 個人揸得；冇司機嘅車唔會出車，要請司機（新人下星期一先返工）', 'staff', { toast: 1 }); }
 function staffLoad(p) {
   const h = G.wk; if (!h) return { use: 0, cap: p.h }; const d = ROLES[p.role].dept, same = G.s.staff.filter(q => ROLES[q.role].dept === d && q.role === p.role).length || 1;
   const need = p.role === 'helper' ? Math.min(p.h, h.need.drv / Math.max(1, G.s.staff.filter(q => q.role === 'driver').length) * 0.8) : h.need[d] / same;

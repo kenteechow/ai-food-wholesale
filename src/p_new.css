@@ -467,3 +467,4 @@ body.mapon #hud-bl + .mattr { display: none; }
 .mline.past { opacity: 0.28; stroke-dasharray: none; } .mstop.done { opacity: 0.35; } .mstop.done .meta { opacity: 0.8; } .mstops li.done { opacity: 0.45; }
 .mstop .meta.sub { font-weight: 500; fill: #444; } .mstop .meta.sub.bad { fill: #c62828; font-weight: 700; }
 .mtruck.sup rect { stroke: #fff; stroke-width: 3px; stroke-dasharray: 4 2; }
+.pmode.warn { border-left-color: #f2a516; }

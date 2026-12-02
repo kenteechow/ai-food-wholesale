@@ -315,6 +315,11 @@ with sync_playwright() as pw:
         for(let tt=G.t;tt<G.t+120;tt+=7){const s=G.t;G.t=tt;P.trucks.forEach((t,i)=>{const r=truckPos(t,i);if(!r||!r.p||isNaN(r.p[0]))e.push('車位置錯');});G.t=s;}}
       G.t=t0;P.day=day0;JSON.parse(keep).forEach((s,i)=>{P.trucks[i].stops=s;P.trucks[i].ev=[]});G.orders.forEach(o=>delete o.from);planEta();return e})()""")
     if v810: errs.append('v0.8.10 支援 %s' % v810)
+    # ---------- v0.8.11：車多過司機，冇司機嘅車唔出 ----------
+    v811 = pg.evaluate("""(()=>{const e=[];const v0=G.s.veh.slice(),d=G.plan?G.plan.day:G.day;G.s.veh.push('truck','truck');buildPlan(d);const dv=driversFor(d);
+      if(G.plan.trucks.length>Math.min(G.s.veh.length,dv.n))e.push('出車數多過司機 '+G.plan.trucks.length+'>'+dv.n);if(G.plan.trucks.length===G.s.veh.length&&dv.n<G.s.veh.length)e.push('買咗車冇司機都出車');
+      if(dv.n<G.s.veh.length&&!/停喺倉/.test(planModeHTML()))e.push('冇講邊幾架車停喺倉');G.s.veh=v0;buildPlan(d);return e})()""")
+    if v811: errs.append('v0.8.11 司機 %s' % v811)
     # ---------- v0.8：客戶信用風險、平價凍肉事件、讀單樣本 ----------
     v8 = pg.evaluate("""(()=>{const e=[];const c=liveCusts()[0];if(!c)return ['冇客'];
       c.dis={w:G.s.week-6,close:G.s.week+1,ok:false};c.sig=[];for(let i=6;i>=0;i--)c.sig.push({w:G.s.week-i,late:10+(6-i)*8,vol:0.05*(6-i),ask:i<2?1:0});
