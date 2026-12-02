@@ -17,7 +17,3 @@ python3 tests/game_test.py [shots] [no3d]
 ```
 
 店名、人名全部虛構；營運數字多數係示範估算（見 `docs/GAME_DATA.md`）。背景音樂由用戶用 Suno 製作。
-
-## 地圖數據
-
-送貨地圖街道、海岸線、公園數據 © OpenStreetMap 貢獻者，以 ODbL 授權（https://www.openstreetmap.org/copyright）。

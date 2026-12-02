@@ -261,9 +261,24 @@ with sync_playwright() as pw:
       return e})()""")
     if v82: errs.append('v0.8.2 街道 %s' % v82)
     pg.evaluate("ACT.mapOpen(); mapRender(1)"); pg.wait_for_timeout(300)
-    a82 = pg.evaluate("[!!document.querySelector('#map .mattr')&&document.querySelector('#map .mattr').textContent.includes('OpenStreetMap'), document.querySelectorAll('#mapsvg .mroads path').length, document.querySelectorAll('#mapsvg .mroad').length]")
-    if not a82[0] or a82[1] < 12: errs.append('v0.8.2 地圖底圖或者出處唔見 %s' % a82)
+    a82 = pg.evaluate("[!!document.querySelector('#map .mattr')&&document.querySelector('#map .mattr').textContent.includes('OpenStreetMap'), !!document.getElementById('mbase'), MAP.drawMs||0]")
+    if not a82[0] or not a82[1] or not a82[2]: errs.append('v0.8.2 地圖底圖或者出處唔見 %s' % a82)
     pg.evaluate("ACT.mapClose()")
+    # ---------- v0.8.3：全港地圖、canvas 底圖、十八區 ----------
+    v83 = pg.evaluate("""(()=>{const e=[];const O=osmInit();if(O.dist.length!==18)e.push('區數 '+O.dist.length);if(O.nN<30000)e.push('唔夠全港 '+O.nN);
+      const cs=liveCusts();cs.forEach(c=>{const a=custDist(c),b=distAt(KM[c.dist]);if(a!==b)e.push(c.dist+' 嘅客擺咗喺 '+distName(a));});
+      const s=distStats();if(s.reduce((a,x)=>a+x.cust,0)!==cs.length)e.push('分區客數唔對');
+      return e.slice(0,5)})()""")
+    if v83: errs.append('v0.8.3 分區 %s' % v83)
+    pg.evaluate("ACT.mapOpen(); ACT.mapTab('dist'); mapRender(1)"); pg.wait_for_timeout(400)
+    n83 = pg.evaluate("[document.querySelectorAll('#map .mdr').length, !!document.getElementById('mbase'), MAP.vb[2]]")
+    if n83[0] != 18 or not n83[1]: errs.append('v0.8.3 分區列表或者底圖 %s' % n83)
+    pg.evaluate("ACT.mapDist(osmInit().dist.findIndex(d=>d.nm==='%s')); mapRender(1)" % ('深水埗區'))
+    pg.wait_for_timeout(400)
+    d83 = pg.evaluate("[MAP.dist, MAP.vb[2], !!document.querySelector('#map .mkpi'), document.querySelectorAll('#map .mcl li').length]")
+    if d83[0] is None or d83[1] > 12 or not d83[2]: errs.append('v0.8.3 撳區冇放大或者冇資料 %s' % d83)
+    shot(pg, 'mapdist')
+    pg.evaluate("ACT.mapDist(-1); ACT.mapTab('line'); ACT.mapClose()")
     # ---------- v0.8：客戶信用風險、平價凍肉事件、讀單樣本 ----------
     v8 = pg.evaluate("""(()=>{const e=[];const c=liveCusts()[0];if(!c)return ['冇客'];
       c.dis={w:G.s.week-6,close:G.s.week+1,ok:false};c.sig=[];for(let i=6;i>=0;i--)c.sig.push({w:G.s.week-i,late:10+(6-i)*8,vol:0.05*(6-i),ask:i<2?1:0});

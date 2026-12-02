@@ -438,3 +438,21 @@ body.mapon #hud-vis { display: none; } body.mapon #hud-bl { display: none; }
 .mattr { position: absolute; right: 8px; bottom: 4px; font-size: 10.5px; color: #444; background: rgba(255,255,255,0.75); padding: 1px 6px; border-radius: 4px; pointer-events: none; }
 body.mapon #hud-bl + .mattr { display: none; }
 @media (max-width: 860px) { .mattr { bottom: auto; top: 2px; right: 6px; } }
+/* ---------- v0.8.3 地圖：canvas 底圖、分區 ---------- */
+#mbase { position: absolute; inset: 0; display: block; }
+#map .mwrap { background: transparent; } #mapsvg { background: transparent; }
+.mcust.dim { opacity: 0.25; }
+.mtabs { display: flex; gap: 4px; background: var(--panel2); border-radius: 10px; padding: 3px; }
+.mtabs button { flex: 1; border: 0; border-radius: 8px; padding: 5px 0; background: transparent; color: var(--ink2); font-weight: 700; cursor: pointer; }
+#map .mtabs button.on { background: var(--s1); color: #fff; }
+.mdl { display: grid; gap: 4px; }
+.mdr { display: block; text-align: left; border: 1px solid var(--line); background: var(--panel2); border-radius: 9px; padding: 5px 8px; color: var(--ink); cursor: pointer; }
+.mdr:hover { border-color: var(--s1); } .mdr.none { opacity: 0.55; }
+.mdr b { font-size: 12.5px; } .mdr small { display: block; color: var(--ink2); font-size: 11px; }
+.mdr i, .mcl i { display: inline-block; min-width: 15px; height: 15px; line-height: 15px; border-radius: 4px; background: var(--lc); color: #fff; font-style: normal; font-size: 10px; font-weight: 800; text-align: center; margin-right: 3px; }
+.mdh { display: flex; align-items: center; gap: 8px; } .mdh b { font-size: 15px; }
+.mkpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.mkpi div { background: var(--panel2); border-radius: 8px; padding: 4px 0; text-align: center; } .mkpi b { display: block; font-size: 16px; } .mkpi small { color: var(--ink2); font-size: 10.5px; }
+.mside h4 { margin: 6px 0 0; font-size: 12.5px; color: var(--ink2); }
+.mcl li { cursor: pointer; } .mcl li.none { opacity: 0.6; }
+#mapsvg { transform-origin: 0 0; will-change: transform; }
