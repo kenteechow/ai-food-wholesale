@@ -303,6 +303,18 @@ with sync_playwright() as pw:
       if(!/AI 路線優化排/.test(planModeHTML()))e.push('AI 排冇說明');
       Object.assign(a,JSON.parse(keep));buildPlan(d);return e})()""")
     if v85: errs.append('v0.8.5 AI 排車 %s' % v85)
+    # ---------- v0.8.10：送完嘅車去支援快遲到嘅單 ----------
+    v810 = pg.evaluate("""(()=>{const e=[];const P=G.plan;if(!P||P.trucks.length<2)return [];const keep=JSON.stringify(P.trucks.map(t=>t.stops)),day0=P.day,t0=G.t,sup0=G.supN||0;
+      P.trucks[1].stops=P.trucks[1].stops.concat(P.trucks[0].stops);P.trucks[0].stops=[];P.trucks.forEach(t=>t.ev=[]);planEta();
+      const ids0=[].concat(...P.trucks.map(t=>t.stops)).sort((a,b)=>a-b).join();
+      const tk=P.trucks[1],o2=oById(tk.stops[1]);P.day=G.day-1;G.t=o2.arr-3;P.supT=0;const late0=tk.stops.filter(id=>oById(id).lateW).length;
+      supportCheck();const did=(G.supN||0)>sup0;
+      if(late0>3&&!did)e.push('有車閒住、'+late0+' 站會遲都冇支援');
+      if(did){const ids1=[].concat(...P.trucks.map(t=>t.stops)).sort((a,b)=>a-b).join();if(ids1!==ids0)e.push('支援之後單唔齊或者重複');
+        if(!(P.trucks[0].ev||[]).some(x=>x.k==='meet'))e.push('閒車冇去會合');const late1=P.trucks.reduce((n,t)=>n+t.stops.filter(id=>oById(id).lateW&&oById(id).arr>G.t).length,0);if(late1>=late0)e.push('支援之後冇少遲 '+late0+'→'+late1);
+        for(let tt=G.t;tt<G.t+120;tt+=7){const s=G.t;G.t=tt;P.trucks.forEach((t,i)=>{const r=truckPos(t,i);if(!r||!r.p||isNaN(r.p[0]))e.push('車位置錯');});G.t=s;}}
+      G.t=t0;P.day=day0;JSON.parse(keep).forEach((s,i)=>{P.trucks[i].stops=s;P.trucks[i].ev=[]});G.orders.forEach(o=>delete o.from);planEta();return e})()""")
+    if v810: errs.append('v0.8.10 支援 %s' % v810)
     # ---------- v0.8：客戶信用風險、平價凍肉事件、讀單樣本 ----------
     v8 = pg.evaluate("""(()=>{const e=[];const c=liveCusts()[0];if(!c)return ['冇客'];
       c.dis={w:G.s.week-6,close:G.s.week+1,ok:false};c.sig=[];for(let i=6;i>=0;i--)c.sig.push({w:G.s.week-i,late:10+(6-i)*8,vol:0.05*(6-i),ask:i<2?1:0});

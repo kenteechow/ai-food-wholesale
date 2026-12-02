@@ -64,3 +64,4 @@
 62. 地圖路線顯唔顯示：`lineOn(i)`（`MAP.show[i]` 或者 `MAP.sel === i`）；`MAP.simple`（冇路線顯示又冇揀區）時底圖畫分區上色、粗區界、淡馬路，變咗要 `MAP.need = 1`。區牌喺 SVG `#mdist`，同車一齊每次時間變咗就重畫。倉內光管材質喺 `W3.tubes`（`k` 係倍數），夜晚強度喺 `update3D` 設定。
 63. 每架車嘅站序一律經 `seqNoLate(單, 車號, 出車時間)`：先保證遲到站唔多過「最早到期先送」，再揀最近，之後 `twoOpt`（先用直線距離篩，先計遲到）。改排程次序規則改呢度，人手同 AI 都會跟。`capBar(要, 有, 同事＋老闆頂, 完成率, 最大)` 係做唔切條棒。
 64. 路線顯唔顯示有三個來源：`MAP.show`（路線分頁）、`MAP.sel`（撳車號）、`MAP.dline`（分區分頁揀咗區時，預設＝送呢區嘅車），全部經 `lineOn(i)` 判斷；`mapKey` 要包埋 `MAP.dline`。
+65. 送貨支援：`supportCheck()` 喺每個 `tick` 之後行（有間隔）。事件記喺 `tk.ev`（`hold` 喺忙車、`meet` 喺閒車，`idx` 係喺第幾個站之前發生，`meetT` 係會合時間），`planEta` 按事件砌 `tk.tl`。改車位置、路線、行過嘅路都要用 `tk.tl`，唔好再由 `tk.stops` 直接推。`seqTools`／`seqNoLate` 而家可以由任何路口同時間開始（第 3、4 個參數）。

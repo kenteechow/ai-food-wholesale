@@ -466,3 +466,4 @@ body.mapon #hud-bl + .mattr { display: none; }
 .capbar2 i.cov, .capbar2 i.bad { position: absolute; top: 0; border-radius: 0; } .capbar2 i.cov { background: #f2a516; } .capbar2 i:first-child { border-radius: 0; }
 .mline.past { opacity: 0.28; stroke-dasharray: none; } .mstop.done { opacity: 0.35; } .mstop.done .meta { opacity: 0.8; } .mstops li.done { opacity: 0.45; }
 .mstop .meta.sub { font-weight: 500; fill: #444; } .mstop .meta.sub.bad { fill: #c62828; font-weight: 700; }
+.mtruck.sup rect { stroke: #fff; stroke-width: 3px; stroke-dasharray: 4 2; }
