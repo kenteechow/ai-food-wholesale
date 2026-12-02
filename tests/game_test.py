@@ -22,7 +22,7 @@ def page(br, w=1440, h=900, gl=False):
     pg.goto(URL); pg.wait_for_selector('.trow')
     return pg
 def bad(pg, where):
-    for sel in ['#panel', '#hud-tl', '#hud-tr', '#hud-bl']:
+    for sel in ['#panel', '#hud-tl', '#hud-tr', '#hud-bl', '#map']:
         t = pg.inner_text(sel) if pg.query_selector(sel) else ''
         for w in ['NaN', 'undefined', 'Infinity', '[object']:
             if w in t: errs.append('bad text %s in %s %s' % (w, sel, where))
@@ -225,6 +225,31 @@ with sync_playwright() as pw:
         if not pg.query_selector('#hands .hlog .hlrow') or not pg.query_selector('#hands .hwhy'): errs.append('冇做啱做錯紀錄或者點解咁做')
         shot(pg, 'hands_log'); pg.click('#hands [data-act="hQuit"]')
     pg.evaluate('window.NOPOP=true; G.autoEv=0')
+    # ---------- v0.8.1：2D 送貨地圖、按距離計時間、拖站即刻見到、出咗車鎖住 ----------
+    v81 = pg.evaluate("""(()=>{const e=[];if(!G.plan){const d=G.orders.length?G.orders[G.orders.length-1].day:G.day;buildPlan(d);}const P=G.plan;if(!P)return ['冇送貨排程'];
+      const sv=JSON.stringify(P.trucks.map(t=>t.stops)), day0=P.day, t0=G.t;
+      const tk=P.trucks.find(t=>t.stops.length>=3); if(!tk) return ['冇一架車有三站'];
+      const a=oById(tk.stops[0]), b=oById(tk.stops[1]); const ca=G.custs.find(x=>x.id===a.cid), cb=G.custs.find(x=>x.id===b.cid);
+      if(Math.abs((b.arr-a.leave)-travelMin(custXY(ca),custXY(cb)))>1.01) e.push('到達時間唔係按距離計');
+      if(!(tk.km>0)) e.push('冇計公里');
+      P.day=G.day; const oid=P.trucks[0].stops[0]; if(!moveStopTo(oid,1,1)) e.push('未出車都改唔到站'); else if(P.trucks[1].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[1].stops.indexOf(oid));
+      P.day=G.day-1; G.t=P.trucks[1].dep+5; const n1=P.trucks[1].stops.length; if(!truckLocked(1)) e.push('出咗車冇鎖'); if(moveStopTo(oid,0,0)||P.trucks[1].stops.length!==n1) e.push('出咗車仲改到站');
+      G.t=t0; P.day=day0; JSON.parse(sv).forEach((s,i)=>P.trucks[i].stops=s); planEta();
+      return e})()""")
+    if v81: errs.append('v0.8.1 路線 %s' % v81)
+    pg.evaluate("ACT.mapOpen(); mapFit(); mapRender(1)"); pg.wait_for_timeout(300)
+    if not pg.evaluate("document.getElementById('map').classList.contains('show')"): errs.append('地圖開唔到')
+    else:
+        nl = pg.evaluate("[document.querySelectorAll('#map .mline').length, document.querySelectorAll('#map .mtruck').length, G.plan.trucks.length]")
+        if nl[0] != nl[2] or nl[1] != nl[2]: errs.append('地圖線數或者車數唔對 %s' % nl)
+        shot(pg, 'map')
+    pg.evaluate("ACT.mapClose&&ACT.mapClose()")
+    pg.evaluate("G._pd=G.plan.day; G.plan.day=G.day; openP('sched','deliver')"); pg.wait_for_timeout(200)
+    dr = pg.evaluate("""(()=>{const tk=G.plan.trucks;if(tk.length<2)return 'skip';const oid=tk[0].stops[0];const src=document.querySelector('#panel li[data-oid="'+oid+'"]');const dst=document.querySelector('#panel [data-drop="1"] li.add')||document.querySelector('#panel [data-drop="1"]');if(!src||!dst)return 'nodom';
+      const dt=new DataTransfer();src.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));dst.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt,cancelable:true}));dst.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt,cancelable:true}));src.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}));
+      return !!document.querySelector('#panel [data-drop="1"] li[data-oid="'+oid+'"]')})()""")
+    pg.evaluate("G.plan.day=G._pd; G.panel=null")
+    if dr is not True and dr != 'skip': errs.append('排程拖站之後冇即刻顯示 %s' % dr)
     # ---------- v0.8：客戶信用風險、平價凍肉事件、讀單樣本 ----------
     v8 = pg.evaluate("""(()=>{const e=[];const c=liveCusts()[0];if(!c)return ['冇客'];
       c.dis={w:G.s.week-6,close:G.s.week+1,ok:false};c.sig=[];for(let i=6;i>=0;i--)c.sig.push({w:G.s.week-i,late:10+(6-i)*8,vol:0.05*(6-i),ask:i<2?1:0});

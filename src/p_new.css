@@ -382,3 +382,39 @@ details.how { margin: 6px 0; font-size: 12.5px; } details.how summary { cursor: 
 .crb { display: flex; gap: 4px; flex-wrap: nowrap; } .crb .mini.on { background: var(--s1); color: #fff; border-color: var(--s1); }
 .credy { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 7px 10px; border: 1px solid var(--line); border-left: 3px solid var(--good); border-radius: 10px; margin: 8px 0; } .credy span { color: var(--ink2); font-size: 12px; }
 @media (max-width: 1180px) { .crrow { grid-template-columns: 64px 1fr 96px; } .crs, .crb { grid-column: 1 / -1; } .crb { flex-wrap: wrap; } }
+
+/* ---------- v0.8.1 地圖（2D 送貨路線） ---------- */
+#map { position: fixed; inset: 0; z-index: 3; display: none; background: #9cc7dd; }
+#map.show { display: block; }
+body.mapon #hud-vis { display: none; } body.mapon #hud-bl { display: none; }
+@media (max-width: 860px) { body.mapon #hud-tr, body.mapon #hud-tl .goalbar, body.mapon #hud-tl .tasks { display: none; } }
+.mwrap { position: absolute; inset: 0; }
+#mapsvg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; user-select: none; }
+#mapsvg:active { cursor: grabbing; }
+.mwater { fill: #a9cfe2; } .mland { fill: #f1eee6; stroke: #d9d3c4; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.mdist { fill: #8a8475; text-anchor: middle; font-weight: 700; pointer-events: none; }
+.mcust { fill: #b9b3a5; }
+.mline { fill: none; stroke-linejoin: round; stroke-linecap: round; opacity: 0.92; cursor: pointer; }
+.mline.dim, .mstop.dim { opacity: 0.22; }
+.mstop { cursor: grab; } .mstop text { text-anchor: middle; font-weight: 800; pointer-events: none; }
+.mstop.done circle { fill: #e4e4e4; } .mstop.late circle { stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; stroke-width: 2.5px; }
+.mstop .meta { text-anchor: start; fill: #222; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.mdepot rect { fill: #222; } .mdepot text { fill: #fff; text-anchor: middle; font-weight: 800; pointer-events: none; }
+.mtruck { transition: transform 0.25s linear; pointer-events: none; } .mtruck rect { stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; } .mtruck text { fill: #fff; text-anchor: middle; font-weight: 900; }
+.mtruck.un rect { stroke: #ffd23f; stroke-width: 3px; }
+.mgh { opacity: 0.75; pointer-events: none; } .mght { fill: #111; font-weight: 800; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.mside { position: absolute; right: 12px; top: 110px; bottom: 76px; width: 310px; padding: 10px 12px; border-radius: 14px; overflow: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-gutter: stable; }
+.mside > * { flex-shrink: 0; }
+.msh { display: flex; justify-content: space-between; align-items: center; } .mside h3 { margin: 0; font-size: 15px; }
+.mside .seg { display: inline-flex; vertical-align: middle; }
+.mlines { display: grid; gap: 6px; }
+.mlr { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; padding: 5px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+.mlr.sel { border-color: var(--s1); box-shadow: inset 3px 0 0 var(--s1); } .mlr.locked { opacity: 0.85; } .mlr.dragover { outline: 2px dashed var(--s1); }
+.mlb { width: 30px; height: 30px; border-radius: 8px; border: 0; background: var(--lc); color: #fff; font-weight: 900; cursor: pointer; }
+.mli b { display: block; font-size: 12.5px; } .mli small { display: block; color: var(--ink2); font-size: 11px; } .mli .mpos { color: var(--ink); }
+.mstops { margin: 0 0 4px 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.mstops li { padding: 4px 7px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--line); font-size: 12px; cursor: grab; }
+.mstops li small { display: block; color: var(--mute); font-size: 10.5px; } .mstops li.late { border-color: var(--crit); } .mstops li.add { border-style: dashed; color: var(--mute); text-align: center; cursor: default; }
+.mstops li.dragover, .trucks li.dragover { outline: 2px dashed var(--s1); }
+.truck.dragover { outline: 2px dashed var(--s1); } .truck.locked { opacity: 0.7; } .truck.locked li { cursor: not-allowed; }
+@media (max-width: 860px) { .mside { top: auto; bottom: 70px; left: 6px; right: 6px; width: auto; max-height: 42vh; } }
