@@ -23,11 +23,11 @@ function n9Diff() { const q = n9(), s = G.s; return JSON.stringify([q.outD.slice
 
 /* ---------- 裝車：上落貨位有限，一轉轉咁裝；外判公司 05:00 嚟收貨都要佔位 ---------- */
 function loadSched(p) {
-  const B = bayN(G.s), bays = new Array(B).fill(LOAD0), jobs = [];
-  p.trucks.forEach((tk, i) => { tk.load = null; if (!tk.stops.length) { tk.dep = LOAD0 + LOAD_FIX; return; }
-    jobs.push({ i, ready: tk.hire ? LOAD0 + 15 : LOAD0, dur: LOAD_FIX + (typeof truckLoad === 'function' ? truckLoad(tk).box * LOAD_BOX : tk.stops.length * LOAD_STOP), pri: Math.min.apply(null, tk.stops.map(id => { const o = oById(id); return o ? winOf(o) : 999; })) }); });
+  const B = bayN(G.s), LT = loadStart(), bays = new Array(B).fill(LT), jobs = [];
+  p.trucks.forEach((tk, i) => { tk.load = null; if (!tk.stops.length) { tk.dep = LT + LOAD_FIX; return; }
+    jobs.push({ i, ready: Math.max(tk.hire ? LT + 15 : LT, typeof pickReady === 'function' ? pickReady(tk, i) : 0), dur: LOAD_FIX + (typeof truckLoad === 'function' ? truckLoad(tk).box * LOAD_BOX : tk.stops.length * LOAD_STOP), pri: Math.min.apply(null, tk.stops.map(id => { const o = oById(id); return o ? winOf(o) : 999; })) }); });
   const ids = p.outIds || [], nJ = Math.ceil(ids.length / OUT_CAP);
-  for (let k = 0; k < nJ; k++) { const sl = ids.slice(k * OUT_CAP, (k + 1) * OUT_CAP); jobs.push({ out: k, ids: sl, ready: OUT_PICK, dur: LOAD_FIX + (typeof stopLoad === 'function' ? sl.reduce((a, id) => a + stopLoad(oById(id)).box, 0) * LOAD_BOX : sl.length * LOAD_STOP), pri: 9999 }); }
+  for (let k = 0; k < nJ; k++) { const sl = ids.slice(k * OUT_CAP, (k + 1) * OUT_CAP); jobs.push({ out: k, ids: sl, ready: Math.max(OUT_PICK, typeof pickReadyIds === 'function' ? pickReadyIds(sl) : 0), dur: LOAD_FIX + (typeof stopLoad === 'function' ? sl.reduce((a, id) => a + stopLoad(oById(id)).box, 0) * LOAD_BOX : sl.length * LOAD_STOP), pri: 9999 }); }
   const left = jobs.slice(), done = [];
   while (left.length) { const bf = Math.min.apply(null, bays), bi = bays.indexOf(bf); let c = left.filter(j => j.ready <= bf);
     if (!c.length) { const r = Math.min.apply(null, left.map(j => j.ready)); c = left.filter(j => j.ready === r); }
@@ -108,7 +108,7 @@ PBODY.space = sub => { n9(); const s = G.s, sp = spaceOf(s), u = spaceUse(), pen
   return pend + top + '<p class="sub">倉嘅平面比例（每格闊度跟面積，顏色高度係用咗幾多）。面積同容量按開局估算。</p>' + plan + cards; };
 
 function loadHTML() { const P = G.plan, s = G.s, B = bayN(s), sp = spaceOf(s), q = n9();
-  const ctl = '<div class="stcard"><b>上落貨位：' + B + ' 個</b>' + (q.baysAdd !== (s.baysAdd || 0) ? '<small>下星期一改做 ' + Math.min(sp.bayMax, sp.bays + q.baysAdd) + ' 個</small>' : '') + '<p class="hint">' + sp.bayNote + '。同一時間最多 ' + B + ' 架車埋位裝貨，其餘要等。每架車裝貨約 ' + LOAD_FIX + ' 分鐘加每站 ' + LOAD_STOP + ' 分鐘（估），04:15 司機返工開始裝；冷鏈外判公司 05:00 嚟收貨都要佔位。</p>' +
+  const ctl = '<div class="stcard"><b>上落貨位：' + B + ' 個</b>' + (q.baysAdd !== (s.baysAdd || 0) ? '<small>下星期一改做 ' + Math.min(sp.bayMax, sp.bays + q.baysAdd) + ' 個</small>' : '') + '<p class="hint">' + sp.bayNote + '。同一時間最多 ' + B + ' 架車埋位裝貨，其餘要等。每架車裝貨約 ' + LOAD_FIX + ' 分鐘加每箱 ' + LOAD_BOX + ' 分鐘（估），' + hm(loadStart()) + ' 司機返工開始裝，要等嗰架車啲貨執晒；冷鏈外判公司 05:00 嚟收貨都要佔位。</p>' +
     (sp.bayMax > sp.bays ? '<div class="prow"><button class="mini" data-act="bayAdd" data-v="-1"' + (q.baysAdd <= 0 ? ' disabled' : '') + '>少一個</button><b class="num">多租 ' + q.baysAdd + ' 個</b><button class="mini" data-act="bayAdd" data-v="1"' + (sp.bays + q.baysAdd >= sp.bayMax ? ' disabled title="棟大廈最多得 ' + sp.bayMax + ' 個位"' : '') + '>多一個</button><span class="hint">每個每月 ' + fmt$(BAY_M) + '，改裝一次過 ' + fmt$(BAY_WORK) + '（估）；最多 ' + sp.bayMax + ' 個</span></div>' : '<p class="hint">呢度冇得加位（' + sp.bayNote + '），要搬倉先得。</p>') + '</div>';
   if (!P || !P.loads || !P.loads.length) return ctl + '<p class="empty">截單（23:00）之後排好車，就見到裝車時間表。</p>';
   const T0 = Math.min.apply(null, P.loads.map(j => j.t0)) - 5, T1 = Math.max.apply(null, P.loads.map(j => j.t1)) + 5, X = t => ((t - T0) / (T1 - T0) * 100).toFixed(2) + '%', ticks = []; for (let t = Math.ceil(T0 / 15) * 15; t < T1; t += 15) ticks.push(t);

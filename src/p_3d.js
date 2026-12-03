@@ -253,7 +253,7 @@ function onShift(role, t) {
   if (role === 'clerk') return t >= 780 && t < 1380;
   if (role === 'acct' || role === 'buyer' || role === 'sales') return t >= 540 && t < 1080;
   if (role === 'picker') return t >= 1320 || t < 300;
-  if (role === 'driver' || role === 'helper') return t >= 255 && t < 750;
+  if (role === 'driver' || role === 'helper') { const a = typeof loadStart === 'function' ? loadStart() : 255; return t >= a && t < a + 495; }
   return true;
 }
 function ownerTask(t) {

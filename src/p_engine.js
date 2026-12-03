@@ -205,7 +205,8 @@ function shopStep(s, nz) {
   if (defOff > 0) ['ord', 'cs', 'buy', 'ar'].forEach(k => { const g = cover * def[k] / defOff; done[k] += g; def[k] -= g; cov[k] = g; });
   /* 老闆：管理、見大客、傾銀行（mgmt）唔可以交畀人，剩低先頂其他崗位 */
   const mgmtH = sc.owner.mgmt * lvx(s, 'mgmt', DEPT.mgmt.keep), ownX = xH(s, 'tender') + xH(s, 'train');
-  let oh = Math.max(0, sc.owner.h - mgmtH - ownX - (s.ownXH || 0));   /* ownXH：限期任務（例如準備標書）用咗老闆幾多鐘（v0.7） */ const ownerBy = {};
+  const ltE = s.loadT || LOAD0, earlyE = ltE < EARLY_T && model !== 'cashcarry', rideE = s.ride || 'self', nEarly = s.staff.filter(p => p.role === 'driver' || p.role === 'helper').length, rideH = earlyE && rideE === 'boss' ? BOSS_RIDE_H * (s.days7 ? 7 : 6) : 0;   /* v0.13 老闆揸車接凌晨班 */
+  let oh = Math.max(0, sc.owner.h - mgmtH - ownX - (s.ownXH || 0) - rideH);   /* ownXH：限期任務（例如準備標書）用咗老闆幾多鐘（v0.7） */ const ownerBy = {};
   sc.owner.pri.forEach(k => {
     if (k === 'drv' && !sc.owner.drive) return;
     const room = k === 'drv' ? Math.max(0, vehH - done.drv) : 1e9;
@@ -234,6 +235,9 @@ function shopStep(s, nz) {
   /* v0.9：外判嗰份單用外判遲到率；上落貨位唔夠，後面幾轉車遲出 */
   const nDrvP = s.staff.filter(p => p.role === 'driver').length + (sc.owner.drive ? 1 : 0), bayP = model === 'cashcarry' ? 0 : bayPen(s, ordOwn, orders * outF, Math.min(nUse, nDrvP) + hireV);
   if (model !== 'cashcarry') lateRate = clamp(lateRate * (1 - outF) + (s.outLate === undefined ? 0.15 : s.outLate) * outF + bayP, 0, 0.6);
+  /* v0.13 提早裝車：早幾個鐘出車，趕得切酒店酒樓嘅早更；但夜更要執得切貨（倉務做唔晒就冇用）；員工自己搞交通會有人遲到（估） */
+  const earlyHr = clamp((LOAD0 - ltE) / 60, 0, 1.5), pickOK = clamp(1 - (need.wh / Math.max(1, cap.wh) - 0.75) * 2.5, 0, 1);
+  if (model !== 'cashcarry' && earlyHr > 0) lateRate = clamp(lateRate - earlyHr * 0.03 * pickOK * (earlyE && rideE === 'self' ? 0.6 : 1), 0, 0.6);
   const onTime = delivered * (1 - lateRate), complete = onTime * fill;
   let rev = 0; const revT = {};
   CTYPE.forEach(c => { const v = valT[c.id] * (1 - missRate) * (model === 'cashcarry' ? 1 : f.drv) * fill; revT[c.id] = v; rev += v; });
@@ -302,6 +306,7 @@ function shopStep(s, nz) {
     rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay,
     veh: vc.fix, vsvc: vc.svc, vrep: vc.rep, fuel: km * lpk * DIESEL * M.fuel * (1 + (nVeh ? s.veh.reduce((a, v) => a + (VEH[v] && VEH[v].rf ? VEH[v].rf.fuel : 0), 0) / nVeh : 0)),
     tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET,
+    ride: earlyE && rideE === 'taxi' ? nEarly * dd * TAXI_NIGHT : 0,   /* 凌晨返工報銷的士（放工有車坐） */
     out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,
     comm: model === 'platform' ? rev * 0.04 : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0
   };

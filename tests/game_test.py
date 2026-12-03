@@ -321,6 +321,18 @@ with sync_playwright() as pw:
       if(G.plan.trucks.length>Math.min(G.s.veh.length,dv.n))e.push('出車數多過司機 '+G.plan.trucks.length+'>'+dv.n);if(G.plan.trucks.length===G.s.veh.length&&dv.n<G.s.veh.length)e.push('買咗車冇司機都出車');
       if(dv.n<G.s.veh.length&&!/停喺倉/.test(planModeHTML()))e.push('冇講邊幾架車停喺倉');G.s.veh=v0;buildPlan(d);return e})()""")
     if v811: errs.append('v0.8.11 司機 %s' % v811)
+    # ---------- v0.13.0：排程車卡收埋、篩選；提早裝車同凌晨交通 ----------
+    v13 = pg.evaluate("""(()=>{const e=[],s=G.s,keep={lt:s.loadT,ride:s.ride,plan:G.plan,f:G.schF,o:G.schOpen}; const d=Math.max.apply(null,G.orders.map(o=>o.day)); if(!G.orders.some(o=>o.day===d&&!o.miss)) return ['冇單試'];
+      let P=buildPlan(d); G.schOpen={}; G.schF=null; let h=PBODY.sched('send'); if(!/tk-closed/.test(h)) e.push('車卡預設冇收埋'); if(!/data-act="schF"/.test(h)) e.push('冇篩選');
+      ACT.schTog('0'); h=PBODY.sched('send'); if(/data-drop="0"[^>]*>/.test(h)&&new RegExp('class="truck[^"]*tk-closed[^"]*" data-drop="0"').test(h)) e.push('撳睇站冇打開');
+      ACT.schF('late',{dataset:{k:'st'}}); h=PBODY.sched('send'); const nl=P.trucks.filter(t=>!t.stops.some(id=>{const o=oById(id);return o&&o.lateW;})).length; if(nl&&(h.match(/tk-hide/g)||[]).length!==nl) e.push('只睇有遲到唔啱');
+      const minDep=p=>Math.min.apply(null,p.trucks.filter(t=>t.stops.length).map(t=>t.dep));
+      s.loadT=0; P=buildPlan(d); pickSched(d); const a=minDep(P); s.loadT=165; P=buildPlan(d); pickSched(d); const b=minDep(P); if(!(b<a)) e.push('提早裝車冇早啲出');
+      if(P.trucks.some(t=>t.load&&t.dep<pickReady(t)+LOAD_FIX)) e.push('貨未執晒就出車');
+      const w=JSON.parse(JSON.stringify(s)); w.loadT=165; w.ride='taxi'; shopStep(w,{d:1,r:RNG(6)}); if(!(w.hist[w.hist.length-1].cost.ride>0)) e.push('報銷的士冇計錢');
+      const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
+      s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
+    if v13: errs.append('v0.13.0 %s' % v13)
     # ---------- v0.12.0：生意 › 我哋賣乜 ----------
     pg.evaluate("openP('biz','what')"); pg.wait_for_timeout(250)
     gd = pg.evaluate("(()=>{const t=document.querySelector('#panel .pbody').innerText;return ['凍肉','蔬菜','雞蛋','易碎','調味粉','−18°C','0–4°C'].filter(k=>!t.includes(k))})()")

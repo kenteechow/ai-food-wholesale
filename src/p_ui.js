@@ -120,7 +120,7 @@ PBODY.sched = sub => {
   if (!G.plan) return '<p class="empty">截單之後先有送貨排程。</p>';
   const p = G.plan, lab = p.day === G.day ? '聽朝送（' + dateStr(G.day + 1).slice(5) + '）' : '今朝送';
   return '<div class="prow"><span>而家顯示：' + lab + '</span><span>自動排程</span>' + seg2('autoPlan', p.auto, [[1, '開'], [0, '關']]) + '<button class="mini" data-act="replan">重新自動排</button><span class="hint">拖一個站去另一架車＝調；拖去另一個站＝互換。手動改過會關自動。</span></div><div class="trucks">' +
-    p.trucks.map((tk, i) => '<div class="truck' + (tk.over ? ' over' : '') + '" data-drop="' + i + '"><div class="th"><b>' + (i + 1) + ' 號車</b><span>' + (tk.hire ? '日租凍車連司機' : tk.cls && typeof CNAME !== 'undefined' ? CNAME[tk.cls] : G.s.veh[i] === 'van' ? 'van' : '凍車') + ' · ' + hm(tk.dep) + ' 出 · ' + hm(tk.ret) + ' 返</span><span>' + tk.stops.length + ' 個站</span></div><ol>' + tk.stops.map(id => { const o = oById(id), c = o ? G.custs.find(x => x.id === o.cid) : null; if (!o || !c) return ''; return '<li draggable="true" data-oid="' + id + '" class="' + (o.lateW ? 'late' : '') + '"><b>' + hm(o.eta || 0) + '</b> ' + esc(c.name) + '<small>' + c.dist + ' · ' + c.win + (o.lateW ? ' · 會遲' : '') + '</small></li>'; }).join('') + '<li class="add" data-drop="' + i + '">＋ 拖站過嚟</li></ol></div>').join('') + '</div>';
+    p.trucks.map((tk, i) => '<div class="truck' + (tk.over ? ' over' : '') + '" data-drop="' + i + '"><div class="th"><b>' + (i + 1) + ' 號車</b><span>' + (tk.hire ? '日租' + (typeof CNAME !== 'undefined' && tk.cls ? CNAME[tk.cls] : '凍車') + '連司機' : tk.cls && typeof CNAME !== 'undefined' ? CNAME[tk.cls] : G.s.veh[i] === 'van' ? 'van' : '凍車') + ' · ' + hm(tk.dep) + ' 出 · ' + hm(tk.ret) + ' 返</span><span>' + tk.stops.length + ' 個站</span></div><ol>' + tk.stops.map(id => { const o = oById(id), c = o ? G.custs.find(x => x.id === o.cid) : null; if (!o || !c) return ''; return '<li draggable="true" data-oid="' + id + '" class="' + (o.lateW ? 'late' : '') + '"><b>' + hm(o.eta || 0) + '</b> ' + esc(c.name) + '<small>' + c.dist + ' · ' + c.win + (o.lateW ? ' · 會遲' : '') + '</small></li>'; }).join('') + '<li class="add" data-drop="' + i + '">＋ 拖站過嚟</li></ol></div>').join('') + '</div>';
 };
 function moveStop(oid, ti, before) {
   const p = G.plan; if (!p) return; let from = -1; p.trucks.forEach((tk, i) => { const k = tk.stops.indexOf(oid); if (k >= 0) { from = i; tk.stops.splice(k, 1); } });
@@ -170,7 +170,7 @@ PBODY.staff = sub => {
 
 /* 財務 */
 PDEF.money = { t: '財務', wide: 1, subs: () => [['week', '今週', ''], ['month', '每月', ''], ['ar', '應收帳', fmtK(G.wk.ar)], ['cash', '現金流', ''], ['year', '年度總結', G.yearDue ? '新' : '']] };
-const COSTN = { hol: '公眾假期返工補償（估）', ot: '超時補水', wage: '員工人工', mpf: '強積金', owner: '老闆底薪', rent: '租金', util: '水電（凍房）', ins: '保險', mk: '宣傳', veh: '車：牌費、保險、驗車、凍櫃機保養', vsvc: '車：保養同輪胎（按公里）', vrep: '車：壞車維修（估）', out: '外判送貨同租車', park: '車位同上落貨位', fuel: '柴油', tick: '告票', ai: 'AI 月費', comm: '平台佣金', misc: '雜項', int: '透支利息' };
+const COSTN = { hol: '公眾假期返工補償（估）', ot: '超時補水', wage: '員工人工', mpf: '強積金', owner: '老闆底薪', rent: '租金', util: '水電（凍房）', ins: '保險', mk: '宣傳', veh: '車：牌費、保險、驗車、凍櫃機保養', vsvc: '車：保養同輪胎（按公里）', vrep: '車：壞車維修（估）', out: '外判送貨同租車', park: '車位同上落貨位', ride: '凌晨返工交通（的士報銷）', fuel: '柴油', tick: '告票', ai: 'AI 月費', comm: '平台佣金', misc: '雜項', int: '透支利息' };
 PBODY.money = sub => {
   const s = G.s, h = G.wk, H = s.hist;
   if (sub === 'year') { G.yearDue = 0; return yearHTML(); }

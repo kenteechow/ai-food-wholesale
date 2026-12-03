@@ -560,3 +560,9 @@ body.mapon #hud-bl + .mattr { display: none; }
 .sinfo { display: flex; flex-wrap: wrap; gap: 3px 4px; align-items: center; margin-top: 2px; font-size: 11px; } .sinfo i { font-style: normal; color: var(--ink2); } .sinfo i.paycash { color: var(--goodtx); font-weight: 600; }
 .vt.frz { background: #2f6fd6; } .vt.chl { background: #2aa3b8; } .vt.dual { background: #3d5bd9; } .tt.frag { background: #c0583a; } .tt.bad { background: var(--crit); }
 .xls.goods td { white-space: normal; vertical-align: top; } .xls.goods td small { display: block; color: var(--ink2); font-size: 11px; } .xls.goods td.l b { display: block; }
+/* v0.13 排程收埋同篩選 */
+.schbar { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; } .schbar .prow { flex-wrap: wrap; gap: 4px 6px; } .schbar .prow > span:first-child { min-width: 3em; color: var(--ink2); font-size: 12px; }
+.truck.tk-hide { display: none; } .truck.tk-closed ol { display: none; } .truck .th .tkt { margin-left: auto; }
+.tsum { font-size: 11.5px; color: var(--ink2); padding: 4px 10px 6px; }
+.trucks { align-items: start; }
+.mini[aria-pressed="true"] { background: var(--s1); color: #fff; border-color: var(--s1); }

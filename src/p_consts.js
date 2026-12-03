@@ -1,6 +1,6 @@
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -110,6 +110,9 @@ const TBOX = { frz: 15, chl: 10, dry: 20, amb: 12 };   /* 每箱（空間單位�
 const TNAME = { frz: '凍貨', chl: '冷貨', dry: '乾貨', amb: '常溫貨' }, TTEMP = { frz: '−18°C 或以下，凍車或者雙溫車凍格', chl: '0–4°C，冷車或者雙溫車冷格，唔可以同凍貨同一格', dry: '常溫乾爽，常溫車；雞蛋、玻璃樽易碎唔疊重嘢', amb: '常溫，常溫車（調味粉、用品）' };
 /* 每類車可以載幾多（估）：5.5 噸車總重 5.5 噸，扣車身、凍櫃箱同凍櫃機約可載 2 噸；雙溫車中間係固定隔熱板，兩格各自有冷氣，唔會混；amb ＝ 乾貨加常溫貨 */
 const VCAP = { truck: { kg: 2000, box: 200, frz: 200 }, chill: { kg: 2100, box: 210, chl: 210 }, dual: { kg: 1900, box: 190, frz: 90, chl: 100 }, dry: { kg: 2500, box: 240, amb: 240 }, van: { kg: 900, box: 60, frz: 10, chl: 14, amb: 40 } };
+/* v0.13 提早裝車：04:00 前返工冇港鐵、巴士，交通要安排（估）：報銷的士每人每程 $150；老闆揸車接每日用 1.5 個鐘 */
+const EARLY_T = 240, TAXI_NIGHT = 150, BOSS_RIDE_H = 1.5;
+function loadStart() { return (typeof G !== 'undefined' && G && G.s && G.s.loadT) || LOAD0; }
 const LOAD_BOX = 0.3, UNLOAD_BOX = 0.5, BOX_AVG = 4;   /* 裝車每箱 0.3 分鐘、落貨每箱 0.5 分鐘（估） */
 /* v0.12 車種：凍車淨係凍貨、冷車淨係冷貨（蔬果、冰鮮、奶）、雙溫車兩格分開製冷、常溫車乾貨同常溫貨、van 分格保溫箱 */
 const VCLS = { truck: 'frz', chill: 'chl', dual: 'dual', dry: 'dry', van: 'van' }, CLSS = ['dual', 'frz', 'chl', 'dry', 'van'], COLD_CLS = ['dual', 'frz', 'chl'], ALLOW = { frz: ['frz'], chl: ['chl'], dual: ['frz', 'chl'], dry: ['dry', 'amb'], van: ['frz', 'chl', 'dry', 'amb'] }, VAN_LINES = 8, VAN_CAP = 20, DRY_WIN = 1020, SPLIT0 = 0.25, BUY = { truck: 280000, chill: 260000, dual: 320000, van: 120000, dry: 180000 };

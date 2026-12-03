@@ -73,3 +73,4 @@
 71. 車齡 `s.vAge` 同 `s.veh` 一一對應：買車、賣車、引擎自動買車、商業模式清車都要同步改。養車成本只喺引擎 `vehCostW`（每週）同 `vehFixY`（每年固定），介面 `vehYear` 用同一套常數，改數要改 `VEH`、`REEFER`、`VBREAK`。`VEH.fix`、`VEH.maint`、`SCEN.vmaint` 已經唔用。
 72. 每張單嘅貨（`ordCargo`，記喺 `o.cg`）同每個站喺嗰架車要佔幾多（`stopLoad`：乾貨部分只計乾同常溫、分咗嘅主單只計凍同冷）。任何放站入車嘅地方（人手分車、van 揀細單、AI `bestIns`、拖站）都要過 `capFits`／`loadOK`。落貨時間一律 `基本 × stopUnK(o)`，`planEta`、`planScore`、`seqTools`、`aiPlan` 四度要一致。司機年資喺 `tk.drvK`（`assignDrivers`）。
 73. 車種類別 `tk.cls`：dual（雙溫）、frz（凍車）、chl（冷車）、dry（常溫）、van；每類可以載邊啲溫度睇 `ALLOW`，每格容量睇 `VCAP`。一張單拆做幾份：第一份跟主單（`o.take`），其餘係 `G.plan.parts[o.id * 10 + n]`（站 id 係負數，有 `take`、`part`）。`stopLoad` 按 `take` 計，易碎（`cg.frag`）多佔半箱。`G.s.dryRule`（准混裝）已經唔用。生意面板第一個分頁係「我哋賣乜」（`GOODS`），改貨品內容改呢度。
+74. 裝車開始時間一律用 `loadStart()`（`G.s.loadT`，0 ＝ 預設 04:15），唔好再直接用 `LOAD0`。截單排車之後 `pickSched` 會按裝車次序執貨，再叫 `loadSched` 同 `planEta`；`loadSched` 每架車要等 `pickReady`。04:00 前開工（`EARLY_T`）先有交通安排 `G.s.ride`。排程車卡收埋同篩選係 HTML 後處理（加 `tk-closed`、`tk-hide` class），狀態喺 `G.schOpen`、`G.schF`。
