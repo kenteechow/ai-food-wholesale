@@ -566,3 +566,7 @@ body.mapon #hud-bl + .mattr { display: none; }
 .tsum { font-size: 11.5px; color: var(--ink2); padding: 4px 10px 6px; }
 .trucks { align-items: start; }
 .mini[aria-pressed="true"] { background: var(--s1); color: #fff; border-color: var(--s1); }
+
+/* v0.13.2：裝車時間表「等執貨」斜紋 */
+.gb.pk { background: repeating-linear-gradient(135deg, rgba(240,195,106,.22) 0 6px, transparent 6px 12px); color: #f0c36a; box-shadow: inset 0 0 0 1px rgba(240,195,106,.55); font-size: 10.5px; }
+.hint b.warn { color: #f0c36a; display: block; margin-top: 3px; }

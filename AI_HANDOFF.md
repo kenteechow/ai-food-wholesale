@@ -76,3 +76,4 @@
 74. 裝車開始時間一律用 `loadStart()`（`G.s.loadT`，0 ＝ 預設 04:15），唔好再直接用 `LOAD0`。截單排車之後 `pickSched` 會按裝車次序執貨，再叫 `loadSched` 同 `planEta`；`loadSched` 每架車要等 `pickReady`。04:00 前開工（`EARLY_T`）先有交通安排 `G.s.ride`。排程車卡收埋同篩選係 HTML 後處理（加 `tk-closed`、`tk-hide` class），狀態喺 `G.schOpen`、`G.schF`。
 75. 3D 倉前車位數 ＝ min(單位闊度擺得落幾多架, `spaceOf(G.s).park`)（`W3.bayFit`）；超出嘅車 `remote:true`，唔顯示、唔郁。加車種或者改單位闊度要跟住檢查唔好穿牆。任何買車掣一律用 `VNAME`／`BUY` 五種，唔好寫死。
 76. 改車模型（`makeTruck`）：轆頂 5.5 噸 0.9 米、van 0.66 米；任何白色車身件要喺轆頂之上，或者喺轆前後留拱位。game_test 會逐個轆同車身做碰撞盒檢查。
+77. 裝車時間表：`P.loads` 每項有 `ready`（貨幾點執晒）同 `lt`。紅框＝等位（貨好咗冇位）；斜紋 `.gb.pk`＝等執貨（有位貨未好）。改執貨或者裝車邏輯要保持兩樣分得開。

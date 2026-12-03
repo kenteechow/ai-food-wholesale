@@ -249,8 +249,9 @@ with sync_playwright() as pw:
       const a=oById(tk.stops[0]), b=oById(tk.stops[1]); const ca=G.custs.find(x=>x.id===a.cid), cb=G.custs.find(x=>x.id===b.cid);
       if(Math.abs((b.arr-a.leave)-legMin(custNode(ca),custNode(cb)))>1.01) e.push('到達時間唔係按路程計');
       if(!(tk.km>0)) e.push('冇計公里');
-      P.day=G.day; const oid=P.trucks[0].stops[0], ti=P.trucks.findIndex((t,i)=>i>0&&stopFits(oById(oid),t)&&capFits(t,oById(oid))); if(ti<0) e.push('搵唔到車試改站'); else if(!moveStopTo(oid,ti,1)) e.push('未出車都改唔到站'); else if(P.trucks[ti].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[ti].stops.indexOf(oid));
-      P.day=G.day-1; G.t=P.trucks[1].dep+5; const n1=P.trucks[1].stops.length; if(!truckLocked(1)) e.push('出咗車冇鎖'); if(moveStopTo(oid,0,0)||P.trucks[1].stops.length!==n1) e.push('出咗車仲改到站');
+      P.day=G.day; let oid=null, ti=-1, si=-1; P.trucks.some((t0,a)=>t0.stops.some(id=>{const k=P.trucks.findIndex((t,i)=>i!==a&&t.stops.length&&stopFits(oById(id),t)&&capFits(t,oById(id)));if(k>=0){oid=id;ti=k;si=a;return true;}return false;}));   /* v0.13.1：車種分咗五類，搵一對夾得埋嘅車試 */
+      if(ti<0) e.push('搵唔到車試改站'); else if(!moveStopTo(oid,ti,1)) e.push('未出車都改唔到站'); else if(P.trucks[ti].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[ti].stops.indexOf(oid));
+      if(ti>=0){P.day=G.day-1; G.t=Math.max.apply(null,P.trucks.map(t=>t.dep))+5; const n1=P.trucks[ti].stops.length; if(!truckLocked(ti)) e.push('出咗車冇鎖'); if(moveStopTo(oid,si,0)||P.trucks[ti].stops.length!==n1) e.push('出咗車仲改到站');}
       G.t=t0; P.day=day0; JSON.parse(sv).forEach((s,i)=>P.trucks[i].stops=s); planEta();
       return e})()""")
     if v81: errs.append('v0.8.1 路線 %s' % v81)
@@ -319,14 +320,14 @@ with sync_playwright() as pw:
       Object.assign(a,JSON.parse(keep));buildPlan(d);return e})()""")
     if v85: errs.append('v0.8.5 AI 排車 %s' % v85)
     # ---------- v0.8.10：送完嘅車去支援快遲到嘅單 ----------
-    v810 = pg.evaluate("""(()=>{const e=[];const P=G.plan;if(!P||P.trucks.length<2)return [];const keep=JSON.stringify(P.trucks.map(t=>t.stops)),day0=P.day,t0=G.t,sup0=G.supN||0;
-      P.trucks[1].stops=P.trucks[1].stops.concat(P.trucks[0].stops);P.trucks[0].stops=[];P.trucks.forEach(t=>t.ev=[]);planEta();
+    v810 = pg.evaluate("""(()=>{const e=[];const P=G.plan;if(!P||P.trucks.length<2)return [];let A=-1,B=-1;P.trucks.some((t,a)=>{const b=P.trucks.findIndex((u,k)=>k!==a&&u.cls===t.cls&&!u.hire&&!t.hire);if(b>=0){A=a;B=b;return true;}return false;});if(A<0)return [];/* v0.13.1：揀兩架同車種嘅車 */const keep=JSON.stringify(P.trucks.map(t=>t.stops)),day0=P.day,t0=G.t,sup0=G.supN||0;
+      P.trucks[B].stops=P.trucks[B].stops.concat(P.trucks[A].stops);P.trucks[A].stops=[];P.trucks.forEach(t=>t.ev=[]);planEta();
       const ids0=[].concat(...P.trucks.map(t=>t.stops)).sort((a,b)=>a-b).join();
-      const tk=P.trucks[1],o2=oById(tk.stops[1]);P.day=G.day-1;G.t=o2.arr-3;P.supT=0;const late0=tk.stops.filter(id=>oById(id).lateW).length;
+      const tk=P.trucks[B],o2=oById(tk.stops[1]);P.day=G.day-1;G.t=o2.arr-3;P.supT=0;const late0=tk.stops.filter(id=>oById(id).lateW).length;
       supportCheck();const did=(G.supN||0)>sup0;
       if(late0>3&&!did)e.push('有車閒住、'+late0+' 站會遲都冇支援');
       if(did){const ids1=[].concat(...P.trucks.map(t=>t.stops)).sort((a,b)=>a-b).join();if(ids1!==ids0)e.push('支援之後單唔齊或者重複');
-        if(!(P.trucks[0].ev||[]).some(x=>x.k==='meet'))e.push('閒車冇去會合');const late1=P.trucks.reduce((n,t)=>n+t.stops.filter(id=>oById(id).lateW&&oById(id).arr>G.t).length,0);if(late1>=late0)e.push('支援之後冇少遲 '+late0+'→'+late1);
+        if(!(P.trucks[A].ev||[]).some(x=>x.k==='meet'))e.push('閒車冇去會合');const late1=P.trucks.reduce((n,t)=>n+t.stops.filter(id=>oById(id).lateW&&oById(id).arr>G.t).length,0);if(late1>=late0)e.push('支援之後冇少遲 '+late0+'→'+late1);
         for(let tt=G.t;tt<G.t+120;tt+=7){const s=G.t;G.t=tt;P.trucks.forEach((t,i)=>{const r=truckPos(t,i);if(!r||!r.p||isNaN(r.p[0]))e.push('車位置錯');});G.t=s;}}
       G.t=t0;P.day=day0;JSON.parse(keep).forEach((s,i)=>{P.trucks[i].stops=s;P.trucks[i].ev=[]});G.orders.forEach(o=>delete o.from);planEta();return e})()""")
     if v810: errs.append('v0.8.10 支援 %s' % v810)
@@ -347,6 +348,13 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.13.2：上落貨位空住係因為等執貨，要畫斜紋同講原因 ----------
+    v132 = pg.evaluate("""(()=>{const e=[],P=G.plan;if(!P||!P.trucks.length)return [];const tk=P.trucks.find(t=>t.stops.length&&!t.hire);if(!tk)return [];const LT=loadStart(),keep=[];
+      tk.stops.forEach(id=>{const o=oById(id),src=o&&o.part?G.orders.find(x=>x.id===o.of):o;if(src){keep.push([src,src.pickAt]);src.pickAt=1440+LT+90;}});loadSched(P);
+      if(!(tk.load.t0>=LT+95))e.push('貨未執晒都裝咗車 '+tk.load.t0);if(!P.loads.every(j=>j.ready!==undefined))e.push('loads 冇 ready');
+      openP('space','load');const h=document.querySelector('#panel').innerHTML;if(!document.querySelector('#panel .gb.pk'))e.push('冇畫等執貨');if(!/要等啲貨執晒先裝得/.test(h))e.push('冇講等執貨原因');
+      keep.forEach(x=>x[0].pickAt=x[1]);loadSched(P);planEta();G.panel=null;renderPanel();return e})()""")
+    if v132: errs.append('v0.13.2 %s' % v132)
     # ---------- v0.12.0：生意 › 我哋賣乜 ----------
     pg.evaluate("openP('biz','what')"); pg.wait_for_timeout(250)
     gd = pg.evaluate("(()=>{const t=document.querySelector('#panel .pbody').innerText;return ['凍肉','蔬菜','雞蛋','易碎','調味粉','−18°C','0–4°C'].filter(k=>!t.includes(k))})()")
