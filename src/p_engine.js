@@ -95,7 +95,7 @@ function insBase(s) { const sp = spaceOf(s), ec = s.staff.reduce((a, p) => a + p
 function vAgeOf(s, i) { return s.vAge && s.vAge[i] !== undefined ? s.vAge[i] : 6; }
 function vehCostW(s, km, nUse) { const pol = s.vPol || 'plan', polK = pol === 'cheap' ? 0.6 : 1, brK = pol === 'cheap' ? 3 : 1, n = Math.max(1, Math.min(nUse, s.veh.length)), kmEach = km / n; let fix = 0, svc = 0, rep = 0;
   s.veh.forEach((k, i) => { const v = VEH[k] || VEH.truck, age = vAgeOf(s, i), ak = vAgeK(age), used = i < n; fix += vehFixY(k, age, pol) / 52;
-    if (used) { svc += kmEach * (v.svcKm + v.tyreKm) * ak * polK; const bk = (1 + Math.max(0, age - 5) * 0.25) * brK; rep += VBREAK.p * bk * VBREAK.cost + (v.reefer ? VBREAK.rp * bk * VBREAK.rcost : 0); } });
+    if (used) { svc += kmEach * (v.svcKm + v.tyreKm) * ak * polK; const bk = (1 + Math.max(0, age - 5) * 0.25) * brK; rep += VBREAK.p * bk * VBREAK.cost + (v.rf ? VBREAK.rp * bk * VBREAK.rcost : 0); } });
   return { fix, svc, rep }; }
 function spaceOf(s) { return SPACE[s.sc] || SPACE.family; }
 function bayN(s) { return Math.min(spaceOf(s).bayMax, spaceOf(s).bays + (s.baysAdd || 0)); }
@@ -158,7 +158,7 @@ function shopStep(s, nz) {
       minAI += o * m * ch.min * k; min0 += o * m * ch.min;
     });
   });
-  const custN = custTotal(s), cogsW = s.cogsAvg, nVeh = vehCount(s), nTruck = vehCount(s, 'truck');
+  const custN = custTotal(s), cogsW = s.cogsAvg, nVeh = vehCount(s), nTruck = s.veh.filter(v => VEH[v] && VEH[v].rf).length;
   /* v0.9：外判送貨（outF 份單由冷鏈公司送）、日租凍車連司機（hireV）、出車上限（useV） */
   const dd = s.days7 ? 7 : 6, outF = model === 'cashcarry' ? 0 : clamp(s.outF || 0, 0, 1), hireV = model === 'cashcarry' ? 0 : (s.hireV || 0), nUse = Math.min(nVeh, s.useV || nVeh), ordOwn = orders * (1 - outF);
 
@@ -300,7 +300,7 @@ function shopStep(s, nz) {
   const cost = {
     wage: st.wage / WPM, mpf: st.mpf / WPM, owner: OWNER_PAY / WPM,
     rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay,
-    veh: vc.fix, vsvc: vc.svc, vrep: vc.rep, fuel: km * lpk * DIESEL * M.fuel * (1 + REEFER.fuel * (nVeh ? nTruck / nVeh : 0)),
+    veh: vc.fix, vsvc: vc.svc, vrep: vc.rep, fuel: km * lpk * DIESEL * M.fuel * (1 + (nVeh ? s.veh.reduce((a, v) => a + (VEH[v] && VEH[v].rf ? VEH[v].rf.fuel : 0), 0) / nVeh : 0)),
     tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET,
     out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,
     comm: model === 'platform' ? rev * 0.04 : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0

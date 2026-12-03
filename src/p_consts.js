@@ -1,6 +1,6 @@
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -18,7 +18,7 @@ const SPACE = {
 SPACE.allai = SPACE.mid;
 const LOAD0 = 255, LOAD_FIX = 10, LOAD_STOP = 1;   /* 04:15 開始裝車；每架車 10 分鐘加每站 1 分鐘（估） */
 const OUT_DROP = 65, OUT_MIN = 12000, OUT_CAP = 30, OUT_PICK = 300;   /* 冷鏈外判：每站 $65、每月最低 $12,000、一架車 30 站、05:00 嚟收貨（估） */
-const HIRE_DAY = 1800, PARK_M = 4500, BAY_M = 9000, BAY_WORK = 20000, SELL = { truck: 150000, van: 60000, dry: 90000 };   /* 日租凍車連司機、月租貨車位、多租一個上落貨位、改裝、二手賣車（估） */
+const HIRE_DAY = 1800, PARK_M = 4500, BAY_M = 9000, BAY_WORK = 20000, SELL = { truck: 150000, chill: 140000, dual: 170000, van: 60000, dry: 90000 };   /* 日租凍車連司機、月租貨車位、多租一個上落貨位、改裝、二手賣車（估） */
 const TICKET = 400;             /* 違例泊車定額罰款，2026-01-01 起（運輸及物流局） */
 const OD_RATE = 0.085;          /* 估：透支年息 */
 const ERR_COST = 220;           /* 估：每次錯單（退貨、補送、折扣） */
@@ -85,29 +85,34 @@ function seasonOf(w, t) {
 /* v0.10.1 養車成本拆開（每年，除咗註明）：牌費按運輸署 TD341（1.9–5.5 噸貨車 $2,404、客貨車超過 1.9 噸 $4,254）；其餘估算
    ins 第三者連車身保險、insp 驗車、gps 車隊定位同溫度記錄、box 箱身保溫門膠（凍車）／保溫箱（van）、svcKm 定期保養每公里、tyreKm 輪胎每公里 */
 const VEH = {
-  van: { name: '客貨 van（保溫箱）', lpk: 0.10, lic: 4254, ins: 8000, insp: 600, gps: 1200, box: 1500, svcKm: 0.35, tyreKm: 0.10, reefer: 0 },
-  truck: { name: '5.5 噸凍車', lpk: 0.17, lic: 2404, ins: 14000, insp: 600, gps: 1800, box: 2000, svcKm: 0.55, tyreKm: 0.22, reefer: 1 },
-  dry: { name: '5.5 噸常溫貨車', lpk: 0.15, lic: 2404, ins: 12000, insp: 600, gps: 1200, box: 0, svcKm: 0.50, tyreKm: 0.22, reefer: 0 }   /* v0.10：冇凍櫃機，平啲（估） */
+  van: { name: '客貨 van（分格保溫箱）', lpk: 0.10, lic: 4254, ins: 8000, insp: 600, gps: 1200, box: 1500, svcKm: 0.35, tyreKm: 0.10, rf: null },
+  truck: { name: '5.5 噸凍車（−18°C）', lpk: 0.17, lic: 2404, ins: 14000, insp: 600, gps: 1800, box: 2000, svcKm: 0.55, tyreKm: 0.22, rf: { svc: 7200, rsv: 5000, fuel: 0.12 } },
+  chill: { name: '5.5 噸冷車（0–4°C）', lpk: 0.165, lic: 2404, ins: 13000, insp: 600, gps: 1800, box: 2000, svcKm: 0.55, tyreKm: 0.22, rf: { svc: 6000, rsv: 4000, fuel: 0.08 } },
+  dual: { name: '5.5 噸雙溫車（凍格＋冷格）', lpk: 0.175, lic: 2404, ins: 15000, insp: 600, gps: 2200, box: 2600, svcKm: 0.55, tyreKm: 0.22, rf: { svc: 9600, rsv: 7000, fuel: 0.14 } },
+  dry: { name: '5.5 噸常溫貨車', lpk: 0.15, lic: 2404, ins: 12000, insp: 600, gps: 1200, box: 0, svcKm: 0.50, tyreKm: 0.22, rf: null }   /* v0.10：冇凍櫃機，平啲（估） */
 };
 /* 凍櫃機（估）：每季保養 $1,800、每年維修儲備 $5,000（車齡大就貴）、行車時多食一成二油；壞車（每週機會，車齡大、唔定期保養就多）：維修 $7,000，凍櫃機壞另加 $4,000 維修同約 $8,000 貨壞 */
-const REEFER = { svc: 7200, rsv: 5000, fuel: 0.12 }, VBREAK = { p: 0.006, rp: 0.004, cost: 7000, rcost: 12000 }, VAGE_BUY = 7;
+const REEFER = VEH.truck.rf, VBREAK = { p: 0.006, rp: 0.004, cost: 7000, rcost: 12000 }, VAGE_BUY = 7;
 function vAgeK(age) { return 1 + Math.max(0, age - 5) * 0.08; }
 /* 一架車一年固定成本（唔理行幾多） */
-function vehFixY(k, age, pol) { const v = VEH[k] || VEH.truck; return v.lic + v.ins + v.insp + v.gps + v.box + (v.reefer ? REEFER.svc * (pol === 'cheap' ? 0.5 : 1) + REEFER.rsv * vAgeK(age || 5) : 0); }
+function vehFixY(k, age, pol) { const v = VEH[k] || VEH.truck; return v.lic + v.ins + v.insp + v.gps + v.box + (v.rf ? v.rf.svc * (pol === 'cheap' ? 0.5 : 1) + v.rf.rsv * vAgeK(age || 5) : 0); }
 
 /* v0.10 車種同裝貨規則（估）：
    凍車（冷凍格 −18°C＋冷藏格 0–4°C）：凍肉、冰鮮、蛋奶、蔬果；乾貨唔入凍車（開門結霜、紙箱濕爛、浪費凍櫃位）
    常溫貨車：乾貨米油、醬料、用品；乾貨通常落午收（17:00 前）
    客貨 van（保溫箱）：細單（8 行或以下）冷同乾可以一齊放，每架每日最多 20 站 */
 /* v0.11 貨物分四類（食物安全中心：易腐食物要冷藏 4°C 或以下、冷凍 −18°C 或以下）同每單貨嘅重量、箱數；車嘅載重同空間（估） */
+/* v0.12 每類貨拆落溫度：雞蛋同玻璃樽醬料係乾貨但易碎；牛奶忌廉芝士係冷貨；調味粉、用品係常溫 */
+const CSPLIT = { frozen: [['frz', 1]], chill: [['chl', 1]], dairy: [['dry', 0.6, 1], ['chl', 0.4]], veg: [['chl', 1]], dry: [['dry', 1]], sauce: [['dry', 0.5, 1], ['amb', 0.5]], supply: [['amb', 1]] };
 const TEMPC = { frozen: 'frz', chill: 'chl', dairy: 'chl', veg: 'chl', dry: 'dry', sauce: 'amb', supply: 'amb' };
 const KGP = { frozen: 38, chill: 60, dairy: 25, veg: 14, dry: 12, sauce: 22, supply: 30 };   /* 每公斤平均幾錢（估），用嚟由單價估重量 */
 const TBOX = { frz: 15, chl: 10, dry: 20, amb: 12 };   /* 每箱（空間單位，約一個標準紙箱）平均幾公斤（估） */
-const TNAME = { frz: '凍貨', chl: '冷貨', dry: '乾貨', amb: '常溫貨' }, TTEMP = { frz: '−18°C 或以下', chl: '0–4°C', dry: '常溫、乾爽，唔可以同凍貨混裝', amb: '常溫，唔可以同凍貨混裝' };
-/* 每類車可以載幾多（估）：5.5 噸凍車總重 5.5 噸，扣車身、凍櫃箱同凍櫃機約可載 2 噸；冷凍格同冷藏格有活動間板 */
-const VCAP = { truck: { kg: 2000, box: 200, frz: 130, chl: 110, amb: 40 }, dry: { kg: 2500, box: 240 }, van: { kg: 900, box: 60, cold: 24 } };
+const TNAME = { frz: '凍貨', chl: '冷貨', dry: '乾貨', amb: '常溫貨' }, TTEMP = { frz: '−18°C 或以下，凍車或者雙溫車凍格', chl: '0–4°C，冷車或者雙溫車冷格，唔可以同凍貨同一格', dry: '常溫乾爽，常溫車；雞蛋、玻璃樽易碎唔疊重嘢', amb: '常溫，常溫車（調味粉、用品）' };
+/* 每類車可以載幾多（估）：5.5 噸車總重 5.5 噸，扣車身、凍櫃箱同凍櫃機約可載 2 噸；雙溫車中間係固定隔熱板，兩格各自有冷氣，唔會混；amb ＝ 乾貨加常溫貨 */
+const VCAP = { truck: { kg: 2000, box: 200, frz: 200 }, chill: { kg: 2100, box: 210, chl: 210 }, dual: { kg: 1900, box: 190, frz: 90, chl: 100 }, dry: { kg: 2500, box: 240, amb: 240 }, van: { kg: 900, box: 60, frz: 10, chl: 14, amb: 40 } };
 const LOAD_BOX = 0.3, UNLOAD_BOX = 0.5, BOX_AVG = 4;   /* 裝車每箱 0.3 分鐘、落貨每箱 0.5 分鐘（估） */
-const VCLS = { truck: 'cold', dry: 'dry', van: 'van' }, VAN_LINES = 8, VAN_CAP = 20, DRY_WIN = 1020, SPLIT0 = 0.25, BUY = { truck: 280000, van: 120000, dry: 180000 };
+/* v0.12 車種：凍車淨係凍貨、冷車淨係冷貨（蔬果、冰鮮、奶）、雙溫車兩格分開製冷、常溫車乾貨同常溫貨、van 分格保溫箱 */
+const VCLS = { truck: 'frz', chill: 'chl', dual: 'dual', dry: 'dry', van: 'van' }, CLSS = ['dual', 'frz', 'chl', 'dry', 'van'], COLD_CLS = ['dual', 'frz', 'chl'], ALLOW = { frz: ['frz'], chl: ['chl'], dual: ['frz', 'chl'], dry: ['dry', 'amb'], van: ['frz', 'chl', 'dry', 'amb'] }, VAN_LINES = 8, VAN_CAP = 20, DRY_WIN = 1020, SPLIT0 = 0.25, BUY = { truck: 280000, chill: 260000, dual: 320000, van: 120000, dry: 180000 };
 /* 每類客一張單有冷有乾（M）、淨係冷（C）、淨係乾（D）嘅機會（估） */
 const CTMP = { cha: [0.30, 0.60], jau: [0.30, 0.65], jp: [0.20, 0.75], west: [0.25, 0.65], fast: [0.30, 0.50], canteen: [0.35, 0.55], hotel: [0.35, 0.62] };   /* 乾貨米油多數一星期入一兩次，所以大部分單淨係冷貨 */
 
@@ -138,12 +143,12 @@ const SCEN = {
     goal: '一年後仲有現金，同時老闆每週唔使做超過 60 個鐘'
   },
   family: {
-    name: '家族批發老店（人手過多）', shop: '福昌隆糧油凍肉', place: '長沙灣工廈 3,000 呎 · 凍房 800 呎 · 兩架凍車、一架常溫貨車加一架 van',
+    name: '家族批發老店（人手過多）', shop: '福昌隆糧油凍肉', place: '長沙灣工廈 3,000 呎 · 凍房 800 呎 · 兩架雙溫凍車、一架常溫貨車加一架 van',
     story: '爸爸 1985 年開舖，而家交俾你。120 間熟客，好多係做咗廿年嘅茶餐廳同酒樓。三個文員抄電話同傳真單，會計月尾先出月結單。帳面有 $60 萬收唔返嘅舊數。人多但數照蝕。裁員要計遣散費，老伙記亦好難開口。',
     cash: 500000, od: 800000, rep: 58, corp: 1, dataQ: 0.25, consent: 0.45,
     cust: { cha: 80, jau: 15, canteen: 12, fast: 8, west: 5 }, term: {}, lead: 0.6, newMix: { cha: 0.6, jau: 0.15, canteen: 0.1, fast: 0.1, west: 0.05 },
     supCOD: 0.3, supW: 4, invWk: 2.2, coldRoom: 1, rent: 45000, util: 16000, ins: 3500, mk: 500,
-    veh: ['truck', 'truck', 'dry', 'van'], vAge: [14, 11, 12, 10], kmStop: 2.0, gm: -0.015, spendF: 1, hazF: 1.2, vmaint: 1.6, oldAR: 600000,
+    veh: ['dual', 'dual', 'dry', 'van'], vAge: [14, 11, 12, 10], kmStop: 2.0, gm: -0.015, spendF: 1, hazF: 1.2, vmaint: 1.6, oldAR: 600000,
     owner: { h: 55, mgmt: 18, drive: 1, pri: ['drv', 'ord', 'cs', 'ar', 'wh', 'buy'] },
     staff: [P('陳姐', 'clerk', 17000, 22), P('阿芬', 'clerk', 16000, 8), P('May', 'clerk', 15500, 3), P('Wing', 'acct', 20000, 12),
       P('Tony', 'sales', 19000, 6), P('發哥', 'picker', 17500, 18), P('阿強', 'picker', 17000, 9), P('細佬', 'picker', 16500, 2),
@@ -151,12 +156,12 @@ const SCEN = {
     warm: 1, goal: '一年內轉虧為盈，同時唔使大裁員'
   },
   mid: {
-    name: '中型分銷商', shop: '利源泰食品供應', place: '葵涌地廠 9,000 呎 · 凍房加冷房 · 上落貨台 · 七架凍車、兩架常溫貨車加一架 van',
+    name: '中型分銷商', shop: '利源泰食品供應', place: '葵涌地廠 9,000 呎 · 凍房加冷房 · 上落貨台 · 六架雙溫車、一架冷車、兩架常溫車加一架 van',
     story: '400 間客，包括酒樓、連鎖日式店、學校飯堂同幾間酒店。有舊 ERP，但收單仍然靠五個文員逐張打。送貨時間窗愈收愈窄，車頂唔順，酒店又要每批貨嘅溫度紀錄。你想擴張，但每加 50 間客就要加人加車。',
     cash: 2500000, od: 1500000, rep: 62, corp: 1, dataQ: 0.45, consent: 0.55,
     cust: { cha: 230, jau: 50, jp: 40, west: 30, fast: 20, canteen: 20, hotel: 10 }, term: {}, lead: 1.6, newMix: { cha: 0.45, jau: 0.12, jp: 0.15, west: 0.1, fast: 0.05, canteen: 0.05, hotel: 0.08 },
     supCOD: 0.2, supW: 4, invWk: 2.0, coldRoom: 1, rent: 150000, util: 38000, ins: 8000, mk: 3000,
-    veh: ['truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'dry', 'dry', 'van'], vAge: [3, 4, 5, 6, 6, 7, 8, 5, 9, 6], kmStop: 2.2, gm: -0.005, spendF: 0.85, hazF: 1, vmaint: 1,
+    veh: ['dual', 'dual', 'dual', 'dual', 'dual', 'dual', 'chill', 'dry', 'dry', 'van'], vAge: [3, 4, 5, 6, 6, 7, 8, 5, 9, 6], kmStop: 2.2, gm: -0.005, spendF: 0.85, hazF: 1, vmaint: 1,
     owner: { h: 50, mgmt: 25, drive: 0, pri: ['cs', 'ord', 'ar', 'buy', 'wh', 'drv'] },
     staff: [].concat(
       ['阿雯', 'Joyce', '何姑娘', 'Candy', '阿詩'].map((n, i) => P(n, 'clerk', 16000, 2 + i)),
@@ -174,7 +179,7 @@ const SCEN = {
     cash: 2500000, od: 1500000, rep: 62, corp: 1, dataQ: 0.8, consent: 0.75,
     cust: { cha: 230, jau: 50, jp: 40, west: 30, fast: 20, canteen: 20, hotel: 10 }, term: {}, lead: 1.6, newMix: { cha: 0.45, jau: 0.12, jp: 0.15, west: 0.1, fast: 0.05, canteen: 0.05, hotel: 0.08 },
     supCOD: 0.2, supW: 4, invWk: 2.0, coldRoom: 1, rent: 150000, util: 38000, ins: 8000, mk: 3000,
-    veh: ['truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'dry', 'dry', 'van'], vAge: [3, 4, 5, 6, 6, 7, 8, 5, 9, 6], kmStop: 2.2, gm: -0.005, spendF: 0.85, hazF: 1, vmaint: 1,
+    veh: ['dual', 'dual', 'dual', 'dual', 'dual', 'dual', 'chill', 'dry', 'dry', 'van'], vAge: [3, 4, 5, 6, 6, 7, 8, 5, 9, 6], kmStop: 2.2, gm: -0.005, spendF: 0.85, hazF: 1, vmaint: 1,
     owner: { h: 50, mgmt: 25, drive: 0, pri: ['cs', 'ord', 'ar', 'buy', 'wh', 'drv'] },
     staff: [P('阿雯', 'clerk', 16000, 2), P('Ivy', 'acct', 21000, 9), P('Jason', 'sales', 19000, 3), P('阿Sam', 'sales', 19000, 4), P('David', 'buyer', 22000, 7)].concat(
       ['阿華', '阿聰', '阿B', '大隻佬', '阿業', '阿光', 'Eric', '阿祥'].map((n, i) => P(n, 'picker', 17000, 1 + i)),

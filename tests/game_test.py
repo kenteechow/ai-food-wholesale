@@ -185,7 +185,7 @@ with sync_playwright() as pw:
     pg.evaluate("closeModal(); G.strat={supplier:1}; G.stStat=[]; delete G.evDone.supplier; evFire('supplier')")
     if pg.evaluate("document.getElementById('modal').classList.contains('show')") or pg.evaluate('G.stStat.length') != 1: errs.append('經營策略冇自動照做')
     pg.evaluate("G.strat={}")
-    pg.click('#dock [data-act="openP"][data-v="biz"]'); shot(pg, 'biz_strat')
+    pg.click('#dock [data-act="openP"][data-v="biz"]'); shot(pg, 'biz_what'); pg.click('#panel .psubs [data-act="sub"][data-v="strat"]'); shot(pg, 'biz_strat')
     pg.click('#panel [data-act="strat"][data-k="wrong"][data-v="0"]')
     if pg.evaluate('G.strat.wrong') != 0: errs.append('策略掣冇用')
     pg.click('#panel .psubs [data-act="sub"][data-v="hours"]'); shot(pg, 'biz_hours')
@@ -235,7 +235,7 @@ with sync_playwright() as pw:
       const a=oById(tk.stops[0]), b=oById(tk.stops[1]); const ca=G.custs.find(x=>x.id===a.cid), cb=G.custs.find(x=>x.id===b.cid);
       if(Math.abs((b.arr-a.leave)-legMin(custNode(ca),custNode(cb)))>1.01) e.push('到達時間唔係按路程計');
       if(!(tk.km>0)) e.push('冇計公里');
-      P.day=G.day; const oid=P.trucks[0].stops[0]; if(!moveStopTo(oid,1,1)) e.push('未出車都改唔到站'); else if(P.trucks[1].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[1].stops.indexOf(oid));
+      P.day=G.day; const oid=P.trucks[0].stops[0], ti=P.trucks.findIndex((t,i)=>i>0&&stopFits(oById(oid),t)&&capFits(t,oById(oid))); if(ti<0) e.push('搵唔到車試改站'); else if(!moveStopTo(oid,ti,1)) e.push('未出車都改唔到站'); else if(P.trucks[ti].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[ti].stops.indexOf(oid));
       P.day=G.day-1; G.t=P.trucks[1].dep+5; const n1=P.trucks[1].stops.length; if(!truckLocked(1)) e.push('出咗車冇鎖'); if(moveStopTo(oid,0,0)||P.trucks[1].stops.length!==n1) e.push('出咗車仲改到站');
       G.t=t0; P.day=day0; JSON.parse(sv).forEach((s,i)=>P.trucks[i].stops=s); planEta();
       return e})()""")
@@ -254,9 +254,9 @@ with sync_playwright() as pw:
         shot(pg, 'map')
     pg.evaluate("ACT.mapClose&&ACT.mapClose()")
     pg.evaluate("G._pd=G.plan.day; G.plan.day=G.day; openP('sched','deliver')"); pg.wait_for_timeout(200)
-    dr = pg.evaluate("""(()=>{const tk=G.plan.trucks;if(tk.length<2)return 'skip';const oid=tk[0].stops[0];const src=document.querySelector('#panel li[data-oid="'+oid+'"]');const dst=document.querySelector('#panel [data-drop="1"] li.add')||document.querySelector('#panel [data-drop="1"]');if(!src||!dst)return 'nodom';
+    dr = pg.evaluate("""(()=>{const tk=G.plan.trucks;if(tk.length<2)return 'skip';const oid=tk[0].stops[0],ti=tk.findIndex((t,i)=>i>0&&stopFits(oById(oid),t)&&capFits(t,oById(oid)));if(ti<0)return 'skip';const src=document.querySelector('#panel li[data-oid="'+oid+'"]');const dst=document.querySelector('#panel [data-drop="'+ti+'"] li.add')||document.querySelector('#panel [data-drop="'+ti+'"]');if(!src||!dst)return 'nodom';
       const dt=new DataTransfer();src.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));dst.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt,cancelable:true}));dst.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt,cancelable:true}));src.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}));
-      return !!document.querySelector('#panel [data-drop="1"] li[data-oid="'+oid+'"]')})()""")
+      return !!document.querySelector('#panel [data-drop="'+ti+'"] li[data-oid="'+oid+'"]')})()""")
     pg.evaluate("G.plan.day=G._pd; G.panel=null")
     if dr is not True and dr != 'skip': errs.append('排程拖站之後冇即刻顯示 %s' % dr)
     # ---------- v0.8.2：真實街道（OpenStreetMap）、沿街道路線、出處 ----------
@@ -321,6 +321,10 @@ with sync_playwright() as pw:
       if(G.plan.trucks.length>Math.min(G.s.veh.length,dv.n))e.push('出車數多過司機 '+G.plan.trucks.length+'>'+dv.n);if(G.plan.trucks.length===G.s.veh.length&&dv.n<G.s.veh.length)e.push('買咗車冇司機都出車');
       if(dv.n<G.s.veh.length&&!/停喺倉/.test(planModeHTML()))e.push('冇講邊幾架車停喺倉');G.s.veh=v0;buildPlan(d);return e})()""")
     if v811: errs.append('v0.8.11 司機 %s' % v811)
+    # ---------- v0.12.0：生意 › 我哋賣乜 ----------
+    pg.evaluate("openP('biz','what')"); pg.wait_for_timeout(250)
+    gd = pg.evaluate("(()=>{const t=document.querySelector('#panel .pbody').innerText;return ['凍肉','蔬菜','雞蛋','易碎','調味粉','−18°C','0–4°C'].filter(k=>!t.includes(k))})()")
+    if gd: errs.append('v0.12.0 我哋賣乜缺 %s' % gd)
     # ---------- v0.11.0：貨類、重量、箱數、車嘅空間、司機年資、排程顯示 ----------
     v11 = pg.evaluate("""(()=>{const e=[],s=G.s,keep=G.plan; const d=Math.max.apply(null,G.orders.map(o=>o.day)); const os=G.orders.filter(o=>o.day===d&&!o.miss); if(!os.length) return ['冇單試'];
       if(os.some(o=>{const c=ordCargo(o),t=ordTmp(o),cold=c.kg.frz+c.kg.chl,amb=c.kg.dry+c.kg.amb;return c.box.frz+c.box.chl+c.box.dry+c.box.amb<1||(t==='C'&&amb>0)||(t==='D'&&cold>0);})) e.push('單嘅貨類同冷乾分類唔夾');
@@ -342,20 +346,20 @@ with sync_playwright() as pw:
       const y=vehYear('truck',Math.max(0,s.veh.indexOf('truck'))); if(s.veh.includes('truck')&&!y.L.some(x=>/凍櫃機/.test(x[0]))) e.push('養車表冇凍櫃機');
       s.vPol=keep.pol; s.vAge=keep.age; s.veh=keep.veh; return e})()""")
     if v101: errs.append('v0.10.1 %s' % v101)
-    # ---------- v0.10.0：車種同裝貨規則（乾貨唔入凍車、有冷有乾分兩架車、細單上 van） ----------
-    v10 = pg.evaluate("""(()=>{const e=[],s=G.s,keep={veh:s.veh.slice(),rule:s.dryRule,plan:G.plan};
+    # ---------- v0.10.0／v0.12.0：車種同裝貨規則（凍、冷、乾每個溫度一格唔混裝；雙溫車兩格；細單上 van） ----------
+    v10 = pg.evaluate("""(()=>{const e=[],s=G.s,keep={veh:s.veh.slice(),age:(s.vAge||[]).slice(),plan:G.plan};
       const d=Math.max.apply(null,G.orders.map(o=>o.day)); if(!G.orders.some(o=>o.day===d&&!o.miss)) return ['冇單試'];
-      s.veh=['truck','truck','truck','dry','van']; s.dryRule='sep'; let P=buildPlan(d);
+      const tempOK=P=>P.trucks.every(t=>{const z=truckLoad(t),a=ALLOW[t.cls];return (z.frz===0||a.includes('frz'))&&(z.chl===0||a.includes('chl'))&&(z.amb===0||a.includes('dry'))||t.stops.some(id=>{const o=oById(id);return o&&o.viol;});});
+      s.veh=['dual','truck','chill','dry','van']; s.vAge=[5,5,5,5,5]; let P=buildPlan(d);
       if(P.trucks.some(t=>t.stops.some(id=>!stopFits(oById(id),t)))) e.push('有站唔啱車種');
-      const ps=Object.values(P.parts||{}); if(!ps.length) e.push('有冷有乾冇分開送');
-      if(ps.some(o=>o.id>=0||!P.trucks.some(t=>t.cls!=='cold'&&t.stops.includes(o.id)))) e.push('乾貨部分唔喺常溫車或者 van');
-      if(P.trucks.filter(t=>t.cls==='cold').some(t=>t.stops.some(id=>{const o=oById(id);return id<0||(ordTmp(o)==='D'&&!o.viol);}))) e.push('凍車有乾貨');
-      if(P.trucks.filter(t=>t.cls==='van').some(t=>t.stops.length>VAN_CAP)) e.push('van 超過每日站數');
-      s.dryRule='mix'; P=buildPlan(d); if(Object.keys(P.parts||{}).length) e.push('准混裝仲分開送'); if(!G.orders.some(o=>o.day===d&&o.mixd)) e.push('准混裝冇記低');
-      s.dryRule='sep'; s.veh=['truck','truck']; P=buildPlan(d); if(!G.orders.some(o=>o.day===d&&o.viol)) e.push('冇常溫車冇記低乾貨入凍車');
-      s.veh=['truck','truck','truck','dry','van']; P=buildPlan(d); const pid=Object.keys(P.parts)[0]; if(pid){ const cold=P.trucks.findIndex(t=>t.cls==='cold'); if(moveStopTo(-pid,cold)!==false) e.push('乾貨可以拖上凍車'); }
+      if(!tempOK(P)) e.push('有車載咗唔啱溫度嘅貨（凍冷混埋或者乾貨入凍車）');
+      const ps=Object.values(P.parts||{}); if(!ps.length) e.push('冇分單');
+      if(ps.some(o=>o.id>=0)) e.push('分單 id 唔係負數');
+      if(P.trucks.filter(t=>t.cls==='van').some(t=>!loadOK(t,truckLoad(t)))) e.push('van 超載');
+      s.veh=['truck','chill']; s.vAge=[5,5]; P=buildPlan(d); if(!G.orders.some(o=>o.day===d&&o.viol)&&!Object.values(P.parts||{}).some(o=>o.viol)) e.push('冇常溫車冇記低違規');
+      s.veh=['dual','dual','dry','van']; s.vAge=[5,5,5,5]; P=buildPlan(d); const dp=Object.values(P.parts).find(o=>o.part==='dry'); if(dp){ const dual=P.trucks.findIndex(t=>t.cls==='dual'); if(moveStopTo(dp.id,dual)!==false) e.push('乾貨可以拖上雙溫車'); }
       const w=JSON.parse(JSON.stringify(s)); w.splitF=0.6; shopStep(w,{d:1,r:RNG(4)}); const w2=JSON.parse(JSON.stringify(s)); w2.splitF=0; shopStep(w2,{d:1,r:RNG(4)}); if(!(w.hist[w.hist.length-1].need.drv>w2.hist[w2.hist.length-1].need.drv)) e.push('分兩程冇多咗送貨工時');
-      s.veh=keep.veh; s.dryRule=keep.rule; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
+      s.veh=keep.veh; s.vAge=keep.age; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v10: errs.append('v0.10.0 %s' % v10)
     # ---------- v0.9.1：顧問部署後自動重計同推下一步；保費跟規模；AI 崗位行唔超出框 ----------
     v91 = pg.evaluate("""(()=>{const e=[],s=G.s,keep=JSON.stringify(s.ai),c0=s.cash; G.advAuto=0; G.adv=null; ACT.advGo(); if(!G.adv) e.push('顧問冇結果');
