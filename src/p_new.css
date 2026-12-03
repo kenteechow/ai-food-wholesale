@@ -547,3 +547,5 @@ body.mapon #hud-bl + .mattr { display: none; }
 .vt { display: inline-block; font-size: 10.5px; line-height: 16px; padding: 0 6px; border-radius: 99px; font-weight: 600; color: #fff; background: #4a93ea; white-space: nowrap; } .vt.dry { background: #b98a2e; } .vt.van { background: #7a6bd0; }
 .vrule { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 10px; margin: 2px 0 4px; } .vrule > div { display: flex; gap: 6px; align-items: flex-start; min-width: 0; } .vrule small { color: var(--ink2); font-size: 11.5px; }
 .est h4 { margin: 6px 0 0; font-size: 12.5px; color: var(--ink2); }
+.vcosts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; } .vcost { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vcost small { color: var(--mute); font-size: 11px; margin-bottom: 2px; } .vcl { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; } .vcl span:first-child { color: var(--ink2); } .vcl.tot { border-top: 1px solid var(--line); padding-top: 3px; margin-top: 2px; font-weight: 600; }

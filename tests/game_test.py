@@ -320,6 +320,16 @@ with sync_playwright() as pw:
       if(G.plan.trucks.length>Math.min(G.s.veh.length,dv.n))e.push('出車數多過司機 '+G.plan.trucks.length+'>'+dv.n);if(G.plan.trucks.length===G.s.veh.length&&dv.n<G.s.veh.length)e.push('買咗車冇司機都出車');
       if(dv.n<G.s.veh.length&&!/停喺倉/.test(planModeHTML()))e.push('冇講邊幾架車停喺倉');G.s.veh=v0;buildPlan(d);return e})()""")
     if v811: errs.append('v0.8.11 司機 %s' % v811)
+    # ---------- v0.10.1：養車成本（牌費、保險、保養、輪胎、凍櫃機、壞車）同保養策略 ----------
+    v101 = pg.evaluate("""(()=>{const e=[],s=G.s,keep={pol:s.vPol,age:(s.vAge||[]).slice(),veh:s.veh.slice()};
+      if(!s.vAge||s.vAge.length!==s.veh.length) e.push('車齡同車數唔夾');
+      const a=vehCostW(s,3000,s.veh.length); s.vAge=s.vAge.map(x=>x+6); const b=vehCostW(s,3000,s.veh.length); s.vAge=keep.age.slice(); if(!(b.svc>a.svc&&b.rep>a.rep)) e.push('車齡大冇貴啲');
+      s.vPol='cheap'; const c=vehCostW(s,3000,s.veh.length); s.vPol='plan'; if(!(c.svc<a.svc&&c.rep>a.rep)) e.push('壞先整冇慳保養或者冇多壞車');
+      if(!(vehFixY('truck',6)>vehFixY('dry',6))) e.push('凍車固定成本冇凍櫃機');
+      const n0=s.veh.length; buyVeh('dry'); if(s.vAge.length!==n0+1||s.vAge[n0]!==VAGE_BUY) e.push('買車冇記車齡'); G.plan=null; ACT.sellVeh(String(n0)); if(s.vAge.length!==n0) e.push('賣車冇減車齡');
+      const y=vehYear('truck',Math.max(0,s.veh.indexOf('truck'))); if(s.veh.includes('truck')&&!y.L.some(x=>/凍櫃機/.test(x[0]))) e.push('養車表冇凍櫃機');
+      s.vPol=keep.pol; s.vAge=keep.age; s.veh=keep.veh; return e})()""")
+    if v101: errs.append('v0.10.1 %s' % v101)
     # ---------- v0.10.0：車種同裝貨規則（乾貨唔入凍車、有冷有乾分兩架車、細單上 van） ----------
     v10 = pg.evaluate("""(()=>{const e=[],s=G.s,keep={veh:s.veh.slice(),rule:s.dryRule,plan:G.plan};
       const d=Math.max.apply(null,G.orders.map(o=>o.day)); if(!G.orders.some(o=>o.day===d&&!o.miss)) return ['冇單試'];

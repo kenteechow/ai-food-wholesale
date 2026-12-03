@@ -1,6 +1,6 @@
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.10.0';
+const VERSION = '0.10.1';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -82,11 +82,19 @@ function seasonOf(w, t) {
 }
 
 /* 車（估）：lpk 每公里幾多公升柴油；fix 每年牌費加保險；maint 每月維修 */
+/* v0.10.1 養車成本拆開（每年，除咗註明）：牌費按運輸署 TD341（1.9–5.5 噸貨車 $2,404、客貨車超過 1.9 噸 $4,254）；其餘估算
+   ins 第三者連車身保險、insp 驗車、gps 車隊定位同溫度記錄、box 箱身保溫門膠（凍車）／保溫箱（van）、svcKm 定期保養每公里、tyreKm 輪胎每公里 */
 const VEH = {
-  van: { name: '客貨 van（保溫箱）', lpk: 0.10, fix: 21000, maint: 1000 },
-  truck: { name: '5.5 噸凍車', lpk: 0.17, fix: 34000, maint: 2500 },
-  dry: { name: '5.5 噸常溫貨車', lpk: 0.15, fix: 28000, maint: 2000 }   /* v0.10：冇凍櫃機，平啲（估） */
+  van: { name: '客貨 van（保溫箱）', lpk: 0.10, lic: 4254, ins: 8000, insp: 600, gps: 1200, box: 1500, svcKm: 0.35, tyreKm: 0.10, reefer: 0 },
+  truck: { name: '5.5 噸凍車', lpk: 0.17, lic: 2404, ins: 14000, insp: 600, gps: 1800, box: 2000, svcKm: 0.55, tyreKm: 0.22, reefer: 1 },
+  dry: { name: '5.5 噸常溫貨車', lpk: 0.15, lic: 2404, ins: 12000, insp: 600, gps: 1200, box: 0, svcKm: 0.50, tyreKm: 0.22, reefer: 0 }   /* v0.10：冇凍櫃機，平啲（估） */
 };
+/* 凍櫃機（估）：每季保養 $1,800、每年維修儲備 $5,000（車齡大就貴）、行車時多食一成二油；壞車（每週機會，車齡大、唔定期保養就多）：維修 $7,000，凍櫃機壞另加 $4,000 維修同約 $8,000 貨壞 */
+const REEFER = { svc: 7200, rsv: 5000, fuel: 0.12 }, VBREAK = { p: 0.006, rp: 0.004, cost: 7000, rcost: 12000 }, VAGE_BUY = 7;
+function vAgeK(age) { return 1 + Math.max(0, age - 5) * 0.08; }
+/* 一架車一年固定成本（唔理行幾多） */
+function vehFixY(k, age, pol) { const v = VEH[k] || VEH.truck; return v.lic + v.ins + v.insp + v.gps + v.box + (v.reefer ? REEFER.svc * (pol === 'cheap' ? 0.5 : 1) + REEFER.rsv * vAgeK(age || 5) : 0); }
+
 /* v0.10 車種同裝貨規則（估）：
    凍車（冷凍格 −18°C＋冷藏格 0–4°C）：凍肉、冰鮮、蛋奶、蔬果；乾貨唔入凍車（開門結霜、紙箱濕爛、浪費凍櫃位）
    常溫貨車：乾貨米油、醬料、用品；乾貨通常落午收（17:00 前）
@@ -116,7 +124,7 @@ const SCEN = {
     cash: 300000, od: 0, rep: 64, corp: 0, dataQ: 0.55, consent: 0.6,
     cust: { cha: 20, fast: 3, west: 2 }, term: { cha: 7, west: 7, fast: 0 }, lead: 0.25, newMix: { cha: 0.7, fast: 0.15, west: 0.15 },
     supCOD: 0.6, supW: 2, invWk: 1.2, coldRoom: 0, rent: 9000, util: 2500, ins: 600, mk: 0,
-    veh: ['van'], kmStop: 2.6, gm: -0.01, spendF: 1, hazF: 1, vmaint: 1,
+    veh: ['van'], vAge: [8], kmStop: 2.6, gm: -0.01, spendF: 1, hazF: 1, vmaint: 1,
     owner: { h: 72, mgmt: 0, drive: 1, pri: ['drv', 'wh', 'ord', 'ar', 'buy', 'cs'] },
     staff: [], warm: 0,
     goal: '一年後仲有現金，同時老闆每週唔使做超過 60 個鐘'
@@ -127,7 +135,7 @@ const SCEN = {
     cash: 500000, od: 800000, rep: 58, corp: 1, dataQ: 0.25, consent: 0.45,
     cust: { cha: 80, jau: 15, canteen: 12, fast: 8, west: 5 }, term: {}, lead: 0.6, newMix: { cha: 0.6, jau: 0.15, canteen: 0.1, fast: 0.1, west: 0.05 },
     supCOD: 0.3, supW: 4, invWk: 2.2, coldRoom: 1, rent: 45000, util: 16000, ins: 3500, mk: 500,
-    veh: ['truck', 'truck', 'dry', 'van'], kmStop: 2.0, gm: -0.015, spendF: 1, hazF: 1.2, vmaint: 1.6, oldAR: 600000,
+    veh: ['truck', 'truck', 'dry', 'van'], vAge: [14, 11, 12, 10], kmStop: 2.0, gm: -0.015, spendF: 1, hazF: 1.2, vmaint: 1.6, oldAR: 600000,
     owner: { h: 55, mgmt: 18, drive: 1, pri: ['drv', 'ord', 'cs', 'ar', 'wh', 'buy'] },
     staff: [P('陳姐', 'clerk', 17000, 22), P('阿芬', 'clerk', 16000, 8), P('May', 'clerk', 15500, 3), P('Wing', 'acct', 20000, 12),
       P('Tony', 'sales', 19000, 6), P('發哥', 'picker', 17500, 18), P('阿強', 'picker', 17000, 9), P('細佬', 'picker', 16500, 2),
@@ -140,7 +148,7 @@ const SCEN = {
     cash: 2500000, od: 1500000, rep: 62, corp: 1, dataQ: 0.45, consent: 0.55,
     cust: { cha: 230, jau: 50, jp: 40, west: 30, fast: 20, canteen: 20, hotel: 10 }, term: {}, lead: 1.6, newMix: { cha: 0.45, jau: 0.12, jp: 0.15, west: 0.1, fast: 0.05, canteen: 0.05, hotel: 0.08 },
     supCOD: 0.2, supW: 4, invWk: 2.0, coldRoom: 1, rent: 150000, util: 38000, ins: 8000, mk: 3000,
-    veh: ['truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'dry', 'dry', 'van'], kmStop: 2.2, gm: -0.005, spendF: 0.85, hazF: 1, vmaint: 1,
+    veh: ['truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'dry', 'dry', 'van'], vAge: [3, 4, 5, 6, 6, 7, 8, 5, 9, 6], kmStop: 2.2, gm: -0.005, spendF: 0.85, hazF: 1, vmaint: 1,
     owner: { h: 50, mgmt: 25, drive: 0, pri: ['cs', 'ord', 'ar', 'buy', 'wh', 'drv'] },
     staff: [].concat(
       ['阿雯', 'Joyce', '何姑娘', 'Candy', '阿詩'].map((n, i) => P(n, 'clerk', 16000, 2 + i)),
@@ -158,7 +166,7 @@ const SCEN = {
     cash: 2500000, od: 1500000, rep: 62, corp: 1, dataQ: 0.8, consent: 0.75,
     cust: { cha: 230, jau: 50, jp: 40, west: 30, fast: 20, canteen: 20, hotel: 10 }, term: {}, lead: 1.6, newMix: { cha: 0.45, jau: 0.12, jp: 0.15, west: 0.1, fast: 0.05, canteen: 0.05, hotel: 0.08 },
     supCOD: 0.2, supW: 4, invWk: 2.0, coldRoom: 1, rent: 150000, util: 38000, ins: 8000, mk: 3000,
-    veh: ['truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'dry', 'dry', 'van'], kmStop: 2.2, gm: -0.005, spendF: 0.85, hazF: 1, vmaint: 1,
+    veh: ['truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'truck', 'dry', 'dry', 'van'], vAge: [3, 4, 5, 6, 6, 7, 8, 5, 9, 6], kmStop: 2.2, gm: -0.005, spendF: 0.85, hazF: 1, vmaint: 1,
     owner: { h: 50, mgmt: 25, drive: 0, pri: ['cs', 'ord', 'ar', 'buy', 'wh', 'drv'] },
     staff: [P('阿雯', 'clerk', 16000, 2), P('Ivy', 'acct', 21000, 9), P('Jason', 'sales', 19000, 3), P('阿Sam', 'sales', 19000, 4), P('David', 'buyer', 22000, 7)].concat(
       ['阿華', '阿聰', '阿B', '大隻佬', '阿業', '阿光', 'Eric', '阿祥'].map((n, i) => P(n, 'picker', 17000, 1 + i)),
