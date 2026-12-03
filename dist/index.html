@@ -701,7 +701,7 @@ body.mapon #hud-bl + .mattr { display: none; }
 <script>
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.13.2';
+const VERSION = '0.13.3';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -2531,6 +2531,11 @@ function isRest(p, dow) { const s = G.s, sun = dow === 6;
   if (p.rest === dow) return true; return !!s.week5 && (p.rest + 3) % 7 === dow; }
 function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => isRest(p, dow) && !(dow === 6 && !G.s.days7)).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
   return { n: ds.length - rest.length + owner, rest, owner, q: G.hireQ.filter(q => q.p.role === 'driver').length }; }
+/* 地區繞倉一圈嘅次序：按每區中心相對個倉嘅方位角排，喺最大空隙嗰度開始（v0.13.3） */
+function distSweep() { const ds = (DIST[G.sc] || []).slice(); if (typeof KM !== 'object' || typeof DEPOT_LL !== 'object') { const r = {}; ds.forEach((d, i) => r[d] = i); return r; }
+  const dp = DEPOT_LL[DEPOT[G.sc] || '葵涌'] || DEPOT_LL['葵涌'], c0 = ll2km(dp[0], dp[1]), an = d => { const c = KM[d] || c0; return Math.atan2(c[1] - c0[1], c[0] - c0[0]); };
+  const L = ds.map(d => [d, an(d)]).sort((a, b) => a[1] - b[1]); let gi = 0, gb = -1; L.forEach((x, i) => { const nx = L[(i + 1) % L.length], g = ((nx[1] - x[1]) + Math.PI * 4) % (Math.PI * 2) || Math.PI * 2; if (g > gb) { gb = g; gi = (i + 1) % L.length; } });
+  const r = {}; L.slice(gi).concat(L.slice(0, gi)).forEach((x, i) => r[x[0]] = i); return r; }
 function buildPlan(day) {
   /* v0.9：外判區嘅單交冷鏈公司（outIds）；日租凍車連司機（hire）；出車上限 useV；估算車數用 G._fleetN = { cls, n }
      v0.10：車分三類（cold 凍車、dry 常溫貨車、van 保溫箱 van）。乾貨唔入凍車（G.s.dryRule 'sep'，預設）：有冷有乾嘅單，冷嗰份上凍車，乾嗰份另外由常溫車送（P.parts，id 係負數），
@@ -2552,15 +2557,23 @@ function buildPlan(day) {
   /* 一張單按溫度拆：第一份跟主單（正數 id），其餘做分單（負數 id，G.plan.parts） */
   /* 每類車大約送得幾多站（司機夠先計）；邊類車可以載呢啲溫度：先揀啱溫度又未滿嘅單溫車，再雙溫車，再 van；全部都滿就揀最鬆嗰類 */
   const STOPB = { dual: 34, frz: 36, chl: 36, dry: 45, van: VAN_CAP }, bud = {}, cntK = {}; CLSS.forEach(k => { bud[k] = Math.min(avail[k] + (k === hireCls ? nH : 0), drvN + (k === hireCls ? nH : 0)) * STOPB[k]; cntK[k] = 0; });
-  const pick = (temps) => { let cand = ['frz', 'chl', 'dry', 'dual', 'van'].filter(k => has(k) && temps.every(t => ALLOW[k].includes(t))); if (!cand.length) return null; if (cand.length > 1) cand = cand.filter(k => k !== 'van');   /* van 只收揀咗嘅細單 */
+  const swR = distSweep(), swK = o => { const c = G.custs.find(x => x.id === o.cid); return c && swR[c.dist] !== undefined ? swR[c.dist] : 99; };
+  /* v0.13.3：單溫車（冷車、凍車）有自己一片相連嘅區（`terr`）；區外嘅單交雙溫車送（雙溫車仲有位先），唔使一架冷車成個九龍兜 */
+  const terr = {}, dOf = o => { const c = G.custs.find(x => x.id === o.cid); return c ? c.dist : ''; };
+  if (has('dual')) { const nCold = (avail.dual || 0) + (avail.frz || 0) + (avail.chl || 0), dsx = [...new Set(os.map(dOf))].filter(d => d).sort((a, b) => (swR[a] !== undefined ? swR[a] : 99) - (swR[b] !== undefined ? swR[b] : 99));
+    [['frz', c => c.box.frz > 0 && !c.box.chl], ['chl', c => c.box.chl > 0 && !c.box.frz]].forEach(([k, only]) => { if (!avail[k] || dsx.length < 3) return; const W = Math.min(dsx.length, Math.ceil(dsx.length * avail[k] / nCold * 2) + 1), cnt = dsx.map(d => os.filter(o => dOf(o) === d && !toVan.has(o.id) && only(cgOf(o))).length);
+      let bi = 0, bv = -1; for (let i = 0; i + W <= dsx.length; i++) { const v = cnt.slice(i, i + W).reduce((a, b) => a + b, 0); if (v > bv) { bv = v; bi = i; } } terr[k] = new Set(dsx.slice(bi, bi + W)); }); }
+  const pick = (temps, o) => { let cand = ['frz', 'chl', 'dry', 'dual', 'van'].filter(k => has(k) && temps.every(t => ALLOW[k].includes(t))); if (!cand.length) return null; if (cand.length > 1) cand = cand.filter(k => k !== 'van');   /* van 只收揀咗嘅細單 */
+    if (o && cand.includes('dual') && cntK.dual < bud.dual) cand = cand.filter(k => !terr[k] || terr[k].has(dOf(o)));
     const k = cand.find(x => cntK[x] < bud[x]) || cand.slice().sort((a, b) => cntK[a] / Math.max(1, bud[a]) - cntK[b] / Math.max(1, bud[b]))[0]; cntK[k]++; return k; };
   let pn = 0; const addPart = (o, take, cls, tag) => { const pid = o.id * 10 + tag; parts[pid] = { id: -pid, part: take.includes('frz') ? 'frz' : take.includes('chl') ? 'chl' : 'dry', of: o.id, take, day: o.day, cid: o.cid, lines: Math.max(1, Math.round(o.lines * 0.4)), val: 0, st: o.st === 'in' ? 'ok' : o.st, late: 0, undel: false, winT: take.includes('frz') || take.includes('chl') ? 0 : DRY_WIN, ch: o.ch, at: o.at }; if (!parts[pid].winT) delete parts[pid].winT; U[cls].push(-pid); pn++; };
-  os.forEach(o => { if (toVan.has(o.id)) { U.van.push(o.id); o.take = ['frz', 'chl', 'dry', 'amb']; return; }
+  /* v0.13.3：按地區繞倉一圈嘅次序分（`distSweep`），單溫車（例如得一架冷車）就會攞到相連幾區，唔會成個香港兜 */
+  os.slice().sort((a, b) => swK(a) - swK(b) || a.id - b.id).forEach(o => { if (toVan.has(o.id)) { U.van.push(o.id); o.take = ['frz', 'chl', 'dry', 'amb']; return; }
     const c = cgOf(o), F = c.box.frz > 0, C = c.box.chl > 0, D = c.box.dry + c.box.amb > 0, groups = [];
     if (F && C && has('dual') && (cntK.dual < bud.dual || !(has('frz') || has('chl')))) groups.push(['frz', 'chl']); else { if (F) groups.push(['frz']); if (C) groups.push(['chl']); }
     if (D) groups.push(['dry', 'amb']);
     if (!groups.length) groups.push(['frz', 'chl', 'dry', 'amb']);
-    groups.forEach((g, gi) => { let k = pick(g), viol = 0;
+    groups.forEach((g, gi) => { let k = pick(g, o), viol = 0;
       if (!k) { /* 冇啱嘅車：塞去有嘅車，記違規（例如蔬果入咗凍車會凍壞、乾貨入凍車會受潮） */ k = CLSS.find(has) || 'frz'; viol = g.includes('dry') ? 1 : 2; o.viol = viol; }
       if (gi === 0) { U[k].push(o.id); o.take = g; } else { o.split = 1; addPart(o, g, k, gi); if (viol) parts[o.id * 10 + gi].viol = viol; } }); });
   /* 司機分畀每類車：有單嘅類先每類一架，再按每架車站數最多嗰類加 */
@@ -2576,16 +2589,19 @@ function buildPlan(day) {
   CLSS.forEach(k => { if (U[k].length && !trucks.some(t => t.cls === k)) { const alt = trucks.find(t => COLD_CLS.includes(t.cls)) || trucks[0]; if (alt) { U[k].forEach(id => { const o = oById(id) || parts[-id]; if (o) o.viol = o.viol || 1; }); U[alt.cls] = U[alt.cls].concat(U[k]); U[k] = []; } } });
   G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q, own: trucks.filter(t => !t.hire && t.vi >= 0).length, useV: G.s.useV || 0 };
   G.plan = { day: day, trucks: trucks, auto: 1, outIds: outIds, parts: parts, rule: 'sep' };
-  /* 每類車入面：每區盡量一架車（司機熟路），大區先分畀最輕嗰架；一區太多就拆 */
-  const ds = DIST[G.sc];
+  /* 每類車入面：文員按地區分車。v0.13.3 起按「繞倉一圈」嘅地區次序（`distSweep`）逐架車填，相鄰嘅區上同一架車；
+     以前每區分畀當時最少站嗰架車，一架車會攞到荃灣、觀塘、沙田咁散，喺地圖上兜來兜去。一區太多就拆去下一架。 */
   CLSS.forEach(k => { const T = trucks.filter(t => t.cls === k); if (!T.length || !U[k].length) return; const byD = {};
     U[k].forEach(id => { const o = oById(id), c = o && G.custs.find(x => x.id === o.cid); if (c) (byD[c.dist] = byD[c.dist] || []).push(id); });
-    const cap = Math.ceil(U[k].length / T.length) + 3;
-    ds.slice().sort((a, b) => (byD[b] || []).length - (byD[a] || []).length).forEach(d => { const list = byD[d] || []; let q = 0;
-      /* v0.11：要裝得落（重量、箱數、凍冷格），裝唔落就揀第二架；全部都滿就照放最少站嗰架，標「超載」 */
-      const fit = (x, id) => typeof capFits !== 'function' || capFits(x, oById(id));
-      while (q < list.length) { const okT = T.filter(x => fit(x, list[q])), pool = okT.length ? okT : T, tk = pool.reduce((m, x) => x.stops.length < m.stops.length ? x : m, pool[0]); let n = 0; const lim = Math.max(1, cap - tk.stops.length);
-        while (q < list.length && n < lim && (n === 0 || fit(tk, list[q]))) { tk.stops.push(list[q]); q++; n++; } } }); });
+    const tgt = Math.ceil(U[k].length / T.length), fit = (x, id) => typeof capFits !== 'function' || capFits(x, oById(id));
+    const dl = Object.keys(byD).sort((a, b) => (swR[a] !== undefined ? swR[a] : 99) - (swR[b] !== undefined ? swR[b] : 99));
+    let ti = 0;
+    dl.forEach(d => { const list = byD[d];
+      list.forEach((id, q) => { const rest = list.length - q;
+        /* 呢架車夠數就轉下一架；但一區淨返幾站唔好拆開（容許多 4 站） */
+        if (ti < T.length - 1 && T[ti].stops.length >= tgt && !(q > 0 && rest <= 4 && T[ti].stops.length < tgt + 4)) ti++;
+        let tk = T[ti]; if (!fit(tk, id)) { const alt = T.slice(ti).concat(T.slice(0, ti)).find(x => fit(x, id)); tk = alt || T.reduce((m, x) => x.stops.length < m.stops.length ? x : m, T[0]); }   /* 裝唔落就揀第二架；全部都滿就照放最少站嗰架，標「超載」 */
+        tk.stops.push(id); }); }); });
   trucks.forEach(tk => tk.stops.sort((a, b) => winOf(oById(a)) - winOf(oById(b))));
   G.planAuto = 1;
   if (typeof assignDrivers === 'function') assignDrivers(trucks);
@@ -4023,7 +4039,7 @@ function staffDay() {
 const MEAL = { clerk: [1110, 1170], sales: [780, 840], buyer: [780, 840], acct: [810, 870], picker: [120, 150], driver: [630, 660], helper: [630, 660] };
 function shiftStart(role) { return { clerk: 780, sales: 540, buyer: 540, acct: 540, picker: 1320, driver: 255, helper: 255 }[role] || 540; }
 function offNow(p, t) {
-  if (G.restToday && G.restToday[p.name]) return '放假'; if (G.absToday && G.absToday[p.name]) return G.absToday[p.name];
+  if (p.role === 'picker' && t >= 1320) { if (isRest(p, (G.day + 1) % 7) || (typeof delivDay === 'function' && !delivDay(G.day + 1))) return '放假'; } else if (G.restToday && G.restToday[p.name]) return '放假';   /* v0.13.3：夜更做聽日嘅貨 */ if (G.absToday && G.absToday[p.name]) return G.absToday[p.name];
   const lm = G.lateToday && G.lateToday[p.name], s0 = shiftStart(p.role); if (lm) { const dt = (t - s0 + 1440) % 1440; if (dt < lm) return '遲到'; }
   const m = MEAL[p.role]; if (m && t >= m[0] && t < m[1]) return '食飯';
   return '';
@@ -4506,8 +4522,10 @@ function seqTools(ti, dep, start, t0) {
   const nd = o => custNode(custOf(o)), dl = o => winOf(o) + 15, tt = (a, b) => (3 + ttEst(a, b)) * drv, km = (a, b) => { const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; };
   /* 由 (t, cur) 出發照 L 次序送，幾多站遲 */
   const lateOf = (L, t, cur) => { let n = 0; for (const o of L) { const q = nd(o); t += tt(cur, q); if (t > dl(o)) n++; t += u * stopUnK(o) + (o.late ? 20 : 0); cur = q; } return n; };
+  /* v0.13.3：遲到成本＝每個遲到站 30 ＋ 遲幾多分鐘；「反正都遲」嘅單唔會再留到收工先送（遲 5 個鐘差過遲半個鐘） */
+  const lateCost = (L, t, cur) => { let c = 0; for (const o of L) { const q = nd(o); t += tt(cur, q); if (t > dl(o)) c += 30 + (t - dl(o)); t += u * stopUnK(o) + (o.late ? 20 : 0); cur = q; } return c; };
   const kmOf = L => { let q = start === undefined ? d0 : start, d = 0; L.forEach(o => { d += km(q, nd(o)); q = nd(o); }); return d + km(q, d0); };
-  return { d0, s0: start === undefined ? d0 : start, u, nd, dl, tt, lateOf, kmOf, t0: t0 === undefined ? dep + 6 : t0 };
+  return { d0, s0: start === undefined ? d0 : start, u, nd, dl, tt, lateOf, lateCost, kmOf, drv, t0: t0 === undefined ? dep + 6 : t0 };
 }
 function seqNoLate(L, ti, dep, start, t0) {
   const T = seqTools(ti, dep, start, t0), rem = L.slice(), out = []; let t = T.t0, cur = T.s0;
@@ -4515,13 +4533,34 @@ function seqNoLate(L, ti, dep, start, t0) {
   while (rem.length) { const base = T.lateOf(edd(rem), t, cur), cand = rem.slice().sort((a, b) => T.tt(cur, T.nd(a)) - T.tt(cur, T.nd(b))).slice(0, 8); let pick = null;   /* 只試最近八間，夠用又快 */
     for (const c of cand) { const rest = edd(rem.filter(o => o !== c)), q = T.nd(c), t1 = t + T.tt(cur, q); if ((t1 > T.dl(c) ? 1 : 0) + T.lateOf(rest, t1 + T.u + (c.late ? 20 : 0), q) <= base) { pick = c; break; } }
     if (!pick) pick = edd(rem)[0]; out.push(pick); rem.splice(rem.indexOf(pick), 1); const q = T.nd(pick); t += T.tt(cur, q) + T.u + (pick.late ? 20 : 0); cur = q; }
-  return twoOpt(out, T);
+  const A = twoOpt(out, T), B = orOpt(A, T);
+  /* 估算車程同真實有差：用真實路線核對，Or-opt 後真係唔差先用 */
+  const real = Lx => { let t = T.t0, q = T.s0, late = 0, d = 0; Lx.forEach(o => { const nd = T.nd(o), r = routeN(q, nd); t += (3 + r.min) * T.drv; d += r.km; if (t > T.dl(o)) late += 30 + (t - T.dl(o)); t += T.u * stopUnK(o) + (o.late ? 20 : 0); q = nd; }); d += routeN(q, T.d0).km; return late + d * 2; };
+  return real(B) <= real(A) + 0.01 ? B : A;
 }
 function twoOpt(L, T) { const O = osmInit(), P = [T.s0].concat(L.map(T.nd), [T.d0]), dd = (a, b) => Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]); let best = L.slice(), bl = T.lateOf(best, T.t0, T.s0), imp = true, guard = 0;
   /* 先用直線距離計「掉轉 a..b 呢段」會唔會短啲（O(1)），短先再計遲到站，唔多過先接受 */
   while (imp && guard++ < 4) { imp = false; for (let a = 1; a < P.length - 2; a++) for (let b = a + 1; b < P.length - 1; b++) { const g = dd(P[a - 1], P[b]) + dd(P[a], P[b + 1]) - dd(P[a - 1], P[a]) - dd(P[b], P[b + 1]); if (g > -0.05) continue;
       const C = best.slice(0, a - 1).concat(best.slice(a - 1, b).reverse(), best.slice(b)), cl = T.lateOf(C, T.t0, T.s0); if (cl > bl) continue;
       best = C; bl = cl; P.splice(a, b - a + 1, ...P.slice(a, b + 1).reverse()); imp = true; } }
+  return best; }
+/* v0.13.3：Or-opt：逐個站（或者連住兩三個站）拎出嚟試插去第二個位；遲到站唔多過、路程短咗就接受。
+   用戶 12-03：「感覺當前路綫規劃在地圖上跟不上，車輛會莫名其妙走奇怪的路綫」：以前一架車做完一區先發覺有單會遲，會將「反正都遲」嘅單留到最尾，兜返轉頭；而家經過嗰陣順手送（唔令其他站多遲先得）。 */
+function orOpt(L, T, ms) { const O = osmInit(), n = L.length; if (n < 3) return L.slice();
+  const km = (a, b) => { if (a === b) return 0; const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; }, t0 = performance.now(), lim = ms || 25;
+  let best = L.slice(), bl = T.lateCost(best, T.t0, T.s0), guard = 0;
+  /* 路程變幾多用 O(1) 計（拎走嗰段慳返幾多、插入新位加幾多），短咗先計遲到站 */
+  for (let imp = true; imp && guard++ < 60 && performance.now() - t0 < lim;) { imp = false; const N = [T.s0].concat(best.map(T.nd), [T.d0]);
+    outer: for (let seg = 1; seg <= 3; seg++) for (let i = 0; i + seg <= n; i++) { const a0 = N[i], s0 = N[i + 1], s1 = N[i + seg], b0 = N[i + seg + 1], gain = km(a0, s0) + km(s1, b0) - km(a0, b0);
+      for (let j = 0; j < N.length - 1; j++) { if (j >= i && j <= i + seg) continue; const a = N[j], b = N[j + 1];
+        for (const rev of [0, 1]) { if (rev && seg === 1) continue; const x = rev ? s1 : s0, y = rev ? s0 : s1, d = km(a, x) + km(y, b) - km(a, b) - gain; if (d > -0.05) continue;
+          const S = best.slice(i, i + seg); if (rev) S.reverse(); const R = best.slice(0, i).concat(best.slice(i + seg)), at = j < i ? j : j - seg, C = R.slice(0, at).concat(S, R.slice(at)), cl = T.lateCost(C, T.t0, T.s0); if (cl > bl + 0.01) continue;
+          best = C; bl = cl; imp = true; break outer; } }
+      if (performance.now() - t0 > lim) break outer; }
+    /* 再試：將遲到嘅站搬早（路程多少少都得），遲到成本減得多過多出嚟嘅路（每公里當 2）先接受 */
+    if (!imp && bl > 0) { const N2 = [T.s0].concat(best.map(T.nd), [T.d0]); late: for (let i = 0; i < n; i++) { const S = best[i], R = best.slice(0, i).concat(best.slice(i + 1)), k0 = T.kmOf(best);
+        for (let at = 0; at < i; at++) { const C = R.slice(0, at).concat([S], R.slice(at)), cl = T.lateCost(C, T.t0, T.s0); if (cl >= bl - 1) continue; if (cl + T.kmOf(C) * 2 >= bl + k0 * 2) continue; best = C; bl = cl; imp = true; break late; }
+        if (performance.now() - t0 > lim) break; } } }
   return best; }
 function manualOrder(p) { p.trucks.forEach((tk, ti) => { const L = tk.stops.map(oById).filter(o => o && custOf(o)); tk.stops = seqNoLate(L, ti, tk.dep).map(o => o.id); }); }
 /* 行車分鐘估算：計過真實路線就用真實；否則直線公里 × 系數（用一批真實路線校準） */
@@ -5314,7 +5353,7 @@ function pickReadyIds(ids) { let m = 0; ids.forEach(id => { m = Math.max(m, pick
 pickSched = function (day) {
   const P = G.plan && G.plan.day === day ? G.plan : null, rank = {};
   if (P) P.trucks.map((tk, i) => [i, tk.dep]).sort((a, b) => a[1] - b[1]).forEach((x, r) => P.trucks[x[0]].stops.forEach(id => { const o = oById(id), pid = o && o.part ? o.of : id; if (rank[pid] === undefined || rank[pid] > r) rank[pid] = r; }));
-  const os = G.orders.filter(o => o.day === day && o.st === 'ok').sort((a, b) => (rank[a.id] === undefined ? 99 : rank[a.id]) - (rank[b.id] === undefined ? 99 : rank[b.id])), pk = G.s.staff.filter(p => p.role === 'picker' && !(G.restToday && G.restToday[p.name])), n = Math.max(1, pk.length + (G.sc === 'solo' ? 1 : 0)), k = keepOf(G.s, 'wh');
+  const os = G.orders.filter(o => o.day === day && o.st === 'ok').sort((a, b) => (rank[a.id] === undefined ? 99 : rank[a.id]) - (rank[b.id] === undefined ? 99 : rank[b.id])), pk = G.s.staff.filter(p => p.role === 'picker' && !isRest(p, (day + 1) % 7))   /* v0.13.3：夜更 22:00 返工係做聽日嘅貨，睇聽日放唔放假（以前用今日：星期日晚全部人當放假，得一個人執晒星期一啲貨，車要到下晝先出） */, n = Math.max(1, pk.length + (G.sc === 'solo' ? 1 : 0)), k = keepOf(G.s, 'wh');
   const lanes = new Array(n).fill(PICK0); os.forEach(o => { const j = lanes.indexOf(Math.min.apply(null, lanes)); lanes[j] += (2.5 + o.lines * 0.9) * k; o.pickAt = lanes[j]; o.picker = pk[j] ? pk[j].name : '你'; });
   if (P) { loadSched(P); planEta(); }   /* 執貨時間知道咗，再按「執晒先裝」排一次裝車 */
 };

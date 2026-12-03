@@ -348,6 +348,16 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.13.3：星期日晚夜更照返工（做星期一嘅貨）；冷車有自己一片區；Or-opt 唔會令路線差過 2-opt ----------
+    v133 = pg.evaluate("""(()=>{const e=[],P=G.plan;if(!P)return [];const day=P.day,keepT=JSON.stringify(P.trucks.map(t=>t.stops));
+      const sun=day-((day%7)-6);const pk=G.s.staff.filter(p=>p.role==='picker'&&!isRest(p,(sun+1)%7)).length;if(G.s.staff.some(p=>p.role==='picker')&&!pk)e.push('星期日晚冇倉務做星期一嘅貨');
+      if(G.s.staff.some(p=>p.role==='picker')&&offNow(G.s.staff.find(p=>p.role==='picker'),1330)==='放假'&&delivDay(G.day+1)&&!isRest(G.s.staff.find(p=>p.role==='picker'),(G.day+1)%7))e.push('聽日要送貨，夜更倉務當咗放假');
+      P.trucks.forEach((tk,i)=>{if(tk.dep>600)e.push((i+1)+' 號車 '+hm(tk.dep)+' 先出車');});
+      const ch=P.trucks.filter(t=>t.cls==='chl'),nd=new Set(G.orders.filter(o=>o.day===day&&!o.miss&&!o.out).map(o=>custOf(o)&&custOf(o).dist)).size;
+      if(ch.length===1&&P.trucks.some(t=>t.cls==='dual')&&nd>=6){const k=new Set(ch[0].stops.map(id=>custOf(oById(id)).dist)).size;if(k>=nd)e.push('冷車要走晒 '+k+' 區');}
+      const tk=P.trucks.find(t=>t.stops.length>=8);if(tk){const ti=P.trucks.indexOf(tk),L=tk.stops.map(oById),T=seqTools(ti,tk.dep),A=twoOpt(L.slice(),T),B=orOpt(A,T);if(T.lateCost(B,T.t0,T.s0)>T.lateCost(A,T.t0,T.s0)+0.01)e.push('Or-opt 令遲到多咗');if(T.lateCost(B,T.t0,T.s0)===T.lateCost(A,T.t0,T.s0)&&T.kmOf(B)>T.kmOf(A)+0.01)e.push('Or-opt 令路程長咗');}
+      return e})()""")
+    if v133: errs.append('v0.13.3 %s' % v133)
     # ---------- v0.13.2：上落貨位空住係因為等執貨，要畫斜紋同講原因 ----------
     v132 = pg.evaluate("""(()=>{const e=[],P=G.plan;if(!P||!P.trucks.length)return [];const tk=P.trucks.find(t=>t.stops.length&&!t.hire);if(!tk)return [];const LT=loadStart(),keep=[];
       tk.stops.forEach(id=>{const o=oById(id),src=o&&o.part?G.orders.find(x=>x.id===o.of):o;if(src){keep.push([src,src.pickAt]);src.pickAt=1440+LT+90;}});loadSched(P);

@@ -118,8 +118,10 @@ function seqTools(ti, dep, start, t0) {
   const nd = o => custNode(custOf(o)), dl = o => winOf(o) + 15, tt = (a, b) => (3 + ttEst(a, b)) * drv, km = (a, b) => { const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; };
   /* 由 (t, cur) 出發照 L 次序送，幾多站遲 */
   const lateOf = (L, t, cur) => { let n = 0; for (const o of L) { const q = nd(o); t += tt(cur, q); if (t > dl(o)) n++; t += u * stopUnK(o) + (o.late ? 20 : 0); cur = q; } return n; };
+  /* v0.13.3：遲到成本＝每個遲到站 30 ＋ 遲幾多分鐘；「反正都遲」嘅單唔會再留到收工先送（遲 5 個鐘差過遲半個鐘） */
+  const lateCost = (L, t, cur) => { let c = 0; for (const o of L) { const q = nd(o); t += tt(cur, q); if (t > dl(o)) c += 30 + (t - dl(o)); t += u * stopUnK(o) + (o.late ? 20 : 0); cur = q; } return c; };
   const kmOf = L => { let q = start === undefined ? d0 : start, d = 0; L.forEach(o => { d += km(q, nd(o)); q = nd(o); }); return d + km(q, d0); };
-  return { d0, s0: start === undefined ? d0 : start, u, nd, dl, tt, lateOf, kmOf, t0: t0 === undefined ? dep + 6 : t0 };
+  return { d0, s0: start === undefined ? d0 : start, u, nd, dl, tt, lateOf, lateCost, kmOf, drv, t0: t0 === undefined ? dep + 6 : t0 };
 }
 function seqNoLate(L, ti, dep, start, t0) {
   const T = seqTools(ti, dep, start, t0), rem = L.slice(), out = []; let t = T.t0, cur = T.s0;
@@ -127,13 +129,34 @@ function seqNoLate(L, ti, dep, start, t0) {
   while (rem.length) { const base = T.lateOf(edd(rem), t, cur), cand = rem.slice().sort((a, b) => T.tt(cur, T.nd(a)) - T.tt(cur, T.nd(b))).slice(0, 8); let pick = null;   /* 只試最近八間，夠用又快 */
     for (const c of cand) { const rest = edd(rem.filter(o => o !== c)), q = T.nd(c), t1 = t + T.tt(cur, q); if ((t1 > T.dl(c) ? 1 : 0) + T.lateOf(rest, t1 + T.u + (c.late ? 20 : 0), q) <= base) { pick = c; break; } }
     if (!pick) pick = edd(rem)[0]; out.push(pick); rem.splice(rem.indexOf(pick), 1); const q = T.nd(pick); t += T.tt(cur, q) + T.u + (pick.late ? 20 : 0); cur = q; }
-  return twoOpt(out, T);
+  const A = twoOpt(out, T), B = orOpt(A, T);
+  /* 估算車程同真實有差：用真實路線核對，Or-opt 後真係唔差先用 */
+  const real = Lx => { let t = T.t0, q = T.s0, late = 0, d = 0; Lx.forEach(o => { const nd = T.nd(o), r = routeN(q, nd); t += (3 + r.min) * T.drv; d += r.km; if (t > T.dl(o)) late += 30 + (t - T.dl(o)); t += T.u * stopUnK(o) + (o.late ? 20 : 0); q = nd; }); d += routeN(q, T.d0).km; return late + d * 2; };
+  return real(B) <= real(A) + 0.01 ? B : A;
 }
 function twoOpt(L, T) { const O = osmInit(), P = [T.s0].concat(L.map(T.nd), [T.d0]), dd = (a, b) => Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]); let best = L.slice(), bl = T.lateOf(best, T.t0, T.s0), imp = true, guard = 0;
   /* 先用直線距離計「掉轉 a..b 呢段」會唔會短啲（O(1)），短先再計遲到站，唔多過先接受 */
   while (imp && guard++ < 4) { imp = false; for (let a = 1; a < P.length - 2; a++) for (let b = a + 1; b < P.length - 1; b++) { const g = dd(P[a - 1], P[b]) + dd(P[a], P[b + 1]) - dd(P[a - 1], P[a]) - dd(P[b], P[b + 1]); if (g > -0.05) continue;
       const C = best.slice(0, a - 1).concat(best.slice(a - 1, b).reverse(), best.slice(b)), cl = T.lateOf(C, T.t0, T.s0); if (cl > bl) continue;
       best = C; bl = cl; P.splice(a, b - a + 1, ...P.slice(a, b + 1).reverse()); imp = true; } }
+  return best; }
+/* v0.13.3：Or-opt：逐個站（或者連住兩三個站）拎出嚟試插去第二個位；遲到站唔多過、路程短咗就接受。
+   用戶 12-03：「感覺當前路綫規劃在地圖上跟不上，車輛會莫名其妙走奇怪的路綫」：以前一架車做完一區先發覺有單會遲，會將「反正都遲」嘅單留到最尾，兜返轉頭；而家經過嗰陣順手送（唔令其他站多遲先得）。 */
+function orOpt(L, T, ms) { const O = osmInit(), n = L.length; if (n < 3) return L.slice();
+  const km = (a, b) => { if (a === b) return 0; const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; }, t0 = performance.now(), lim = ms || 25;
+  let best = L.slice(), bl = T.lateCost(best, T.t0, T.s0), guard = 0;
+  /* 路程變幾多用 O(1) 計（拎走嗰段慳返幾多、插入新位加幾多），短咗先計遲到站 */
+  for (let imp = true; imp && guard++ < 60 && performance.now() - t0 < lim;) { imp = false; const N = [T.s0].concat(best.map(T.nd), [T.d0]);
+    outer: for (let seg = 1; seg <= 3; seg++) for (let i = 0; i + seg <= n; i++) { const a0 = N[i], s0 = N[i + 1], s1 = N[i + seg], b0 = N[i + seg + 1], gain = km(a0, s0) + km(s1, b0) - km(a0, b0);
+      for (let j = 0; j < N.length - 1; j++) { if (j >= i && j <= i + seg) continue; const a = N[j], b = N[j + 1];
+        for (const rev of [0, 1]) { if (rev && seg === 1) continue; const x = rev ? s1 : s0, y = rev ? s0 : s1, d = km(a, x) + km(y, b) - km(a, b) - gain; if (d > -0.05) continue;
+          const S = best.slice(i, i + seg); if (rev) S.reverse(); const R = best.slice(0, i).concat(best.slice(i + seg)), at = j < i ? j : j - seg, C = R.slice(0, at).concat(S, R.slice(at)), cl = T.lateCost(C, T.t0, T.s0); if (cl > bl + 0.01) continue;
+          best = C; bl = cl; imp = true; break outer; } }
+      if (performance.now() - t0 > lim) break outer; }
+    /* 再試：將遲到嘅站搬早（路程多少少都得），遲到成本減得多過多出嚟嘅路（每公里當 2）先接受 */
+    if (!imp && bl > 0) { const N2 = [T.s0].concat(best.map(T.nd), [T.d0]); late: for (let i = 0; i < n; i++) { const S = best[i], R = best.slice(0, i).concat(best.slice(i + 1)), k0 = T.kmOf(best);
+        for (let at = 0; at < i; at++) { const C = R.slice(0, at).concat([S], R.slice(at)), cl = T.lateCost(C, T.t0, T.s0); if (cl >= bl - 1) continue; if (cl + T.kmOf(C) * 2 >= bl + k0 * 2) continue; best = C; bl = cl; imp = true; break late; }
+        if (performance.now() - t0 > lim) break; } } }
   return best; }
 function manualOrder(p) { p.trucks.forEach((tk, ti) => { const L = tk.stops.map(oById).filter(o => o && custOf(o)); tk.stops = seqNoLate(L, ti, tk.dep).map(o => o.id); }); }
 /* 行車分鐘估算：計過真實路線就用真實；否則直線公里 × 系數（用一批真實路線校準） */

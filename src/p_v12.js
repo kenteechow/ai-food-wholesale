@@ -9,7 +9,7 @@ function pickReadyIds(ids) { let m = 0; ids.forEach(id => { m = Math.max(m, pick
 pickSched = function (day) {
   const P = G.plan && G.plan.day === day ? G.plan : null, rank = {};
   if (P) P.trucks.map((tk, i) => [i, tk.dep]).sort((a, b) => a[1] - b[1]).forEach((x, r) => P.trucks[x[0]].stops.forEach(id => { const o = oById(id), pid = o && o.part ? o.of : id; if (rank[pid] === undefined || rank[pid] > r) rank[pid] = r; }));
-  const os = G.orders.filter(o => o.day === day && o.st === 'ok').sort((a, b) => (rank[a.id] === undefined ? 99 : rank[a.id]) - (rank[b.id] === undefined ? 99 : rank[b.id])), pk = G.s.staff.filter(p => p.role === 'picker' && !(G.restToday && G.restToday[p.name])), n = Math.max(1, pk.length + (G.sc === 'solo' ? 1 : 0)), k = keepOf(G.s, 'wh');
+  const os = G.orders.filter(o => o.day === day && o.st === 'ok').sort((a, b) => (rank[a.id] === undefined ? 99 : rank[a.id]) - (rank[b.id] === undefined ? 99 : rank[b.id])), pk = G.s.staff.filter(p => p.role === 'picker' && !isRest(p, (day + 1) % 7))   /* v0.13.3：夜更 22:00 返工係做聽日嘅貨，睇聽日放唔放假（以前用今日：星期日晚全部人當放假，得一個人執晒星期一啲貨，車要到下晝先出） */, n = Math.max(1, pk.length + (G.sc === 'solo' ? 1 : 0)), k = keepOf(G.s, 'wh');
   const lanes = new Array(n).fill(PICK0); os.forEach(o => { const j = lanes.indexOf(Math.min.apply(null, lanes)); lanes[j] += (2.5 + o.lines * 0.9) * k; o.pickAt = lanes[j]; o.picker = pk[j] ? pk[j].name : '你'; });
   if (P) { loadSched(P); planEta(); }   /* 執貨時間知道咗，再按「執晒先裝」排一次裝車 */
 };

@@ -67,7 +67,7 @@ function staffDay() {
 const MEAL = { clerk: [1110, 1170], sales: [780, 840], buyer: [780, 840], acct: [810, 870], picker: [120, 150], driver: [630, 660], helper: [630, 660] };
 function shiftStart(role) { return { clerk: 780, sales: 540, buyer: 540, acct: 540, picker: 1320, driver: 255, helper: 255 }[role] || 540; }
 function offNow(p, t) {
-  if (G.restToday && G.restToday[p.name]) return '放假'; if (G.absToday && G.absToday[p.name]) return G.absToday[p.name];
+  if (p.role === 'picker' && t >= 1320) { if (isRest(p, (G.day + 1) % 7) || (typeof delivDay === 'function' && !delivDay(G.day + 1))) return '放假'; } else if (G.restToday && G.restToday[p.name]) return '放假';   /* v0.13.3：夜更做聽日嘅貨 */ if (G.absToday && G.absToday[p.name]) return G.absToday[p.name];
   const lm = G.lateToday && G.lateToday[p.name], s0 = shiftStart(p.role); if (lm) { const dt = (t - s0 + 1440) % 1440; if (dt < lm) return '遲到'; }
   const m = MEAL[p.role]; if (m && t >= m[0] && t < m[1]) return '食飯';
   return '';

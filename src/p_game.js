@@ -83,6 +83,11 @@ function isRest(p, dow) { const s = G.s, sun = dow === 6;
   if (p.rest === dow) return true; return !!s.week5 && (p.rest + 3) % 7 === dow; }
 function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => isRest(p, dow) && !(dow === 6 && !G.s.days7)).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
   return { n: ds.length - rest.length + owner, rest, owner, q: G.hireQ.filter(q => q.p.role === 'driver').length }; }
+/* 地區繞倉一圈嘅次序：按每區中心相對個倉嘅方位角排，喺最大空隙嗰度開始（v0.13.3） */
+function distSweep() { const ds = (DIST[G.sc] || []).slice(); if (typeof KM !== 'object' || typeof DEPOT_LL !== 'object') { const r = {}; ds.forEach((d, i) => r[d] = i); return r; }
+  const dp = DEPOT_LL[DEPOT[G.sc] || '葵涌'] || DEPOT_LL['葵涌'], c0 = ll2km(dp[0], dp[1]), an = d => { const c = KM[d] || c0; return Math.atan2(c[1] - c0[1], c[0] - c0[0]); };
+  const L = ds.map(d => [d, an(d)]).sort((a, b) => a[1] - b[1]); let gi = 0, gb = -1; L.forEach((x, i) => { const nx = L[(i + 1) % L.length], g = ((nx[1] - x[1]) + Math.PI * 4) % (Math.PI * 2) || Math.PI * 2; if (g > gb) { gb = g; gi = (i + 1) % L.length; } });
+  const r = {}; L.slice(gi).concat(L.slice(0, gi)).forEach((x, i) => r[x[0]] = i); return r; }
 function buildPlan(day) {
   /* v0.9：外判區嘅單交冷鏈公司（outIds）；日租凍車連司機（hire）；出車上限 useV；估算車數用 G._fleetN = { cls, n }
      v0.10：車分三類（cold 凍車、dry 常溫貨車、van 保溫箱 van）。乾貨唔入凍車（G.s.dryRule 'sep'，預設）：有冷有乾嘅單，冷嗰份上凍車，乾嗰份另外由常溫車送（P.parts，id 係負數），
@@ -104,15 +109,23 @@ function buildPlan(day) {
   /* 一張單按溫度拆：第一份跟主單（正數 id），其餘做分單（負數 id，G.plan.parts） */
   /* 每類車大約送得幾多站（司機夠先計）；邊類車可以載呢啲溫度：先揀啱溫度又未滿嘅單溫車，再雙溫車，再 van；全部都滿就揀最鬆嗰類 */
   const STOPB = { dual: 34, frz: 36, chl: 36, dry: 45, van: VAN_CAP }, bud = {}, cntK = {}; CLSS.forEach(k => { bud[k] = Math.min(avail[k] + (k === hireCls ? nH : 0), drvN + (k === hireCls ? nH : 0)) * STOPB[k]; cntK[k] = 0; });
-  const pick = (temps) => { let cand = ['frz', 'chl', 'dry', 'dual', 'van'].filter(k => has(k) && temps.every(t => ALLOW[k].includes(t))); if (!cand.length) return null; if (cand.length > 1) cand = cand.filter(k => k !== 'van');   /* van 只收揀咗嘅細單 */
+  const swR = distSweep(), swK = o => { const c = G.custs.find(x => x.id === o.cid); return c && swR[c.dist] !== undefined ? swR[c.dist] : 99; };
+  /* v0.13.3：單溫車（冷車、凍車）有自己一片相連嘅區（`terr`）；區外嘅單交雙溫車送（雙溫車仲有位先），唔使一架冷車成個九龍兜 */
+  const terr = {}, dOf = o => { const c = G.custs.find(x => x.id === o.cid); return c ? c.dist : ''; };
+  if (has('dual')) { const nCold = (avail.dual || 0) + (avail.frz || 0) + (avail.chl || 0), dsx = [...new Set(os.map(dOf))].filter(d => d).sort((a, b) => (swR[a] !== undefined ? swR[a] : 99) - (swR[b] !== undefined ? swR[b] : 99));
+    [['frz', c => c.box.frz > 0 && !c.box.chl], ['chl', c => c.box.chl > 0 && !c.box.frz]].forEach(([k, only]) => { if (!avail[k] || dsx.length < 3) return; const W = Math.min(dsx.length, Math.ceil(dsx.length * avail[k] / nCold * 2) + 1), cnt = dsx.map(d => os.filter(o => dOf(o) === d && !toVan.has(o.id) && only(cgOf(o))).length);
+      let bi = 0, bv = -1; for (let i = 0; i + W <= dsx.length; i++) { const v = cnt.slice(i, i + W).reduce((a, b) => a + b, 0); if (v > bv) { bv = v; bi = i; } } terr[k] = new Set(dsx.slice(bi, bi + W)); }); }
+  const pick = (temps, o) => { let cand = ['frz', 'chl', 'dry', 'dual', 'van'].filter(k => has(k) && temps.every(t => ALLOW[k].includes(t))); if (!cand.length) return null; if (cand.length > 1) cand = cand.filter(k => k !== 'van');   /* van 只收揀咗嘅細單 */
+    if (o && cand.includes('dual') && cntK.dual < bud.dual) cand = cand.filter(k => !terr[k] || terr[k].has(dOf(o)));
     const k = cand.find(x => cntK[x] < bud[x]) || cand.slice().sort((a, b) => cntK[a] / Math.max(1, bud[a]) - cntK[b] / Math.max(1, bud[b]))[0]; cntK[k]++; return k; };
   let pn = 0; const addPart = (o, take, cls, tag) => { const pid = o.id * 10 + tag; parts[pid] = { id: -pid, part: take.includes('frz') ? 'frz' : take.includes('chl') ? 'chl' : 'dry', of: o.id, take, day: o.day, cid: o.cid, lines: Math.max(1, Math.round(o.lines * 0.4)), val: 0, st: o.st === 'in' ? 'ok' : o.st, late: 0, undel: false, winT: take.includes('frz') || take.includes('chl') ? 0 : DRY_WIN, ch: o.ch, at: o.at }; if (!parts[pid].winT) delete parts[pid].winT; U[cls].push(-pid); pn++; };
-  os.forEach(o => { if (toVan.has(o.id)) { U.van.push(o.id); o.take = ['frz', 'chl', 'dry', 'amb']; return; }
+  /* v0.13.3：按地區繞倉一圈嘅次序分（`distSweep`），單溫車（例如得一架冷車）就會攞到相連幾區，唔會成個香港兜 */
+  os.slice().sort((a, b) => swK(a) - swK(b) || a.id - b.id).forEach(o => { if (toVan.has(o.id)) { U.van.push(o.id); o.take = ['frz', 'chl', 'dry', 'amb']; return; }
     const c = cgOf(o), F = c.box.frz > 0, C = c.box.chl > 0, D = c.box.dry + c.box.amb > 0, groups = [];
     if (F && C && has('dual') && (cntK.dual < bud.dual || !(has('frz') || has('chl')))) groups.push(['frz', 'chl']); else { if (F) groups.push(['frz']); if (C) groups.push(['chl']); }
     if (D) groups.push(['dry', 'amb']);
     if (!groups.length) groups.push(['frz', 'chl', 'dry', 'amb']);
-    groups.forEach((g, gi) => { let k = pick(g), viol = 0;
+    groups.forEach((g, gi) => { let k = pick(g, o), viol = 0;
       if (!k) { /* 冇啱嘅車：塞去有嘅車，記違規（例如蔬果入咗凍車會凍壞、乾貨入凍車會受潮） */ k = CLSS.find(has) || 'frz'; viol = g.includes('dry') ? 1 : 2; o.viol = viol; }
       if (gi === 0) { U[k].push(o.id); o.take = g; } else { o.split = 1; addPart(o, g, k, gi); if (viol) parts[o.id * 10 + gi].viol = viol; } }); });
   /* 司機分畀每類車：有單嘅類先每類一架，再按每架車站數最多嗰類加 */
@@ -128,16 +141,19 @@ function buildPlan(day) {
   CLSS.forEach(k => { if (U[k].length && !trucks.some(t => t.cls === k)) { const alt = trucks.find(t => COLD_CLS.includes(t.cls)) || trucks[0]; if (alt) { U[k].forEach(id => { const o = oById(id) || parts[-id]; if (o) o.viol = o.viol || 1; }); U[alt.cls] = U[alt.cls].concat(U[k]); U[k] = []; } } });
   G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q, own: trucks.filter(t => !t.hire && t.vi >= 0).length, useV: G.s.useV || 0 };
   G.plan = { day: day, trucks: trucks, auto: 1, outIds: outIds, parts: parts, rule: 'sep' };
-  /* 每類車入面：每區盡量一架車（司機熟路），大區先分畀最輕嗰架；一區太多就拆 */
-  const ds = DIST[G.sc];
+  /* 每類車入面：文員按地區分車。v0.13.3 起按「繞倉一圈」嘅地區次序（`distSweep`）逐架車填，相鄰嘅區上同一架車；
+     以前每區分畀當時最少站嗰架車，一架車會攞到荃灣、觀塘、沙田咁散，喺地圖上兜來兜去。一區太多就拆去下一架。 */
   CLSS.forEach(k => { const T = trucks.filter(t => t.cls === k); if (!T.length || !U[k].length) return; const byD = {};
     U[k].forEach(id => { const o = oById(id), c = o && G.custs.find(x => x.id === o.cid); if (c) (byD[c.dist] = byD[c.dist] || []).push(id); });
-    const cap = Math.ceil(U[k].length / T.length) + 3;
-    ds.slice().sort((a, b) => (byD[b] || []).length - (byD[a] || []).length).forEach(d => { const list = byD[d] || []; let q = 0;
-      /* v0.11：要裝得落（重量、箱數、凍冷格），裝唔落就揀第二架；全部都滿就照放最少站嗰架，標「超載」 */
-      const fit = (x, id) => typeof capFits !== 'function' || capFits(x, oById(id));
-      while (q < list.length) { const okT = T.filter(x => fit(x, list[q])), pool = okT.length ? okT : T, tk = pool.reduce((m, x) => x.stops.length < m.stops.length ? x : m, pool[0]); let n = 0; const lim = Math.max(1, cap - tk.stops.length);
-        while (q < list.length && n < lim && (n === 0 || fit(tk, list[q]))) { tk.stops.push(list[q]); q++; n++; } } }); });
+    const tgt = Math.ceil(U[k].length / T.length), fit = (x, id) => typeof capFits !== 'function' || capFits(x, oById(id));
+    const dl = Object.keys(byD).sort((a, b) => (swR[a] !== undefined ? swR[a] : 99) - (swR[b] !== undefined ? swR[b] : 99));
+    let ti = 0;
+    dl.forEach(d => { const list = byD[d];
+      list.forEach((id, q) => { const rest = list.length - q;
+        /* 呢架車夠數就轉下一架；但一區淨返幾站唔好拆開（容許多 4 站） */
+        if (ti < T.length - 1 && T[ti].stops.length >= tgt && !(q > 0 && rest <= 4 && T[ti].stops.length < tgt + 4)) ti++;
+        let tk = T[ti]; if (!fit(tk, id)) { const alt = T.slice(ti).concat(T.slice(0, ti)).find(x => fit(x, id)); tk = alt || T.reduce((m, x) => x.stops.length < m.stops.length ? x : m, T[0]); }   /* 裝唔落就揀第二架；全部都滿就照放最少站嗰架，標「超載」 */
+        tk.stops.push(id); }); }); });
   trucks.forEach(tk => tk.stops.sort((a, b) => winOf(oById(a)) - winOf(oById(b))));
   G.planAuto = 1;
   if (typeof assignDrivers === 'function') assignDrivers(trucks);
