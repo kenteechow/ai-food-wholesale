@@ -85,7 +85,7 @@ function spaceUse() { const sp = spaceOf(G.s), s = G.s, out = {};
   const P = G.plan, B = bayN(s); let peak = 0, wait = 0, t0 = 0, t1 = 0;
   if (P && P.loads && P.loads.length) { P.loads.forEach(j => { const k = P.loads.filter(x => x.t0 < j.t1 && x.t1 > j.t0).length; peak = Math.max(peak, Math.min(k, B)); wait = Math.max(wait, j.wait); }); t0 = Math.min.apply(null, P.loads.map(j => j.t0)); t1 = Math.max.apply(null, P.loads.map(j => j.t1)); }
   out.bay = { use: P && P.loads ? peak : 0, cap: B, wait, txt: B + ' 個上落貨位（' + sp.bayNote + '）' + (t1 ? '；' + (P.day === G.day ? '聽朝' : '今朝') + ' ' + hm(t0) + '–' + hm(t1) + ' 裝車，' + (wait > 0 ? '最耐要等 ' + wait + ' 分鐘先埋到位' : '冇車要等位') : '') };
-  const nv = s.veh.length; out.park = { use: nv, cap: sp.park, txt: nv + ' 架車、' + sp.park + ' 個自己車位（' + sp.parkNote + '）' + (nv > sp.park ? '；多咗 ' + (nv - sp.park) + ' 架要租停車場，每月 ' + fmt$((nv - sp.park) * PARK_M) + '（估）' : '') };
+  const nv = s.veh.length; out.park = { use: nv, cap: sp.park, txt: nv + ' 架車、' + sp.park + ' 個自己車位（' + sp.parkNote + '）' + (nv > sp.park ? '；多咗 ' + (nv - sp.park) + ' 架要租附近停車場，每月 ' + fmt$((nv - sp.park) * PARK_M) + '（估），收工泊喺停車場，倉前唔見' : '') };
   return out; }
 
 /* ---------- 空間面板 ---------- */

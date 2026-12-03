@@ -57,6 +57,20 @@ with sync_playwright() as pw:
             if pg.evaluate("(()=>{G.autoEv=1;let n=0;while(!(G.t>=1320&&G.t<1330)&&n++<3000)tick(1);G.autoEv=0;update3D(0.1,false);return !(W3.tubes&&W3.tubes.length&&W3.tubes[0].emissiveIntensity>0.8)})()"): errs.append('v0.8.6 夜晚光管冇著')
             pg.evaluate("G.paused=false; G.speed=1"); pg.wait_for_timeout(3000); shot(pg, '3d_move_%s' % sc)
             pg.evaluate("G.paused=true; G.showFront=1; Object.assign(W3.c,{pitch:0.32,dist:13}); W3.cv=null"); pg.wait_for_timeout(2500); shot(pg, '3d_front_%s' % sc)
+            if sc == 'mid':   # v0.13.1：買多兩架車唔可以塞入隔籬牆
+                pg.evaluate("buyVeh('dual'); buyVeh('dry')"); pg.wait_for_timeout(3000)
+                bad = pg.evaluate("(()=>{const W=W3.shopW,v=W3.vehs.filter(x=>!x.remote);return v.some(x=>!LB_SOLO&&x.bay[0]+1.3>W/2)||v.length>Math.min(W3.bayFit,spaceOf(G.s).park)})()".replace('!LB_SOLO&&', ''))
+                if bad: errs.append('v0.13.1 買車之後有車泊出倉外')
+                shot(pg, '3d_buy_mid')
+                # v0.13.1：車轆唔可以插入車身（白色車頭、箱身、van 車身）
+                hit = pg.evaluate("""(()=>{const out=[];[[0,0],[1,0],[0,1]].forEach(q=>{const t=makeTruck('測試',!!q[0],!!q[1]);t.updateMatrixWorld(true);const ty=[],bd=[];
+                  t.traverse(m=>{if(!m.isMesh)return;const mm=Array.isArray(m.material)?m.material[0]:m.material,h=mm.color?mm.color.getHex():0;if(h===0x1e1e20)ty.push(new THREE.Box3().setFromObject(m));else if([0xf4f5f2,0xf1f2ef].includes(h))bd.push(new THREE.Box3().setFromObject(m).expandByScalar(-0.01));});
+                  ty.forEach(a=>bd.forEach(b=>{if(a.intersectsBox(b))out.push(q.join(''));}));});return [...new Set(out)]})()""")
+                if hit: errs.append('v0.13.1 車轆插入車身 %s' % hit)
+                # v0.13.1：員工 → 請人同買車都要有齊五種車
+                nb = pg.evaluate("(()=>{openP('staff','hire');return [...new Set([...document.querySelectorAll('#panel [data-act=buyVeh]')].map(b=>b.dataset.v))].length})()")
+                if nb != 5: errs.append('v0.13.1 員工面板買車得 %s 種' % nb)
+                pg.evaluate("G.panel=null;renderPanel()")
             pg.keyboard.press('Escape'); pg.click('#modal [data-act="toTitle"]'); pg.wait_for_selector('.trow')
         pg.close()
     if 'no3d' not in sys.argv: threeD()

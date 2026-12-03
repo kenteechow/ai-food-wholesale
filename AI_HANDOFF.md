@@ -74,3 +74,5 @@
 72. 每張單嘅貨（`ordCargo`，記喺 `o.cg`）同每個站喺嗰架車要佔幾多（`stopLoad`：乾貨部分只計乾同常溫、分咗嘅主單只計凍同冷）。任何放站入車嘅地方（人手分車、van 揀細單、AI `bestIns`、拖站）都要過 `capFits`／`loadOK`。落貨時間一律 `基本 × stopUnK(o)`，`planEta`、`planScore`、`seqTools`、`aiPlan` 四度要一致。司機年資喺 `tk.drvK`（`assignDrivers`）。
 73. 車種類別 `tk.cls`：dual（雙溫）、frz（凍車）、chl（冷車）、dry（常溫）、van；每類可以載邊啲溫度睇 `ALLOW`，每格容量睇 `VCAP`。一張單拆做幾份：第一份跟主單（`o.take`），其餘係 `G.plan.parts[o.id * 10 + n]`（站 id 係負數，有 `take`、`part`）。`stopLoad` 按 `take` 計，易碎（`cg.frag`）多佔半箱。`G.s.dryRule`（准混裝）已經唔用。生意面板第一個分頁係「我哋賣乜」（`GOODS`），改貨品內容改呢度。
 74. 裝車開始時間一律用 `loadStart()`（`G.s.loadT`，0 ＝ 預設 04:15），唔好再直接用 `LOAD0`。截單排車之後 `pickSched` 會按裝車次序執貨，再叫 `loadSched` 同 `planEta`；`loadSched` 每架車要等 `pickReady`。04:00 前開工（`EARLY_T`）先有交通安排 `G.s.ride`。排程車卡收埋同篩選係 HTML 後處理（加 `tk-closed`、`tk-hide` class），狀態喺 `G.schOpen`、`G.schF`。
+75. 3D 倉前車位數 ＝ min(單位闊度擺得落幾多架, `spaceOf(G.s).park`)（`W3.bayFit`）；超出嘅車 `remote:true`，唔顯示、唔郁。加車種或者改單位闊度要跟住檢查唔好穿牆。任何買車掣一律用 `VNAME`／`BUY` 五種，唔好寫死。
+76. 改車模型（`makeTruck`）：轆頂 5.5 噸 0.9 米、van 0.66 米；任何白色車身件要喺轆頂之上，或者喺轆前後留拱位。game_test 會逐個轆同車身做碰撞盒檢查。

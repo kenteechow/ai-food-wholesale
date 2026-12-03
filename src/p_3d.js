@@ -47,7 +47,8 @@ function makeTruck(name, van, dry) {
     /* 客貨 van（類似 Hiace）：短車頭、斜擋風玻璃、前面兩邊窗、後面封板印店名 */
     const bl = L - 0.25, bh = 1.55;
     const side = new THREE.MeshLambertMaterial({ map: truckSideTex(name, bl * 0.62, bh * 0.55, true) }), wm = mat(white);
-    box(c, bl, bh, W, wm, -0.08, 0.42, 0);
+    box(c, bl, bh - 0.3, W, wm, -0.08, 0.72, 0); { const x0 = -0.08 - bl / 2, x1 = -0.08 + bl / 2, fa = half - 0.85, ra = -half + 0.85, g = 0.4;   /* v0.13.1：轆拱，轆唔再埋喺車身入面 */
+      [[x0, ra - g], [ra + g, fa - g], [fa + g, x1]].forEach(q => box(c, q[1] - q[0], 0.3, W, wm, (q[0] + q[1]) / 2, 0.42, 0)); }
     box(c, 0.35, 0.55, W - 0.1, wm, half - 0.2, 0.42, 0);   /* 車頭 */
     const ws = box(c, 0.05, 0.62, W - 0.24, glass, half - 0.42, 1.2, 0); ws.rotation.z = 0.35;
     [-1, 1].forEach(sd => { box(c, 0.95, 0.5, 0.02, glass, half - 1.05, 1.3, sd * (W / 2 + 0.005)); const p = new THREE.Mesh(geoBox(), side); p.scale.set(bl * 0.62, bh * 0.55, 0.02); p.position.set(-half + 0.25 + bl * 0.31, 0.42 + 0.18 + bh * 0.275, sd * (W / 2 + 0.006)); if (sd < 0) p.rotation.y = Math.PI; c.add(p); });
@@ -57,24 +58,24 @@ function makeTruck(name, van, dry) {
     [half - 0.85, -half + 0.85].forEach(x => [-1, 1].forEach(sd => wheel(c, x, sd * (W / 2 - 0.12), 0.33, 0.22)));
   } else {
     /* 5.5 噸凍車：車頭 1.75 米，凍櫃箱身 2.3 米高，凍櫃機喺箱頭頂，後面兩扇門，後軸雙轆 */
-    const cabL = 1.75, bl = L - cabL - 0.12, bx = -half + bl / 2, by = 0.78, bh = 2.3;
+    const cabL = 1.75, bl = L - cabL - 0.12, bx = -half + bl / 2, by = 0.98, bh = 2.3;   /* v0.13.1：箱底高過轆頂（0.9），以前轆插入箱 */
     const side = new THREE.MeshLambertMaterial({ map: truckSideTex(name, bl, bh, false) }), back = new THREE.MeshLambertMaterial({ map: truckBackTex() }), wm = mat('#f4f5f2');
     const bm = new THREE.Mesh(geoBox(), [wm, back, wm, wm, side, side]); bm.scale.set(bl, bh, W); bm.position.set(bx, by + bh / 2, 0); c.add(bm);
     [-1, 1].forEach(sd => box(c, bl, 0.1, 0.04, '#9aa0a6', bx, by - 0.04, sd * (W / 2 + 0.01)));   /* 箱底邊 */
     [-half + 0.03, bx + bl / 2 - 0.03].forEach(x => [-1, 1].forEach(sd => box(c, 0.06, bh, 0.06, '#c9ccd0', x, by, sd * (W / 2 - 0.02))));   /* 角柱 */
-    box(c, L - 0.5, 0.24, W - 0.55, dark, -0.1, 0.48, 0);   /* 車架 */
+    box(c, L - 0.5, 0.24, W - 1.3, dark, -0.1, 0.48, 0); box(c, bl - 0.2, 0.26, W - 1.1, dark, bx, 0.72, 0);   /* 車架（兩條大樑喺轆之間）同箱底副架 */
     /* 凍櫃機：箱頭頂、伸出喺車頭上面 */
     if (!dry) { box(c, 0.42, 0.72, 1.5, '#d5d8db', bx + bl / 2 + 0.2, by + bh - 0.95, 0); box(c, 0.02, 0.5, 1.2, '#3a3f44', bx + bl / 2 + 0.42, by + bh - 0.85, 0); }   /* 常溫貨車冇凍櫃機 */
     /* 車頭 */
     const cx = half - cabL / 2;
-    box(c, cabL, 0.95, W - 0.04, white, cx, 0.62, 0); box(c, cabL - 0.2, 0.92, W - 0.08, white, cx - 0.1, 1.57, 0);
+    box(c, cabL, 0.62, W - 0.04, white, cx, 0.95, 0); box(c, 0.36, 0.33, W - 0.04, white, half - 0.18, 0.62, 0); box(c, 0.4, 0.33, W - 0.04, white, half - cabL + 0.2, 0.62, 0); [-1, 1].forEach(sd => box(c, 1.0, 0.06, 0.3, dark, half - 0.85, 0.92, sd * (W / 2 - 0.15)));   /* v0.13.1：車頭下面留轆拱，前轆唔再插入車頭 */ box(c, cabL - 0.2, 0.92, W - 0.08, white, cx - 0.1, 1.57, 0);
     box(c, cabL - 0.1, 0.12, W - 0.02, blue, cx, 1.1, 0);   /* 藍色腰線 */
     box(c, 0.04, 0.72, W - 0.32, glass, half - 0.18, 1.66, 0);   /* 擋風玻璃 */
-    [-1, 1].forEach(sd => { box(c, 0.75, 0.62, 0.02, glass, cx + 0.05, 1.68, sd * (W / 2 - 0.03)); box(c, 0.06, 0.06, 0.28, dark, half - 0.3, 1.95, sd * (W / 2 + 0.1)); box(c, 0.06, 0.34, 0.08, dark, half - 0.3, 1.62, sd * (W / 2 + 0.22)); box(c, 0.45, 0.06, 0.3, dark, cx, 0.45, sd * (W / 2 - 0.1)); });
+    [-1, 1].forEach(sd => { box(c, 0.75, 0.62, 0.02, glass, cx + 0.05, 1.68, sd * (W / 2 - 0.03)); box(c, 0.06, 0.06, 0.28, dark, half - 0.3, 1.95, sd * (W / 2 + 0.1)); box(c, 0.06, 0.34, 0.08, dark, half - 0.3, 1.62, sd * (W / 2 + 0.22)); box(c, 0.34, 0.06, 0.3, dark, half - cabL + 0.2, 0.45, sd * (W / 2 - 0.1)); });
     box(c, 0.75, 0.32, W - 0.3, '#e3e5e2', cx - 0.25, 2.49, 0);   /* 頂部導風罩 */
     box(c, 0.03, 0.34, 1.1, '#3a3d42', half + 0.005, 0.78, 0);   /* 水箱罩 */
     box(c, 0.18, 0.3, W, dark, half + 0.04, 0.33, 0); box(c, 0.14, 0.18, W - 0.2, dark, -half - 0.03, 0.42, 0);   /* 前後保險槓 */
-    [-1, 1].forEach(sd => box(c, 0.9, 0.06, 0.32, dark, -half + 1.5, 0.98, sd * (W / 2 - 0.12)));   /* 後泥擋 */
+    [-1, 1].forEach(sd => box(c, 1.05, 0.05, 0.62, dark, -half + 1.5, 0.92, sd * (W / 2 - 0.31)));   /* 後泥擋（喺雙轆頂、箱底下） */
     [-1, 1].forEach(sd => { wheel(c, half - 0.85, sd * (W / 2 - 0.15), 0.45, 0.26); wheel(c, -half + 1.5, sd * (W / 2 - 0.15), 0.45, 0.26); wheel(c, -half + 1.5, sd * (W / 2 - 0.45), 0.45, 0.26); });
   }
   const hl = new THREE.MeshLambertMaterial({ color: 0xffffee, emissive: 0xffffcc, emissiveIntensity: 0 }); W3.lamps.push(hl);
@@ -184,10 +185,13 @@ function buildShop() {
   if (W < SLOT - 1) { let x = W / 2 + 0.2 + LB; const r = RNG(55); while (x < SLOT - W / 2 - 3) { const w = Math.min(SLOT - W / 2 - x, 7 + Math.floor(r() * 4)); const sf = shopFace(NEIGH[(2 + Math.floor(r() * 8)) % NEIGH.length], w - 0.3, Math.floor(r() * 99)); sf.position.set(x + w / 2, 0, 0); g.add(sf); x += w; } }
   /* 車位：車頭向街 */
   const nV = G.s.veh.length, bayX = i => LB ? W / 2 + 0.2 + 2.2 + i * 2.9 : -W / 2 + 1.5 + i * 2.9;
+  /* v0.13.1：倉前泊得落幾多架（單位闊度、自己車位揀細）；多出嘅車泊附近停車場（每月租車位），3D 唔擺喺倉前，以前會塞入隔籬牆 */
+  const fitN = LB ? 1 : Math.max(1, Math.floor((W - 1.5 - 1.4) / 2.9) + 1), showN = Math.min(fitN, typeof spaceOf === 'function' ? spaceOf(G.s).park : fitN); W3.bayFit = showN; W3.shopW = W;
   G.s.veh.forEach((k, i) => {
     const m = makeTruck(shopName(), k === 'van', k === 'dry'); m.rotation.y = -Math.PI / 2; const bx = bayX(i), bz = LB ? -3.2 : -D.load / 2 - 0.1;
     m.position.set(bx, 0, bz); g.add(m); m.userData = { dir: 1, v: 0, vmax: 8.5, half: k === 'van' ? 2.5 : 3.4, kind: 'truck', own: 1 };
-    W3.vehs.push({ m: m, i: i, van: k === 'van', bay: [bx, bz], st: 'bay', t: 0 });
+    const remote = i >= showN; if (remote) m.visible = false;
+    W3.vehs.push({ m: m, i: i, van: k === 'van', bay: [bx, bz], st: 'bay', t: 0, remote });
   });
   /* 後面：凍房、冷房（或者凍櫃）、貨架、執貨枱 */
   const zb = -D.load - 0.4, depth = Dd - D.load - 0.6;
@@ -288,6 +292,7 @@ function vehReset(v, out) {
 function vehStep(dt, sp) {
   if (!W3.vehs || !W3.shop) return; const wx = W3.shop.position.x, t = G.t, base = dt * Math.max(0.6, sp);
   W3.vehs.forEach(v => {
+    if (v.remote) { v.m.visible = false; return; }   /* 泊喺停車場嘅車 */
     const m = v.m, u = m.userData, half = u.half; let pl = G.plan ? (G.plan.trucks.find(t => t.vi === v.i) || (G.plan.trucks[0] && G.plan.trucks[0].vi === undefined ? G.plan.trucks[v.i] : null)) : null; if (pl && pl.hire) pl = null;   /* 日租車唔係自己架車 */
     const dep = pl ? pl.dep : DEP0 + v.i * 4, ret = pl ? pl.ret : 690;
     const out = !!(pl && pl.stops.length && t >= dep && t < ret);
