@@ -84,16 +84,20 @@ function isRest(p, dow) { const s = G.s, sun = dow === 6;
 function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => isRest(p, dow) && !(dow === 6 && !G.s.days7)).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
   return { n: ds.length - rest.length + owner, rest, owner, q: G.hireQ.filter(q => q.p.role === 'driver').length }; }
 function buildPlan(day) {
-  const os = G.orders.filter(o => o.day === day && !o.miss), dv = driversFor(day), nV = Math.max(1, Math.min(G.s.veh.length, dv.n)), trucks = []; G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q };
-  for (let i = 0; i < nV; i++) trucks.push({ dep: DEP0 + i * 4, ret: DEP0 + 60, stops: [] });
+  /* v0.9：外判區嘅單交冷鏈公司（outIds）；自己車 nOwn ＝ 車、返工司機、出車上限揀最細；再加日租凍車連司機；估算車數時用 G._fleetN */
+  const os0 = G.orders.filter(o => o.day === day && !o.miss), isOut = o => typeof outOrder === 'function' && !G._fleetNoOut && outOrder(o), outIds = os0.filter(isOut).map(o => o.id), os = os0.filter(o => !isOut(o)), dv = driversFor(day);
+  const nOwn = G._fleetN ? G._fleetN : Math.min(G.s.veh.length, dv.n, G.s.useV || 99), nH = G._fleetN ? 0 : (G.s.hireV || 0), nV = os.length ? Math.max(1, nOwn + nH) : 0, trucks = [];
+  G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q, own: Math.min(nOwn, G.s.veh.length), useV: G.s.useV || 0 };
+  const B = typeof bayN === 'function' ? bayN(G.s) : 99, L0 = LOAD_FIX + os.length / Math.max(1, nV) * LOAD_STOP;
+  for (let i = 0; i < nV; i++) trucks.push({ dep: Math.round(LOAD0 + (Math.floor(i / B) + 1) * L0), ret: DEP0 + 60, stops: [], hire: i >= nOwn ? 1 : 0 });
   const ds = DIST[G.sc]; const byD = {}; os.forEach(o => { const c = G.custs.find(x => x.id === o.cid); (byD[c.dist] = byD[c.dist] || []).push(o); });
   /* 每區盡量一架車（司機熟路），大區先分畀最輕嗰架；一區太多就拆 */
-  const cap = Math.ceil(os.length / nV) + 3;
+  const cap = Math.ceil(os.length / Math.max(1, nV)) + 3;
   ds.slice().sort((a, b) => (byD[b] || []).length - (byD[a] || []).length).forEach(d => { const list = byD[d] || []; let k = 0;
     while (k < list.length) { const tk = trucks.reduce((m, x) => x.stops.length < m.stops.length ? x : m, trucks[0]); const n = Math.max(1, Math.min(list.length - k, cap - tk.stops.length)); list.slice(k, k + n).forEach(o => tk.stops.push(o.id)); k += n; } });
   trucks.forEach(tk => tk.stops.sort((a, b) => winOf(oById(a)) - winOf(oById(b))));
   G.planAuto = 1;
-  G.plan = { day: day, trucks: trucks, auto: 1 }; planEta(); return G.plan;
+  G.plan = { day: day, trucks: trucks, auto: 1, outIds: outIds }; planEta(); return G.plan;
 }
 function oById(id) { return G.orders.find(o => o.id === id); }
 function winOf(o) { const c = G.custs.find(x => x.id === o.cid), m = /(\d\d):(\d\d)/.exec(c ? c.win : '10:00'); return +m[1] * 60 + +m[2]; }
@@ -162,12 +166,12 @@ function tick(dm) {
   /* 送貨：昨晚收嘅單今朝送 */
   if (delivDay(G.day)) G.orders.forEach(o => {
     if (o.day !== G.day - 1 || o.miss) return;
-    const tk = G.plan && G.plan.day === o.day ? G.plan.trucks[o.truck || 0] : null;
+    const tk = G.plan && G.plan.day === o.day ? (o.out ? { dep: o.outPick || OUT_PICK } : G.plan.trucks[o.truck || 0]) : null;
     if (o.st === 'picked' && tk && G.t >= tk.dep) o.st = 'out';
     if (o.st === 'out' && G.t >= (o.eta || 600)) {
       const c = G.custs.find(x => x.id === o.cid);
       if (o.undel) { o.st = 'undel'; if (c) { custStory(c, '今朝冇送到（車做唔切）'); c.late++; } }
-      else { o.st = o.lateW || o.late ? 'late' : 'done'; G.wkDel = G.wkDel || { n: 0, lw: 0, b: 0 }; G.wkDel.n++; if (o.lateW) G.wkDel.lw = (G.wkDel.lw || 0) + 1; if (o.lw0) G.wkDel.b = (G.wkDel.b || 0) + 1; if (c) { c.n++; c.spend += o.val; if (o.err) { c.err++; custStory(c, '錯單：' + (o.err ? '數量或者貨唔啱，要補送' : '')); } if (o.st === 'late') { c.late++; custStory(c, '遲咗到（' + hm(o.eta) + '，要求 ' + c.win + '）'); } c.stars.push(o.err ? 2 : o.st === 'late' ? 3 : o.short ? 4 : 5); if (c.stars.length > 20) c.stars.shift(); } }
+      else { o.st = o.lateW || (o.late && !o.out) ? 'late' : 'done'; G.wkDel = G.wkDel || { n: 0, lw: 0, b: 0 }; if (!o.out) G.wkDel.n++; if (o.lateW && !o.out) G.wkDel.lw = (G.wkDel.lw || 0) + 1; if (o.lw0 && !o.out) G.wkDel.b = (G.wkDel.b || 0) + 1; if (c) { c.n++; c.spend += o.val; if (o.err) { c.err++; custStory(c, '錯單：' + (o.err ? '數量或者貨唔啱，要補送' : '')); } if (o.st === 'late') { c.late++; custStory(c, '遲咗到（' + hm(o.eta) + '，要求 ' + c.win + '）'); } c.stars.push(o.err ? 2 : o.st === 'late' ? 3 : o.short ? 4 : 5); if (c.stars.length > 20) c.stars.shift(); } }
     }
   });
   if (cross(1080)) { glog('收工結數：現金 ' + fmt$(cashNow()) + '（今日 ' + (todayDelta() >= 0 ? '+' : '') + fmt$(todayDelta()) + '）', 'money'); if (lvlOf(G.s, 'ar') >= 2) G.aiDay.push({ day: G.day, t: 1080, k: 'ar', txt: '自動對數：銀行入帳同發票對好，逾期客擬好追數訊息等會計批' }); if (lvlOf(G.s, 'buy') >= 2) G.aiDay.push({ day: G.day, t: 1050, k: 'buy', txt: '補貨建議：按落單同天氣預計聽日用量，出咗採購單草稿' }); }

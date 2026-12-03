@@ -88,6 +88,10 @@ function staffCost(s) {
   s.staff.forEach(p => { wage += p.pay; mpf += mpfEmployer(p.pay); });
   return { wage: wage * s.mod.wage, mpf: mpf * s.mod.wage };
 }
+function spaceOf(s) { return SPACE[s.sc] || SPACE.family; }
+function bayN(s) { return Math.min(spaceOf(s).bayMax, spaceOf(s).bays + (s.baysAdd || 0)); }
+/* 上落貨位唔夠：每架車裝車 LOAD_FIX + 每站 LOAD_STOP 分鐘，一轉轉咁裝；第二轉之後嘅車遲出。平均遲出超過 20 分鐘先開始影響遲到率（估） */
+function bayPen(s, ownW, outW, nOut) { if (nOut <= 0) return 0; const dd = s.days7 ? 7 : 6, L = LOAD_FIX + ownW / dd / nOut * LOAD_STOP, jobs = nOut + Math.ceil(outW / dd / OUT_CAP), waves = Math.ceil(jobs / bayN(s)); return Math.max(0, L * (waves - 1) / 2 - 20) * 0.003; }
 function vehCount(s, k) { return s.veh.filter(v => !k || v === k).length; }
 function aiFeeOf(s, id, lvl, orders) {
   if (!lvl) return 0; const d = DEPT[id], usage = 0.6 + 0.4 * orders / 500;
@@ -146,6 +150,8 @@ function shopStep(s, nz) {
     });
   });
   const custN = custTotal(s), cogsW = s.cogsAvg, nVeh = vehCount(s), nTruck = vehCount(s, 'truck');
+  /* v0.9：外判送貨（outF 份單由冷鏈公司送）、日租凍車連司機（hireV）、出車上限（useV） */
+  const dd = s.days7 ? 7 : 6, outF = model === 'cashcarry' ? 0 : clamp(s.outF || 0, 0, 1), hireV = model === 'cashcarry' ? 0 : (s.hireV || 0), nUse = Math.min(nVeh, s.useV || nVeh), ordOwn = orders * (1 - outF);
 
   /* 2 每個崗位要幾多工時（AI 之後同冇 AI） */
   const helpers = s.staff.filter(p => p.role === 'helper').length;
@@ -157,7 +163,7 @@ function shopStep(s, nz) {
     cs: custN * 0.22 + s.lastCompl * 0.42,
     buy: 3 + cogsW / 10000 * 0.6,
     wh: (orders * (2.5 + (lineN / Math.max(1, orders)) * 0.9) / 60) * (model === 'process' ? 1.25 : 1) + 2 + cogsW / 10000 * 0.35 + nHotel * 0.3 + (sc.coldRoom ? 3 : 0),
-    drv: model === 'cashcarry' ? 0 : orders * (8 + unload) / 60 + nVeh * (s.days7 ? 7 : 6) * 0.75,
+    drv: model === 'cashcarry' ? 0 : ordOwn * (8 + unload) / 60 + nUse * dd * 0.75,
     ar: (orders * 0.04 + custN * 0.30 / WPM + s.overdueN * 0.25) * (model === 'cashcarry' ? 0.3 : 1)
   };
   const recK = lv(s, 'wh', DEPT.wh.rec);
@@ -166,7 +172,7 @@ function shopStep(s, nz) {
     cs: need0.cs * keepOf(s, 'cs'),
     buy: need0.buy * keepOf(s, 'buy'),
     wh: (orders * (2.5 + (lineN / Math.max(1, orders)) * 0.9) / 60) * (model === 'process' ? 1.25 : 1) * keepOf(s, 'wh') * fxOf(s, 'whK', 1) + (2 + cogsW / 10000 * 0.35 + nHotel * 0.3 + (sc.coldRoom ? 3 : 0)) * recK,
-    drv: model === 'cashcarry' ? 0 : orders * (8 * drvK + unload) / 60 + nVeh * (s.days7 ? 7 : 6) * 0.75,
+    drv: model === 'cashcarry' ? 0 : ordOwn * (8 * drvK + unload) / 60 + nUse * dd * 0.75,
     ar: need0.ar * keepOf(s, 'ar')
   };
   /* v0.6 附加崗位嘅額外工時：開發新客 → 營業；定價 → 採購；對單索償 → 會計；凍房用電 → 倉務 */
@@ -177,7 +183,7 @@ function shopStep(s, nz) {
   const cap = { ord: 0, cs: 0, buy: 0, wh: 0, drv: 0, ar: 0 };
   const mk = s.moraleK || 1;
   s.staff.forEach(p => { const d = ROLES[p.role].dept; if (p.role === 'helper') cap.wh += effH(p) * 0.25 * mk; else cap[d] += effH(p) * mk; });
-  const vehH = nVeh * (s.days7 ? 7 : 6) * 8.5; cap.drv = Math.min(cap.drv, vehH);
+  const vehH = (nUse + hireV) * dd * 8.5; cap.drv = Math.min(cap.drv + hireV * dd * 8.5, vehH);
   const def = {}, done = {}; let slack = 0, defOff = 0;
   DEPTS.forEach(d => { done[d.id] = Math.min(need[d.id], cap[d.id]); def[d.id] = need[d.id] - done[d.id]; });
   ['ord', 'cs', 'buy', 'ar'].forEach(k => { slack += Math.max(0, cap[k] - need[k]); defOff += def[k]; });
@@ -212,6 +218,9 @@ function shopStep(s, nz) {
   let lateRate = model === 'cashcarry' ? 0 : clamp(lv(s, 'drv', DEPT.drv.late) + (1 - f.wh) * 0.5 + Math.max(0, Math.min(1, utilDrv) - 0.92) * 1.5 + tmpF(s, 'late'), 0, 0.6);
   /* 遊戲：上週玩家手動排程比自動排程多（正）或者少（負）咗幾多個遲到站，直接加減 */
   if (s.playAdj && model !== 'cashcarry') { lateRate = clamp(lateRate + s.playAdj, 0, 0.6); s.playAdj = 0; }
+  /* v0.9：外判嗰份單用外判遲到率；上落貨位唔夠，後面幾轉車遲出 */
+  const nDrvP = s.staff.filter(p => p.role === 'driver').length + (sc.owner.drive ? 1 : 0), bayP = model === 'cashcarry' ? 0 : bayPen(s, ordOwn, orders * outF, Math.min(nUse, nDrvP) + hireV);
+  if (model !== 'cashcarry') lateRate = clamp(lateRate * (1 - outF) + (s.outLate === undefined ? 0.15 : s.outLate) * outF + bayP, 0, 0.6);
   const onTime = delivered * (1 - lateRate), complete = onTime * fill;
   let rev = 0; const revT = {};
   CTYPE.forEach(c => { const v = valT[c.id] * (1 - missRate) * (model === 'cashcarry' ? 1 : f.drv) * fill; revT[c.id] = v; rev += v; });
@@ -273,12 +282,13 @@ function shopStep(s, nz) {
   /* 9 每週開支 */
   const st = staffCost(s), stops = model === 'cashcarry' ? 0 : delivered;
   const lpk = nVeh ? s.veh.reduce((a, v) => a + VEH[v].lpk, 0) / nVeh : 0;
-  const km = stops * sc.kmStop * (0.6 + 0.4 * drvK) + nVeh * 6 * 25;
+  const km = stops * (1 - outF) * sc.kmStop * (0.6 + 0.4 * drvK) + nUse * 6 * 25;
   const cost = {
     wage: st.wage / WPM, mpf: st.mpf / WPM, owner: OWNER_PAY / WPM,
     rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (sc.ins + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay,
     veh: s.veh.reduce((a, v) => a + VEH[v].fix / 52 + VEH[v].maint * sc.vmaint / WPM, 0), fuel: km * lpk * DIESEL * M.fuel,
-    tick: stops * lv(s, 'drv', DEPT.drv.tick) * TICKET, ai: aiFee(s, orders) / WPM,
+    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET,
+    out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,
     comm: model === 'platform' ? rev * 0.04 : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0
   };
   let opex = 0; for (const k in cost) opex += cost[k];
@@ -354,7 +364,7 @@ function shopStep(s, nz) {
   const arT = arTotal(s), apT = s.ap.reduce((a, v) => a + v, 0);
   s.hist.push({
     w: w, so: so, cash: s.cash, rev: rev, profit: profit, cf: cf, oneoff: oo, ooBy: ooBy, cost: cost, opex: opex, cogs: cogs, spoil: spoil, coldLoss: coldLoss, errCost: errCost, bad: bad,
-    orders: orders, captured: captured, delivered: delivered, onTime: onTime, complete: complete, missRate: missRate, fill: fill, lateRate: lateRate, errs: errs, errRate: errRate, compl: compl,
+    orders: orders, outF: outF, hireV: hireV, bayP: bayP, nUse: nUse, captured: captured, delivered: delivered, onTime: onTime, complete: complete, missRate: missRate, fill: fill, lateRate: lateRate, errs: errs, errRate: errRate, compl: compl,
     wait: wait, exp: exp, rep: s.rep, cust: custTotal(s), custBy: Object.assign({}, s.cust), lostC: lost, closedC: closed, newC: nNewX, tendN: tendN, otH: otH, fatigue: s.fatigue, bill: bill, mgmtH: mgmtH,
     need: need, need0: need0, cap: cap, f: f, cov: cov, ownerH: ownerH, ownerBy: ownerBy, utilDrv: utilDrv,
     office: need.ord + need.cs + need.buy + need.ar, office0: need0.ord + need0.cs + need0.buy + need0.ar,

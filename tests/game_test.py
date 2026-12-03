@@ -320,6 +320,29 @@ with sync_playwright() as pw:
       if(G.plan.trucks.length>Math.min(G.s.veh.length,dv.n))e.push('出車數多過司機 '+G.plan.trucks.length+'>'+dv.n);if(G.plan.trucks.length===G.s.veh.length&&dv.n<G.s.veh.length)e.push('買咗車冇司機都出車');
       if(dv.n<G.s.veh.length&&!/停喺倉/.test(planModeHTML()))e.push('冇講邊幾架車停喺倉');G.s.veh=v0;buildPlan(d);return e})()""")
     if v811: errs.append('v0.8.11 司機 %s' % v811)
+    # ---------- v0.9.0：上落貨位限制裝車、外判送貨、日租車、出車上限、賣車、估算車數、空間頁 ----------
+    v90 = pg.evaluate("""(()=>{const e=[],s=G.s,keep={outD:s.outD,outKeep:s.outKeep,hireV:s.hireV,useV:s.useV,veh:s.veh.slice(),cash:s.cash,plan:G.plan,n9:G.n9};
+      const d=Math.max.apply(null,G.orders.map(o=>o.day)); if(!G.orders.some(o=>o.day===d&&!o.miss)) return ['冇單試'];
+      let P=buildPlan(d); const B=bayN(s); if(!P.loads||P.loads.length!==P.trucks.filter(t=>t.stops.length).length) e.push('裝車數同車數唔一致');
+      P.loads.forEach(j=>{const k=P.loads.filter(x=>x.t0<=j.t0&&x.t1>j.t0).length; if(k>B) e.push('同時裝車多過上落貨位');});
+      if(P.trucks.some(t=>t.stops.length&&t.load&&t.dep!==t.load.t1)) e.push('出車時間唔係裝完嗰陣');
+      const ds=DIST[G.sc]; s.outD=[ds[ds.length-1]]; s.outKeep=1; P=buildPlan(d); const ids=P.outIds||[];
+      if(!ids.length) e.push('外判冇單'); if(P.trucks.some(t=>t.stops.some(id=>ids.includes(id)))) e.push('外判單仲喺自己車');
+      if(ids.some(id=>{const o=oById(id),c=custOf(o);return !o.out||!o.eta||!o.outPick||keepCust(c)||c.dist!==s.outD[0];})) e.push('外判單資料唔啱');
+      if(!P.loads.some(j=>j.out!==undefined)) e.push('外判收貨冇佔上落貨位');
+      s.hireV=1; P=buildPlan(d); if(P.trucks.filter(t=>t.hire).length!==1) e.push('日租車數唔啱');
+      s.hireV=0; s.useV=2; P=buildPlan(d); if(P.trucks.filter(t=>!t.hire).length>2) e.push('出車上限冇用');
+      s.useV=0; s.outD=[]; P=buildPlan(d); const eta=G.orders.filter(o=>o.day===d).map(o=>o.eta).join(), pl=G.plan;
+      const r=fleetEval(d,3); if(!r||typeof r.late!=='number') e.push('估算冇結果'); if(G.plan!==pl||G.orders.filter(o=>o.day===d).map(o=>o.eta).join()!==eta) e.push('估算改咗排程');
+      const n0=s.veh.length,c0=s.cash,k=s.veh[n0-1]; G.plan=null; ACT.sellVeh(String(n0-1)); if(s.veh.length!==n0-1) e.push('賣車冇減車');
+      const w=JSON.parse(JSON.stringify(s)); w.outF=0.3; w.outLate=0.05; shopStep(w,{d:1,r:RNG(3)}); const h=w.hist[w.hist.length-1]; if(!(h.cost.out>0)) e.push('外判冇計錢');
+      const w2=JSON.parse(JSON.stringify(s)); w2.outF=0; shopStep(w2,{d:1,r:RNG(3)}); if(w2.hist[w2.hist.length-1].cost.out!==0) e.push('冇外判都計錢');
+      Object.assign(s,{outD:keep.outD,outKeep:keep.outKeep,hireV:keep.hireV,useV:keep.useV,veh:keep.veh}); G.plan=keep.plan; G.n9=keep.n9; if(G.plan) buildPlan(G.plan.day);
+      return e})()""")
+    if v90: errs.append('v0.9.0 %s' % v90)
+    for sb in ['ov', 'load', 'fleet', 'out']:
+        pg.evaluate("openP('space','%s')" % sb); pg.wait_for_timeout(250)
+        if pg.evaluate("(()=>{const b=document.querySelector('#panel .pbody');return !b||b.scrollWidth>b.clientWidth+2||!b.innerText.trim()})()"): errs.append('v0.9.0 空間 %s 闊過面板或者空' % sb)
     # ---------- v0.8.12：休息日：六日工作周星期日全部放；五日工作周先輪休；7 日送要輪休 ----------
     v812 = pg.evaluate("""(()=>{const e=[],s=G.s,k5=s.week5,k7=s.days7,p=s.staff[0];if(!p)return [];
       s.week5=0;s.days7=0;for(let d=0;d<6;d++)if(s.staff.some(q=>isRest(q,d)))e.push('六日工作周平日都有人放假');if(!s.staff.every(q=>isRest(q,6)))e.push('星期日唔係全部人放');

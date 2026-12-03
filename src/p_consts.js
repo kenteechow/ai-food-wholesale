@@ -1,11 +1,24 @@
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.8.12';
+const VERSION = '0.9.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
 const AUDIT_FEE = 12000;        /* 估：細公司年度核數 */
 const DIESEL = 30;              /* 估：柴油每公升（2026 年 4 月消委會數據約 $31.45，之後有回落） */
+/* v0.9 空間同外判（全部估算，見 GAME_DATA） */
+const SPACE = {
+  solo: { ft: 600, bays: 1, bayMax: 1, park: 1, seats: 2, pick: 1, bayNote: '大廈公共上落貨區（同其他租戶輪）', parkNote: '大廈月租車位',
+    rooms: [['凍櫃（4 個）', 60, 'cold'], ['乾貨架', 220, 'dry'], ['執貨枱', 80, 'pick'], ['寫字枱', 60, 'office'], ['通道同雜物', 180, '']] },
+  family: { ft: 3000, bays: 2, bayMax: 3, park: 4, seats: 8, pick: 3, bayNote: '舖前上落貨位', parkNote: '舖前同大廈車位',
+    rooms: [['凍房', 800, 'cold'], ['乾貨倉', 900, 'dry'], ['執貨同分車區', 450, 'pick'], ['寫字樓', 350, 'office'], ['上落貨區', 300, 'bay'], ['通道', 200, '']] },
+  mid: { ft: 9000, bays: 6, bayMax: 8, park: 10, seats: 18, pick: 10, bayNote: '地廠上落貨台', parkNote: '廠前空地同大廈車位',
+    rooms: [['凍房', 2200, 'cold'], ['冷房（0–4°C）', 1000, 'cold'], ['乾貨倉', 2400, 'dry'], ['執貨同分車區', 1500, 'pick'], ['寫字樓', 900, 'office'], ['上落貨台', 700, 'bay'], ['通道', 300, '']] }
+};
+SPACE.allai = SPACE.mid;
+const LOAD0 = 255, LOAD_FIX = 10, LOAD_STOP = 1;   /* 04:15 開始裝車；每架車 10 分鐘加每站 1 分鐘（估） */
+const OUT_DROP = 65, OUT_MIN = 12000, OUT_CAP = 30, OUT_PICK = 300;   /* 冷鏈外判：每站 $65、每月最低 $12,000、一架車 30 站、05:00 嚟收貨（估） */
+const HIRE_DAY = 1800, PARK_M = 4500, BAY_M = 9000, BAY_WORK = 20000, SELL = { truck: 150000, van: 60000 };   /* 日租凍車連司機、月租貨車位、多租一個上落貨位、改裝、二手賣車（估） */
 const TICKET = 400;             /* 違例泊車定額罰款，2026-01-01 起（運輸及物流局） */
 const OD_RATE = 0.085;          /* 估：透支年息 */
 const ERR_COST = 220;           /* 估：每次錯單（退貨、補送、折扣） */

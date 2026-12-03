@@ -288,7 +288,7 @@ function vehReset(v, out) {
 function vehStep(dt, sp) {
   if (!W3.vehs || !W3.shop) return; const wx = W3.shop.position.x, t = G.t, base = dt * Math.max(0.6, sp);
   W3.vehs.forEach(v => {
-    const m = v.m, u = m.userData, pl = G.plan ? G.plan.trucks[v.i] : null, half = u.half;
+    const m = v.m, u = m.userData, half = u.half; let pl = G.plan ? G.plan.trucks[v.i] : null; if (pl && pl.hire) pl = null;   /* 日租車唔係自己架車 */
     const dep = pl ? pl.dep : DEP0 + v.i * 4, ret = pl ? pl.ret : 690;
     const out = !!(pl && pl.stops.length && t >= dep && t < ret);
     u.ownV = 1;

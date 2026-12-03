@@ -67,3 +67,4 @@
 65. 送貨支援：`supportCheck()` 喺每個 `tick` 之後行（有間隔）。事件記喺 `tk.ev`（`hold` 喺忙車、`meet` 喺閒車，`idx` 係喺第幾個站之前發生，`meetT` 係會合時間），`planEta` 按事件砌 `tk.tl`。改車位置、路線、行過嘅路都要用 `tk.tl`，唔好再由 `tk.stops` 直接推。`seqTools`／`seqNoLate` 而家可以由任何路口同時間開始（第 3、4 個參數）。
 66. 畫面嘅出車數由 `driversFor(day)` 決定（送貨日＝day + 1，按 `p.rest` 扣放假，老闆 `SCEN.owner.drive` 頂一架），唔係 `G.s.veh.length`；即日病假未計。引擎嘅送貨能力喺 `shopStep`（`cap.drv` 同 `vehH` 揀細）。
 67. 放唔放假一律經 `isRest(人, 星期幾)`（0＝星期一，6＝星期日）：冇 7 日送就星期日全部人放，`G.s.week5` 先加 `p.rest % 6` 嗰日；7 日送就放 `p.rest`，五日再加 `(p.rest + 3) % 7`。`G.days7` 係玩家揀嘅（下星期一生效），`G.s.days7` 係本週實際用緊嘅，引擎同排班讀後者。
+68. 車隊同外判設定改喺 `G.n9`（`n9()` 攞），星期一 `n9Apply` 先抄入 `G.s`（`outD`、`outKeep`、`hireV`、`useV`、`baysAdd`，再計 `outF`、`outLate`）。排程：`buildPlan`（p_game）先剔走外判單（`P.outIds`）、出 `nOwn` 架自己車加 `hireV` 架租車（`tk.hire`），最外一層（p_v09）`loadSched` 按上落貨位定 `tk.dep` 同外判單到達時間，再 `planEta`。3D 要跳過 `tk.hire`；外判單 `o.out`，冇 `o.truck`，唔計 `wkDel`。估算 `fleetEval` 用 `G._fleetN` 試排之後一定要還原 `G.plan`、`G.drvNote` 同每張單嘅欄位。
