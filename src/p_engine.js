@@ -88,6 +88,9 @@ function staffCost(s) {
   s.staff.forEach(p => { wage += p.pay; mpf += mpfEmployer(p.pay); });
   return { wage: wage * s.mod.wage, mpf: mpf * s.mod.wage };
 }
+/* v0.9.1 強制保險跟規模：僱員補償按每人人工同工種（司機跟車 2.2%、倉務 1.5%、寫字樓 0.25%，估）；財物火險按倉面積（每呎每月 $0.25，有凍房加兩成，最少 $300，估）；車險喺每架車嘅 VEH.fix */
+const EC_RATE = { driver: 0.022, helper: 0.022, picker: 0.015 };
+function insBase(s) { const sp = spaceOf(s), ec = s.staff.reduce((a, p) => a + p.pay * (EC_RATE[p.role] || 0.0025), 0), prop = Math.max(300, sp.ft * 0.25 * (SCEN[s.sc].coldRoom ? 1.2 : 1)); return { ec: ec, prop: prop, tot: ec + prop }; }
 function spaceOf(s) { return SPACE[s.sc] || SPACE.family; }
 function bayN(s) { return Math.min(spaceOf(s).bayMax, spaceOf(s).bays + (s.baysAdd || 0)); }
 /* 上落貨位唔夠：每架車裝車 LOAD_FIX + 每站 LOAD_STOP 分鐘，一轉轉咁裝；第二轉之後嘅車遲出。平均遲出超過 20 分鐘先開始影響遲到率（估） */
@@ -157,13 +160,15 @@ function shopStep(s, nz) {
   const helpers = s.staff.filter(p => p.role === 'helper').length;
   const helpShare = nTruck ? Math.min(1, helpers / nTruck) : 0, unload = 8 * (1 - 0.3 * helpShare);
   const drvK = lv(s, 'drv', DEPT.drv.keep);
+  /* v0.10：有冷有乾嘅單分兩架車送多一個站（splitF）；引擎原本已經當約 25% 單分兩程（SPLIT0），多過先加工時，准混裝就少咗 */
+  const splitF = s.splitF === undefined ? SPLIT0 : s.splitF, violF = s.violF || 0, splitH = ordOwn * (splitF - SPLIT0) * (3 + unload * 0.6) / 60;
   const ordMul = model === 'platform' ? 0.35 : model === 'cashcarry' ? 0.8 : 1;
   const need0 = {
     ord: (min0 + orders * 0.5) / 60 * ordMul,
     cs: custN * 0.22 + s.lastCompl * 0.42,
     buy: 3 + cogsW / 10000 * 0.6,
     wh: (orders * (2.5 + (lineN / Math.max(1, orders)) * 0.9) / 60) * (model === 'process' ? 1.25 : 1) + 2 + cogsW / 10000 * 0.35 + nHotel * 0.3 + (sc.coldRoom ? 3 : 0),
-    drv: model === 'cashcarry' ? 0 : ordOwn * (8 + unload) / 60 + nUse * dd * 0.75,
+    drv: model === 'cashcarry' ? 0 : ordOwn * (8 + unload) / 60 + nUse * dd * 0.75 + splitH,
     ar: (orders * 0.04 + custN * 0.30 / WPM + s.overdueN * 0.25) * (model === 'cashcarry' ? 0.3 : 1)
   };
   const recK = lv(s, 'wh', DEPT.wh.rec);
@@ -172,7 +177,7 @@ function shopStep(s, nz) {
     cs: need0.cs * keepOf(s, 'cs'),
     buy: need0.buy * keepOf(s, 'buy'),
     wh: (orders * (2.5 + (lineN / Math.max(1, orders)) * 0.9) / 60) * (model === 'process' ? 1.25 : 1) * keepOf(s, 'wh') * fxOf(s, 'whK', 1) + (2 + cogsW / 10000 * 0.35 + nHotel * 0.3 + (sc.coldRoom ? 3 : 0)) * recK,
-    drv: model === 'cashcarry' ? 0 : ordOwn * (8 * drvK + unload) / 60 + nUse * dd * 0.75,
+    drv: model === 'cashcarry' ? 0 : ordOwn * (8 * drvK + unload) / 60 + nUse * dd * 0.75 + splitH,
     ar: need0.ar * keepOf(s, 'ar')
   };
   /* v0.6 附加崗位嘅額外工時：開發新客 → 營業；定價 → 採購；對單索償 → 會計；凍房用電 → 倉務 */
@@ -224,7 +229,7 @@ function shopStep(s, nz) {
   const onTime = delivered * (1 - lateRate), complete = onTime * fill;
   let rev = 0; const revT = {};
   CTYPE.forEach(c => { const v = valT[c.id] * (1 - missRate) * (model === 'cashcarry' ? 1 : f.drv) * fill; revT[c.id] = v; rev += v; });
-  const errs = delivered * (errE + misp), errCost = errs * ERR_COST;
+  const errs = delivered * (errE + misp + violF * 0.012), errCost = errs * ERR_COST;
   const undelivered = captured - delivered;
   const compl = errs + delivered * lateRate * 0.15 + captured * (1 - fill) * 0.1 + undelivered * 0.5 + captured * (s.supDef || 0) * 0.2;
   s.lastCompl = compl;
@@ -285,7 +290,7 @@ function shopStep(s, nz) {
   const km = stops * (1 - outF) * sc.kmStop * (0.6 + 0.4 * drvK) + nUse * 6 * 25;
   const cost = {
     wage: st.wage / WPM, mpf: st.mpf / WPM, owner: OWNER_PAY / WPM,
-    rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (sc.ins + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay,
+    rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay,
     veh: s.veh.reduce((a, v) => a + VEH[v].fix / 52 + VEH[v].maint * sc.vmaint / WPM, 0), fuel: km * lpk * DIESEL * M.fuel,
     tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET,
     out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,

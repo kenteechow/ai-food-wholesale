@@ -158,7 +158,7 @@ function aiPlan(p) {
     const ret = t + tt(q, d0); dist += km(q, d0); return late + (ret - p.trucks[ti].dep) + dist * KMW + Math.max(0, ret - 780); };
   const distOf = L => { let q = d0, d = 0; L.forEach(o => { d += km(q, node[o.id]); q = node[o.id]; }); return d + km(q, d0); };
   let R = p.trucks.map(() => []), C = R.map((L, i) => cost(L, i));
-  const bestIns = (o, only, maxKm) => { let b = null; R.forEach((L, ti) => { if (only !== undefined && ti !== only) return; if (L.length >= cap && only === undefined) return; const d0k = maxKm !== undefined ? distOf(L) : 0;
+  const bestIns = (o, only, maxKm, noCap) => { let b = null; R.forEach((L, ti) => { if (only !== undefined && ti !== only) return; if (only === undefined && typeof stopFits === 'function' && !stopFits(o, p.trucks[ti])) return; if (L.length >= cap && only === undefined && !noCap) return; const d0k = maxKm !== undefined ? distOf(L) : 0;
     for (let k = 0; k <= L.length; k++) { const L2 = L.slice(0, k).concat([o], L.slice(k)), d = cost(L2, ti) - C[ti]; if (b && d >= b.d) continue; if (maxKm !== undefined && distOf(L2) - d0k > maxKm) continue; b = { ti, k, d }; } }); return b; };
   const D = nodeXY(d0), order = L => L.slice().sort((a, b) => dl[a.id] - dl[b.id] || dkm(D, custXY(custOf(b))) - dkm(D, custXY(custOf(a))));
   const total = () => C.reduce((x, y) => x + y, 0), cands = [];
@@ -166,7 +166,7 @@ function aiPlan(p) {
   const A = p.trucks.map(t => t.stops.map(oById).filter(o => o && custOf(o)));
   R = A.map(() => []); C = R.map((L, i) => cost(L, i)); A.forEach((L, ti) => order(L).forEach(o => { const b = bestIns(o, ti); R[ti].splice(b.k, 0, o); C[ti] = cost(R[ti], ti); })); cands.push([total(), R.map(L => L.slice())]);
   /* 方案乙：唔理地區，每張單（早要收貨、離倉遠嘅先）插入成本加得最少嘅車同位置 */
-  R = p.trucks.map(() => []); C = R.map((L, i) => cost(L, i)); order(all).forEach(o => { const b = bestIns(o); R[b.ti].splice(b.k, 0, o); C[b.ti] = cost(R[b.ti], b.ti); }); cands.push([total(), R.map(L => L.slice())]);
+  R = p.trucks.map(() => []); C = R.map((L, i) => cost(L, i)); order(all).forEach(o => { const b = bestIns(o) || bestIns(o, undefined, undefined, 1) || { ti: Math.max(0, A.findIndex(L => L.includes(o))), k: 0 }; R[b.ti].splice(b.k, 0, o); C[b.ti] = cost(R[b.ti], b.ti); }); cands.push([total(), R.map(L => L.slice())]);
   /* 方案丙：人手排法原封不動（保證唔會差過人手） */
   R = A.map(L => L.slice()); C = R.map((L, i) => cost(L, i)); cands.push([total(), R.map(L => L.slice())]);
   /* 三個方案用真實路線計分（遲到站 × 60 ＋ 公里 × 2），揀最好嗰個做起點 */
@@ -195,9 +195,9 @@ const _buildPlan = buildPlan; buildPlan = function (day) {
   const p = _buildPlan(day); if (!osmInit()) return p;
   manualOrder(p); const man = planScore(p.trucks); p.cmp = { man };
   if (G.drvNote && G.drvNote.day === day && G.drvNote.veh > G.drvNote.own && !G._fleetN) glog((G.drvNote.useV && G.drvNote.useV < G.drvNote.n ? '出車上限 ' + G.drvNote.useV + ' 架，' : '聽朝得 ' + G.drvNote.n + ' 個人揸車，') + (G.drvNote.veh - G.drvNote.own) + ' 架車停喺倉' + (G.drvNote.rest.length ? '（' + G.drvNote.rest.join('、') + ' 放假）' : ''), 'staff');
-  if (aiPlanOn()) { const keep = p.trucks.map(t => t.stops.slice()); aiPlan(p); const ai = planScore(p.trucks);
+  if (aiPlanOn()) { const keep = p.trucks.map(t => t.stops.slice()); aiPlan(p); if (typeof loadSched === 'function') loadSched(p); const ai = planScore(p.trucks);
     /* 估算同真實路線有差，萬一 AI 排出嚟仲差過人手排，就用返人手排 */
-    if (ai.late * 60 + ai.km * 2 > man.late * 60 + man.km * 2) { p.trucks.forEach((t, i) => t.stops = keep[i]); p.cmp.ai = man; p.cmp.fallback = 1; } else p.cmp.ai = ai; p.mode = 'ai'; const a = p.cmp.ai; glog('送貨 AI 排好路線：人手排會遲 ' + man.late + ' 站、行 ' + man.km.toFixed(0) + ' 公里；AI 排 ' + a.late + ' 站、' + a.km.toFixed(0) + ' 公里', 'ai'); }
+    if (ai.late * 60 + ai.km * 2 > man.late * 60 + man.km * 2) { p.trucks.forEach((t, i) => t.stops = keep[i]); if (typeof loadSched === 'function') loadSched(p); p.cmp.ai = man; p.cmp.fallback = 1; } else p.cmp.ai = ai; p.mode = 'ai'; const a = p.cmp.ai; glog('送貨 AI 排好路線：人手排會遲 ' + man.late + ' 站、行 ' + man.km.toFixed(0) + ' 公里；AI 排 ' + a.late + ' 站、' + a.km.toFixed(0) + ' 公里', 'ai'); }
   else p.mode = 'man';
   G.planAuto = 1; planEta(); return p;
 };
@@ -217,6 +217,7 @@ function moveStopTo(oid, ti, idx) {
   const p = G.plan; if (!p) return false; let from = -1, k0 = -1; p.trucks.forEach((tk, i) => { const k = tk.stops.indexOf(oid); if (k >= 0) { from = i; k0 = k; } });
   if (from < 0) return false;
   if (truckLocked(from) || truckLocked(ti)) { toast((truckLocked(from) ? (from + 1) : (ti + 1)) + ' 號車已經出咗車，改唔到；今晚截單之後再排'); return false; }
+  if (from !== ti && typeof stopFits === 'function' && !stopFits(oById(oid), p.trucks[ti])) { const o = oById(oid); toast((o && o.part === 'dry' ? '乾貨' : '有冷藏貨嘅單') + '唔可以放上' + (CNAME[p.trucks[ti].cls] || '呢架車') + '（車隊 › 裝貨規則）'); return false; }
   p.trucks[from].stops.splice(k0, 1); const tk = p.trucks[ti]; if (from === ti && idx > k0) idx--; tk.stops.splice(clamp(idx === undefined ? tk.stops.length : idx, 0, tk.stops.length), 0, oid);
   p.auto = 0; planEta(); const o = oById(oid), c = G.custs.find(x => x.id === o.cid);
   glog(from === ti ? '你將 ' + c.name + ' 改做 ' + (ti + 1) + ' 號車第 ' + (tk.stops.indexOf(oid) + 1) + ' 站 · 預計 ' + hm(o.eta) + (o.lateW ? '（會遲過 ' + c.win + '）' : '') : '你將 ' + c.name + ' 由 ' + (from + 1) + ' 號車調去 ' + (ti + 1) + ' 號車第 ' + (tk.stops.indexOf(oid) + 1) + ' 站 · 預計 ' + hm(o.eta) + (o.lateW ? '（會遲過 ' + c.win + '）' : ''), 'order');
@@ -386,7 +387,7 @@ function mapSide() {
   const lab = P.day === G.day ? '聽朝送（' + dateStr(G.day + 1).slice(5) + '）' : planLive() ? '今朝送緊' : '今朝已經送完';
   let h = '<div class="mside glass">' + head + '<p class="hint">' + lab + ' · 自動排程 ' + seg2('autoPlan', P.auto, [[1, '開'], [0, '關']]) + '</p><p class="hint">送完嘅車去支援 ' + seg2('support', G.support === 0 ? 0 : 1, [[1, '開'], [0, '關']]) + ' <span class="tip" title="送完自己啲站嘅車，會去同仲有好多站、快遲到嘅車過貨，幫手送。人手調度每 30 分鐘睇一次，只理已經會遲嘅單；送貨 AI L3 每 5 分鐘睇，快遲到都會提早接。">' + (lvlOf(G.s, 'drv') >= 3 ? 'AI 即時調' : '人手調度') + '</span></p>' + planModeHTML() + '<div class="mshowall"><button class="mini" data-act="mapShow" data-v="all">顯示全部路線</button><button class="mini ghost" data-act="mapShow" data-v="none">全部收埋</button></div><p class="hint">撳「顯示路線」先會畫出嗰架車嘅路線同站；撳號碼睇站序；拖站點（地圖或者列表）去另一條線，放喺邊段就插喺邊個位。車沿真實街道行，跟單程路（行車時間係估算）。車出咗就改唔到。</p><div class="mlines">';
   P.trucks.forEach((tk, i) => { const col = LCOL[i % LCOL.length], late = tk.stops.filter(id => { const o = oById(id); return o && o.lateW; }).length, pos = truckPos(tk, i);
-    h += '<div class="mlr' + (MAP.sel === i ? ' sel' : '') + (truckLocked(i) ? ' locked' : '') + '" data-drop="' + i + '"><button class="mlb" data-act="mapSel" data-v="' + i + '" style="--lc:' + col + '"><b>' + (i + 1) + '</b></button><div class="mli"><b>' + (i + 1) + ' 號車 · ' + (tk.hire ? '日租凍車連司機' : G.s.veh[i] === 'van' ? 'van' : '凍車') + '</b><small>' + tk.stops.length + ' 站 · ' + (tk.km || 0).toFixed(1) + ' 公里 · ' + hm(tk.dep) + '–' + hm(tk.ret) + (late ? ' · <span class="bad">' + late + ' 站會遲</span>' : '') + '</small><small class="mpos" data-pos="' + i + '">' + pos.st + '</small></div><button class="mini' + (lineOn(i) ? '' : ' ghost') + '" data-act="mapShow" data-v="' + i + '">' + (lineOn(i) ? '收埋路線' : '顯示路線') + '</button></div>';
+    h += '<div class="mlr' + (MAP.sel === i ? ' sel' : '') + (truckLocked(i) ? ' locked' : '') + '" data-drop="' + i + '"><button class="mlb" data-act="mapSel" data-v="' + i + '" style="--lc:' + col + '"><b>' + (i + 1) + '</b></button><div class="mli"><b>' + (i + 1) + ' 號車 · ' + (tk.hire ? '日租凍車連司機' : tk.cls && typeof CNAME !== 'undefined' ? CNAME[tk.cls] : G.s.veh[i] === 'van' ? 'van' : '凍車') + '</b><small>' + tk.stops.length + ' 站 · ' + (tk.km || 0).toFixed(1) + ' 公里 · ' + hm(tk.dep) + '–' + hm(tk.ret) + (late ? ' · <span class="bad">' + late + ' 站會遲</span>' : '') + '</small><small class="mpos" data-pos="' + i + '">' + pos.st + '</small></div><button class="mini' + (lineOn(i) ? '' : ' ghost') + '" data-act="mapShow" data-v="' + i + '">' + (lineOn(i) ? '收埋路線' : '顯示路線') + '</button></div>';
     if (MAP.sel === i) h += '<ol class="mstops">' + tk.stops.map((id, k) => { const o = oById(id), c = custOf(o); if (!c) return ''; return '<li draggable="' + (!truckLocked(i)) + '" data-oid="' + id + '" class="' + (o.lateW ? 'late' : '') + (/done|late|undel/.test(o.st) ? ' done' : '') + '"><b>' + hm(o.eta) + '</b> ' + esc(c.name) + '<small>' + c.dist + ' · 要 ' + c.win + ' · ' + STN[o.st] + (o.from !== undefined ? ' · 由 ' + (o.from + 1) + ' 號車轉過嚟' : '') + '</small></li>'; }).join('') + '<li class="add" data-drop="' + i + '">＋ 拖站過嚟（放喺最尾）</li></ol>'; });
   return h + '</div><button class="mini" data-act="replan">重新自動排</button> <button class="mini" data-act="mapFitB">睇晒全部</button></div>';
 }
@@ -432,7 +433,7 @@ function supportCheck() {
     const rest = tk.stops.map(oById).filter(o => o && custOf(o) && o.arr > T + 2); if (rest.length < 2) return;
     const nx = rest[0], after = rest.slice(1), risky = after.filter(o => o.eta > winOf(o) + 15 - slack); if (!risky.length) return;
     const mn = custNode(custOf(nx)), TB = seqTools(bi, tk.dep), base = TB.lateOf(after, nx.leave, mn);
-    idle.forEach(hi => { const ht = P.trucks[hi], home = T >= ht.ret, hn = home ? d0 : nearNode(truckPos(ht, hi).p), TH = seqTools(hi, ht.dep), meetT = Math.max(T + TH.tt(hn, mn), nx.leave);
+    idle.forEach(hi => { if (P.trucks[hi].cls !== tk.cls) return; const ht = P.trucks[hi], home = T >= ht.ret, hn = home ? d0 : nearNode(truckPos(ht, hi).p), TH = seqTools(hi, ht.dep), meetT = Math.max(T + TH.tt(hn, mn), nx.leave);
       (ai ? [risky, after] : [risky]).forEach(X => { const keep = after.filter(o => !X.includes(o)), sx = seqNoLate(X, hi, ht.dep, mn, meetT + xfer), late = TB.lateOf(keep, meetT + xfer, mn) + TH.lateOf(sx, meetT + xfer, mn), gain = base - late;
         if (gain >= 1 && (!best || gain > best.gain || (gain === best.gain && meetT < best.meetT))) best = { bi, hi, sx, keep, meetT, mn, hn: home ? d0 : hn, gain, base, nx }; }); }); });
   if (!best) return; const bt = P.trucks[best.bi], ht = P.trucks[best.hi], kN = bt.stops.indexOf(best.nx.id), moved = best.sx.map(o => o.id);

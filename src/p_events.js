@@ -171,8 +171,12 @@ PBODY.grow = sub => {
 };
 
 /* ---------- 保險同法規 ---------- */
-const INS = { pl: { n: '公眾責任保險', m: 600, d: '送貨撞爛客戶嘢、有人喺你倉跌親。自負額 $2,000。' }, stock: { n: '存貨（凍貨）保險', m: 1500, d: '凍房壞機、火警報廢嘅貨，賠七成，自負額 $10,000。' } };
-function insPrem() { gs(); let m = 0; for (const k in INS) if (G.ins[k]) m += INS[k].m * (G.sc === 'solo' ? 0.4 : G.sc === 'family' ? 1 : 1.8); return m; }
+const INS = { pl: { n: '公眾責任保險', m: 0, d: '送貨撞爛客戶嘢、有人喺你倉跌親。自負額 $2,000。' }, stock: { n: '存貨（凍貨）保險', m: 0, d: '凍房壞機、火警報廢嘅貨，賠七成，自負額 $10,000。' } };
+/* v0.9.1 自選保險跟規模：公眾責任按每月營業額 0.03% 加每架車 $60（送貨多、車多，出事機會多），存貨保險按存貨值每月 0.12%（有凍房加三成），全部估 */
+function insOf(k) { const s = G.s, revM = (G.wk ? G.wk.rev : 0) * WPM, inv = s.inv || 0;
+  if (k === 'pl') return { m: Math.round(250 + revM * 0.0003 + s.veh.length * 60), why: '按每月營業額約 ' + fmtK(revM) + '、' + s.veh.length + ' 架車計' };
+  return { m: Math.round(Math.max(200, inv * 0.0012 * (SCEN[G.sc].coldRoom ? 1.3 : 1))), why: '按存貨值約 ' + fmtK(inv) + (SCEN[G.sc].coldRoom ? '、有凍房' : '') + '計' }; }
+function insPrem() { gs(); let m = 0; for (const k in INS) if (G.ins[k]) m += insOf(k).m; return m; }
 const RULES = [
   { n: '商業登記', law: '《商業登記條例》（第 310 章）', st: '已辦', d: '每年續期，約 $2,200（包括徵費）。', k: 'ok' },
   { n: '食物分銷商登記', law: '《食物安全條例》（第 612 章）', st: '已辦', d: '以批發供應食物要向食環署登記，三年 $195。冇登記最高罰 $50,000 同監禁 6 個月。要備存食物進出紀錄，出事要可以追溯。', k: 'ok' },
@@ -188,7 +192,9 @@ PDEF.law = { t: '保險同法規', subs: () => [['ins', '保險', insPrem() ? fm
 PBODY.law = sub => {
   gs();
   if (sub === 'law') return '<div class="lawcards">' + RULES.map(r => '<div class="lawc k-' + r.k + '"><b>' + r.n + '</b><small>' + r.law + '</small><span class="chip">' + r.st + '</span><p>' + r.d + '</p></div>').join('') + '</div><p class="hint">費用同罰則以政府最新公佈為準；標「估」嘅係示範估算。</p>';
-  return '<p class="sub">強制保險（僱員補償、汽車第三者）已經計入開支。下面兩樣係自己揀。</p><div class="lawcards">' + Object.keys(INS).map(k => { const x = INS[k], m = x.m * (G.sc === 'solo' ? 0.4 : G.sc === 'family' ? 1 : 1.8); return '<div class="lawc"><b>' + x.n + '</b><span class="chip ' + (G.ins[k] ? 'st-ready' : '') + '">' + (G.ins[k] ? '而家：有買' : '而家：冇買') + '</span><p>' + x.d + '</p><ul class="pc"><li class="pro">＋ 出事唔使自己畀晒</li><li class="con">－ 每月 ' + fmt$(m) + '（估）</li></ul><button class="pill' + (G.ins[k] ? '' : ' pri') + '" data-act="ins" data-v="' + k + '">' + (G.ins[k] ? '退保' : '買') + '</button></div>'; }).join('') + '</div>' + (G.claims && G.claims.length ? '<h3>索償</h3><div class="tw"><table><tr><th>週</th><th>項目</th><th>賠償</th></tr>' + G.claims.map(c => '<tr><td>' + c.w + '</td><td class="lft">' + c.n + '</td><td>' + fmt$(c.x) + '</td></tr>').join('') + '</table></div>' : '');
+  const B = insBase(G.s), nd = G.s.staff.filter(p => p.role === 'driver' || p.role === 'helper').length, np = G.s.staff.filter(p => p.role === 'picker').length, no = G.s.staff.length - nd - np, vy = G.s.veh.reduce((a, k) => a + VEH[k].fix, 0);
+  const must = '<div class="stcard"><b>強制保險（已經計入開支，跟規模變）</b><div class="insrows"><div><span>僱員補償</span><b class="num">' + fmt$(B.ec) + '／月</b><small>按每人人工同工種：' + nd + ' 個司機跟車 2.2%、' + np + ' 個倉務 1.5%、' + no + ' 個寫字樓 0.25%（估）。請多人、加人工就升。</small></div><div><span>財物同火險</span><b class="num">' + fmt$(B.prop) + '／月</b><small>按倉 ' + spaceOf(G.s).ft.toLocaleString() + ' 呎' + (SCEN[G.sc].coldRoom ? '、有凍房' : '') + '（估）。</small></div><div><span>汽車保險（第三者）</span><b class="num">已計入車費</b><small>' + G.s.veh.length + ' 架車，牌費加保險每年約 ' + fmt$(vy) + '；買車賣車跟住變。</small></div></div></div>';
+  return '<p class="sub">保費跟你嘅規模：人多、車多、營業額大、存貨多，保費就高。下面兩樣係自己揀，金額按而家規模，每週一重計。</p>' + must + '<div class="lawcards">' + Object.keys(INS).map(k => { const x = INS[k], q = insOf(k), m = q.m; return '<div class="lawc"><b>' + x.n + '</b><span class="chip ' + (G.ins[k] ? 'st-ready' : '') + '">' + (G.ins[k] ? '而家：有買' : '而家：冇買') + '</span><p>' + x.d + '</p><ul class="pc"><li class="pro">＋ 出事唔使自己畀晒</li><li class="con">－ 每月 ' + fmt$(m) + '（估，' + q.why + '）</li></ul><button class="pill' + (G.ins[k] ? '' : ' pri') + '" data-act="ins" data-v="' + k + '">' + (G.ins[k] ? '退保' : '買') + '</button></div>'; }).join('') + '</div>' + (G.claims && G.claims.length ? '<h3>索償</h3><div class="tw"><table><tr><th>週</th><th>項目</th><th>賠償</th></tr>' + G.claims.map(c => '<tr><td>' + c.w + '</td><td class="lft">' + c.n + '</td><td>' + fmt$(c.x) + '</td></tr>').join('') + '</table></div>' : '');
 };
 Object.assign(ACT, { ins: v => { gs(); G.ins[v] = G.ins[v] ? 0 : 1; G.s.insAdd = (G.s.maint || 0) + insPrem(); glog((G.ins[v] ? '買咗' : '退咗') + INS[v].n, 'money', { toast: 1 }); } });
 

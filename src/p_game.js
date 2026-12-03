@@ -84,23 +84,60 @@ function isRest(p, dow) { const s = G.s, sun = dow === 6;
 function driversFor(day) { const dow = (day + 1) % 7, ds = G.s.staff.filter(p => p.role === 'driver'), rest = ds.filter(p => isRest(p, dow) && !(dow === 6 && !G.s.days7)).map(p => p.name), owner = SCEN[G.sc].owner.drive ? 1 : 0;
   return { n: ds.length - rest.length + owner, rest, owner, q: G.hireQ.filter(q => q.p.role === 'driver').length }; }
 function buildPlan(day) {
-  /* v0.9：外判區嘅單交冷鏈公司（outIds）；自己車 nOwn ＝ 車、返工司機、出車上限揀最細；再加日租凍車連司機；估算車數時用 G._fleetN */
+  /* v0.9：外判區嘅單交冷鏈公司（outIds）；日租凍車連司機（hire）；出車上限 useV；估算車數用 G._fleetN = { cls, n }
+     v0.10：車分三類（cold 凍車、dry 常溫貨車、van 保溫箱 van）。乾貨唔入凍車（G.s.dryRule 'sep'，預設）：有冷有乾嘅單，冷嗰份上凍車，乾嗰份另外由常溫車送（P.parts，id 係負數），
+     細單（8 行或以下）可以成張上 van。冇得分就照入凍車，記 o.viol。准混裝（'mix'）就成張上凍車，記 o.mixd。 */
   const os0 = G.orders.filter(o => o.day === day && !o.miss), isOut = o => typeof outOrder === 'function' && !G._fleetNoOut && outOrder(o), outIds = os0.filter(isOut).map(o => o.id), os = os0.filter(o => !isOut(o)), dv = driversFor(day);
-  const nOwn = G._fleetN ? G._fleetN : Math.min(G.s.veh.length, dv.n, G.s.useV || 99), nH = G._fleetN ? 0 : (G.s.hireV || 0), nV = os.length ? Math.max(1, nOwn + nH) : 0, trucks = [];
-  G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q, own: Math.min(nOwn, G.s.veh.length), useV: G.s.useV || 0 };
-  const B = typeof bayN === 'function' ? bayN(G.s) : 99, L0 = LOAD_FIX + os.length / Math.max(1, nV) * LOAD_STOP;
-  for (let i = 0; i < nV; i++) trucks.push({ dep: Math.round(LOAD0 + (Math.floor(i / B) + 1) * L0), ret: DEP0 + 60, stops: [], hire: i >= nOwn ? 1 : 0 });
-  const ds = DIST[G.sc]; const byD = {}; os.forEach(o => { const c = G.custs.find(x => x.id === o.cid); (byD[c.dist] = byD[c.dist] || []).push(o); });
-  /* 每區盡量一架車（司機熟路），大區先分畀最輕嗰架；一區太多就拆 */
-  const cap = Math.ceil(os.length / Math.max(1, nV)) + 3;
-  ds.slice().sort((a, b) => (byD[b] || []).length - (byD[a] || []).length).forEach(d => { const list = byD[d] || []; let k = 0;
-    while (k < list.length) { const tk = trucks.reduce((m, x) => x.stops.length < m.stops.length ? x : m, trucks[0]); const n = Math.max(1, Math.min(list.length - k, cap - tk.stops.length)); list.slice(k, k + n).forEach(o => tk.stops.push(o.id)); k += n; } });
+  const FN = G._fleetN, sep = G.s.dryRule !== 'mix', parts = {};
+  /* 有幾多架車可以出：每類自己有幾多（估算時改其中一類）；司機按工作量分 */
+  const own = { cold: [], dry: [], van: [] }; G.s.veh.forEach((k, i) => own[VCLS[k] || 'cold'].push(i));
+  const avail = { cold: own.cold.length, dry: own.dry.length, van: own.van.length }; if (FN) avail[FN.cls] = FN.n;
+  const nH = FN ? 0 : (G.s.hireV || 0), drvN = FN ? 999 : Math.min(dv.n, G.s.useV || 99);
+  /* 先分單去邊類車 */
+  const U = { cold: [], dry: [], van: [] }, has = k => avail[k] > 0 || (k === 'cold' && nH > 0), vanCap = avail.van * VAN_CAP;
+  os.forEach(o => { o.split = 0; o.viol = 0; o.mixd = 0; });
+  const small = os.filter(o => o.lines <= VAN_LINES).sort((a, b) => (ordTmp(b) === 'M') - (ordTmp(a) === 'M') || a.lines - b.lines), toVan = new Set();
+  if (has('van')) small.slice(0, has('cold') ? vanCap : os.length).forEach(o => toVan.add(o.id));
+  os.forEach(o => { const t = ordTmp(o);
+    if (toVan.has(o.id)) { U.van.push(o.id); return; }
+    const cold = has('cold') ? 'cold' : has('van') ? 'van' : 'dry', dry = has('dry') ? 'dry' : has('van') ? 'van' : 'cold';
+    if (t === 'C') { U[cold].push(o.id); if (cold === 'dry') o.viol = 2; return; }
+    if (t === 'D') { if (!sep && !has('dry')) { U[cold].push(o.id); o.mixd = 1; return; } U[dry].push(o.id); if (dry === 'cold') o.viol = 1; return; }
+    if (!sep) { U[cold].push(o.id); o.mixd = 1; return; }
+    if (dry === 'cold') { U.cold.push(o.id); o.viol = 1; return; }
+    U[cold].push(o.id); o.split = 1; parts[o.id] = { id: -o.id, part: 'dry', of: o.id, day: o.day, cid: o.cid, lines: Math.max(1, Math.round(o.lines * 0.4)), val: 0, st: o.st === 'in' ? 'ok' : o.st, late: 0, undel: false, winT: DRY_WIN, ch: o.ch, at: o.at };
+    U[dry].push(-o.id); });
+  /* 司機分畀每類車：有單嘅類先每類一架，再按每架車站數最多嗰類加 */
+  const use = { cold: 0, dry: 0, van: 0 }; let left = drvN;
+  ['cold', 'dry', 'van'].forEach(k => { if (U[k].length && avail[k] && left > 0) { use[k] = 1; left--; } });
+  while (left > 0) { let bk = null, bv = 0; ['cold', 'dry', 'van'].forEach(k => { if (use[k] < avail[k] && U[k].length) { const v = U[k].length / (use[k] + (k === 'cold' ? nH : 0) || 0.5) * (k === 'van' ? 0.7 : 1); if (v > bv) { bv = v; bk = k; } } }); if (!bk) break; use[bk]++; left--; }
+  const trucks = [], B = typeof bayN === 'function' ? bayN(G.s) : 99, nV = use.cold + use.dry + use.van + (U.cold.length ? nH : 0), L0 = LOAD_FIX + (os.length + Object.keys(parts).length) / Math.max(1, nV) * LOAD_STOP;
+  ['cold', 'dry', 'van'].forEach(k => { for (let j = 0; j < use[k]; j++) trucks.push({ cls: k, vi: FN && FN.cls === k ? (own[k][j] !== undefined ? own[k][j] : -1) : own[k][j], vk: k === 'cold' ? 'truck' : k, stops: [] }); });
+  if (U.cold.length) for (let j = 0; j < nH; j++) trucks.push({ cls: 'cold', vi: -1, vk: 'truck', hire: 1, stops: [] });
+  trucks.forEach((tk, i) => { tk.dep = Math.round(LOAD0 + (Math.floor(i / B) + 1) * L0); tk.ret = DEP0 + 60; tk.hire = tk.hire || 0; });
+  /* 冇車可以送嗰類（例如冇司機）：塞去有車嘅類 */
+  ['cold', 'dry', 'van'].forEach(k => { if (U[k].length && !trucks.some(t => t.cls === k)) { const alt = trucks.find(t => t.cls === 'cold') || trucks[0]; if (alt) { U[alt.cls] = U[alt.cls].concat(U[k]); U[k] = []; } } });
+  G.drvNote = { day, veh: G.s.veh.length, n: dv.n, rest: dv.rest, owner: dv.owner, q: dv.q, own: trucks.filter(t => !t.hire && t.vi >= 0).length, useV: G.s.useV || 0 };
+  G.plan = { day: day, trucks: trucks, auto: 1, outIds: outIds, parts: parts, rule: sep ? 'sep' : 'mix' };
+  /* 每類車入面：每區盡量一架車（司機熟路），大區先分畀最輕嗰架；一區太多就拆 */
+  const ds = DIST[G.sc];
+  ['cold', 'dry', 'van'].forEach(k => { const T = trucks.filter(t => t.cls === k); if (!T.length || !U[k].length) return; const byD = {};
+    U[k].forEach(id => { const o = oById(id), c = G.custs.find(x => x.id === o.cid); (byD[c.dist] = byD[c.dist] || []).push(id); });
+    const cap = Math.ceil(U[k].length / T.length) + 3;
+    ds.slice().sort((a, b) => (byD[b] || []).length - (byD[a] || []).length).forEach(d => { const list = byD[d] || []; let q = 0;
+      while (q < list.length) { const tk = T.reduce((m, x) => x.stops.length < m.stops.length ? x : m, T[0]); const n = Math.max(1, Math.min(list.length - q, cap - tk.stops.length)); list.slice(q, q + n).forEach(id => tk.stops.push(id)); q += n; } }); });
   trucks.forEach(tk => tk.stops.sort((a, b) => winOf(oById(a)) - winOf(oById(b))));
   G.planAuto = 1;
-  G.plan = { day: day, trucks: trucks, auto: 1, outIds: outIds }; planEta(); return G.plan;
+  if (typeof loadSched === 'function') loadSched(G.plan);   /* 先按上落貨位定出車時間，人手同 AI 排法比較先公平 */
+  planEta(); return G.plan;
 }
-function oById(id) { return G.orders.find(o => o.id === id); }
-function winOf(o) { const c = G.custs.find(x => x.id === o.cid), m = /(\d\d):(\d\d)/.exec(c ? c.win : '10:00'); return +m[1] * 60 + +m[2]; }
+/* 一張單係淨冷（C）、淨乾（D）定有冷有乾（M）：按客類型同單號固定 */
+function ordTmp(o) { if (o.tmp) return o.tmp; const c = G.custs.find(x => x.id === o.cid), p = CTMP[c ? c.t : 'cha'] || [0.6, 0.3], r = grng(o.id * 31 + 5)(); o.tmp = r < p[0] ? 'M' : r < p[0] + p[1] ? 'C' : 'D'; return o.tmp; }
+/* 呢個站可唔可以上呢架車 */
+function stopFits(o, tk) { if (!o || !tk || !tk.cls) return true; if (tk.cls === 'van') return true; const t = o.part === 'dry' ? 'D' : ordTmp(o);
+  if (tk.cls === 'dry') return t === 'D'; if (t === 'C') return true; return G.s.dryRule === 'mix' || !!o.viol || (t === 'M' && !!o.split); }
+function oById(id) { if (id < 0) return G.plan && G.plan.parts ? G.plan.parts[-id] : null; return G.orders.find(o => o.id === id); }
+function winOf(o) { if (o.winT) return o.winT; const c = G.custs.find(x => x.id === o.cid), m = /(\d\d):(\d\d)/.exec(c ? c.win : '10:00'); return +m[1] * 60 + +m[2]; }
 function planEta() {
   if (!G.plan) return; const h = G.wk || {}, drvK = lv(G.s, 'drv', DEPT.drv.keep), helpers = G.s.staff.filter(p => p.role === 'helper').length;
   G.plan.trucks.forEach((tk, i) => {
@@ -218,7 +255,7 @@ function dismiss(i) {
   oneOff(G.s, -p.pay, p.name + ' 離職：一個月代通知金'); const sv = severance(p); if (sv) oneOff(G.s, -sv, p.name + ' 遣散費（年資 ' + p.yrs + ' 年）');
   glog(p.name + ' 離職：代通知金 ' + fmt$(p.pay) + (sv ? '、遣散費 ' + fmt$(sv) : '') + '，下週一結算', 'staff', { toast: 1 });
 }
-function buyVeh(k) { G.s.veh.push(k); oneOff(G.s, -(k === 'truck' ? 280000 : 120000), '買車：二手' + VEH[k].name); glog('買咗一架二手' + VEH[k].name, 'money', { toast: 1 }); const nd = G.s.staff.filter(p => p.role === 'driver').length + (SCEN[G.sc].owner.drive ? 1 : 0); if (nd < G.s.veh.length) glog('提醒：而家 ' + G.s.veh.length + ' 架車，得 ' + nd + ' 個人揸得；冇司機嘅車唔會出車，要請司機（新人下星期一先返工）', 'staff', { toast: 1 }); }
+function buyVeh(k) { G.s.veh.push(k); oneOff(G.s, -BUY[k], '買車：二手' + VEH[k].name); glog('買咗一架二手' + VEH[k].name, 'money', { toast: 1 }); const nd = G.s.staff.filter(p => p.role === 'driver').length + (SCEN[G.sc].owner.drive ? 1 : 0); if (nd < G.s.veh.length) glog('提醒：而家 ' + G.s.veh.length + ' 架車，得 ' + nd + ' 個人揸得；冇司機嘅車唔會出車，要請司機（新人下星期一先返工）', 'staff', { toast: 1 }); }
 function staffLoad(p) {
   const h = G.wk; if (!h) return { use: 0, cap: p.h }; const d = ROLES[p.role].dept, same = G.s.staff.filter(q => ROLES[q.role].dept === d && q.role === p.role).length || 1;
   const need = p.role === 'helper' ? Math.min(p.h, h.need.drv / Math.max(1, G.s.staff.filter(q => q.role === 'driver').length) * 0.8) : h.need[d] / same;

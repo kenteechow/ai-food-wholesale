@@ -506,3 +506,44 @@ body.mapon #hud-bl + .mattr { display: none; }
 .odr small.bad, .fe .bad { color: var(--crit); }
 .truck.out { opacity: .85; border-style: dashed; } .mout { margin: 0 0 6px; }
 @media (max-width: 860px) { .vr { grid-template-columns: 24px 1fr auto; } .vr .pb, .vr small:nth-of-type(2) { display: none; } .fe { grid-template-columns: 4em 1fr 5em; } .fe small, .fe em { display: none; } }
+
+/* ---------- v0.9.1 面板唔再超出框：AI 崗位行改兩至三行、卡片內容可以縮、掣可以換行 ---------- */
+.pbody { container-type: inline-size; container-name: pbody; }
+.aion { grid-template-columns: 26px minmax(110px, 1.2fr) auto minmax(90px, 1fr) minmax(100px, 1fr); grid-template-areas: "s n l p h" ". e e e e" ". b b b b"; }
+.aibtn { flex-wrap: wrap; justify-content: flex-start; gap: 4px 6px; min-width: 0; }
+.aion > * { min-width: 0; }
+@container pbody (min-width: 1120px) {
+  .aion { grid-template-columns: 26px minmax(110px, 1.3fr) auto minmax(90px, .9fr) minmax(110px, 1fr) auto; grid-template-areas: "s n l p h b" "e e e e e e"; }
+  .aibtn { justify-content: flex-end; }
+}
+@container pbody (max-width: 560px) {
+  .aion { grid-template-columns: 26px 1fr auto; grid-template-areas: "s n l" "p p h" "e e e" "b b b"; }
+}
+.stcard > *, .spc > *, .odr > *, .kc > *, .advc > *, .advpick > *, .mcard > * { min-width: 0; max-width: 100%; }
+.stcard .seg, .spc .seg, .advpick .seg { flex-wrap: wrap; height: auto; }
+.stcard .mini, .spc .mini, .odr .mini, .advpick .mini { white-space: normal; text-align: left; }
+.pbody .seg button { min-width: 0; }
+.insrows { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; } .insrows > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .insrows small { color: var(--ink2); font-size: 11.5px; }
+.advnext { display: flex; flex-direction: column; gap: 6px; }
+.advdone { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(63,194,63,.12); border: 1px solid rgba(63,194,63,.35); font-size: 12.5px; }
+.advn1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--s1); background: rgba(74,147,234,.12); }
+.advn1 small { flex-basis: 100%; color: var(--ink2); } .advn1 b { font-size: 15px; } .advn1 .pill { margin-left: auto; }
+.advn2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .advn2 small { color: var(--mute); }
+/* v0.9.1 客戶試算表 */
+.cfilt { gap: 4px; } .cfilt .mini small { color: var(--mute); }
+.xtab { margin: 0 -14px; }
+.xls { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; table-layout: auto; }
+.xls th { position: sticky; top: -12px; box-shadow: 0 1px 0 var(--axis); z-index: 1; background: var(--panel); padding: 0; border-bottom: 1px solid var(--axis); }
+.xls .thb { all: unset; display: block; cursor: pointer; padding: 6px 6px; color: var(--ink2); font-weight: 600; white-space: nowrap; } .xls .thb:hover { color: var(--ink); }
+.xls th.l .thb { text-align: left; } .xls th.c .thb { text-align: center; } .xls th.r .thb { text-align: right; }
+.xls td { padding: 4px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; } .xls td.l { text-align: left; } .xls td.c { text-align: center; } .xls td.r { text-align: right; }
+.xls td:first-child, .xls th:first-child { padding-left: 14px; } .xls td:last-child, .xls th:last-child { padding-right: 14px; }
+.xls tbody tr { cursor: pointer; } .xls tbody tr:nth-child(even) td { background: rgba(255,255,255,.025); } .xls tbody tr:hover td { background: rgba(74,147,234,.14); }
+.xls td.c-name { max-width: 11em; overflow: hidden; text-overflow: ellipsis; }
+.xls .stars { color: #f2c21b; } .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: var(--good); vertical-align: middle; } .dot.warn { background: var(--warn); } .dot.bad { background: var(--crit); }
+@container pbody (max-width: 860px) { .xls .c-spend, .xls .c-n, .xls .c-out { display: none; } }
+@container pbody (max-width: 640px) { .xls .c-t, .xls .c-el, .xls .c-cred, .xls .c-term { display: none; } }
+/* v0.10 車種 */
+.vt { display: inline-block; font-size: 10.5px; line-height: 16px; padding: 0 6px; border-radius: 99px; font-weight: 600; color: #fff; background: #4a93ea; white-space: nowrap; } .vt.dry { background: #b98a2e; } .vt.van { background: #7a6bd0; }
+.vrule { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 10px; margin: 2px 0 4px; } .vrule > div { display: flex; gap: 6px; align-items: flex-start; min-width: 0; } .vrule small { color: var(--ink2); font-size: 11.5px; }
+.est h4 { margin: 6px 0 0; font-size: 12.5px; color: var(--ink2); }

@@ -39,7 +39,7 @@ function wheel(c, x, z, r, wd) {
   const t = new THREE.Mesh(GEOs('cyl8'), mat('#1e1e20')); t.scale.set(r, wd, r); t.rotation.x = Math.PI / 2; t.position.set(x, r, z); c.add(t);
   const hb = new THREE.Mesh(GEOs('cyl8'), mat('#b9bcc0')); hb.scale.set(r * 0.5, 0.02, r * 0.5); hb.rotation.x = Math.PI / 2; hb.position.set(x, r, z + Math.sign(z) * (wd / 2 + 0.005)); c.add(hb);
 }
-function makeTruck(name, van) {
+function makeTruck(name, van, dry) {
   name = String(name).replace(/（.*?）/g, '');
   const c = new THREE.Group(), L = van ? 4.9 : 6.8, W = van ? 1.85 : 2.25, half = L / 2;
   const glass = mat('#22323f', { emissive: 0x0a1420, emissiveIntensity: 0.25 }), dark = '#26282c', white = '#f1f2ef', blue = '#1d3f8f';
@@ -64,7 +64,7 @@ function makeTruck(name, van) {
     [-half + 0.03, bx + bl / 2 - 0.03].forEach(x => [-1, 1].forEach(sd => box(c, 0.06, bh, 0.06, '#c9ccd0', x, by, sd * (W / 2 - 0.02))));   /* 角柱 */
     box(c, L - 0.5, 0.24, W - 0.55, dark, -0.1, 0.48, 0);   /* 車架 */
     /* 凍櫃機：箱頭頂、伸出喺車頭上面 */
-    box(c, 0.42, 0.72, 1.5, '#d5d8db', bx + bl / 2 + 0.2, by + bh - 0.95, 0); box(c, 0.02, 0.5, 1.2, '#3a3f44', bx + bl / 2 + 0.42, by + bh - 0.85, 0);
+    if (!dry) { box(c, 0.42, 0.72, 1.5, '#d5d8db', bx + bl / 2 + 0.2, by + bh - 0.95, 0); box(c, 0.02, 0.5, 1.2, '#3a3f44', bx + bl / 2 + 0.42, by + bh - 0.85, 0); }   /* 常溫貨車冇凍櫃機 */
     /* 車頭 */
     const cx = half - cabL / 2;
     box(c, cabL, 0.95, W - 0.04, white, cx, 0.62, 0); box(c, cabL - 0.2, 0.92, W - 0.08, white, cx - 0.1, 1.57, 0);
@@ -185,7 +185,7 @@ function buildShop() {
   /* 車位：車頭向街 */
   const nV = G.s.veh.length, bayX = i => LB ? W / 2 + 0.2 + 2.2 + i * 2.9 : -W / 2 + 1.5 + i * 2.9;
   G.s.veh.forEach((k, i) => {
-    const m = makeTruck(shopName(), k === 'van'); m.rotation.y = -Math.PI / 2; const bx = bayX(i), bz = LB ? -3.2 : -D.load / 2 - 0.1;
+    const m = makeTruck(shopName(), k === 'van', k === 'dry'); m.rotation.y = -Math.PI / 2; const bx = bayX(i), bz = LB ? -3.2 : -D.load / 2 - 0.1;
     m.position.set(bx, 0, bz); g.add(m); m.userData = { dir: 1, v: 0, vmax: 8.5, half: k === 'van' ? 2.5 : 3.4, kind: 'truck', own: 1 };
     W3.vehs.push({ m: m, i: i, van: k === 'van', bay: [bx, bz], st: 'bay', t: 0 });
   });
@@ -288,7 +288,7 @@ function vehReset(v, out) {
 function vehStep(dt, sp) {
   if (!W3.vehs || !W3.shop) return; const wx = W3.shop.position.x, t = G.t, base = dt * Math.max(0.6, sp);
   W3.vehs.forEach(v => {
-    const m = v.m, u = m.userData, half = u.half; let pl = G.plan ? G.plan.trucks[v.i] : null; if (pl && pl.hire) pl = null;   /* 日租車唔係自己架車 */
+    const m = v.m, u = m.userData, half = u.half; let pl = G.plan ? (G.plan.trucks.find(t => t.vi === v.i) || (G.plan.trucks[0] && G.plan.trucks[0].vi === undefined ? G.plan.trucks[v.i] : null)) : null; if (pl && pl.hire) pl = null;   /* 日租車唔係自己架車 */
     const dep = pl ? pl.dep : DEP0 + v.i * 4, ret = pl ? pl.ret : 690;
     const out = !!(pl && pl.stops.length && t >= dep && t < ret);
     u.ownV = 1;
