@@ -91,9 +91,10 @@ with sync_playwright() as pw:
         pg.click('#dock [data-act="openP"][data-v="sched"]'); pg.click('#panel .psubs [data-act="sub"][data-v="deliver"]')
         if sc in ('family', 'mid'):
             r = pg.evaluate("""(()=>{const li=document.querySelector('#panel [data-oid]'); const tk=[...document.querySelectorAll('#panel .truck[data-drop]')]; if(!li||tk.length<2) return 'skip';
-              const oid=+li.dataset.oid; const dt=new DataTransfer(); li.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));
-              const tg=tk[tk.length-1].querySelector('li.add'); tg.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt,cancelable:true})); tg.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt,cancelable:true}));
-              return G.plan.trucks[tk.length-1].stops.includes(oid) && !G.plan.auto ? 'ok' : 'fail'})()""")
+              const oid=+li.dataset.oid, o=oById(oid), from=G.plan.trucks.findIndex(t=>t.stops.includes(oid)); const ti=G.plan.trucks.map((t,i)=>i).reverse().find(i=>i!==from&&stopFits(o,G.plan.trucks[i])&&capFits(G.plan.trucks[i],o)); if(ti===undefined) return 'skip';   /* v0.11：要揀車種啱、裝得落嘅車 */
+              const dt=new DataTransfer(); li.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));
+              const tg=document.querySelector('#panel .truck[data-drop="'+ti+'"] li.add'); tg.dispatchEvent(new DragEvent('dragover',{bubbles:true,dataTransfer:dt,cancelable:true})); tg.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:dt,cancelable:true}));
+              return G.plan.trucks[ti].stops.includes(oid) && !G.plan.auto ? 'ok' : 'fail'})()""")
             if r == 'fail': errs.append('拖站失敗 ' + sc)
             print(' drag', r)
             shot(pg, 'sched_' + sc)
@@ -320,6 +321,17 @@ with sync_playwright() as pw:
       if(G.plan.trucks.length>Math.min(G.s.veh.length,dv.n))e.push('出車數多過司機 '+G.plan.trucks.length+'>'+dv.n);if(G.plan.trucks.length===G.s.veh.length&&dv.n<G.s.veh.length)e.push('買咗車冇司機都出車');
       if(dv.n<G.s.veh.length&&!/停喺倉/.test(planModeHTML()))e.push('冇講邊幾架車停喺倉');G.s.veh=v0;buildPlan(d);return e})()""")
     if v811: errs.append('v0.8.11 司機 %s' % v811)
+    # ---------- v0.11.0：貨類、重量、箱數、車嘅空間、司機年資、排程顯示 ----------
+    v11 = pg.evaluate("""(()=>{const e=[],s=G.s,keep=G.plan; const d=Math.max.apply(null,G.orders.map(o=>o.day)); const os=G.orders.filter(o=>o.day===d&&!o.miss); if(!os.length) return ['冇單試'];
+      if(os.some(o=>{const c=ordCargo(o),t=ordTmp(o),cold=c.kg.frz+c.kg.chl,amb=c.kg.dry+c.kg.amb;return c.box.frz+c.box.chl+c.box.dry+c.box.amb<1||(t==='C'&&amb>0)||(t==='D'&&cold>0);})) e.push('單嘅貨類同冷乾分類唔夾');
+      const P=buildPlan(d); const over=P.trucks.filter(t=>!loadOK(t,truckLoad(t))); const all=P.trucks.every(t=>!loadOK(t,truckLoad(t))); if(over.length&&!all) e.push('有車超載 '+over.length);
+      if(P.trucks.some(t=>!t.hire&&!t.drv)) e.push('有車冇司機名');
+      const t0=P.trucks.find(t=>t.cls==='cold'); if(t0){ const big={id:999999,cid:os[0].cid,val:5e6,day:d,lines:30,tmp:'C'}; G.orders.push(big); if(capFits(t0,big)) e.push('超大單都裝得落'); G.orders.pop(); }
+      const html=PBODY.sched('send'); if(!/class="tload/.test(html)||!/class="sinfo/.test(html)||!/凍貨/.test(html)) e.push('排程冇空間或者貨類');
+      if(!/(現金|月結|週結)/.test(html)) e.push('排程冇付款方式');
+      const nw={role:'driver',ramp:4,yrs:0},vt={role:'driver',yrs:8}; const a=JSON.parse(JSON.stringify(s)); a.staff=a.staff.filter(p=>p.role!=='driver').concat([nw,nw,nw]); const b=JSON.parse(JSON.stringify(s)); b.staff=b.staff.filter(p=>p.role!=='driver').concat([vt,vt,vt]); shopStep(a,{d:1,r:RNG(5)}); shopStep(b,{d:1,r:RNG(5)}); if(!(a.hist[a.hist.length-1].need.drv>b.hist[b.hist.length-1].need.drv)) e.push('新人司機冇慢啲');
+      G.plan=keep; if(G.plan) buildPlan(G.plan.day); return e})()""")
+    if v11: errs.append('v0.11.0 %s' % v11)
     # ---------- v0.10.1：養車成本（牌費、保險、保養、輪胎、凍櫃機、壞車）同保養策略 ----------
     v101 = pg.evaluate("""(()=>{const e=[],s=G.s,keep={pol:s.vPol,age:(s.vAge||[]).slice(),veh:s.veh.slice()};
       if(!s.vAge||s.vAge.length!==s.veh.length) e.push('車齡同車數唔夾');

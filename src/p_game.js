@@ -97,7 +97,9 @@ function buildPlan(day) {
   const U = { cold: [], dry: [], van: [] }, has = k => avail[k] > 0 || (k === 'cold' && nH > 0), vanCap = avail.van * VAN_CAP;
   os.forEach(o => { o.split = 0; o.viol = 0; o.mixd = 0; });
   const small = os.filter(o => o.lines <= VAN_LINES).sort((a, b) => (ordTmp(b) === 'M') - (ordTmp(a) === 'M') || a.lines - b.lines), toVan = new Set();
-  if (has('van')) small.slice(0, has('cold') ? vanCap : os.length).forEach(o => toVan.add(o.id));
+  if (has('van')) { const cp = VCAP.van, nv = Math.max(1, avail.van); let bx = 0, cb = 0, kg = 0, n = 0;   /* v0.11：van 要裝得落（保溫箱、箱數、重量） */
+    for (const o of small) { if (has('cold') && n >= vanCap) break; const cg = typeof ordCargo === 'function' ? ordCargo(o) : null, b = cg ? cg.box.frz + cg.box.chl + cg.box.dry + cg.box.amb : 3, c = cg ? cg.box.frz + cg.box.chl : 2, w = cg ? cg.kg.frz + cg.kg.chl + cg.kg.dry + cg.kg.amb : 30;
+      if (has('cold') && (bx + b > cp.box * nv || cb + c > cp.cold * nv || kg + w > cp.kg * nv)) continue; toVan.add(o.id); bx += b; cb += c; kg += w; n++; } }
   os.forEach(o => { const t = ordTmp(o);
     if (toVan.has(o.id)) { U.van.push(o.id); return; }
     const cold = has('cold') ? 'cold' : has('van') ? 'van' : 'dry', dry = has('dry') ? 'dry' : has('van') ? 'van' : 'cold';
@@ -125,9 +127,13 @@ function buildPlan(day) {
     U[k].forEach(id => { const o = oById(id), c = G.custs.find(x => x.id === o.cid); (byD[c.dist] = byD[c.dist] || []).push(id); });
     const cap = Math.ceil(U[k].length / T.length) + 3;
     ds.slice().sort((a, b) => (byD[b] || []).length - (byD[a] || []).length).forEach(d => { const list = byD[d] || []; let q = 0;
-      while (q < list.length) { const tk = T.reduce((m, x) => x.stops.length < m.stops.length ? x : m, T[0]); const n = Math.max(1, Math.min(list.length - q, cap - tk.stops.length)); list.slice(q, q + n).forEach(id => tk.stops.push(id)); q += n; } }); });
+      /* v0.11：要裝得落（重量、箱數、凍冷格），裝唔落就揀第二架；全部都滿就照放最少站嗰架，標「超載」 */
+      const fit = (x, id) => typeof capFits !== 'function' || capFits(x, oById(id));
+      while (q < list.length) { const okT = T.filter(x => fit(x, list[q])), pool = okT.length ? okT : T, tk = pool.reduce((m, x) => x.stops.length < m.stops.length ? x : m, pool[0]); let n = 0; const lim = Math.max(1, cap - tk.stops.length);
+        while (q < list.length && n < lim && (n === 0 || fit(tk, list[q]))) { tk.stops.push(list[q]); q++; n++; } } }); });
   trucks.forEach(tk => tk.stops.sort((a, b) => winOf(oById(a)) - winOf(oById(b))));
   G.planAuto = 1;
+  if (typeof assignDrivers === 'function') assignDrivers(trucks);
   if (typeof loadSched === 'function') loadSched(G.plan);   /* 先按上落貨位定出車時間，人手同 AI 排法比較先公平 */
   planEta(); return G.plan;
 }

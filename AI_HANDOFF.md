@@ -71,3 +71,4 @@
 69. 保費：強制部分喺引擎 `insBase(s)`（僱員補償按 `EC_RATE` 同人工、火險按 `SPACE` 面積），自選部分 `insOf(k)` 按營業額、車數、存貨值，買咗嘅加埋做 `s.insAdd`（每週一同撳掣時重計）。`SCEN.ins` 已經唔用。新面板內容唔好用一行放晒掣，要可以換行；改完用逐個面板檢查超出嘅腳本（見 `BALANCE_AND_TESTING.md`）。顧問 `G.advAuto` 撳過先會自動重計。
 70. 排車有車種：`tk.cls`（cold／dry／van）、`tk.vi`（第幾架自己車，日租同估算加出嚟嘅係 −1）。3D 同車隊面板用 `vi` 對返自己車，唔好再用陣列位置。乾貨另送嘅部分唔喺 `G.orders`，喺 `G.plan.parts`（key 係原單 id，站 id 係負數），`oById` 識讀；佢哋送貨狀態喺 `p_v10.js` 嘅 `tick` 包住處理，唔計 `wkDel`。任何搬站（拖站、AI、支援）都要過 `stopFits`。`G._fleetN` 而家係 `{ cls, n }`。
 71. 車齡 `s.vAge` 同 `s.veh` 一一對應：買車、賣車、引擎自動買車、商業模式清車都要同步改。養車成本只喺引擎 `vehCostW`（每週）同 `vehFixY`（每年固定），介面 `vehYear` 用同一套常數，改數要改 `VEH`、`REEFER`、`VBREAK`。`VEH.fix`、`VEH.maint`、`SCEN.vmaint` 已經唔用。
+72. 每張單嘅貨（`ordCargo`，記喺 `o.cg`）同每個站喺嗰架車要佔幾多（`stopLoad`：乾貨部分只計乾同常溫、分咗嘅主單只計凍同冷）。任何放站入車嘅地方（人手分車、van 揀細單、AI `bestIns`、拖站）都要過 `capFits`／`loadOK`。落貨時間一律 `基本 × stopUnK(o)`，`planEta`、`planScore`、`seqTools`、`aiPlan` 四度要一致。司機年資喺 `tk.drvK`（`assignDrivers`）。

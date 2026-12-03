@@ -1,6 +1,6 @@
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.10.1';
+const VERSION = '0.11.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -99,6 +99,14 @@ function vehFixY(k, age, pol) { const v = VEH[k] || VEH.truck; return v.lic + v.
    凍車（冷凍格 −18°C＋冷藏格 0–4°C）：凍肉、冰鮮、蛋奶、蔬果；乾貨唔入凍車（開門結霜、紙箱濕爛、浪費凍櫃位）
    常溫貨車：乾貨米油、醬料、用品；乾貨通常落午收（17:00 前）
    客貨 van（保溫箱）：細單（8 行或以下）冷同乾可以一齊放，每架每日最多 20 站 */
+/* v0.11 貨物分四類（食物安全中心：易腐食物要冷藏 4°C 或以下、冷凍 −18°C 或以下）同每單貨嘅重量、箱數；車嘅載重同空間（估） */
+const TEMPC = { frozen: 'frz', chill: 'chl', dairy: 'chl', veg: 'chl', dry: 'dry', sauce: 'amb', supply: 'amb' };
+const KGP = { frozen: 38, chill: 60, dairy: 25, veg: 14, dry: 12, sauce: 22, supply: 30 };   /* 每公斤平均幾錢（估），用嚟由單價估重量 */
+const TBOX = { frz: 15, chl: 10, dry: 20, amb: 12 };   /* 每箱（空間單位，約一個標準紙箱）平均幾公斤（估） */
+const TNAME = { frz: '凍貨', chl: '冷貨', dry: '乾貨', amb: '常溫貨' }, TTEMP = { frz: '−18°C 或以下', chl: '0–4°C', dry: '常溫、乾爽，唔可以同凍貨混裝', amb: '常溫，唔可以同凍貨混裝' };
+/* 每類車可以載幾多（估）：5.5 噸凍車總重 5.5 噸，扣車身、凍櫃箱同凍櫃機約可載 2 噸；冷凍格同冷藏格有活動間板 */
+const VCAP = { truck: { kg: 2000, box: 200, frz: 130, chl: 110, amb: 40 }, dry: { kg: 2500, box: 240 }, van: { kg: 900, box: 60, cold: 24 } };
+const LOAD_BOX = 0.3, UNLOAD_BOX = 0.5, BOX_AVG = 4;   /* 裝車每箱 0.3 分鐘、落貨每箱 0.5 分鐘（估） */
 const VCLS = { truck: 'cold', dry: 'dry', van: 'van' }, VAN_LINES = 8, VAN_CAP = 20, DRY_WIN = 1020, SPLIT0 = 0.25, BUY = { truck: 280000, van: 120000, dry: 180000 };
 /* 每類客一張單有冷有乾（M）、淨係冷（C）、淨係乾（D）嘅機會（估） */
 const CTMP = { cha: [0.30, 0.60], jau: [0.30, 0.65], jp: [0.20, 0.75], west: [0.25, 0.65], fast: [0.30, 0.50], canteen: [0.35, 0.55], hotel: [0.35, 0.62] };   /* 乾貨米油多數一星期入一兩次，所以大部分單淨係冷貨 */

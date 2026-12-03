@@ -164,7 +164,9 @@ function shopStep(s, nz) {
 
   /* 2 每個崗位要幾多工時（AI 之後同冇 AI） */
   const helpers = s.staff.filter(p => p.role === 'helper').length;
-  const helpShare = nTruck ? Math.min(1, helpers / nTruck) : 0, unload = 8 * (1 - 0.3 * helpShare);
+  const helpShare = nTruck ? Math.min(1, helpers / nTruck) : 0, dvs = s.staff.filter(p => p.role === 'driver'),
+    expK = dvs.length ? 1 + 0.2 * dvs.filter(p => p.ramp > 0).length / dvs.length - 0.1 * dvs.filter(p => (p.yrs || 0) >= 5 && !(p.ramp > 0)).length / dvs.length : 1,   /* v0.11 司機年資：新人落貨慢兩成，五年以上快一成（估） */
+    unload = 8 * (1 - 0.3 * helpShare) * expK;
   const drvK = lv(s, 'drv', DEPT.drv.keep);
   /* v0.10：有冷有乾嘅單分兩架車送多一個站（splitF）；引擎原本已經當約 25% 單分兩程（SPLIT0），多過先加工時，准混裝就少咗 */
   const splitF = s.splitF === undefined ? SPLIT0 : s.splitF, violF = s.violF || 0, splitH = ordOwn * (splitF - SPLIT0) * (3 + unload * 0.6) / 60;

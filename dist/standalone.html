@@ -661,6 +661,15 @@ body.mapon #hud-bl + .mattr { display: none; }
 .est h4 { margin: 6px 0 0; font-size: 12.5px; color: var(--ink2); }
 .vcosts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; } .vcost { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .vcost small { color: var(--mute); font-size: 11px; margin-bottom: 2px; } .vcl { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; } .vcl span:first-child { color: var(--ink2); } .vcl.tot { border-top: 1px solid var(--line); padding-top: 3px; margin-top: 2px; font-weight: 600; }
+/* v0.11 貨類、空間、收款 */
+.tt { display: inline-block; font-style: normal; font-size: 10.5px; line-height: 15px; padding: 0 5px; border-radius: 4px; margin-right: 3px; font-weight: 600; color: #fff; white-space: nowrap; }
+.tt.frz { background: #2f6fd6; } .tt.chl { background: #2aa3b8; } .tt.dry { background: #b98a2e; } .tt.amb { background: #8a7f6c; }
+.tlegend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--ink2); padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; } .tlegend > span { display: inline-flex; align-items: center; gap: 2px; }
+.tload { display: flex; flex-wrap: wrap; gap: 3px 10px; align-items: center; font-size: 11.5px; color: var(--ink2); padding: 4px 8px 6px; border-bottom: 1px solid var(--line); } .tload > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tload.over { background: rgba(239,109,109,.12); } .tload .cash { flex-basis: 100%; white-space: normal; color: var(--ink); }
+.lb { display: inline-block; width: 46px; height: 5px; border-radius: 9px; background: rgba(255,255,255,.12); overflow: hidden; vertical-align: middle; } .lb i { display: block; height: 100%; background: var(--s1); }
+.lb.frz i { background: #2f6fd6; } .lb.chl i { background: #2aa3b8; } .lb.dry i { background: #b98a2e; } .lb.kg i { background: #9a9890; }
+.sinfo { display: flex; flex-wrap: wrap; gap: 3px 4px; align-items: center; margin-top: 2px; font-size: 11px; } .sinfo i { font-style: normal; color: var(--ink2); } .sinfo i.paycash { color: var(--goodtx); font-weight: 600; }
 
 </style>
 </head>
@@ -680,7 +689,7 @@ body.mapon #hud-bl + .mattr { display: none; }
 <script>
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.10.1';
+const VERSION = '0.11.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -779,6 +788,14 @@ function vehFixY(k, age, pol) { const v = VEH[k] || VEH.truck; return v.lic + v.
    凍車（冷凍格 −18°C＋冷藏格 0–4°C）：凍肉、冰鮮、蛋奶、蔬果；乾貨唔入凍車（開門結霜、紙箱濕爛、浪費凍櫃位）
    常溫貨車：乾貨米油、醬料、用品；乾貨通常落午收（17:00 前）
    客貨 van（保溫箱）：細單（8 行或以下）冷同乾可以一齊放，每架每日最多 20 站 */
+/* v0.11 貨物分四類（食物安全中心：易腐食物要冷藏 4°C 或以下、冷凍 −18°C 或以下）同每單貨嘅重量、箱數；車嘅載重同空間（估） */
+const TEMPC = { frozen: 'frz', chill: 'chl', dairy: 'chl', veg: 'chl', dry: 'dry', sauce: 'amb', supply: 'amb' };
+const KGP = { frozen: 38, chill: 60, dairy: 25, veg: 14, dry: 12, sauce: 22, supply: 30 };   /* 每公斤平均幾錢（估），用嚟由單價估重量 */
+const TBOX = { frz: 15, chl: 10, dry: 20, amb: 12 };   /* 每箱（空間單位，約一個標準紙箱）平均幾公斤（估） */
+const TNAME = { frz: '凍貨', chl: '冷貨', dry: '乾貨', amb: '常溫貨' }, TTEMP = { frz: '−18°C 或以下', chl: '0–4°C', dry: '常溫、乾爽，唔可以同凍貨混裝', amb: '常溫，唔可以同凍貨混裝' };
+/* 每類車可以載幾多（估）：5.5 噸凍車總重 5.5 噸，扣車身、凍櫃箱同凍櫃機約可載 2 噸；冷凍格同冷藏格有活動間板 */
+const VCAP = { truck: { kg: 2000, box: 200, frz: 130, chl: 110, amb: 40 }, dry: { kg: 2500, box: 240 }, van: { kg: 900, box: 60, cold: 24 } };
+const LOAD_BOX = 0.3, UNLOAD_BOX = 0.5, BOX_AVG = 4;   /* 裝車每箱 0.3 分鐘、落貨每箱 0.5 分鐘（估） */
 const VCLS = { truck: 'cold', dry: 'dry', van: 'van' }, VAN_LINES = 8, VAN_CAP = 20, DRY_WIN = 1020, SPLIT0 = 0.25, BUY = { truck: 280000, van: 120000, dry: 180000 };
 /* 每類客一張單有冷有乾（M）、淨係冷（C）、淨係乾（D）嘅機會（估） */
 const CTMP = { cha: [0.30, 0.60], jau: [0.30, 0.65], jp: [0.20, 0.75], west: [0.25, 0.65], fast: [0.30, 0.50], canteen: [0.35, 0.55], hotel: [0.35, 0.62] };   /* 乾貨米油多數一星期入一兩次，所以大部分單淨係冷貨 */
@@ -1223,7 +1240,9 @@ function shopStep(s, nz) {
 
   /* 2 每個崗位要幾多工時（AI 之後同冇 AI） */
   const helpers = s.staff.filter(p => p.role === 'helper').length;
-  const helpShare = nTruck ? Math.min(1, helpers / nTruck) : 0, unload = 8 * (1 - 0.3 * helpShare);
+  const helpShare = nTruck ? Math.min(1, helpers / nTruck) : 0, dvs = s.staff.filter(p => p.role === 'driver'),
+    expK = dvs.length ? 1 + 0.2 * dvs.filter(p => p.ramp > 0).length / dvs.length - 0.1 * dvs.filter(p => (p.yrs || 0) >= 5 && !(p.ramp > 0)).length / dvs.length : 1,   /* v0.11 司機年資：新人落貨慢兩成，五年以上快一成（估） */
+    unload = 8 * (1 - 0.3 * helpShare) * expK;
   const drvK = lv(s, 'drv', DEPT.drv.keep);
   /* v0.10：有冷有乾嘅單分兩架車送多一個站（splitF）；引擎原本已經當約 25% 單分兩程（SPLIT0），多過先加工時，准混裝就少咗 */
   const splitF = s.splitF === undefined ? SPLIT0 : s.splitF, violF = s.violF || 0, splitH = ordOwn * (splitF - SPLIT0) * (3 + unload * 0.6) / 60;
@@ -2496,7 +2515,9 @@ function buildPlan(day) {
   const U = { cold: [], dry: [], van: [] }, has = k => avail[k] > 0 || (k === 'cold' && nH > 0), vanCap = avail.van * VAN_CAP;
   os.forEach(o => { o.split = 0; o.viol = 0; o.mixd = 0; });
   const small = os.filter(o => o.lines <= VAN_LINES).sort((a, b) => (ordTmp(b) === 'M') - (ordTmp(a) === 'M') || a.lines - b.lines), toVan = new Set();
-  if (has('van')) small.slice(0, has('cold') ? vanCap : os.length).forEach(o => toVan.add(o.id));
+  if (has('van')) { const cp = VCAP.van, nv = Math.max(1, avail.van); let bx = 0, cb = 0, kg = 0, n = 0;   /* v0.11：van 要裝得落（保溫箱、箱數、重量） */
+    for (const o of small) { if (has('cold') && n >= vanCap) break; const cg = typeof ordCargo === 'function' ? ordCargo(o) : null, b = cg ? cg.box.frz + cg.box.chl + cg.box.dry + cg.box.amb : 3, c = cg ? cg.box.frz + cg.box.chl : 2, w = cg ? cg.kg.frz + cg.kg.chl + cg.kg.dry + cg.kg.amb : 30;
+      if (has('cold') && (bx + b > cp.box * nv || cb + c > cp.cold * nv || kg + w > cp.kg * nv)) continue; toVan.add(o.id); bx += b; cb += c; kg += w; n++; } }
   os.forEach(o => { const t = ordTmp(o);
     if (toVan.has(o.id)) { U.van.push(o.id); return; }
     const cold = has('cold') ? 'cold' : has('van') ? 'van' : 'dry', dry = has('dry') ? 'dry' : has('van') ? 'van' : 'cold';
@@ -2524,9 +2545,13 @@ function buildPlan(day) {
     U[k].forEach(id => { const o = oById(id), c = G.custs.find(x => x.id === o.cid); (byD[c.dist] = byD[c.dist] || []).push(id); });
     const cap = Math.ceil(U[k].length / T.length) + 3;
     ds.slice().sort((a, b) => (byD[b] || []).length - (byD[a] || []).length).forEach(d => { const list = byD[d] || []; let q = 0;
-      while (q < list.length) { const tk = T.reduce((m, x) => x.stops.length < m.stops.length ? x : m, T[0]); const n = Math.max(1, Math.min(list.length - q, cap - tk.stops.length)); list.slice(q, q + n).forEach(id => tk.stops.push(id)); q += n; } }); });
+      /* v0.11：要裝得落（重量、箱數、凍冷格），裝唔落就揀第二架；全部都滿就照放最少站嗰架，標「超載」 */
+      const fit = (x, id) => typeof capFits !== 'function' || capFits(x, oById(id));
+      while (q < list.length) { const okT = T.filter(x => fit(x, list[q])), pool = okT.length ? okT : T, tk = pool.reduce((m, x) => x.stops.length < m.stops.length ? x : m, pool[0]); let n = 0; const lim = Math.max(1, cap - tk.stops.length);
+        while (q < list.length && n < lim && (n === 0 || fit(tk, list[q]))) { tk.stops.push(list[q]); q++; n++; } } }); });
   trucks.forEach(tk => tk.stops.sort((a, b) => winOf(oById(a)) - winOf(oById(b))));
   G.planAuto = 1;
+  if (typeof assignDrivers === 'function') assignDrivers(trucks);
   if (typeof loadSched === 'function') loadSched(G.plan);   /* 先按上落貨位定出車時間，人手同 AI 排法比較先公平 */
   planEta(); return G.plan;
 }
@@ -4415,7 +4440,7 @@ planEta = function () {
   if (!G.plan || !osmInit()) return; const helpers = G.s.staff.filter(p => p.role === 'helper').length, d0 = depotNode();
   G.plan.trucks.forEach((tk, i) => {
     /* tk.tl：成日嘅時間線（d 揸車、s 落貨、x 過貨、w 喺倉等），畫車位置同路線用；tk.ev：支援事件（v0.8.10） */
-    const un = 8 * (1 - (i < helpers ? 0.3 : 0)) * (tk.hire ? 1.15 : 1), ev = tk.ev || [], tl = []; let t = tk.dep + 6, p = d0, km = 0;
+    const un = 8 * (1 - (i < helpers ? 0.3 : 0)) * (tk.hire ? 1.15 : 1) * (tk.drvK || 1), ev = tk.ev || [], tl = []; let t = tk.dep + 6, p = d0, km = 0;
     const drive = (q, lab) => { if (q === p) { if (lab !== '返倉') t += legMin(p, p); return; } const m = legMin(p, q);   /* 同一個路口兩間客：唔使揸車，但照計泊車 3 分鐘 */ tl.push({ k: 'd', a: p, b: q, t0: t, t1: t + m, lab }); km += routeN(p, q).km; t += m; p = q; };
     const doEv = k => ev.filter(e => e.idx === k).forEach(e => {
       if (e.k === 'meet') { if (e.fromNode === d0) { drive(d0, '返倉'); if (e.fromT > t) { tl.push({ k: 'w', n: d0, t0: t, t1: e.fromT }); t = e.fromT; } }
@@ -4423,7 +4448,7 @@ planEta = function () {
         drive(e.node, '去支援 ' + (e.who + 1) + ' 號車'); }
       const t0 = t; t = Math.max(t, e.meetT) + e.min; tl.push({ k: 'x', n: p, t0, t1: t, lab: e.k === 'meet' ? '幫 ' + (e.who + 1) + ' 號車過貨' : (e.who + 1) + ' 號車嚟支援，過緊貨' }); });
     tk.stops.forEach((id, k) => { doEv(k); const o = oById(id); if (!o) return; const c = custOf(o), q = c ? custNode(c) : p;
-      drive(q, c ? c.name : ''); o.arr = Math.round(t); o.eta = o.arr; tl.push({ k: 's', n: q, t0: t, t1: t + un + (o.late ? 20 : 0), id, lab: c ? c.name : '' }); t += un + (o.late ? 20 : 0); o.leave = Math.round(t);
+      drive(q, c ? c.name : ''); o.arr = Math.round(t); o.eta = o.arr; tl.push({ k: 's', n: q, t0: t, t1: t + un * stopUnK(o) + (o.late ? 20 : 0), id, lab: c ? c.name : '' }); t += un * stopUnK(o) + (o.late ? 20 : 0); o.leave = Math.round(t);
       o.truck = i; o.lateW = o.eta > winOf(o) + 15; if (G.planAuto) o.lw0 = o.lateW; });
     doEv(tk.stops.length); drive(d0, '返倉');
     tk.km = km; tk.ret = Math.round(t); tk.tl = tl; tk.over = tk.stops.some(id => { const o = oById(id); return o && o.lateW; });
@@ -4440,10 +4465,10 @@ planEta = function () {
    每架車入面：喺「唔會令遲到站多過最早到期先送」嘅前提下，揀最近嗰間先去；排完再做 2-opt（掉轉一段）拉直兜路，只要遲到站唔多過之前、路程短咗就接受。
    人手排同 AI 排都用呢套次序；分別係人手排按地區分車、用估算時間，AI 排會跨車調站、用真實路線核對。 */
 function seqTools(ti, dep, start, t0) {
-  const d0 = depotNode(), drv = lv(G.s, 'drv', DEPT.drv.keep), helpers = G.s.staff.filter(x => x.role === 'helper').length, u = 8 * (1 - (ti < helpers ? 0.3 : 0)), O = osmInit();
+  const d0 = depotNode(), drv = lv(G.s, 'drv', DEPT.drv.keep), helpers = G.s.staff.filter(x => x.role === 'helper').length, u = 8 * (1 - (ti < helpers ? 0.3 : 0)) * ((G.plan && G.plan.trucks[ti] && G.plan.trucks[ti].drvK) || 1), O = osmInit();
   const nd = o => custNode(custOf(o)), dl = o => winOf(o) + 15, tt = (a, b) => (3 + ttEst(a, b)) * drv, km = (a, b) => { const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; };
   /* 由 (t, cur) 出發照 L 次序送，幾多站遲 */
-  const lateOf = (L, t, cur) => { let n = 0; for (const o of L) { const q = nd(o); t += tt(cur, q); if (t > dl(o)) n++; t += u + (o.late ? 20 : 0); cur = q; } return n; };
+  const lateOf = (L, t, cur) => { let n = 0; for (const o of L) { const q = nd(o); t += tt(cur, q); if (t > dl(o)) n++; t += u * stopUnK(o) + (o.late ? 20 : 0); cur = q; } return n; };
   const kmOf = L => { let q = start === undefined ? d0 : start, d = 0; L.forEach(o => { d += km(q, nd(o)); q = nd(o); }); return d + km(q, d0); };
   return { d0, s0: start === undefined ? d0 : start, u, nd, dl, tt, lateOf, kmOf, t0: t0 === undefined ? dep + 6 : t0 };
 }
@@ -4479,12 +4504,12 @@ function aiPlan(p) {
   const node = {}, dl = {}, un = o => (o.late ? 20 : 0); all.forEach(o => { node[o.id] = custNode(custOf(o)); dl[o.id] = winOf(o) + 15; });
   const O = osmInit(), tt = (a, b) => (3 + ttEst(a, b)) * drv, km = (a, b) => { const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; };
   /* 成本：每個遲到站 40 ＋ 遲幾多分鐘 × 6，加車用時（分鐘），加公里 × KMW（油錢、路費、司機），13:00 後加班再加 */
-  const cost = (L, ti) => { let t = p.trucks[ti].dep + 6, q = d0, late = 0, dist = 0; const u = 8 * (1 - (ti < helpers ? 0.3 : 0));
-    for (let k = 0; k < L.length; k++) { const o = L[k], n = node[o.id]; t += tt(q, n); dist += km(q, n); if (t > dl[o.id]) late += 40 + (t - dl[o.id]) * 6; t += u + un(o); q = n; }
+  const cost = (L, ti) => { let t = p.trucks[ti].dep + 6, q = d0, late = 0, dist = 0; const u = 8 * (1 - (ti < helpers ? 0.3 : 0)) * (p.trucks[ti].drvK || 1);
+    for (let k = 0; k < L.length; k++) { const o = L[k], n = node[o.id]; t += tt(q, n); dist += km(q, n); if (t > dl[o.id]) late += 40 + (t - dl[o.id]) * 6; t += u * stopUnK(o) + un(o); q = n; }
     const ret = t + tt(q, d0); dist += km(q, d0); return late + (ret - p.trucks[ti].dep) + dist * KMW + Math.max(0, ret - 780); };
   const distOf = L => { let q = d0, d = 0; L.forEach(o => { d += km(q, node[o.id]); q = node[o.id]; }); return d + km(q, d0); };
   let R = p.trucks.map(() => []), C = R.map((L, i) => cost(L, i));
-  const bestIns = (o, only, maxKm, noCap) => { let b = null; R.forEach((L, ti) => { if (only !== undefined && ti !== only) return; if (only === undefined && typeof stopFits === 'function' && !stopFits(o, p.trucks[ti])) return; if (L.length >= cap && only === undefined && !noCap) return; const d0k = maxKm !== undefined ? distOf(L) : 0;
+  const bestIns = (o, only, maxKm, noCap) => { let b = null; R.forEach((L, ti) => { if (only !== undefined && ti !== only) return; if (only === undefined && typeof stopFits === 'function' && !stopFits(o, p.trucks[ti])) return; if (only === undefined && !noCap && typeof loadOK === 'function' && !loadOK(p.trucks[ti], L.concat([o]).reduce((z, x) => { const l = stopLoad(x); for (const k in z) z[k] += l[k]; return z; }, { frz: 0, chl: 0, amb: 0, box: 0, kg: 0 }))) return; if (L.length >= cap && only === undefined && !noCap) return; const d0k = maxKm !== undefined ? distOf(L) : 0;
     for (let k = 0; k <= L.length; k++) { const L2 = L.slice(0, k).concat([o], L.slice(k)), d = cost(L2, ti) - C[ti]; if (b && d >= b.d) continue; if (maxKm !== undefined && distOf(L2) - d0k > maxKm) continue; b = { ti, k, d }; } }); return b; };
   const D = nodeXY(d0), order = L => L.slice().sort((a, b) => dl[a.id] - dl[b.id] || dkm(D, custXY(custOf(b))) - dkm(D, custXY(custOf(a))));
   const total = () => C.reduce((x, y) => x + y, 0), cands = [];
@@ -4512,8 +4537,8 @@ function aiPlan(p) {
 }
 /* 用真實路線計一份排法會遲幾多站、行幾多公里（唔改訂單） */
 function planScore(trucks) { const d0 = depotNode(), drv = lv(G.s, 'drv', DEPT.drv.keep), helpers = G.s.staff.filter(x => x.role === 'helper').length; let late = 0, km = 0, end = 0;
-  trucks.forEach((tk, i) => { let t = tk.dep + 6, q = d0; const u = 8 * (1 - (i < helpers ? 0.3 : 0));
-    tk.stops.forEach(id => { const o = oById(id), c = custOf(o); if (!c) return; const n = custNode(c), r = routeN(q, n); t += (3 + r.min) * drv; km += r.km; if (t > winOf(o) + 15) late++; t += u + (o.late ? 20 : 0); q = n; });
+  trucks.forEach((tk, i) => { let t = tk.dep + 6, q = d0; const u = 8 * (1 - (i < helpers ? 0.3 : 0)) * (tk.drvK || 1) * (tk.hire ? 1.15 : 1);
+    tk.stops.forEach(id => { const o = oById(id), c = custOf(o); if (!c) return; const n = custNode(c), r = routeN(q, n); t += (3 + r.min) * drv; km += r.km; if (t > winOf(o) + 15) late++; t += u * stopUnK(o) + (o.late ? 20 : 0); q = n; });
     const r = routeN(q, d0); km += r.km; end = Math.max(end, t + (3 + r.min) * drv); });
   return { late, km, end }; }
 function aiPlanOn() { return lvlOf(G.s, 'drv') >= 2; }
@@ -4544,6 +4569,7 @@ function moveStopTo(oid, ti, idx) {
   if (from < 0) return false;
   if (truckLocked(from) || truckLocked(ti)) { toast((truckLocked(from) ? (from + 1) : (ti + 1)) + ' 號車已經出咗車，改唔到；今晚截單之後再排'); return false; }
   if (from !== ti && typeof stopFits === 'function' && !stopFits(oById(oid), p.trucks[ti])) { const o = oById(oid); toast((o && o.part === 'dry' ? '乾貨' : '有冷藏貨嘅單') + '唔可以放上' + (CNAME[p.trucks[ti].cls] || '呢架車') + '（車隊 › 裝貨規則）'); return false; }
+  if (from !== ti && typeof capFits === 'function' && !capFits(p.trucks[ti], oById(oid))) { const z = truckLoad(p.trucks[ti]), c = capOf(p.trucks[ti]); toast((ti + 1) + ' 號車裝唔落：而家 ' + z.box + '／' + c.box + ' 箱、' + Math.round(z.kg) + '／' + c.kg + ' 公斤'); return false; }
   p.trucks[from].stops.splice(k0, 1); const tk = p.trucks[ti]; if (from === ti && idx > k0) idx--; tk.stops.splice(clamp(idx === undefined ? tk.stops.length : idx, 0, tk.stops.length), 0, oid);
   p.auto = 0; planEta(); const o = oById(oid), c = G.custs.find(x => x.id === o.cid);
   glog(from === ti ? '你將 ' + c.name + ' 改做 ' + (ti + 1) + ' 號車第 ' + (tk.stops.indexOf(oid) + 1) + ' 站 · 預計 ' + hm(o.eta) + (o.lateW ? '（會遲過 ' + c.win + '）' : '') : '你將 ' + c.name + ' 由 ' + (from + 1) + ' 號車調去 ' + (ti + 1) + ' 號車第 ' + (tk.stops.indexOf(oid) + 1) + ' 站 · 預計 ' + hm(o.eta) + (o.lateW ? '（會遲過 ' + c.win + '）' : ''), 'order');
@@ -4879,9 +4905,9 @@ function n9Diff() { const q = n9(), s = G.s; return JSON.stringify([q.outD.slice
 function loadSched(p) {
   const B = bayN(G.s), bays = new Array(B).fill(LOAD0), jobs = [];
   p.trucks.forEach((tk, i) => { tk.load = null; if (!tk.stops.length) { tk.dep = LOAD0 + LOAD_FIX; return; }
-    jobs.push({ i, ready: tk.hire ? LOAD0 + 15 : LOAD0, dur: LOAD_FIX + tk.stops.length * LOAD_STOP, pri: Math.min.apply(null, tk.stops.map(id => { const o = oById(id); return o ? winOf(o) : 999; })) }); });
+    jobs.push({ i, ready: tk.hire ? LOAD0 + 15 : LOAD0, dur: LOAD_FIX + (typeof truckLoad === 'function' ? truckLoad(tk).box * LOAD_BOX : tk.stops.length * LOAD_STOP), pri: Math.min.apply(null, tk.stops.map(id => { const o = oById(id); return o ? winOf(o) : 999; })) }); });
   const ids = p.outIds || [], nJ = Math.ceil(ids.length / OUT_CAP);
-  for (let k = 0; k < nJ; k++) { const sl = ids.slice(k * OUT_CAP, (k + 1) * OUT_CAP); jobs.push({ out: k, ids: sl, ready: OUT_PICK, dur: LOAD_FIX + sl.length * LOAD_STOP, pri: 9999 }); }
+  for (let k = 0; k < nJ; k++) { const sl = ids.slice(k * OUT_CAP, (k + 1) * OUT_CAP); jobs.push({ out: k, ids: sl, ready: OUT_PICK, dur: LOAD_FIX + (typeof stopLoad === 'function' ? sl.reduce((a, id) => a + stopLoad(oById(id)).box, 0) * LOAD_BOX : sl.length * LOAD_STOP), pri: 9999 }); }
   const left = jobs.slice(), done = [];
   while (left.length) { const bf = Math.min.apply(null, bays), bi = bays.indexOf(bf); let c = left.filter(j => j.ready <= bf);
     if (!c.length) { const r = Math.min.apply(null, left.map(j => j.ready)); c = left.filter(j => j.ready === r); }
@@ -5146,6 +5172,59 @@ EVENTS.push({ id: 'vbreak', w: 2, when: () => G.s.veh.length > 0 && delivDay(G.d
       { l: '司機自己換後備胎', pro: '平', con: '慢、司機攰', f: () => { oneOff(s, -900 * m, '換胎'); tmpAdd('late', 0.02, 1); moraleAdd(-2, '司機路邊自己換胎'); return '司機自己換咗胎，遲咗啲。'; } },
       { l: '全隊換新胎', pro: '之後少爆胎', con: fmt$(1300 * 6 * s.veh.length), f: () => { oneOff(s, -1300 * 6 * s.veh.length, '全隊換胎'); tmpAdd('late', 0.01, 1); return '全隊換咗新胎。'; } }] }; } });
 if (typeof EVN !== 'undefined') EVN.vbreak = EVENTS.find(e => e.id === 'vbreak');
+
+/* p_v11：每單貨嘅類型（凍貨、冷貨、乾貨、常溫貨）、重量、箱數；車嘅載重同空間；司機年資；排程顯示貨、空間、收款
+   用戶 12-03：「而且送貨排程要給每單貨一個空間單位和説明當前是常溫貨物（不可和凍貨混裝）//乾貨（不可和凍貨混裝）/凍貨（維持某個溫度）/冷貨（維持某個溫度），
+   同時要求在那輛車的承受範圍内。排程那裏至少出現不同餐廳要的貨物類型和貨物重量，車輛當前空間，餐廳是用現金結賬還是之後以月算，車輛目前收到的款項等。
+   而且你幫我查一下不同貨物的運輸標準，看有需要對車輛成本/空間/上貨時間/工資/員工資歷等做出調整」 */
+
+/* 一張單有乜貨：按單價同客類型分落七類貨，換做四個溫度類別嘅公斤同箱數；淨冷（C）就冇乾貨同常溫貨，淨乾（D）就冇凍貨同冷貨 */
+function ordCargo(o) { if (o.cg) return o.cg; const t = ordTmp(o), r = grng(o.id * 17 + 9), sh = {}; let tot = 0;
+  CAT.forEach(c => { const tc = TEMPC[c.id], cold = tc === 'frz' || tc === 'chl'; let v = c.share * (0.6 + 0.8 * r()); if ((t === 'C' && !cold) || (t === 'D' && cold)) v = 0; sh[c.id] = v; tot += v; });
+  const kg = { frz: 0, chl: 0, dry: 0, amb: 0 }; CAT.forEach(c => { kg[TEMPC[c.id]] += (o.val || 900) * (sh[c.id] / (tot || 1)) / KGP[c.id]; });
+  const box = {}; for (const k in kg) { kg[k] = Math.round(kg[k] * 10) / 10; box[k] = kg[k] > 0.05 ? Math.max(1, Math.round(kg[k] / TBOX[k])) : 0; }
+  o.cg = { kg, box }; return o.cg; }
+/* 一個站喺呢架車要載幾多：乾貨另送嘅部分只計乾貨同常溫貨；分咗出去嘅主單只計凍貨同冷貨 */
+function stopLoad(o) { const z = { frz: 0, chl: 0, amb: 0, box: 0, kg: 0 }; if (!o) return z; const src = o.part === 'dry' ? oById(o.of) || G.orders.find(x => x.id === o.of) : o; if (!src) return z; const cg = ordCargo(src);
+  const take = o.part === 'dry' ? ['dry', 'amb'] : o.split ? ['frz', 'chl'] : ['frz', 'chl', 'dry', 'amb'];
+  take.forEach(k => { const b = cg.box[k], w = cg.kg[k]; if (k === 'frz') z.frz += b; else if (k === 'chl') z.chl += b; else z.amb += b; z.box += b; z.kg += w; }); return z; }
+function truckLoad(tk, extra) { const z = { frz: 0, chl: 0, amb: 0, box: 0, kg: 0 }; tk.stops.forEach(id => { const l = stopLoad(oById(id)); for (const k in z) z[k] += l[k]; }); if (extra) { const l = stopLoad(extra); for (const k in z) z[k] += l[k]; } return z; }
+function capOf(tk) { return VCAP[tk.vk || 'truck'] || VCAP.truck; }
+function loadOK(tk, z) { const c = capOf(tk); if (z.kg > c.kg + 1e-6 || z.box > c.box) return false; if (c.frz !== undefined && (z.frz > c.frz || z.chl > c.chl || z.amb > c.amb)) return false; if (c.cold !== undefined && z.frz + z.chl > c.cold) return false; return true; }
+function capFits(tk, o) { return !tk || !tk.vk ? true : loadOK(tk, truckLoad(tk, o)); }
+/* 落貨時間跟箱數（平均一張單約 4 箱 ≈ 8 分鐘） */
+function stopUnK(o) { if (!o) return 1; const b = stopLoad(o).box; return clamp((3 + b * UNLOAD_BOX * 2.5) / 8, 0.55, 2.4); }
+/* 司機分車：年資深嘅先揸凍車；新人（未熟手）落貨慢兩成，五年以上快一成 */
+function assignDrivers(trucks) { const ds = G.s.staff.filter(p => p.role === 'driver').sort((a, b) => (b.yrs || 0) - (a.yrs || 0)), rest = G.restToday || {}; let k = 0;
+  const avail = ds.filter(p => !rest[p.name]); trucks.forEach(tk => { if (tk.hire) { tk.drv = '租車司機'; tk.drvK = 1; return; } const p = avail[k++];
+    if (p) { tk.drv = p.name; tk.yrs = p.yrs || 0; tk.drvK = p.ramp > 0 ? 1.2 : (p.yrs || 0) >= 5 ? 0.9 : 1; } else if (SCEN[G.sc].owner.drive) { tk.drv = '你（老闆）'; tk.yrs = 10; tk.drvK = 1; } else { tk.drv = '–'; tk.drvK = 1; } }); }
+
+function payTxt(c) { const t = c ? c.term : 30; return !t ? '現金（貨到收）' : t <= 7 ? '週結 ' + t + ' 日' : '月結 ' + t + ' 日'; }
+/* 排程表：每架車頂加空間同收款，每個站加貨類、重量、付款 */
+function loadBarHTML(tk, i) { const z = truckLoad(tk), c = capOf(tk), P = G.plan, bar = (u, m, cls) => '<span class="lb ' + cls + '"><i style="width:' + Math.min(100, Math.round(u / Math.max(1, m) * 100)) + '%"></i></span>';
+  const live = P && P.day === G.day - 1, os = tk.stops.map(oById).filter(Boolean), cashC = os.filter(o => { const cu = custOf(o); return cu && !cu.term && !o.part; }), got = cashC.filter(o => /done|late/.test(o.st)).reduce((a, o) => a + (o.val || 0), 0), due = cashC.reduce((a, o) => a + (o.val || 0), 0);
+  const over = !loadOK(tk, z);
+  return '<div class="tload' + (over ? ' over' : '') + '">' + (c.frz !== undefined ? '<span><em class="tt frz">凍</em>' + z.frz + '／' + c.frz + ' 箱' + bar(z.frz, c.frz, 'frz') + '</span><span><em class="tt chl">冷</em>' + z.chl + '／' + c.chl + ' 箱' + bar(z.chl, c.chl, 'chl') + '</span>' + (z.amb ? '<span><em class="tt amb">常溫</em>' + z.amb + '／' + c.amb + '</span>' : '') : c.cold !== undefined ? '<span>保溫箱 ' + (z.frz + z.chl) + '／' + c.cold + ' 箱' + bar(z.frz + z.chl, c.cold, 'chl') + '</span><span>常溫 ' + z.amb + ' 箱</span>' : '<span><em class="tt dry">乾／常溫</em>' + z.box + '／' + c.box + ' 箱' + bar(z.box, c.box, 'dry') + '</span>') +
+    '<span>' + Math.round(z.kg).toLocaleString() + '／' + c.kg.toLocaleString() + ' 公斤' + bar(z.kg, c.kg, 'kg') + '</span>' + (over ? '<b class="bad">超載</b>' : '') + '<span class="cash">' + (tk.drv ? '司機 ' + esc(tk.drv) + (tk.yrs !== undefined && !tk.hire ? '（' + tk.yrs + ' 年）' : '') + ' · ' : '') + (cashC.length ? '現金客 ' + cashC.length + ' 間：' + (live ? '收咗 ' + fmt$(got) + '／' : '要收 ') + fmt$(due) : '冇現金客') + ' · 掛數貨值 ' + fmt$(os.filter(o => { const cu = custOf(o); return cu && cu.term && !o.part; }).reduce((a, o) => a + (o.val || 0), 0)) + '</span></div>'; }
+function stopInfoHTML(o) { if (!o) return ''; const c = custOf(o), l = stopLoad(o), src = o.part === 'dry' ? (oById(o.of) || {}) : o, cg = ordCargo(src.id ? src : o), take = o.part === 'dry' ? ['dry', 'amb'] : o.split ? ['frz', 'chl'] : ['frz', 'chl', 'dry', 'amb'];
+  return '<span class="sinfo">' + take.filter(k => cg.kg[k] > 0.05).map(k => '<em class="tt ' + k + '" title="' + TNAME[k] + '：' + TTEMP[k] + '">' + TNAME[k].slice(0, 1) + ' ' + Math.round(cg.kg[k]) + 'kg</em>').join('') + '<i>' + l.box + ' 箱</i>' + (o.part === 'dry' ? '<i>（同主單一齊收數）</i>' : '<i class="' + (c && !c.term ? 'paycash' : '') + '">' + fmt$(o.val || 0) + ' ' + payTxt(c) + '</i>') + '</span>'; }
+const _schedBody11 = PBODY.sched; PBODY.sched = sub => { let h = _schedBody11(sub); const P = G.plan; if (sub === 'pick' || !P) return h;
+  h = h.replace(/<div class="truck([^"]*)" data-drop="(\d+)"([^>]*)><div class="th">([\s\S]*?)<\/div>/g, (m, cl, i, at, th) => { const tk = P.trucks[+i]; return tk ? '<div class="truck' + cl + '" data-drop="' + i + '"' + at + '><div class="th">' + th + '</div>' + loadBarHTML(tk, +i) : m; });
+  h = h.replace(/(<li draggable="true" data-oid="(-?\d+)"[^>]*>)([\s\S]*?)(<\/li>)/g, (m, a, id, body, z) => a + body + stopInfoHTML(oById(+id)) + z);
+  return '<div class="tlegend">' + ['frz', 'chl', 'dry', 'amb'].map(k => '<span><em class="tt ' + k + '">' + TNAME[k] + '</em>' + TTEMP[k] + '</span>').join('') + '<span>1 箱 ≈ 一個標準紙箱（凍貨約 ' + TBOX.frz + '、冷貨 ' + TBOX.chl + '、乾貨 ' + TBOX.dry + '、常溫貨 ' + TBOX.amb + ' 公斤，估）</span></div>' + h; };
+/* 地圖：揀咗架車，右邊站表都加貨同付款 */
+const _mapSide11 = mapSide; mapSide = function () { let h = _mapSide11.apply(this, arguments); const P = G.plan; if (!P || MAP.sel === null || MAP.sel === undefined || !P.trucks[MAP.sel]) return h;
+  return h.replace(/(<li draggable="[^"]*" data-oid="(-?\d+)"[^>]*>)([\s\S]*?)(<\/li>)/g, (m, a, id, body, z) => a + body + stopInfoHTML(oById(+id)) + z).replace('<ol class="mstops">', loadBarHTML(P.trucks[MAP.sel], MAP.sel) + '<ol class="mstops">'); };
+/* 車隊頁：運輸標準同對遊戲嘅影響（查證過嘅寫出處，其餘標估） */
+const _fleetHTML11 = fleetHTML; fleetHTML = function () { const h = _fleetHTML11();
+  const std = '<details class="how"><summary>運輸標準同遊戲點計</summary><ul class="help">' +
+    '<li><b>溫度</b>：食物安全中心指易腐食物要保持冷藏 4°C 或以下、冷凍 −18°C 或以下；4°C 至 60°C 係細菌快速繁殖嘅危險溫度範圍。遊戲：凍貨 −18°C、冷貨 0–4°C，凍車有冷凍格同冷藏格（活動間板，最多凍 ' + VCAP.truck.frz + ' 箱、冷 ' + VCAP.truck.chl + ' 箱）。</li>' +
+    '<li><b>分開放</b>：乾貨同常溫貨唔入凍車（開門結霜、紙箱濕爛、佔凍櫃位）；van 用保溫箱，冷貨最多 ' + VCAP.van.cold + ' 箱。</li>' +
+    '<li><b>載重同空間（估）</b>：5.5 噸車總重 5.5 噸，凍車扣車身、凍櫃箱同凍櫃機約載 ' + VCAP.truck.kg.toLocaleString() + ' 公斤、' + VCAP.truck.box + ' 箱；常溫車 ' + VCAP.dry.kg.toLocaleString() + ' 公斤、' + VCAP.dry.box + ' 箱；van ' + VCAP.van.kg + ' 公斤、' + VCAP.van.box + ' 箱。排車會避開超載，全部車都滿先標「超載」。</li>' +
+    '<li><b>上貨同落貨時間（估）</b>：裝車每箱 ' + LOAD_BOX + ' 分鐘加每架 ' + LOAD_FIX + ' 分鐘；落貨每站約 3 分鐘加每箱 1.25 分鐘。凍車要預冷，夜更倉務提早開凍櫃機（油錢已計入凍櫃機用油）。</li>' +
+    '<li><b>牌照</b>：5.5 噸或以下係輕型貨車（2 號牌）；超過 5.5 噸係中型貨車，要另考 18 號牌。遊戲暫時只有 5.5 噸或以下嘅車。</li>' +
+    '<li><b>人工同年資</b>：招聘廣告 5.5 噸貨車司機月薪大約 $19,000 至 $24,000，多數要 2 年以上經驗；遊戲司機 $22,000。新人（頭四週）落貨慢兩成，五年以上快一成；年資深嘅先分去揸凍車。</li></ul></details>';
+  return h.replace('<div class="stcard est">', std + '<div class="stcard est">'); };
 
 /* p_i18n：三種語言（粵語原文／書面語／English）。原始碼照寫粵語；喺 DOM 層用 MutationObserver 轉文字節點同
    title、data-tip、placeholder、aria-label，原文記喺節點，切返粵語就還原。canvas 貼圖字唔轉（KNOWN_ISSUES）。 */

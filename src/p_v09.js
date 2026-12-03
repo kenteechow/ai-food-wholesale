@@ -25,9 +25,9 @@ function n9Diff() { const q = n9(), s = G.s; return JSON.stringify([q.outD.slice
 function loadSched(p) {
   const B = bayN(G.s), bays = new Array(B).fill(LOAD0), jobs = [];
   p.trucks.forEach((tk, i) => { tk.load = null; if (!tk.stops.length) { tk.dep = LOAD0 + LOAD_FIX; return; }
-    jobs.push({ i, ready: tk.hire ? LOAD0 + 15 : LOAD0, dur: LOAD_FIX + tk.stops.length * LOAD_STOP, pri: Math.min.apply(null, tk.stops.map(id => { const o = oById(id); return o ? winOf(o) : 999; })) }); });
+    jobs.push({ i, ready: tk.hire ? LOAD0 + 15 : LOAD0, dur: LOAD_FIX + (typeof truckLoad === 'function' ? truckLoad(tk).box * LOAD_BOX : tk.stops.length * LOAD_STOP), pri: Math.min.apply(null, tk.stops.map(id => { const o = oById(id); return o ? winOf(o) : 999; })) }); });
   const ids = p.outIds || [], nJ = Math.ceil(ids.length / OUT_CAP);
-  for (let k = 0; k < nJ; k++) { const sl = ids.slice(k * OUT_CAP, (k + 1) * OUT_CAP); jobs.push({ out: k, ids: sl, ready: OUT_PICK, dur: LOAD_FIX + sl.length * LOAD_STOP, pri: 9999 }); }
+  for (let k = 0; k < nJ; k++) { const sl = ids.slice(k * OUT_CAP, (k + 1) * OUT_CAP); jobs.push({ out: k, ids: sl, ready: OUT_PICK, dur: LOAD_FIX + (typeof stopLoad === 'function' ? sl.reduce((a, id) => a + stopLoad(oById(id)).box, 0) * LOAD_BOX : sl.length * LOAD_STOP), pri: 9999 }); }
   const left = jobs.slice(), done = [];
   while (left.length) { const bf = Math.min.apply(null, bays), bi = bays.indexOf(bf); let c = left.filter(j => j.ready <= bf);
     if (!c.length) { const r = Math.min.apply(null, left.map(j => j.ready)); c = left.filter(j => j.ready === r); }
