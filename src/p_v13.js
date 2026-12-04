@@ -64,7 +64,7 @@ const _dayStart13 = dayStart; dayStart = function () { const n0 = G.s.staff.leng
 
 /* v0.14.1：落手做期間（時間鎖住、介面收埋）唔彈升級等視窗，排隊等做完先出（以前升級視窗會蓋住落手做，撳唔到「返去做老闆」） */
 const _modal13 = modal; modal = function (h) { if (G && document.body.classList.contains('m-hands')) { (G.mq = G.mq || []).push(h); return; } _modal13(h); };
-const _hClose13 = hClose; hClose = function () { const r = _hClose13.apply(this, arguments); if (G && G.mq && G.mq.length && !G.modal && !document.body.classList.contains('m-hands')) { const h = G.mq.shift(); setTimeout(() => modal(h), 60); } return r; };
+const _hClose13 = hClose; hClose = function () { const r = _hClose13.apply(this, arguments); if (G && G.mq && G.mq.length && !G.modal && !document.body.classList.contains('m-hands')) { const h = G.mq.shift(); setTimeout(() => { if (G.modal) (G.mq = G.mq || []).unshift(h); else modal(h); }, 60); } return r; };   /* 呢 60 毫秒入面有其他視窗彈咗（例如事件），就排返隊，唔好蓋咗佢 */
 
 /* v0.14.2：財務加「總成本」；每月盈虧拆成「保本達成」同「預計淨利潤」。
    用戶 12-04：「此外，財務缺少總成本一欄，而且你看能不能把每月盈虧拆成目前保本達成收入和預計净利潤」

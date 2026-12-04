@@ -754,7 +754,7 @@ tr.tot td { border-top: 1px solid rgba(255,255,255,.18); }
 <script>
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.15.1';
+const VERSION = '0.15.2';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -5560,7 +5560,7 @@ const _dayStart13 = dayStart; dayStart = function () { const n0 = G.s.staff.leng
 
 /* v0.14.1：落手做期間（時間鎖住、介面收埋）唔彈升級等視窗，排隊等做完先出（以前升級視窗會蓋住落手做，撳唔到「返去做老闆」） */
 const _modal13 = modal; modal = function (h) { if (G && document.body.classList.contains('m-hands')) { (G.mq = G.mq || []).push(h); return; } _modal13(h); };
-const _hClose13 = hClose; hClose = function () { const r = _hClose13.apply(this, arguments); if (G && G.mq && G.mq.length && !G.modal && !document.body.classList.contains('m-hands')) { const h = G.mq.shift(); setTimeout(() => modal(h), 60); } return r; };
+const _hClose13 = hClose; hClose = function () { const r = _hClose13.apply(this, arguments); if (G && G.mq && G.mq.length && !G.modal && !document.body.classList.contains('m-hands')) { const h = G.mq.shift(); setTimeout(() => { if (G.modal) (G.mq = G.mq || []).unshift(h); else modal(h); }, 60); } return r; };   /* 呢 60 毫秒入面有其他視窗彈咗（例如事件），就排返隊，唔好蓋咗佢 */
 
 /* v0.14.2：財務加「總成本」；每月盈虧拆成「保本達成」同「預計淨利潤」。
    用戶 12-04：「此外，財務缺少總成本一欄，而且你看能不能把每月盈虧拆成目前保本達成收入和預計净利潤」
@@ -5698,6 +5698,23 @@ document.addEventListener('input', e => { const t = e.target; if (!t.classList |
 document.addEventListener('keydown', e => { if (MODE !== 'game' || !G || G.lock) return; const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
   if (e.key === '/' && !typing && !G.modal) { e.preventDefault(); ACT.finder(); }
   if (e.key === 'Enter' && t && t.classList && t.classList.contains('fqf')) { const b = document.querySelector('#modal .fitem'); if (b) b.click(); } }, true);
+
+/* v0.15.2：HUD 用「只改變咗嘅字同屬性」嘅方式更新，唔再成塊重砌。
+   用戶 12-04：「爲什麽按那個時間倍數很多時候按不了」：左上時鐘每個遊戲分鐘都變（30× 時一秒變幾十次），以前成個左上框 innerHTML 重砌，
+   撳落嗰粒掣同放手嗰粒已經唔係同一粒，瀏覽器就唔當係一下 click。而家掣一直係同一粒，只係改字同 aria-pressed。 */
+function morphNode(a, b) {
+  if (a.nodeType !== b.nodeType || (a.nodeType === 1 && a.tagName !== b.tagName)) { a.replaceWith(b.cloneNode(true)); return; }
+  if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeType !== 1) return;
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  morphKids(a, b); }
+function morphKids(a, b) { const A = [...a.childNodes], B = [...b.childNodes];
+  for (let i = 0; i < B.length; i++) { if (i < A.length) morphNode(A[i], B[i]); else a.appendChild(B[i].cloneNode(true)); }
+  for (let i = B.length; i < A.length; i++) A[i].remove(); }
+const MORPH_IDS = new Set(['hud-tl', 'hud-tr', 'hud-bl', 'dock', 'hud-vis']);
+const _setHTML15 = setHTML; setHTML = function (id, h) { if (UIC[id] === h) return; const e = MORPH_IDS.has(id) ? document.getElementById(id) : null;
+  if (e && e.firstChild) { UIC[id] = h; const t = document.createElement('div'); t.innerHTML = h; morphKids(e, t); return; } _setHTML15(id, h); };
 
 /* p_i18n：三種語言（粵語原文／書面語／English）。原始碼照寫粵語；喺 DOM 層用 MutationObserver 轉文字節點同
    title、data-tip、placeholder、aria-label，原文記喺節點，切返粵語就還原。canvas 貼圖字唔轉（KNOWN_ISSUES）。 */

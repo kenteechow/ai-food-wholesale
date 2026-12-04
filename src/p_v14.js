@@ -101,3 +101,20 @@ document.addEventListener('input', e => { const t = e.target; if (!t.classList |
 document.addEventListener('keydown', e => { if (MODE !== 'game' || !G || G.lock) return; const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
   if (e.key === '/' && !typing && !G.modal) { e.preventDefault(); ACT.finder(); }
   if (e.key === 'Enter' && t && t.classList && t.classList.contains('fqf')) { const b = document.querySelector('#modal .fitem'); if (b) b.click(); } }, true);
+
+/* v0.15.2：HUD 用「只改變咗嘅字同屬性」嘅方式更新，唔再成塊重砌。
+   用戶 12-04：「爲什麽按那個時間倍數很多時候按不了」：左上時鐘每個遊戲分鐘都變（30× 時一秒變幾十次），以前成個左上框 innerHTML 重砌，
+   撳落嗰粒掣同放手嗰粒已經唔係同一粒，瀏覽器就唔當係一下 click。而家掣一直係同一粒，只係改字同 aria-pressed。 */
+function morphNode(a, b) {
+  if (a.nodeType !== b.nodeType || (a.nodeType === 1 && a.tagName !== b.tagName)) { a.replaceWith(b.cloneNode(true)); return; }
+  if (a.nodeType === 3 || a.nodeType === 8) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (a.nodeType !== 1) return;
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name)) a.removeAttribute(at.name);
+  for (const at of [...b.attributes]) if (a.getAttribute(at.name) !== at.value) a.setAttribute(at.name, at.value);
+  morphKids(a, b); }
+function morphKids(a, b) { const A = [...a.childNodes], B = [...b.childNodes];
+  for (let i = 0; i < B.length; i++) { if (i < A.length) morphNode(A[i], B[i]); else a.appendChild(B[i].cloneNode(true)); }
+  for (let i = B.length; i < A.length; i++) A[i].remove(); }
+const MORPH_IDS = new Set(['hud-tl', 'hud-tr', 'hud-bl', 'dock', 'hud-vis']);
+const _setHTML15 = setHTML; setHTML = function (id, h) { if (UIC[id] === h) return; const e = MORPH_IDS.has(id) ? document.getElementById(id) : null;
+  if (e && e.firstChild) { UIC[id] = h; const t = document.createElement('div'); t.innerHTML = h; morphKids(e, t); return; } _setHTML15(id, h); };

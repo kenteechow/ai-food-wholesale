@@ -360,6 +360,16 @@ with sync_playwright() as pw:
       if(!finderList('保本').some(x=>x[0]==='money'&&x[1]==='week'))e.push('搵功能搵唔到保本');if(!finderList('外判').some(x=>x[0]==='space'))e.push('搵功能搵唔到外判');
       G.panel=null;renderPanel();const db=document.querySelector('#dock .dockbar').getBoundingClientRect(),vs=document.getElementById('hud-vis').getBoundingClientRect();if(innerWidth>1200&&db.right>vs.left+1&&db.top<vs.bottom&&vs.top<db.bottom)e.push('dock 壓住門面掣');return e})()""")
     if v150: errs.append('v0.15.0 %s' % v150)
+    # ---------- v0.15.2：時間掣撳落嗰陣 HUD 更新都唔會甩（掣一直係同一粒） ----------
+    pg.evaluate("closeModal();G.modal=0;G.mq=[];G.autoEv=1;G.speed=30;G.paused=false"); okc = 0
+    for i in range(8):
+        want = [3, 10][i % 2]; bb = None
+        while not bb:
+            bt = pg.query_selector('#hud-tl .spd button[data-v="%d"]' % want); bb = bt and bt.bounding_box()
+        pg.mouse.move(bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2); pg.mouse.down(); pg.wait_for_timeout(160); pg.mouse.up(); pg.wait_for_timeout(60)
+        if pg.evaluate('G.speed') == want: okc += 1
+    pg.evaluate("G.paused=true;G.autoEv=0")
+    if okc < 8: errs.append('v0.15.2 時間掣撳唔到 %d/8' % okc)
     # ---------- v0.14.2：財務總成本、保本達成、預計淨利潤 ----------
     v142 = pg.evaluate("""(()=>{const e=[],H=G.s.hist;if(!H.length)return [];const r=H[H.length-1];if(Math.abs(r.rev-totCost(r)-r.profit)>1)e.push('總成本對唔上利潤');
       const b=beOf(H.slice(-4));if(isFinite(b.be)&&Math.abs(b.rev-b.vc-b.fc-b.profit)>1)e.push('固定加變動唔等於總成本');if(isFinite(b.be)&&Math.abs(b.be*b.cm-b.fc)>1)e.push('保本營業額計錯');
