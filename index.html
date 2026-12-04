@@ -751,6 +751,30 @@ tr.tot td { border-top: 1px solid rgba(255,255,255,.18); }
 .bias { padding: 8px 10px; margin: 6px 0; border-radius: 10px; background: rgba(240,195,106,.07); border-left: 3px solid #f0c36a; }
 .bias b { display: inline-block; margin-right: 8px; color: #f0c36a; } .bias p { margin: 4px 0 0; }
 
+/* v0.17.1：AI 總覽揀級、撳名睇工作流 */
+.krow .kname { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 2px 4px; margin: -2px -4px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.krow .kname:hover { background: rgba(255,255,255,.07); } .krow .kname:hover .kn { text-decoration: underline; text-underline-offset: 3px; }
+.lvpick button { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; font: inherit; font-size: 12.5px; font-weight: 700; border-radius: 7px; border: 1px solid var(--ring); background: transparent; color: var(--mute); cursor: pointer; }
+.lvpick button:not([disabled]):hover { border-color: #9b7fe0; color: #fff; background: rgba(155,127,224,.35); }
+.lvpick button.on { background: #9b7fe0; border-color: #9b7fe0; color: #fff; } .lvpick button.dep { border-color: #9b7fe0; color: #c3b1f5; border-style: dashed; }
+.lvpick button.cur { cursor: default; box-shadow: 0 0 0 2px rgba(155,127,224,.45); }
+.lvpick button.on:not([disabled]):hover { background: rgba(155,127,224,.55); }
+.krow .knext { font-size: 11px; color: var(--mute); min-width: 58px; text-align: right; white-space: nowrap; }
+.kcard .krow { display: grid; grid-template-columns: minmax(0, 1fr) auto 66px; align-items: center; gap: 8px; }
+
+/* v0.17.1b：下一級費用放名下面，窄面板唔使逐隻字斷行 */
+.kcard .krow { grid-template-columns: minmax(0, 1fr) auto; }
+.krow .kn { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.krow .kn > small, .krow .knext { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.krow .knext { min-width: 0; text-align: left; font-size: 10.5px; }
+
+/* v0.17.2：時段運力改善建議 */
+.sgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.sgc { border: 1px solid var(--line); border-left: 4px solid #6b8fd6; border-radius: 10px; padding: 8px 10px; background: var(--panel2); display: grid; gap: 5px; min-width: 0; align-content: start; }
+.sgc.bad { border-left-color: #e5534b; } .sgc.warn { border-left-color: #e8a33a; } .sgc.tip { border-left-color: #3fb68b; } .sgc.ok { border-left-color: #3fb68b; }
+.sgc b { font-size: 13px; line-height: 1.35; } .sgc p { margin: 0; font-size: 12px; color: var(--ink2); line-height: 1.5; }
+.sgb { display: flex; flex-wrap: wrap; gap: 5px; }
+
 </style>
 </head>
 <body class="m-title">
@@ -769,7 +793,7 @@ tr.tot td { border-top: 1px solid rgba(255,255,255,.18); }
 <script>
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.17.0';
+const VERSION = '0.17.2';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -2300,7 +2324,7 @@ function buildStreet() {
 function shopKey() { return G.sc + '|' + G.s.staff.map(p => p.role[0]).join('') + '|' + G.s.veh.join(',') + '|' + (G.s.ai.wh ? G.s.ai.wh.lvl : 0) + '|' + (G.s.ai.ord ? G.s.ai.ord.lvl : 0); }
 function buildShop() {
   if (W3.shop) { W3.scene.remove(W3.shop); }
-  W3.lamps.length = W3.nStreetLamps; (W3.vehs || []).forEach(v => { const i = W3.cars.indexOf(v.m); if (i >= 0) W3.cars.splice(i, 1); if (v.m.parent) v.m.parent.remove(v.m); });
+  W3.lamps.length = W3.nStreetLamps; /* v0.17.2：舊車嘅「打燈佔位」一齊清走（以前由主選單開局、參觀隔籬返嚟會留低隱形佔位，條街永遠塞車） */ for (let i = W3.cars.length - 1; i >= 0; i--) if (W3.cars[i].userData.mk) W3.cars.splice(i, 1); (W3.vehs || []).forEach(v => { v.mk = null; const i = W3.cars.indexOf(v.m); if (i >= 0) W3.cars.splice(i, 1); if (v.m.parent) v.m.parent.remove(v.m); });
   const D = DIM[G.sc], W = D.w, Dd = D.d, g = new THREE.Group(); g.position.set(UX0 + W / 2, 0, 0); W3.scene.add(g); W3.shop = g; W3.key = shopKey();
   W3.shopPools = []; W3.figsW = []; W3.vehs = []; W3.bldN = [];
   /* 地、牆、前面閘口 */
@@ -2419,7 +2443,7 @@ function vehToStreet(m) { const wx = W3.shop.position.x; if (m.parent === W3.sho
 function vehToShop(m) { const wx = W3.shop.position.x; if (m.parent !== W3.shop) { if (m.parent) m.parent.remove(m); W3.shop.add(m); m.position.x -= wx; } }
 /* 打燈示意：喺條線放一個睇唔到嘅「佔位」，後面嚟嘅車會停低讓車（香港司機多數會讓貨車出） */
 function vehMark(v, on) { const wx = W3.shop.position.x;
-  if (on && !v.mk) { v.mk = new THREE.Object3D(); v.mk.userData = { dir: 1, v: 0, half: 1, hold: 1, mk: 1 }; v.mk.position.x = wx + v.bay[0] - 6; W3.cars.push(v.mk); }
+  if (on && !v.mk) { v.mk = new THREE.Object3D(); v.mk.userData = { dir: 1, v: 0, half: 1, hold: 1, mk: 1, owner: v }; v.mk.position.x = wx + v.bay[0] - 6; W3.cars.push(v.mk); }
   if (!on && v.mk) { const i = W3.cars.indexOf(v.mk); if (i >= 0) W3.cars.splice(i, 1); v.mk = null; } }
 function vehZoneEmpty(x0, x1, self) { return !W3.cars.some(c => { if (c === self || c.userData.mk || c.userData.dir <= 0) return false; const h = c.userData.half || 2; return lapX(x0, c.position.x) > -h && lapX(x1, c.position.x) < h; }); }
 function vehOffRoad(m) { const i = W3.cars.indexOf(m); if (i >= 0) W3.cars.splice(i, 1); m.userData.hold = 0; m.userData.stopX = undefined; }
@@ -5909,6 +5933,130 @@ EVENTS.push({ id: 'psyOc', w: 1, when: () => G.s.week > 6, make: () => { const v
       { l: '先計夠車同人，分階段接', pro: '唔會拖累舊客', con: '慢啲先賺到', f: () => { tmpAdd('dem', 1.06, 8); G.s.ownXH = (G.s.ownXH || 0) + 2; return '你先接一半，計好車同人先接晒。'; } },
       { l: '唔接', pro: '安全', con: '錯過生意', f: () => '你婉拒咗，對方去咗搵第二間。' }] }; } });
 EVN.psyOc = EVENTS[EVENTS.length - 1];
+
+/* v0.17.1：AI 總覽可以直接揀升到邊級、撳名或者圖示睇工作流。
+   用戶 12-05：「讓我可以直接在這個面板選擇升級的級別，而且讓名字和圖標變得可以點選，讓我直接看到工作流」 */
+function lvPick(id) { const a = G.s.ai[id], d = DEPT[id], cur = curLv(id);
+  return '<span class="lvb lvpick">' + [1, 2, 3].map(l => { const L = d.levels[l - 1], cls = a.lvl >= l ? 'on' : a.p && a.p.lvl >= l ? 'dep' : '', tip = L.title + '｜月費約 ' + fmt$(L.fee || 0);
+    if (l > cur) return '<button class="' + cls + '" data-act="aiDo" data-k="' + id + '" data-v="' + l + '" title="升到 L' + l + '：' + tip + '｜建置費 ' + fmt$(buildCost(id, cur, l)) + '｜約 ' + (L.wk + (l - cur - 1)) + ' 週上線">' + l + '</button>';
+    if (l < cur) return '<button class="' + cls + '" data-act="aiDown" data-k="' + id + '" data-v="' + l + '" title="降到 L' + l + '：' + tip + '｜月費即刻減，建置費唔退">' + l + '</button>';
+    return '<button class="' + cls + ' cur" disabled title="而家' + (a.p ? '部署緊' : '用緊') + ' L' + l + '：' + tip + '">' + l + '</button>'; }).join('') + '</span>'; }
+function kRow(d) { const cur = curLv(d.id), nl = cur < 3 ? cur + 1 : 0;
+  return '<div class="krow"><button class="kname" data-act="sub" data-v="' + d.id + '" title="睇 ' + d.name + ' 嘅工作流（L1 至 L3：流程、工具、人手把關）"><span class="seal sm">' + d.seal + '</span><span class="kn">' + d.name + '<small>' + deployProg(d.id) + '</small><span class="knext">' + (nl ? (buildCost(d.id, cur, nl) ? '下一級 ' + fmtK(buildCost(d.id, cur, nl)) : '下一級免建置費') : '已到最高') + '</span></span></button>' + lvPick(d.id) + '</div>'; }
+const _aiBody171 = PBODY.ai; PBODY.ai = sub => { const html = _aiBody171(sub); if (sub && sub !== 'ov') return html;
+  const i = html.indexOf('<div class="kcards">'), j = html.indexOf('<div class="netl">'); if (i < 0 || j < 0) return html;
+  const cards = '<div class="kcards">' + KINDS.map(k => '<div class="kcard k-' + k[0] + '"><div class="kch"><b>' + k[1] + '</b><button class="mini" data-act="sub" data-v="' + k[0] + '">詳細</button></div><p class="ksum">' + kSummary(k[0]) + '</p>' + ALLD.filter(d => d.kind === k[0]).map(kRow).join('') + '</div>').join('') + '</div>';
+  return html.slice(0, i) + cards + '<p class="hint kpickh">撳 1、2、3 直接揀升到邊級（可以跳級，滑鼠移過見建置費同月費）；撳細過而家嘅級就係降級。撳名或者圖示睇工作流。</p>' + html.slice(j); };
+
+/* v0.17.2：交通唔再卡死、自己幢工廈封頂、時段運力改善建議 */
+
+/* ---------- 交通防卡 ----------
+   1. 打燈佔位（vehMark）只可以屬於一架仲喺「睇車」嘅自己車；車已經走咗或者重砌咗個倉，佔位即刻清走。
+   2. 保險：街車停咗超過 60 秒（遊戲畫面秒，正常紅燈最長約 15 秒）而唔係喺停車線等燈，就當司機兜路走咗，喺地圖另一頭重新出現。
+   3. 自己架車返倉停喺路上超過 60 秒，直接擺返車位。 */
+const STUCK_MAX = 60;
+const _trafficStep172 = trafficStep;
+trafficStep = function (dts, dt, sp) {
+  for (let i = W3.cars.length - 1; i >= 0; i--) { const u = W3.cars[i].userData; if (!u.mk) continue; const o = u.owner; if (!o || W3.vehs.indexOf(o) < 0 || o.st !== 'look' || o.mk !== W3.cars[i]) W3.cars.splice(i, 1); }
+  _trafficStep172(dts, dt, sp);
+  W3.cars.slice().forEach(c => { const u = c.userData; if (u.mk || u.hold) { u.stuckT = 0; return; }
+    if (u.v > 0.05) { u.stuckT = 0; return; }
+    const d = u.dir, front = c.position.x + d * (u.half || 2), sl = d > 0 ? SIG.stopE : SIG.stopW, s = (sl - front) * d;
+    const atLight = s > -0.6 && s < 2 && sigState().car !== 'G';
+    u.stuckT = atLight ? 0 : (u.stuckT || 0) + dts;
+    if (u.stuckT < STUCK_MAX) return;
+    u.stuckT = 0; W3.unstuckN = (W3.unstuckN || 0) + 1;
+    if (u.ownV) { const v = (W3.vehs || []).find(o => o.m === c); if (v) vehReset(v, false); return; }
+    const nx = d > 0 ? -95 : 95; if (W3.cars.some(o => o !== c && o.userData.dir === d && Math.abs(lapX(nx, o.position.x)) < 8)) return;
+    c.position.x = nx; u.v = u.vmax || 8; u.stopX = undefined; u.bus = 0;
+  });
+};
+
+/* ---------- 自己幢工廈封頂 ----------
+   用戶：「幫我把這個建築封頂」。樓上收起或者半透明時，以前成幢樓嘅地下（自己單位以外）冇頂，見到一大片灰色空地。
+   而家砌一個平台（podium）：自己單位同一人公司嘅上落貨區留空（望得入），其餘地下封實，頂有女兒牆、冷氣機、水箱。 */
+function podiumBuild(g) {
+  const D = DIM[G.sc], W = D.w, Dd = D.d, LB = G.sc === 'solo' ? 7.2 : 0, X1 = SLOT - W / 2, H = 3.85;
+  const pg = new THREE.Group(); g.add(pg); W3.podium = pg;
+  const rm = new THREE.MeshLambertMaterial({ map: concreteTex(8, 8), color: 0xc9c5bc }), wm = new THREE.MeshLambertMaterial({ color: 0xa9a6a0 });
+  /* [x0, x1, 前面留空到幾深] */
+  const seg = [[-W / 2, W / 2, Dd + 0.11]]; if (LB) seg.push([W / 2, W / 2 + 0.2 + LB, 7.15]);
+  const xs = seg.length ? seg[seg.length - 1][1] : W / 2; if (X1 - xs > 0.3) seg.push([xs, X1, 0]);
+  seg.forEach(s => { const w = s[1] - s[0], cx = (s[0] + s[1]) / 2;
+    if (s[2] > 0) { const dz = BLD_D - s[2]; if (dz > 0.2) { box(pg, w, H, dz, wm, cx, 0, -s[2] - dz / 2); box(pg, w, 0.06, dz, rm, cx, H, -s[2] - dz / 2); } }
+    else { /* 鄰舖：舖頭後面封實，舖頂再鋪一塊 */ const z0 = 3.05, dz = BLD_D - z0; box(pg, w - 0.02, H, dz, wm, cx, 0, -z0 - dz / 2); box(pg, w, 0.25, z0 - 0.45, wm, cx, 3.6, -0.45 - (z0 - 0.45) / 2); box(pg, w, 0.06, BLD_D - 0.45, rm, cx, H, -0.45 - (BLD_D - 0.45) / 2); }
+  });
+  /* 女兒牆：後面、左右兩邊（前面留空，唔擋招牌） */
+  const x0 = -W / 2, pw = '#b7b3aa', ph = 0.45, zb = -BLD_D + 0.1;
+  box(pg, X1 - x0, ph, 0.2, pw, (x0 + X1) / 2, H, zb);
+  const zf = Math.max(Dd + 0.11, 0.45); box(pg, 0.2, ph, BLD_D - zf, pw, x0 + 0.1, H, -zf - (BLD_D - zf) / 2); box(pg, 0.2, ph, BLD_D - 0.45, pw, X1 - 0.1, H, -0.45 - (BLD_D - 0.45) / 2);
+  /* 平台上嘅冷氣機同水箱（隨機但固定） */
+  const r = RNG(7 + W), back = BLD_D - Math.max(Dd, LB ? 7 : 0) - 0.4;
+  if (back > 3) for (let i = 0; i < Math.min(6, Math.floor((X1 - x0) / 6)); i++) { const ax = x0 + 2 + r() * (X1 - x0 - 4), az = -BLD_D + 1.2 + r() * Math.min(back - 2, 4);
+    box(pg, 1.1, 0.8, 0.7, '#d9d8d2', ax, H + 0.06, az); box(pg, 0.7, 0.05, 0.5, '#6f7277', ax, H + 0.86, az); }
+  if (back > 5) { box(pg, 2.2, 1.6, 2.2, '#cfcbc0', x0 + 2.4, H + 0.06, -BLD_D + 2); box(pg, 2.4, 0.12, 2.4, '#9e9a90', x0 + 2.4, H + 1.66, -BLD_D + 2); }
+  return pg;
+}
+const _buildShop172 = buildShop;
+buildShop = function () { _buildShop172.apply(this, arguments); if (W3.shop) podiumBuild(W3.shop); };
+
+/* ---------- 時段運力：改善建議 ----------
+   用戶：「在運力 tab 幫我給出改善建議」。按聽朝張排程逐站搵遲到原因，再對應遊戲入面撳得到嘅做法：
+   等裝車 → 提早裝車；朝早太擠 → 跟車、提早出車；車唔夠 → 每日自動調車、租車、外判；某架車太多站 → 重新排、AI 送貨路線；
+   下晝閒車 → 分段收費。每張卡寫數字同點計，數字係估算。 */
+function slotAdvice() {
+  const P = G.plan, s = G.s; if (!P || !P.trucks) return [];
+  const T = P.trucks.filter(k => k.stops.length), have = T.length, N = truckNeed(P.day), dep0 = N.dep0, out = [];
+  const stopsOf = k => k.stops.map(oById).filter(Boolean), all = [].concat(...T.map(stopsOf)), avg = have ? all.length / have : 0;
+  const cause = { load: [], early: [], heavy: [], route: [] };
+  T.forEach(k => stopsOf(k).forEach(o => { if (!o.lateW) return;
+    if (k.dep > dep0 + 20) cause.load.push([o, k]); else if (winOf(o) <= 450) cause.early.push([o, k]); else if (k.stops.length > avg * 1.25) cause.heavy.push([o, k]); else cause.route.push([o, k]); }));
+  const late = all.filter(o => o.lateW).length, helpers = s.staff.filter(p => p.role === 'helper').length;
+  const go = (v, t) => '<button class="mini" data-act="finderGo" data-v="' + v + '">' + t + '</button>', btn = (a, k, v, t) => '<button class="mini" data-act="' + a + '"' + (k ? ' data-k="' + k + '"' : '') + ' data-v="' + v + '">' + t + '</button>';
+  const card = (lv, t, p, b, n) => out.push({ lv, n: n || 0, h: '<div class="sgc ' + lv + '"><b>' + t + '</b><p>' + p + '</p>' + (b ? '<div class="sgb">' + b + '</div>' : '') + '</div>' });
+  /* 1. 車唔夠 */
+  if (N.need > have) card('bad', '車唔夠：要 ' + N.need + ' 架，得 ' + have + ' 架出車', '按收貨時限計，最緊嗰批要 ' + N.need + ' 架車先送得切（估），差 ' + (N.need - have) + ' 架。日租凍車連司機每架每日 ' + fmt$(HIRE_DAY) + '（估）。',
+    (s.dayAuto ? '' : btn('set', 'dayAuto', 1, '開每日自動調車')) + go('space|fleet', '去車隊租車／買車') + go('space|out', '外判部分單'), 100 + (N.need - have) * 10);
+  /* 2. 等裝車 */
+  if (cause.load.length) { const ks = [...new Set(cause.load.map(x => x[1]))], dl = Math.round(ks.reduce((a, k) => a + k.dep, 0) / ks.length);
+    card('bad', '等裝車：' + cause.load.length + ' 站遲係因為架車出得晏', ks.length + ' 架車平均 ' + hm(dl) + ' 先出（最早可以 ' + hm(dep0) + '），即係遲咗 ' + (dl - dep0) + ' 分鐘先起步。原因多數係夜更執貨未完或者上落貨位唔夠。',
+      go('space|load', '睇上落貨位同提早裝車') + (curLv('wh') < 2 ? btn('aiDo', 'wh', 2, 'AI 倉務升 L2（' + fmtK(buildCost('wh', curLv('wh'), 2)) + '）') : ''), 90 + cause.load.length); }
+  /* 3. 朝早太擠 */
+  if (cause.early.length) { const e = all.filter(o => winOf(o) <= 450).length, need = Math.max(0, Math.min(have, T.length) - helpers);
+    card('warn', '朝早太擠：07:30 前要送 ' + e + ' 站，' + cause.early.length + ' 站會遲', '最早 ' + hm(dep0) + ' 出車，到 07:30 得 ' + Math.max(0, 450 - dep0) + ' 分鐘。可以：' + (need ? '請跟車（有跟車嘅車每站落貨快大約三成，而家 ' + have + ' 架車得 ' + helpers + ' 個跟車）；' : '') + '提早裝車，令頭班車早啲出；同呢幾間客傾遲半個鐘收貨。',
+      (need ? go('staff|hire', '請跟車') : '') + go('space|load', '提早裝車') + go('cust|list', '睇客戶收貨時間'), 70 + cause.early.length); }
+  /* 4. 某啲車太多站 */
+  if (cause.heavy.length) { const mx = Math.max(...T.map(k => k.stops.length));
+    card('warn', '有車站數太多：' + cause.heavy.length + ' 站遲喺最忙嗰幾架車', '平均每架 ' + avg.toFixed(0) + ' 站，最多嗰架 ' + mx + ' 站。重新排一次會試下分返俾閒啲嘅車' + (curLv('drv') < 2 ? '；AI 送貨路線 L2 用真實路程同收貨時間排，通常遲到少啲' : '') + '。',
+      btn('replan', '', 1, '重新排車') + (curLv('drv') < 2 ? btn('aiDo', 'drv', 2, 'AI 送貨路線升 L2（' + fmtK(buildCost('drv', curLv('drv'), 2)) + '）') : ''), 60 + cause.heavy.length); }
+  /* 5. 路線遠／收貨時間撞 */
+  if (cause.route.length) card('warn', '路程同時間撞：' + cause.route.length + ' 站遲', '呢啲站嘅車唔算多站、出車都準時，遲係因為地區分散或者同一架車有幾個收貨時間好近嘅客。' + (curLv('drv') < 3 ? '升 AI 送貨路線可以按實時路況再排；' : '') + '遠區可以考慮外判。',
+    (curLv('drv') < 3 ? btn('aiDo', 'drv', Math.max(2, curLv('drv') + 1), 'AI 送貨路線升 L' + Math.max(2, curLv('drv') + 1)) : '') + go('map|', '睇地圖') + go('space|out', '外判遠區'), 50 + cause.route.length);
+  /* 6. 下晝閒車：分段收費 */
+  const on = t => T.filter(k => k.dep <= t && k.ret > t).length, aft = [660, 720, 780, 840].map(on), aAvg = aft.reduce((a, b) => a + b, 0) / aft.length;
+  if (have && aAvg < have * 0.5 && (late > 0 || N.need > have)) {   /* 有遲到或者車唔夠先值得用折扣換時間；冇壓力就唔使蝕價 */ const tier = s.tier || 'flat';
+    if (tier === 'flat') { const t2 = tierStats(Object.assign({}, s, { tier: 'two' })), t3 = tierStats(Object.assign({}, s, { tier: 'three' }));
+      card('tip', '下晝啲車閒住：11:00 至 14:00 平均得 ' + aAvg.toFixed(1) + ' 架喺路上（共 ' + have + ' 架）', '朝早擠、下晝空，即係同一批車只用咗半日。開分段收費令唔趕嘅客揀慢送：兩段大約 ' + Math.round(t2.shift * 100) + '% 單轉去下晝，營業額少約 ' + (t2.disc * 100).toFixed(1) + '%；三段轉 ' + Math.round(t3.shift * 100) + '%，少約 ' + (t3.disc * 100).toFixed(1) + '%（估）。',
+        btn('set', 'tier', 'two', '開兩段收費') + btn('set', 'tier', 'three', '開三段收費'), 40); }
+    else if (tier === 'two') card('tip', '下晝仲有閒車', '而家用緊兩段收費，下晝平均得 ' + aAvg.toFixed(1) + ' 架喺路上。三段收費（14:00 後 9 折）可以再推多啲單去下晝。', btn('set', 'tier', 'three', '改三段收費'), 30);
+  }
+  /* 7. 車多過要：慳錢 */
+  if (!late && have > N.need + 1) card('tip', '車多過要：要 ' + N.need + ' 架，出咗 ' + have + ' 架', '聽朝冇站預計遲到，仲有 ' + (have - N.need) + ' 架車嘅餘量。' + (T.some(k => k.hire) ? '日租車可以少租啲；' : '') + '可以考慮少請司機或者賣舊車（留一架後備）。', (s.dayAuto ? '' : btn('set', 'dayAuto', 1, '開每日自動調車')) + go('space|fleet', '去車隊'), 20);
+  if (!out.length) card('ok', late ? '遲到唔多' : '聽朝冇站預計遲到', late ? '得 ' + late + ' 站遲，冇明顯單一原因。' : '車數、出車時間同站數都夠。可以留意下晝閒車同成本。', '', 0);
+  return out.sort((a, b) => b.n - a.n);
+}
+function slotAdvHTML() { const L = slotAdvice(); if (!L.length) return '';
+  return '<h3>改善建議</h3><div class="sgs">' + L.slice(0, 5).map(x => x.h).join('') + '</div><p class="hint">逐站睇聽朝張排程：架車出得晏（等裝車）、07:30 前嘅站、架車站數多過平均 1.25 倍、其餘當路程同時間撞。數字係估算，撳完掣要等今晚重新排車先見到效果。</p>'; }
+const _slotHTML172 = slotHTML; slotHTML = function () { const h = _slotHTML172(); const i = h.indexOf('<div class="slotc">'); return i < 0 ? h : h.slice(0, i) + slotAdvHTML() + h.slice(i); };
+
+/* ---------- 左下工時唔好遮住左上任務 ----------
+   左上（時鐘、目標、限期任務）長咗、畫面又矮嘅時候，左下工時面板會疊住任務掣（撳唔到「今日準備」）。
+   每次重畫量左上底部，工時面板最高只去到佢下面，多出嘅捲動。 */
+function fitHoursBox() { const tl = document.getElementById('hud-tl'), bl = document.getElementById('hud-bl'); if (!tl || !bl) return; const h = bl.querySelector('.hours'); if (!h) return;
+  const tb = tl.getBoundingClientRect().bottom, bb = bl.getBoundingClientRect().bottom, room = Math.floor(bb - tb - 10), cap = Math.floor(window.innerHeight * 0.4);
+  const mh = Math.max(90, Math.min(cap, room)) + 'px'; if (h.style.maxHeight !== mh) { h.style.maxHeight = mh; h.style.overflowY = 'auto'; } }
+const _rgu172 = renderGameUI; renderGameUI = function () { const r = _rgu172.apply(this, arguments); try { fitHoursBox(); } catch (e) { } return r; };
+window.addEventListener('resize', () => { try { fitHoursBox(); } catch (e) { } });
 
 /* p_i18n：三種語言（粵語原文／書面語／English）。原始碼照寫粵語；喺 DOM 層用 MutationObserver 轉文字節點同
    title、data-tip、placeholder、aria-label，原文記喺節點，切返粵語就還原。canvas 貼圖字唔轉（KNOWN_ISSUES）。 */
