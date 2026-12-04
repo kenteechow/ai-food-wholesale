@@ -348,6 +348,18 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.15.0：dock 分組、分頁分組、篩選列、搵功能 ----------
+    v150 = pg.evaluate("""(()=>{const e=[];renderGameUI();if(document.querySelectorAll('#dock .dsep').length<4)e.push('dock 冇分組');
+      const so=PDEF.ai.subs().map(x=>x[0]);if(so.indexOf('cut')!==so.indexOf('earn')+1)e.push('AI 分頁次序唔啱 '+so.join(','));
+      openP('ai','ov');if(!document.querySelector('#panel .psubs .psep'))e.push('AI 分頁冇分組');
+      openP('staff','list');const all=document.querySelectorAll('#panel .scard2').length,r0=G.s.staff[0].role;ACT.ufc('staff.list|r|'+r0);UIC.panel='';renderPanel();
+      const vis=[...document.querySelectorAll('#panel .scard2')].filter(x=>!x.classList.contains('fhide')).length,want=G.s.staff.filter(p=>p.role===r0).length;if(vis!==want)e.push('職位篩選 '+vis+'≠'+want);
+      if(!/顯示 /.test(document.querySelector('#panel .fbar .fn').textContent))e.push('冇顯示幾多');ACT.ufClr('staff.list');UIC.panel='';renderPanel();if([...document.querySelectorAll('#panel .scard2')].some(x=>x.classList.contains('fhide')))e.push('清除篩選冇用');
+      const q=document.querySelector('#panel .fq');q.focus();q.value=G.s.staff[1].name;q.dispatchEvent(new Event('input',{bubbles:true}));const n1=[...document.querySelectorAll('#panel .scard2')].filter(x=>!x.classList.contains('fhide')).length;if(n1<1||n1>=all)e.push('搜尋冇篩 '+n1);
+      UIC.panel='';renderPanel();if(!document.activeElement||!document.activeElement.classList.contains('fq'))e.push('重畫之後搜尋格甩咗焦點');ACT.ufClr('staff.list');
+      if(!finderList('保本').some(x=>x[0]==='money'&&x[1]==='week'))e.push('搵功能搵唔到保本');if(!finderList('外判').some(x=>x[0]==='space'))e.push('搵功能搵唔到外判');
+      G.panel=null;renderPanel();const db=document.querySelector('#dock .dockbar').getBoundingClientRect(),vs=document.getElementById('hud-vis').getBoundingClientRect();if(innerWidth>1200&&db.right>vs.left+1&&db.top<vs.bottom&&vs.top<db.bottom)e.push('dock 壓住門面掣');return e})()""")
+    if v150: errs.append('v0.15.0 %s' % v150)
     # ---------- v0.14.2：財務總成本、保本達成、預計淨利潤 ----------
     v142 = pg.evaluate("""(()=>{const e=[],H=G.s.hist;if(!H.length)return [];const r=H[H.length-1];if(Math.abs(r.rev-totCost(r)-r.profit)>1)e.push('總成本對唔上利潤');
       const b=beOf(H.slice(-4));if(isFinite(b.be)&&Math.abs(b.rev-b.vc-b.fc-b.profit)>1)e.push('固定加變動唔等於總成本');if(isFinite(b.be)&&Math.abs(b.be*b.cm-b.fc)>1)e.push('保本營業額計錯');

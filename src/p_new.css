@@ -593,3 +593,27 @@ tr.tot td { border-top: 1px solid rgba(255,255,255,.18); }
 #panel { top: var(--trh, 112px); }
 @media (min-width: 1181px) { .kpis { max-width: min(800px, 60vw); gap: 4px 14px; } }
 @media (max-width: 860px) { #panel, #panel.wide { top: 6px; } }
+
+/* v0.15.0：dock 分組、分頁分組、篩選列、搵功能 */
+.dockbar .dsep { width: 1px; align-self: stretch; margin: 6px 3px; background: rgba(255,255,255,.18); }
+.psubs .psep { font-size: 10.5px; opacity: .55; margin: 0 2px 0 8px; align-self: center; white-space: nowrap; }
+.psubs .psep.first { margin-left: 0; }
+.psubs .psep:not(.first)::before { content: ''; display: inline-block; width: 1px; height: 14px; background: rgba(255,255,255,.2); margin-right: 8px; vertical-align: -2px; }
+.fbar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 8px 10px; margin: 0 0 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); position: sticky; top: 0; z-index: 2; backdrop-filter: blur(8px); }
+.fq-w { flex: 1 1 180px; max-width: 260px; }
+.fq, .fqf { width: 100%; box-sizing: border-box; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.25); color: inherit; font: inherit; font-size: 13px; }
+.fq:focus, .fqf:focus { outline: none; border-color: #4f8ff7; box-shadow: 0 0 0 2px rgba(79,143,247,.25); }
+.fgrp { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .fgrp > span { font-size: 11px; opacity: .6; margin-right: 2px; }
+.fchip { font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: inherit; cursor: pointer; }
+.fchip[aria-pressed="true"] { background: #4f8ff7; border-color: #4f8ff7; color: #fff; }
+.fcnt { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12px; opacity: .85; white-space: nowrap; }
+.fhide { display: none !important; }
+#modal .fqf { margin: 6px 0 10px; font-size: 14px; padding: 8px 12px; }
+#modal .flist { max-height: 55vh; overflow: auto; display: flex; flex-direction: column; gap: 2px; min-width: min(520px, 80vw); }
+#modal .fgh { font-size: 11px; opacity: .6; margin: 8px 0 2px; }
+#modal .fitem { text-align: left; font: inherit; padding: 6px 10px; border-radius: 8px; border: 0; background: rgba(255,255,255,.04); color: inherit; cursor: pointer; }
+#modal .fitem:hover, #modal .fitem:focus { background: rgba(79,143,247,.25); }
+.dockbar button { padding: 7px 10px; }
+.dockbar .dsep { margin: 6px 2px; }
+@media (max-width: 1500px) { .dockbar button { padding: 6px 7px; font-size: 13.5px; } .dockbar { gap: 1px; } }
+#modal .fitem small { margin-left: 8px; opacity: .6; font-size: 11.5px; }
