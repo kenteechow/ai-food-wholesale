@@ -348,6 +348,20 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.14.2：財務總成本、保本達成、預計淨利潤 ----------
+    v142 = pg.evaluate("""(()=>{const e=[],H=G.s.hist;if(!H.length)return [];const r=H[H.length-1];if(Math.abs(r.rev-totCost(r)-r.profit)>1)e.push('總成本對唔上利潤');
+      const b=beOf(H.slice(-4));if(isFinite(b.be)&&Math.abs(b.rev-b.vc-b.fc-b.profit)>1)e.push('固定加變動唔等於總成本');if(isFinite(b.be)&&Math.abs(b.be*b.cm-b.fc)>1)e.push('保本營業額計錯');
+      const t=document.getElementById('hud-tr').innerText;if(!/保本達成/.test(t)||!/預計淨利潤/.test(t))e.push('右上冇保本同淨利潤');if(netMonth(100000)>=100000||netMonth(-5)!==-5)e.push('利得稅計錯');
+      openP('money','week');let h=document.querySelector('#panel').innerText;if(!/總成本/.test(h)||!/保本營業額/.test(h))e.push('今週冇總成本或者保本');openP('money','month');h=document.querySelector('#panel').innerText;if(!/總成本/.test(h))e.push('每月表冇總成本');
+      const pr=document.querySelector('#panel').getBoundingClientRect(),hr=document.getElementById('hud-tr').getBoundingClientRect();if(innerWidth>860&&pr.top<hr.bottom-1)e.push('面板遮住右上數字');G.panel=null;renderPanel();return e})()""")
+    if v142: errs.append('v0.14.2 %s' % v142)
+    # ---------- v0.14.1：真實出車時間再排、早要嘅站唔會俾遲要嘅站拖遲、有新車新人重新排、客唔喺高速、線貼路 ----------
+    v141 = pg.evaluate("""(()=>{const e=[];const O=osmInit();if(G.custs.some(c=>!custOK(custNode(c))))e.push('有客擺喺高速旁邊或者單程路');
+      const P=G.plan;if(P&&P.trucks.length){P.trucks.forEach((tk,ti)=>{const L=tk.stops.map(oById);if(L.length<3||L.some(o=>!o||!custOf(o)))return;const T=seqTools(ti,tk.dep),cost=Lx=>{let t=T.t0,q=T.s0,c=0,d=0;Lx.forEach(o=>{const n=T.nd(o),r=routeN(q,n);t+=(3+r.min)*T.drv;d+=r.km;if(t>T.dl(o))c+=30+t-T.dl(o);t+=T.u*stopUnK(o)+(o.late?20:0);q=n;});return c+(d+routeN(q,T.d0).km)*2;};const sh=L.slice().reverse(),R=realRepair(sh,T);if(cost(R)>cost(sh)+0.6)e.push('realRepair 差咗');if(R.length!==L.length)e.push('realRepair 漏站');});
+        const sw=1;if(Math.abs(laneOff(0,sw))>sw*3.01)e.push('線偏離條路太遠 '+laneOff(0,sw));const pt=Object.values(P.parts||{})[0];if(pt&&winTxt(pt,custOf(pt)).indexOf('乾貨')<0)e.push('乾貨部分冇寫 17:00');}
+      let n=0;G.autoEv=1;while(!(G.t>=CUTOFF+5&&G.t<CUTOFF+20)&&n++<3000)tick(1);G.autoEv=0;buyVeh('dual');if(!G.log.slice(0,6).some(l=>/重新排過|冇重新排/.test(l.txt||'')))e.push('截單後買車冇重新排');
+      ACT.sellVeh(String(G.s.veh.length-1));return e})()""")
+    if v141: errs.append('v0.14.1 %s' % v141)
     # ---------- v0.14.0：生意 › 客點解揀我哋、營業做乜、售價水平 ----------
     v140 = pg.evaluate("""(()=>{const e=[],pm0=G.s.pm;openP('biz','why');const h=document.querySelector('#panel').innerHTML;
       ['餐廳揀批發行睇咩','價錢','準時','齊貨','數期','有人跟','營業做乜','跟熟客','處理投訴'].forEach(k=>{if(h.indexOf(k)<0)e.push('冇 '+k);});
@@ -380,7 +394,7 @@ with sync_playwright() as pw:
     # ---------- v0.11.0：貨類、重量、箱數、車嘅空間、司機年資、排程顯示 ----------
     v11 = pg.evaluate("""(()=>{const e=[],s=G.s,keep=G.plan; const d=Math.max.apply(null,G.orders.map(o=>o.day)); const os=G.orders.filter(o=>o.day===d&&!o.miss); if(!os.length) return ['冇單試'];
       if(os.some(o=>{const c=ordCargo(o),t=ordTmp(o),cold=c.kg.frz+c.kg.chl,amb=c.kg.dry+c.kg.amb;return c.box.frz+c.box.chl+c.box.dry+c.box.amb<1||(t==='C'&&amb>0)||(t==='D'&&cold>0);})) e.push('單嘅貨類同冷乾分類唔夾');
-      const P=buildPlan(d); const over=P.trucks.filter(t=>!loadOK(t,truckLoad(t))); const all=P.trucks.every(t=>!loadOK(t,truckLoad(t))); if(over.length&&!all) e.push('有車超載 '+over.length);
+      const P=buildPlan(d); const over=P.trucks.filter(t=>!loadOK(t,truckLoad(t))); const movable=over.some(t=>t.stops.some(id=>{const o=oById(id);return P.trucks.some(x=>x!==t&&stopFits(o,x)&&capFits(x,o));})); if(movable) e.push('有車超載，但有其他車裝得落 '+over.length);   /* v0.14.1：分溫度格之後，凍格全隊都滿就真係冇位，唔算錯 */
       if(P.trucks.some(t=>!t.hire&&!t.drv)) e.push('有車冇司機名');
       const t0=P.trucks.find(t=>t.cls==='cold'); if(t0){ const big={id:999999,cid:os[0].cid,val:5e6,day:d,lines:30,tmp:'C'}; G.orders.push(big); if(capFits(t0,big)) e.push('超大單都裝得落'); G.orders.pop(); }
       const html=PBODY.sched('send'); if(!/class="tload/.test(html)||!/class="sinfo/.test(html)||!/凍貨/.test(html)) e.push('排程冇空間或者貨類');

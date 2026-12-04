@@ -54,9 +54,18 @@ function osmInit() {
 }
 function nearNode(p, filt) { const O = osmInit(); let b = -1, bd = 1e9; for (let i = 0; i < O.nN; i++) { if (!O.ok[i] || (filt && !filt(i))) continue; const d = (O.nx[i] - p[0]) ** 2 + (O.ny[i] - p[1]) ** 2; if (d < bd) { bd = d; b = i; } } return b; }
 /* 每區可以擺舖頭嘅路口：嗰區中心 0.9 公里內、唔係高速或者快速公路 */
+/* v0.14.1：客嘅位置唔擺喺高速、快速公路（深黃色）上面或者天橋底（45 米內），亦唔擺喺淨係單程路嘅路口（車要兜大圈先到）。
+   用戶 12-04：「你不要把送貨點放深黃色高速上」 */
+function custOK(i) { const O = osmInit(); if (!O.hw) { const G2 = new Map(), C = 0.1, add = (x, y, s) => { const k = Math.floor(x / C) * 100000 + Math.floor(y / C); let a = G2.get(k); if (!a) G2.set(k, a = []); a.push(s); };
+    for (let e = 0; e < O.ea.length; e++) { if (O.erk[e] > 1) continue; const p = O.ept[e]; for (let k = 2; k < p.length; k += 2) { const s = [p[k - 2], p[k - 1], p[k], p[k + 1]]; const n = Math.max(1, Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / C)); for (let m = 0; m <= n; m++) add(s[0] + (s[2] - s[0]) * m / n, s[1] + (s[3] - s[1]) * m / n, s); } }
+    const tw = new Uint8Array(O.nN); for (let e = 0; e < O.ea.length; e++) if (!O.eow[e]) { tw[O.ea[e]] = 1; tw[O.eb[e]] = 1; } O.hw = G2; O.tw = tw; }
+  if (!O.tw[i]) return false; const x = O.nx[i], y = O.ny[i], C = 0.1, gx = Math.floor(x / C), gy = Math.floor(y / C);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = O.hw.get((gx + a) * 100000 + gy + b); if (!L) continue;
+    for (const s of L) { const dx = s[2] - s[0], dy = s[3] - s[1], l2 = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((x - s[0]) * dx + (y - s[1]) * dy) / l2)); if (Math.hypot(x - s[0] - t * dx, y - s[1] - t * dy) < 0.045) return false; } }
+  return true; }
 function distCand(d) { const O = osmInit(); if (O.dc[d]) return O.dc[d]; const c = KM[d] || [12, 8], di = O.dist && O.dist.length ? distAt(c) : -1; let L = [];
   /* 只揀同嗰個地區中心同一個區（十八區）嘅路口，例如旺角嘅客唔會擺咗過深水埗區 */
-  for (const r of [0.9, 1.5, 2.5]) { L = []; for (let i = 0; i < O.nN; i++) if (O.ok[i] && O.nmin[i] >= 3 && Math.hypot(O.nx[i] - c[0], O.ny[i] - c[1]) < r && (di < 0 || distAt([O.nx[i], O.ny[i]]) === di)) L.push(i); if (L.length >= 12) break; }
+  for (const r of [0.9, 1.5, 2.5]) { L = []; for (let i = 0; i < O.nN; i++) if (O.ok[i] && O.nmin[i] >= 3 && Math.hypot(O.nx[i] - c[0], O.ny[i] - c[1]) < r && custOK(i) && (di < 0 || distAt([O.nx[i], O.ny[i]]) === di)) L.push(i); if (L.length >= 12) break; }
   return (O.dc[d] = L.length ? L : [nearNode(c)]); }
 function custNode(c) { const O = osmInit(), key = c.id + '|' + c.dist; if (O.cn.has(key)) return O.cn.get(key); const L = distCand(c.dist), n = L[Math.floor(((c.id * 0.6180339887 + 0.137) % 1) * L.length)]; O.cn.set(key, n); return n; }
 function depotNode() { const O = osmInit(), k = 'D' + G.sc; if (O.cn.has(k)) return O.cn.get(k); const d = DEPOT[G.sc] || '葵涌', ll = DEPOT_LL[d] || HKGEO[d], n = nearNode(ll2km(ll[0], ll[1]), i => osmInit().nmin[i] >= 3); O.cn.set(k, n); return n; }
@@ -127,13 +136,27 @@ function seqNoLate(L, ti, dep, start, t0) {
   const T = seqTools(ti, dep, start, t0), rem = L.slice(), out = []; let t = T.t0, cur = T.s0;
   const edd = R => R.slice().sort((a, b) => T.dl(a) - T.dl(b));
   while (rem.length) { const base = T.lateOf(edd(rem), t, cur), cand = rem.slice().sort((a, b) => T.tt(cur, T.nd(a)) - T.tt(cur, T.nd(b))).slice(0, 8); let pick = null;   /* 只試最近八間，夠用又快 */
-    for (const c of cand) { const rest = edd(rem.filter(o => o !== c)), q = T.nd(c), t1 = t + T.tt(cur, q); if ((t1 > T.dl(c) ? 1 : 0) + T.lateOf(rest, t1 + T.u + (c.late ? 20 : 0), q) <= base) { pick = c; break; } }
-    if (!pick) pick = edd(rem)[0]; out.push(pick); rem.splice(rem.indexOf(pick), 1); const q = T.nd(pick); t += T.tt(cur, q) + T.u + (pick.late ? 20 : 0); cur = q; }
+    for (const c of cand) { const rest = edd(rem.filter(o => o !== c)), q = T.nd(c), t1 = t + T.tt(cur, q); if ((t1 > T.dl(c) ? 1 : 0) + T.lateOf(rest, t1 + T.u * stopUnK(c) + (c.late ? 20 : 0), q) <= base) { pick = c; break; } }
+    if (!pick) pick = edd(rem)[0]; out.push(pick); rem.splice(rem.indexOf(pick), 1); const q = T.nd(pick); t += T.tt(cur, q) + T.u * stopUnK(pick) + (pick.late ? 20 : 0); cur = q; }   /* v0.14.1：落貨時間跟箱數（以前呢度當每站一樣，大單會低估） */
   const A = twoOpt(out, T), B = orOpt(A, T);
   /* 估算車程同真實有差：用真實路線核對，Or-opt 後真係唔差先用 */
   const real = Lx => { let t = T.t0, q = T.s0, late = 0, d = 0; Lx.forEach(o => { const nd = T.nd(o), r = routeN(q, nd); t += (3 + r.min) * T.drv; d += r.km; if (t > T.dl(o)) late += 30 + (t - T.dl(o)); t += T.u * stopUnK(o) + (o.late ? 20 : 0); q = nd; }); d += routeN(q, T.d0).km; return late + d * 2; };
   return real(B) <= real(A) + 0.01 ? B : A;
 }
+/* v0.14.1：用真實路線再執一次：早要嘅站（例如 07:00 前）遲咗，而前面有遲啲先要（10:30 前）嘅站，就試將佢搬去嗰啲站前面；
+   遲到成本（每站 30 ＋ 遲幾多分鐘）加路程（每公里 2）真係少咗先搬。用戶 12-04：「有的餐廳要求送到的時間晚，但我卻提前送了，導致後面有些餐廳遲到」 */
+function realRepair(L, T, ms) { if (L.length < 2) return L; const t00 = performance.now(), lim = ms || 120, O = osmInit(), km = (a, b) => { if (a === b) return 0; const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; };
+  const sched = Lx => { let t = T.t0, q = T.s0, c = 0, d = 0; const late = []; Lx.forEach((o, i) => { const nd = T.nd(o), r = routeN(q, nd); t += (3 + r.min) * T.drv; d += r.km; const dl = T.dl(o); if (t > dl) { c += 30 + (t - dl); late.push(i); } t += T.u * stopUnK(o) + (o.late ? 20 : 0); q = nd; }); d += routeN(q, T.d0).km; return { c: c + d * 2, late }; };
+  let best = L.slice(), S = sched(best);
+  for (let it = 0; it < L.length * 3 && S.late.length && performance.now() - t00 < lim; it++) { let bc = null;
+    for (const j of S.late) { const o = best[j], dj = T.dl(o);
+      for (let p = 0; p < j; p++) { if (T.dl(best[p]) <= dj) continue; const C = best.slice(0, j).concat(best.slice(j + 1)); C.splice(p, 0, o); const s2 = sched(C); if (!bc || s2.c < bc.s.c) bc = { C, s: s2 }; }
+      /* 反過嚟：將前面遲啲先要嘅站押後，放去路線後面最順路嘅三個位（例如回程經過嗰區先送） */
+      for (let p = 0; p < j; p++) { const x = best[p]; if (T.dl(x) <= dj) continue; const R = best.slice(0, p).concat(best.slice(p + 1)), nx = T.nd(x), N = [T.s0].concat(R.map(T.nd), [T.d0]), det = [];
+        for (let q = j; q <= R.length; q++) det.push([q, km(N[q], nx) + km(nx, N[q + 1]) - km(N[q], N[q + 1])]);
+        det.sort((a, b) => a[1] - b[1]).slice(0, 3).forEach(([q]) => { const C = R.slice(); C.splice(q, 0, x); const s2 = sched(C); if (!bc || s2.c < bc.s.c) bc = { C, s: s2 }; }); } }
+    if (!bc || bc.s.c >= S.c - 0.5) break; best = bc.C; S = bc.s; }
+  return best; }
 function twoOpt(L, T) { const O = osmInit(), P = [T.s0].concat(L.map(T.nd), [T.d0]), dd = (a, b) => Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]); let best = L.slice(), bl = T.lateOf(best, T.t0, T.s0), imp = true, guard = 0;
   /* 先用直線距離計「掉轉 a..b 呢段」會唔會短啲（O(1)），短先再計遲到站，唔多過先接受 */
   while (imp && guard++ < 4) { imp = false; for (let a = 1; a < P.length - 2; a++) for (let b = a + 1; b < P.length - 1; b++) { const g = dd(P[a - 1], P[b]) + dd(P[a], P[b + 1]) - dd(P[a - 1], P[a]) - dd(P[b], P[b + 1]); if (g > -0.05) continue;
@@ -367,6 +390,12 @@ function mapBase(now) {
 
 /* ---------- 路線層（SVG） ---------- */
 function truckLegs(tk, skip) { if (!skip && tk.tl) return tk.tl.filter(x => x.k === 'd').map(x => routeN(x.a, x.b).pts); const d0 = depotNode(), ns = [d0]; tk.stops.forEach(id => { if (id === skip) return; const c = custOf(oById(id)); if (c) ns.push(custNode(c)); }); ns.push(d0); const legs = []; for (let k = 0; k < ns.length - 1; k++) legs.push(routeN(ns[k], ns[k + 1]).pts); return legs; }
+/* v0.14.1：幾條線並排錯開只計而家顯示緊嘅線，最多偏離條路中心 1.5 條線闊；以前按全部車數排，10 架車頭尾偏咗十幾條線闊，條線離咗條路。
+   用戶 12-04：「綫沒有貼到地圖的路上」 */
+/* v0.14.1：分出嚟嘅乾貨部分 17:00 前到就得，以前照寫餐廳嘅「要 07:00 前」，睇落好似遲咗七個鐘 */
+function winTxt(o, c) { return o && o.part ? '乾貨 ' + hm(winOf(o)) + ' 前' : '要 ' + c.win; }
+function laneOff(i, sw) { const P = G.plan, vis = P.trucks.map((t, k) => k).filter(k => typeof lineOn !== 'function' || lineOn(k)), r = vis.indexOf(i), n = vis.length; if (n <= 1 || r < 0) return 0;
+  const step = Math.min(sw * 1.6, sw * 6 / (n - 1)); return (r - (n - 1) / 2) * step; }
 function offsetPts(p, off) { if (!off) return p; const n = p.length / 2, o = []; for (let i = 0; i < n; i++) { const a = i ? i - 1 : i, b = i < n - 1 ? i + 1 : i, dx = p[2 * b] - p[2 * a], dy = p[2 * b + 1] - p[2 * a + 1], L = Math.hypot(dx, dy) || 1; o.push(p[2 * i] - dy / L * off, p[2 * i + 1] + dx / L * off); } return o; }
 /* 簡化：同畫面一個像素以內嘅點唔要，路線層先輕 */
 function thinPts(p, tol) { if (p.length <= 4) return p; const o = [p[0], p[1]]; let lx = p[0], ly = p[1]; for (let i = 2; i < p.length - 2; i += 2) { if (Math.abs(p[i] - lx) + Math.abs(p[i + 1] - ly) < tol) continue; o.push(p[i], p[i + 1]); lx = p[i]; ly = p[i + 1]; } o.push(p[p.length - 2], p[p.length - 1]); return o; }
@@ -392,13 +421,13 @@ function mapDyn(sw) {
   const onRoute = new Set(); if (P) P.trucks.forEach(t => t.stops.forEach(id => { const o = oById(id); if (o) onRoute.add(o.cid); }));
   if (anyLine() || MAP.dist !== null) liveCusts().forEach(c => { if (onRoute.has(c.id)) return; const p = custXY(c); h += '<circle class="mcust' + (inD(c) ? '' : ' dim') + '" cx="' + f3(p[0]) + '" cy="' + f3(p[1]) + '" r="' + f3(sw * 3.2) + '"><title>' + esc(c.name) + '（' + c.dist + '，今轉冇單）</title></circle>'; });
   if (P) { const order = P.trucks.map((t, i) => i).filter(lineOn).sort((a, b) => (a === MAP.sel) - (b === MAP.sel));
-    order.forEach(i => { const tk = P.trucks[i], col = LCOL[i % LCOL.length], dim = MAP.sel >= 0 && MAP.sel !== i, off = (i - (P.trucks.length - 1) / 2) * sw * 3.4, legs = truckLegs(tk), kd = doneLegs(tk), pd = kd ? legsD(legs.slice(0, kd), off, sw) : '', rd = legsD(legs.slice(kd), off, sw), wv = sw * (MAP.sel === i ? 6 : 4);
+    order.forEach(i => { const tk = P.trucks[i], col = LCOL[i % LCOL.length], dim = MAP.sel >= 0 && MAP.sel !== i, off = laneOff(i, sw), legs = truckLegs(tk), kd = doneLegs(tk), pd = kd ? legsD(legs.slice(0, kd), off, sw) : '', rd = legsD(legs.slice(kd), off, sw), wv = sw * (MAP.sel === i ? 6 : 4);
       if (pd) h += '<path class="mline past' + (dim ? ' dim' : '') + '" data-line="' + i + '" d="' + pd + '" stroke="' + col + '" stroke-width="' + f3(wv) + '"/>';
       h += '<path class="mlcase' + (dim ? ' dim' : '') + '" d="' + rd + '" stroke-width="' + f3(sw * (MAP.sel === i ? 9 : 6.5)) + '"/><path class="mline' + (dim ? ' dim' : '') + '" data-line="' + i + '" d="' + rd + '" stroke="' + col + '" stroke-width="' + f3(wv) + '"/>'; });
     order.forEach(i => { const tk = P.trucks[i], col = LCOL[i % LCOL.length], dimL = MAP.sel >= 0 && MAP.sel !== i;
       tk.stops.forEach((id, k) => { const o = oById(id), c = custOf(o); if (!c) return; const p = custXY(c), done = /done|late|undel/.test(o.st), dim = dimL || !inD(c);
         h += '<g class="mstop' + (dim ? ' dim' : '') + (o.lateW ? ' late' : '') + (done ? ' done' : '') + '" data-moid="' + id + '" data-line="' + i + '"><circle cx="' + f3(p[0]) + '" cy="' + f3(p[1]) + '" r="' + f3(sw * 6.5) + '" fill="#fff" stroke="' + (o.lateW ? 'var(--crit)' : col) + '" stroke-width="' + f3(sw * 2.6) + '"/><text x="' + f3(p[0]) + '" y="' + f3(p[1] + sw * 3.3) + '" style="font-size:' + f3(sw * 8.5) + 'px" fill="#222">' + (k + 1) + '</text>' +
-          (!dim ? '<text class="meta" x="' + f3(p[0] + sw * 9) + '" y="' + f3(p[1] - sw * 1) + '" style="font-size:' + f3(sw * 10.5) + 'px">' + esc(c.name) + '</text><text class="meta sub' + (o.lateW ? ' bad' : '') + '" x="' + f3(p[0] + sw * 9) + '" y="' + f3(p[1] + sw * 10) + '" style="font-size:' + f3(sw * 9) + 'px">要 ' + c.win + ' · 預計 ' + hm(o.eta) + (done ? ' · 送咗' : '') + '</text>' : '') + '<title>' + (i + 1) + ' 號車第 ' + (k + 1) + ' 站：' + esc(c.name) + '（' + c.dist + '）\n預計 ' + hm(o.eta) + '，要 ' + c.win + (o.lateW ? '（會遲）' : '') + '\n狀態：' + STN[o.st] + '</title></g>'; }); }); }
+          (!dim ? '<text class="meta" x="' + f3(p[0] + sw * 9) + '" y="' + f3(p[1] - sw * 1) + '" style="font-size:' + f3(sw * 10.5) + 'px">' + esc(c.name) + '</text><text class="meta sub' + (o.lateW ? ' bad' : '') + '" x="' + f3(p[0] + sw * 9) + '" y="' + f3(p[1] + sw * 10) + '" style="font-size:' + f3(sw * 9) + 'px">' + winTxt(o, c) + ' · 預計 ' + hm(o.eta) + (done ? ' · 送咗' : '') + '</text>' : '') + '<title>' + (i + 1) + ' 號車第 ' + (k + 1) + ' 站：' + esc(c.name) + '（' + c.dist + '）\n預計 ' + hm(o.eta) + '，要 ' + c.win + (o.lateW ? '（會遲）' : '') + '\n狀態：' + STN[o.st] + '</title></g>'; }); }); }
   h += '<g class="mdepot"><rect x="' + f3(D[0] - sw * 10) + '" y="' + f3(D[1] - sw * 10) + '" width="' + f3(sw * 20) + '" height="' + f3(sw * 20) + '" rx="' + f3(sw * 4) + '"/><text x="' + f3(D[0]) + '" y="' + f3(D[1] + sw * 4.5) + '" style="font-size:' + f3(sw * 12) + 'px">倉</text><title>你個倉（' + (DEPOT[G.sc] || '') + '）</title></g>';
   return h;
 }
@@ -412,7 +441,7 @@ function mapSide() {
   let h = '<div class="mside glass">' + head + '<p class="hint">' + lab + ' · 自動排程 ' + seg2('autoPlan', P.auto, [[1, '開'], [0, '關']]) + '</p><p class="hint">送完嘅車去支援 ' + seg2('support', G.support === 0 ? 0 : 1, [[1, '開'], [0, '關']]) + ' <span class="tip" title="送完自己啲站嘅車，會去同仲有好多站、快遲到嘅車過貨，幫手送。人手調度每 30 分鐘睇一次，只理已經會遲嘅單；送貨 AI L3 每 5 分鐘睇，快遲到都會提早接。">' + (lvlOf(G.s, 'drv') >= 3 ? 'AI 即時調' : '人手調度') + '</span></p>' + planModeHTML() + '<div class="mshowall"><button class="mini" data-act="mapShow" data-v="all">顯示全部路線</button><button class="mini ghost" data-act="mapShow" data-v="none">全部收埋</button></div><p class="hint">撳「顯示路線」先會畫出嗰架車嘅路線同站；撳號碼睇站序；拖站點（地圖或者列表）去另一條線，放喺邊段就插喺邊個位。車沿真實街道行，跟單程路（行車時間係估算）。車出咗就改唔到。</p><div class="mlines">';
   P.trucks.forEach((tk, i) => { const col = LCOL[i % LCOL.length], late = tk.stops.filter(id => { const o = oById(id); return o && o.lateW; }).length, pos = truckPos(tk, i);
     h += '<div class="mlr' + (MAP.sel === i ? ' sel' : '') + (truckLocked(i) ? ' locked' : '') + '" data-drop="' + i + '"><button class="mlb" data-act="mapSel" data-v="' + i + '" style="--lc:' + col + '"><b>' + (i + 1) + '</b></button><div class="mli"><b>' + (i + 1) + ' 號車 · ' + (tk.hire ? '日租' + (typeof CNAME !== 'undefined' && tk.cls ? CNAME[tk.cls] : '凍車') + '連司機' : tk.cls && typeof CNAME !== 'undefined' ? CNAME[tk.cls] : G.s.veh[i] === 'van' ? 'van' : '凍車') + '</b><small>' + tk.stops.length + ' 站 · ' + (tk.km || 0).toFixed(1) + ' 公里 · ' + hm(tk.dep) + '–' + hm(tk.ret) + (late ? ' · <span class="bad">' + late + ' 站會遲</span>' : '') + '</small><small class="mpos" data-pos="' + i + '">' + pos.st + '</small></div><button class="mini' + (lineOn(i) ? '' : ' ghost') + '" data-act="mapShow" data-v="' + i + '">' + (lineOn(i) ? '收埋路線' : '顯示路線') + '</button></div>';
-    if (MAP.sel === i) h += '<ol class="mstops">' + tk.stops.map((id, k) => { const o = oById(id), c = custOf(o); if (!c) return ''; return '<li draggable="' + (!truckLocked(i)) + '" data-oid="' + id + '" class="' + (o.lateW ? 'late' : '') + (/done|late|undel/.test(o.st) ? ' done' : '') + '"><b>' + hm(o.eta) + '</b> ' + esc(c.name) + '<small>' + c.dist + ' · 要 ' + c.win + ' · ' + STN[o.st] + (o.from !== undefined ? ' · 由 ' + (o.from + 1) + ' 號車轉過嚟' : '') + '</small></li>'; }).join('') + '<li class="add" data-drop="' + i + '">＋ 拖站過嚟（放喺最尾）</li></ol>'; });
+    if (MAP.sel === i) h += '<ol class="mstops">' + tk.stops.map((id, k) => { const o = oById(id), c = custOf(o); if (!c) return ''; return '<li draggable="' + (!truckLocked(i)) + '" data-oid="' + id + '" class="' + (o.lateW ? 'late' : '') + (/done|late|undel/.test(o.st) ? ' done' : '') + '"><b>' + hm(o.eta) + '</b> ' + esc(c.name) + '<small>' + c.dist + ' · ' + winTxt(o, c) + ' · ' + STN[o.st] + (o.from !== undefined ? ' · 由 ' + (o.from + 1) + ' 號車轉過嚟' : '') + '</small></li>'; }).join('') + '<li class="add" data-drop="' + i + '">＋ 拖站過嚟（放喺最尾）</li></ol>'; });
   return h + '</div><button class="mini" data-act="replan">重新自動排</button> <button class="mini" data-act="mapFitB">睇晒全部</button></div>';
 }
 function distSide() {

@@ -152,8 +152,13 @@ function buildPlan(day) {
       list.forEach((id, q) => { const rest = list.length - q;
         /* 呢架車夠數就轉下一架；但一區淨返幾站唔好拆開（容許多 4 站） */
         if (ti < T.length - 1 && T[ti].stops.length >= tgt && !(q > 0 && rest <= 4 && T[ti].stops.length < tgt + 4)) ti++;
-        let tk = T[ti]; if (!fit(tk, id)) { const alt = T.slice(ti).concat(T.slice(0, ti)).find(x => fit(x, id)); tk = alt || T.reduce((m, x) => x.stops.length < m.stops.length ? x : m, T[0]); }   /* 裝唔落就揀第二架；全部都滿就照放最少站嗰架，標「超載」 */
+        let tk = T[ti]; if (!fit(tk, id)) { const alt = T.slice(ti).concat(T.slice(0, ti)).find(x => fit(x, id)) || trucks.find(x => x.cls !== k && !x.hire && stopFits(oById(id), x) && fit(x, id));   /* 同類車全部滿：試其他啱溫度又有位嘅車（例如冷貨上雙溫車） */
+        tk = alt || T.reduce((m, x) => x.stops.length < m.stops.length ? x : m, T[0]); }   /* 裝唔落就揀第二架；全部都滿就照放最少站嗰架，標「超載」 */
         tk.stops.push(id); }); }); });
+  /* v0.14.1：分完車，超載嘅車將站搬去其他啱溫度又有位嘅車（凍格滿咗，冷貨可以搬去第二架雙溫車） */
+  if (typeof loadOK === 'function') trucks.forEach(t => { for (let g = 0; g < 60 && !loadOK(t, truckLoad(t)); g++) { let mv = false;
+    for (const id of t.stops.slice().reverse()) { const o = oById(id), x = trucks.find(y => y !== t && stopFits(o, y) && capFits(y, o)); if (x) { t.stops.splice(t.stops.indexOf(id), 1); x.stops.push(id); mv = true; break; } }
+    if (!mv) break; } });
   trucks.forEach(tk => tk.stops.sort((a, b) => winOf(oById(a)) - winOf(oById(b))));
   G.planAuto = 1;
   if (typeof assignDrivers === 'function') assignDrivers(trucks);

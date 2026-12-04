@@ -44,3 +44,57 @@ const _bizSubs13 = PDEF.biz.subs; PDEF.biz.subs = () => { const L = _bizSubs13()
 const _bizBody13 = PBODY.biz; PBODY.biz = sub => sub === 'why' ? whyHTML() : _bizBody13(sub);
 ACT.pmSet = v => { const s = G.s, n = Math.round(((s.pm || 1) + (+v) / 100) * 100) / 100; s.pm = Math.min(PM_MAX, Math.max(PM_MIN, n)); s.pmBack = null;
   glog('售價水平改做 ' + Math.round(s.pm * 100) + '%（下星期一起計）', 'misc', { toast: 1 }); renderPanel(true); };
+
+/* v0.14.1：知道真實出車時間先排次序；有新車、新人到位就重新排。
+   用戶 12-04：「重新幫我設計規則解決一下這2個問題，有的餐廳要求送到的時間晚，但我卻提前送了，導致後面有些餐廳遲到（要求有新貨車和人手到位就重新排）」
+   以前截單嗰下排次序時當車 05:00 前後出，之後等上落貨位、等執貨，真係出車晏咗，早要嘅站就遲；而家執貨時間表定咗（pickSched）再用真實出車時間排多次。 */
+function resequence(P) { if (!P) return; P.trucks.forEach((tk, ti) => { const L = tk.stops.map(oById); if (L.length < 2 || L.some(o => !o || !custOf(o))) return; tk.stops = realRepair(L, seqTools(ti, tk.dep)).map(o => o.id); }); planEta(); }   /* 用真實出車時間同真實路線執一次（`realRepair`，每架車最多 0.12 秒） */
+const _pickSched13 = pickSched; pickSched = function (day) { const r = _pickSched13.apply(this, arguments); const P = G.plan; if (P && P.day === day && P.auto !== 0) resequence(P); return r; };
+/* 聽朝啲車未開始裝就可以重新排（截單之後至裝車前 5 分鐘） */
+function canReplan() { const P = G.plan; if (!P) return false; const D = P.day; return (G.day === D && G.t >= CUTOFF) || (G.day === D + 1 && G.t < loadStart() - 5); }
+function replanIf(why) { if (!canReplan()) return false; const P = G.plan, nOut = p => p.trucks.filter(t => t.stops.length).length, n0 = nOut(P);
+  if (P.auto === 0) { glog(why + '：你手動改過排程（自動排程關），冇重新排；想用就撳「重新自動排」', 'order', { toast: 1 }); return false; }
+  buildPlan(P.day); resequence(G.plan); const n1 = nOut(G.plan); if (n0 || n1) glog(why + '：聽朝啲車未開始裝，重新排過送貨（' + n0 + ' → ' + n1 + ' 架車出）', 'order', { toast: n0 !== n1 || !/設定生效/.test(why) ? 1 : 0 }); return true; }   /* 冇車出（放假）唔寫；車數冇變嘅星期一例行重排唔彈提示 */
+const _buyVeh13 = buyVeh; buyVeh = function (k) { _buyVeh13(k); replanIf('買咗新車'); };
+const _dismiss13 = dismiss; dismiss = function (i) { const p = G.s.staff[i]; _dismiss13(i); if (p && (p.role === 'driver' || p.role === 'helper')) replanIf(p.name + ' 走咗'); };
+const _sellVeh13 = ACT.sellVeh; ACT.sellVeh = function (v, b) { const n = G.s.veh.length; _sellVeh13(v, b); if (G.s.veh.length < n) replanIf('賣咗一架車'); };
+const _replan13 = ACT.replan; ACT.replan = function () { _replan13(); resequence(G.plan); };
+/* 星期一 00:00：新同事返工、外判同租車等設定生效，未裝車就重新排 */
+const _dayStart13 = dayStart; dayStart = function () { const n0 = G.s.staff.length, w = G.day % 7 === 0; _dayStart13(); if (w && G.plan && G.plan.day === G.day - 1) replanIf(G.s.staff.length > n0 ? '新同事今日返工' : '新一星期設定生效'); };
+
+/* v0.14.1：落手做期間（時間鎖住、介面收埋）唔彈升級等視窗，排隊等做完先出（以前升級視窗會蓋住落手做，撳唔到「返去做老闆」） */
+const _modal13 = modal; modal = function (h) { if (G && document.body.classList.contains('m-hands')) { (G.mq = G.mq || []).push(h); return; } _modal13(h); };
+const _hClose13 = hClose; hClose = function () { const r = _hClose13.apply(this, arguments); if (G && G.mq && G.mq.length && !G.modal && !document.body.classList.contains('m-hands')) { const h = G.mq.shift(); setTimeout(() => modal(h), 60); } return r; };
+
+/* v0.14.2：財務加「總成本」；每月盈虧拆成「保本達成」同「預計淨利潤」。
+   用戶 12-04：「此外，財務缺少總成本一欄，而且你看能不能把每月盈虧拆成目前保本達成收入和預計净利潤」
+   變動成本（跟生意多少行）：入貨、損耗、錯單補送、壞帳、柴油、告票、按公里保養同維修、外判、平台佣金、雜項；其餘當固定成本（人工、租金、保險、車牌、AI 月費……）。
+   保本營業額 ＝ 固定成本 ÷（1 − 變動成本 ÷ 營業額）。 */
+const VAR_COST = ['fuel', 'tick', 'vsvc', 'vrep', 'out', 'comm', 'misc'];
+function totCost(r) { return r.cogs + r.spoil + r.coldLoss + r.errCost + r.bad + r.opex; }
+function beOf(rows) { const S = k => rows.reduce((a, r) => a + k(r), 0), rev = S(r => r.rev), vc = S(r => r.cogs + r.spoil + r.coldLoss + r.errCost + r.bad + VAR_COST.reduce((a, k) => a + (r.cost[k] || 0), 0)), tc = S(totCost), fc = tc - vc, n = rows.length || 1;
+  const cm = rev > 0 ? 1 - vc / rev : 0, be = cm > 0.001 ? fc / cm : Infinity;
+  return { rev: rev / n * WPM, vc: vc / n * WPM, fc: fc / n * WPM, tc: tc / n * WPM, cm, be: be / n * WPM, pct: be > 0 && isFinite(be) ? rev / be : 0, profit: (rev - tc) / n * WPM }; }
+function netMonth(p) { if (p <= 0) return p; const sc = SCEN[G.sc]; return p - profitsTax(p * 12, sc.corp) / 12; }
+hudTR = function () {
+  const h = G.wk, c = cashNow(), d = todayDelta(), L4 = G.s.hist.slice(-4), b = L4.length ? beOf(L4) : null, net = b ? netMonth(b.profit) : 0;
+  const k = (l, v, i, cls, tip) => '<div class="kpi' + (cls ? ' ' + cls : '') + '"' + (tip ? ' title="' + tip + '"' : '') + '><span>' + l + '</span><b class="num">' + v + '</b>' + (i ? '<i>' + i + '</i>' : '') + '</div>';
+  return '<div class="hudbox glass kpis">' + k('現金', fmtK(c), '今日 ' + (d >= 0 ? '+' : '') + fmtK(d), c < 0 ? 'neg' : '') + k('活躍客', (G.visit ? Math.round(custTotal(G.s)) : liveCusts().length) + ' 間', G.visit ? '隔籬行' : '過去 4 週有落單') + k('口碑', Math.round(G.s.rep), '體驗分 ' + Math.round(h ? h.exp : 0)) + k('人手', G.s.staff.length + ' 人', G.s.veh.length + ' 架車') + k('應收帳', fmtK(h ? h.ar : 0), '收數 ' + Math.round(h ? h.dso : 0) + ' 日') +
+    k('保本達成', b ? Math.round(b.pct * 100) + '%' : '–', b ? '保本要月入 ' + fmtK(b.be) : '未有數', b && b.pct < 1 ? 'neg' : '', b ? '每月營業額 ' + fmtK(b.rev) + '；固定成本 ' + fmtK(b.fc) + '，每賺 $100 營業額扣變動成本後剩 $' + Math.round(b.cm * 100) + '（近 ' + L4.length + ' 週平均）' : '') +
+    k('預計淨利潤', fmtK(net), '每月，' + (b && b.profit > 0 ? '扣咗利得稅' : '蝕錢唔使交稅') + '；未計意外', net < 0 ? 'neg' : '') + '</div>'; };
+function beHTML() { const H = G.s.hist; if (!H.length) return ''; const L4 = H.slice(-4), b = beOf(L4), net = netMonth(b.profit), W = Math.max(b.rev, b.be, 1) * 1.08, X = v => (Math.min(v, W) / W * 100).toFixed(1) + '%';
+  return '<h3>保本（近 ' + L4.length + ' 週平均，折做每月）</h3><div class="kcs"><div class="kc"><span>保本營業額</span><b>' + (isFinite(b.be) ? fmtK(b.be) : '做唔到') + '</b><i>每月最少要做到</i></div><div class="kc"><span>而家營業額</span><b>' + fmtK(b.rev) + '</b><i>保本達成 ' + Math.round(b.pct * 100) + '%</i></div>' +
+    '<div class="kc"><span>總成本</span><b>' + fmtK(b.tc) + '</b><i>固定 ' + fmtK(b.fc) + '＋變動 ' + fmtK(b.vc) + '</i></div><div class="kc"><span>預計淨利潤</span><b class="' + (net < 0 ? 'down' : '') + '">' + fmtK(net) + '</b><i>' + (b.profit > 0 ? '稅前 ' + fmtK(b.profit) + '，扣利得稅' : '蝕錢唔使交稅') + '</i></div></div>' +
+    '<div class="bebar"><i class="rev" style="width:' + X(b.rev) + '"></i>' + (isFinite(b.be) ? '<em style="left:' + X(b.be) + '" title="保本線 ' + fmtK(b.be) + '"></em>' : '') + '</div><div class="belg"><span><i class="rev"></i>每月營業額</span><span><i class="be"></i>保本線</span></div>' +
+    '<p class="hint">固定成本：人工、強積金、老闆底薪、租金、水電、保險、宣傳、車牌保險同凍櫃機保養、車位、AI 月費等，生意少咗都要畀。變動成本：入貨（約 ' + Math.round((1 - b.cm) * 100) + '% 營業額，包埋損耗、錯單、壞帳、柴油、外判）。每多做 $100 生意，扣變動成本後淨返 $' + Math.round(b.cm * 100) + ' 去頂固定成本。' + (b.pct < 1 ? '要保本：多做 ' + fmtK(Math.max(0, b.be - b.rev)) + ' 生意、或者減固定成本 ' + fmtK(Math.max(0, (b.be - b.rev) * b.cm)) + '、或者提高毛利。' : '已經過咗保本線 ' + fmtK(b.rev - b.be) + '。') + '利得稅按有限公司兩級制估（首 $200 萬 8.25%，之後 16.5%）。</p>'; }
+const _money13 = PBODY.money; PBODY.money = sub => {
+  const H = G.s.hist, h = G.wk;
+  if (sub === 'month') { const rows = []; for (let m = 0; m * WPM < H.length; m++) { const sl = H.slice(Math.round(m * WPM), Math.round((m + 1) * WPM)); if (!sl.length) break; const S = f => sl.reduce((a, r) => a + f(r), 0);
+      rows.push('<tr><td>第 ' + (m + 1) + ' 月</td><td>' + fmt$(S(r => r.rev)) + '</td><td>' + fmt$(S(totCost) - S(r => r.oneoff)) + '</td><td>' + fmt$(S(r => r.profit + r.oneoff)) + '</td><td>' + fmt$(S(r => r.cf + r.oneoff)) + '</td><td>' + fmt$(sl[sl.length - 1].cash) + '</td></tr>'); }
+    return beHTML() + '<h3>每月</h3><div class="tw"><table><tr><th>月</th><th>營業額</th><th>總成本</th><th>利潤</th><th>現金流</th><th>月尾現金</th></tr>' + rows.join('') + '</table></div><p class="hint">總成本＝入貨、損耗、壞帳、錯單補送同全部開支，加埋一次性開支（請人、買車、遣散費、AI 建置費、利得稅）；利潤＝營業額 − 總成本。未完嘅月份按已結算週數計。</p>'; }
+  const out = _money13(sub);
+  if (sub === 'week' && h) { const tc = totCost(h), add = '<div class="kc"><span>總成本</span><b>' + fmtK(tc) + '</b><i>入貨 ' + fmtK(h.cogs) + '＋開支 ' + fmtK(h.opex) + '＋其他 ' + fmtK(tc - h.cogs - h.opex) + '</i></div>';
+    return out.replace('<div class="kc"><span>利潤</span>', add + '<div class="kc"><span>利潤</span>').replace('</table></div><p class="hint">一次性收支', '<tr class="tot"><td class="lft"><b>開支合計</b></td><td><b>' + fmt$(h.opex + h.errCost) + '</b></td></tr></table></div>' + beHTML() + '<p class="hint">一次性收支'); }
+  return out; };
+/* v0.14.2：右上數字多咗一格，可能變兩行；面板頂跟住右上框嘅高度，唔會遮住「預計淨利潤」 */
+const _rgu13 = renderGameUI; renderGameUI = function () { const r = _rgu13.apply(this, arguments); const tr = document.getElementById('hud-tr'); if (tr && innerWidth > 860) { const v = Math.round(tr.getBoundingClientRect().bottom + 10) + 'px'; if (document.documentElement.style.getPropertyValue('--trh') !== v) document.documentElement.style.setProperty('--trh', v); } return r; };
