@@ -91,3 +91,17 @@ EVENTS.push({ id: 'psyOc', w: 1, when: () => G.s.week > 6, make: () => { const v
       { l: '先計夠車同人，分階段接', pro: '唔會拖累舊客', con: '慢啲先賺到', f: () => { tmpAdd('dem', 1.06, 8); G.s.ownXH = (G.s.ownXH || 0) + 2; return '你先接一半，計好車同人先接晒。'; } },
       { l: '唔接', pro: '安全', con: '錯過生意', f: () => '你婉拒咗，對方去咗搵第二間。' }] }; } });
 EVN.psyOc = EVENTS[EVENTS.length - 1];
+
+/* v0.17.1：AI 總覽可以直接揀升到邊級、撳名或者圖示睇工作流。
+   用戶 12-05：「讓我可以直接在這個面板選擇升級的級別，而且讓名字和圖標變得可以點選，讓我直接看到工作流」 */
+function lvPick(id) { const a = G.s.ai[id], d = DEPT[id], cur = curLv(id);
+  return '<span class="lvb lvpick">' + [1, 2, 3].map(l => { const L = d.levels[l - 1], cls = a.lvl >= l ? 'on' : a.p && a.p.lvl >= l ? 'dep' : '', tip = L.title + '｜月費約 ' + fmt$(L.fee || 0);
+    if (l > cur) return '<button class="' + cls + '" data-act="aiDo" data-k="' + id + '" data-v="' + l + '" title="升到 L' + l + '：' + tip + '｜建置費 ' + fmt$(buildCost(id, cur, l)) + '｜約 ' + (L.wk + (l - cur - 1)) + ' 週上線">' + l + '</button>';
+    if (l < cur) return '<button class="' + cls + '" data-act="aiDown" data-k="' + id + '" data-v="' + l + '" title="降到 L' + l + '：' + tip + '｜月費即刻減，建置費唔退">' + l + '</button>';
+    return '<button class="' + cls + ' cur" disabled title="而家' + (a.p ? '部署緊' : '用緊') + ' L' + l + '：' + tip + '">' + l + '</button>'; }).join('') + '</span>'; }
+function kRow(d) { const cur = curLv(d.id), nl = cur < 3 ? cur + 1 : 0;
+  return '<div class="krow"><button class="kname" data-act="sub" data-v="' + d.id + '" title="睇 ' + d.name + ' 嘅工作流（L1 至 L3：流程、工具、人手把關）"><span class="seal sm">' + d.seal + '</span><span class="kn">' + d.name + '<small>' + deployProg(d.id) + '</small><span class="knext">' + (nl ? (buildCost(d.id, cur, nl) ? '下一級 ' + fmtK(buildCost(d.id, cur, nl)) : '下一級免建置費') : '已到最高') + '</span></span></button>' + lvPick(d.id) + '</div>'; }
+const _aiBody171 = PBODY.ai; PBODY.ai = sub => { const html = _aiBody171(sub); if (sub && sub !== 'ov') return html;
+  const i = html.indexOf('<div class="kcards">'), j = html.indexOf('<div class="netl">'); if (i < 0 || j < 0) return html;
+  const cards = '<div class="kcards">' + KINDS.map(k => '<div class="kcard k-' + k[0] + '"><div class="kch"><b>' + k[1] + '</b><button class="mini" data-act="sub" data-v="' + k[0] + '">詳細</button></div><p class="ksum">' + kSummary(k[0]) + '</p>' + ALLD.filter(d => d.kind === k[0]).map(kRow).join('') + '</div>').join('') + '</div>';
+  return html.slice(0, i) + cards + '<p class="hint kpickh">撳 1、2、3 直接揀升到邊級（可以跳級，滑鼠移過見建置費同月費）；撳細過而家嘅級就係降級。撳名或者圖示睇工作流。</p>' + html.slice(j); };

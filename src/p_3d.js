@@ -162,7 +162,7 @@ function buildStreet() {
 function shopKey() { return G.sc + '|' + G.s.staff.map(p => p.role[0]).join('') + '|' + G.s.veh.join(',') + '|' + (G.s.ai.wh ? G.s.ai.wh.lvl : 0) + '|' + (G.s.ai.ord ? G.s.ai.ord.lvl : 0); }
 function buildShop() {
   if (W3.shop) { W3.scene.remove(W3.shop); }
-  W3.lamps.length = W3.nStreetLamps; (W3.vehs || []).forEach(v => { const i = W3.cars.indexOf(v.m); if (i >= 0) W3.cars.splice(i, 1); if (v.m.parent) v.m.parent.remove(v.m); });
+  W3.lamps.length = W3.nStreetLamps; /* v0.17.2：舊車嘅「打燈佔位」一齊清走（以前由主選單開局、參觀隔籬返嚟會留低隱形佔位，條街永遠塞車） */ for (let i = W3.cars.length - 1; i >= 0; i--) if (W3.cars[i].userData.mk) W3.cars.splice(i, 1); (W3.vehs || []).forEach(v => { v.mk = null; const i = W3.cars.indexOf(v.m); if (i >= 0) W3.cars.splice(i, 1); if (v.m.parent) v.m.parent.remove(v.m); });
   const D = DIM[G.sc], W = D.w, Dd = D.d, g = new THREE.Group(); g.position.set(UX0 + W / 2, 0, 0); W3.scene.add(g); W3.shop = g; W3.key = shopKey();
   W3.shopPools = []; W3.figsW = []; W3.vehs = []; W3.bldN = [];
   /* 地、牆、前面閘口 */
@@ -281,7 +281,7 @@ function vehToStreet(m) { const wx = W3.shop.position.x; if (m.parent === W3.sho
 function vehToShop(m) { const wx = W3.shop.position.x; if (m.parent !== W3.shop) { if (m.parent) m.parent.remove(m); W3.shop.add(m); m.position.x -= wx; } }
 /* 打燈示意：喺條線放一個睇唔到嘅「佔位」，後面嚟嘅車會停低讓車（香港司機多數會讓貨車出） */
 function vehMark(v, on) { const wx = W3.shop.position.x;
-  if (on && !v.mk) { v.mk = new THREE.Object3D(); v.mk.userData = { dir: 1, v: 0, half: 1, hold: 1, mk: 1 }; v.mk.position.x = wx + v.bay[0] - 6; W3.cars.push(v.mk); }
+  if (on && !v.mk) { v.mk = new THREE.Object3D(); v.mk.userData = { dir: 1, v: 0, half: 1, hold: 1, mk: 1, owner: v }; v.mk.position.x = wx + v.bay[0] - 6; W3.cars.push(v.mk); }
   if (!on && v.mk) { const i = W3.cars.indexOf(v.mk); if (i >= 0) W3.cars.splice(i, 1); v.mk = null; } }
 function vehZoneEmpty(x0, x1, self) { return !W3.cars.some(c => { if (c === self || c.userData.mk || c.userData.dir <= 0) return false; const h = c.userData.half || 2; return lapX(x0, c.position.x) > -h && lapX(x1, c.position.x) < h; }); }
 function vehOffRoad(m) { const i = W3.cars.indexOf(m); if (i >= 0) W3.cars.splice(i, 1); m.userData.hold = 0; m.userData.stopX = undefined; }

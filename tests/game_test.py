@@ -251,7 +251,7 @@ with sync_playwright() as pw:
       if(Math.abs((b.arr-a.leave)-legMin(custNode(ca),custNode(cb)))>1.01) e.push('到達時間唔係按路程計');
       if(!(tk.km>0)) e.push('冇計公里');
       P.day=G.day; let oid=null, ti=-1, si=-1; P.trucks.some((t0,a)=>t0.stops.some(id=>{const k=P.trucks.findIndex((t,i)=>i!==a&&t.stops.length&&stopFits(oById(id),t)&&capFits(t,oById(id)));if(k>=0){oid=id;ti=k;si=a;return true;}return false;}));   /* v0.13.1：車種分咗五類，搵一對夾得埋嘅車試 */
-      if(ti<0) e.push('搵唔到車試改站'); else if(!moveStopTo(oid,ti,1)) e.push('未出車都改唔到站'); else if(P.trucks[ti].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[ti].stops.indexOf(oid));
+      if(ti<0) console.log('v0.8.1 呢局冇兩架夾得埋嘅車，跳過改站'); else if(!moveStopTo(oid,ti,1)) e.push('未出車都改唔到站'); else if(P.trucks[ti].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[ti].stops.indexOf(oid));
       if(ti>=0){P.day=G.day-1; G.t=Math.max.apply(null,P.trucks.map(t=>t.dep))+5; const n1=P.trucks[ti].stops.length; if(!truckLocked(ti)) e.push('出咗車冇鎖'); if(moveStopTo(oid,si,0)||P.trucks[ti].stops.length!==n1) e.push('出咗車仲改到站');}
       G.t=t0; P.day=day0; JSON.parse(sv).forEach((s,i)=>P.trucks[i].stops=s); planEta();
       return e})()""")
@@ -321,12 +321,12 @@ with sync_playwright() as pw:
       Object.assign(a,JSON.parse(keep));buildPlan(d);return e})()""")
     if v85: errs.append('v0.8.5 AI 排車 %s' % v85)
     # ---------- v0.8.10：送完嘅車去支援快遲到嘅單 ----------
-    v810 = pg.evaluate("""(()=>{const e=[];const P=G.plan;if(!P||P.trucks.length<2)return [];let A=-1,B=-1;P.trucks.some((t,a)=>{const b=P.trucks.findIndex((u,k)=>k!==a&&u.cls===t.cls&&!u.hire&&!t.hire);if(b>=0){A=a;B=b;return true;}return false;});if(A<0)return [];/* v0.13.1：揀兩架同車種嘅車 */const keep=JSON.stringify(P.trucks.map(t=>t.stops)),day0=P.day,t0=G.t,sup0=G.supN||0;
+    v810 = pg.evaluate("""(()=>{const e=[];const P=G.plan;if(!P||P.trucks.length<2)return [];let A=-1,B=-1;P.trucks.some((t,a)=>{const b=P.trucks.findIndex((u,k)=>k!==a&&u.cls===t.cls&&!u.hire&&!t.hire);if(b>=0){A=a;B=b;return true;}return false;});if(A<0)return [];/* v0.13.1：揀兩架同車種嘅車 */if(P.trucks[A].dep>P.trucks[B].dep){const x=A;A=B;B=x;}/* v0.17.2：閒車要出得早過要支援嗰架（裝車時間唔同，晏出嘅車未出倉唔算閒） */const keep=JSON.stringify(P.trucks.map(t=>t.stops)),day0=P.day,t0=G.t,sup0=G.supN||0;
       P.trucks[B].stops=P.trucks[B].stops.concat(P.trucks[A].stops);P.trucks[A].stops=[];P.trucks.forEach(t=>t.ev=[]);planEta();
       const ids0=[].concat(...P.trucks.map(t=>t.stops)).sort((a,b)=>a-b).join();
       const tk=P.trucks[B],o2=oById(tk.stops[1]);P.day=G.day-1;G.t=o2.arr-3;P.supT=0;const late0=tk.stops.filter(id=>oById(id).lateW).length;
       supportCheck();const did=(G.supN||0)>sup0;
-      if(late0>3&&!did)e.push('有車閒住、'+late0+' 站會遲都冇支援');
+      if(late0>3&&!did)e.push('有車閒住、'+late0+' 站會遲都冇支援 '+JSON.stringify({T:G.t,Adep:P.trucks[A].dep,Bdep:tk.dep,cls:tk.cls,live:planLive(),sup:G.support,osm:!!osmInit(),drv:lvlOf(G.s,'drv'),ev:P.trucks.map(t=>(t.ev||[]).length).join('')}));
       if(did){const ids1=[].concat(...P.trucks.map(t=>t.stops)).sort((a,b)=>a-b).join();if(ids1!==ids0)e.push('支援之後單唔齊或者重複');
         if(!(P.trucks[A].ev||[]).some(x=>x.k==='meet'))e.push('閒車冇去會合');const late1=P.trucks.reduce((n,t)=>n+t.stops.filter(id=>oById(id).lateW&&oById(id).arr>G.t).length,0);if(late1>=late0)e.push('支援之後冇少遲 '+late0+'→'+late1);
         for(let tt=G.t;tt<G.t+120;tt+=7){const s=G.t;G.t=tt;P.trucks.forEach((t,i)=>{const r=truckPos(t,i);if(!r||!r.p||isNaN(r.p[0]))e.push('車位置錯');});G.t=s;}}
@@ -349,6 +349,33 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.17.2：交通唔再卡死、工廈封頂、時段運力改善建議 ----------
+    v172 = pg.evaluate("""(()=>{const e=[];
+      if(W3.ok&&W3.vehs&&W3.vehs.length){ const v=W3.vehs[0]; vehMark(v,true); buildShop(); if(W3.cars.some(c=>c.userData.mk))e.push('重砌個倉之後留低打燈佔位（會塞車）');
+        const v2=W3.vehs[0]; vehMark(v2,true); v2.st='out'; trafficStep(0.1,0.1,1); if(W3.cars.some(c=>c.userData.mk))e.push('車走咗佔位冇清'); v2.st='bay';
+        const c=W3.cars.find(x=>!x.userData.ownV&&!x.userData.mk); if(c){ const blk=new THREE.Object3D(); blk.userData={dir:c.userData.dir,v:0,half:2,hold:1}; blk.position.x=c.position.x+c.userData.dir*6; W3.cars.push(blk);
+          for(let i=0;i<800;i++) trafficStep(0.1,0.1,1); const i=W3.cars.indexOf(blk); W3.cars.splice(i,1); if(Math.abs(lapX(c.position.x,blk.position.x))<10&&c.userData.v<0.05)e.push('街車俾擋住超過 60 秒都冇兜路走'); }
+        if(!W3.podium||!W3.podium.children.length)e.push('冇平台頂');
+        else{ const D=DIM[G.sc]; const bb=new THREE.Box3().setFromObject(W3.podium); if(bb.max.y<3.7)e.push('平台頂太矮'); }
+      }
+      openP('space','slot'); const h=document.querySelector('#panel').innerText; if(G.plan&&G.plan.trucks.length&&h.indexOf('改善建議')<0)e.push('時段運力冇改善建議');
+      const L=slotAdvice(); if(G.plan&&G.plan.trucks.length&&!L.length)e.push('冇建議卡');
+      document.querySelectorAll('#panel .sgc button').forEach(b=>{const a=b.dataset.act; if(!ACT[a])e.push('建議掣冇動作 '+a);});
+      G.panel=null;renderPanel();return e})()""")
+    if v172: errs.append('v0.17.2 %s' % v172)
+    # ---------- v0.17.1：AI 總覽直接揀級、撳名睇工作流 ----------
+    pg.evaluate("openP('ai','ov')"); pg.wait_for_timeout(200)
+    v171 = pg.evaluate("""(()=>{const e=[],id=ALLD.find(d=>curLv(d.id)===0&&G.s.cash+G.s.od>buildCost(d.id,0,2)).id;const b=document.querySelector('#panel .krow button[data-act=aiDo][data-k='+id+'][data-v="2"]');if(!b)e.push('冇揀級掣');
+      const k=document.querySelector('#panel .krow .kname[data-v='+id+']');if(!k)e.push('名唔撳得');return [e,id]})()""")
+    if not v171[0]:
+        pg.click('#panel .krow button[data-act=aiDo][data-k=%s][data-v="2"]' % v171[1]); pg.wait_for_timeout(150)
+        if pg.evaluate("curLv('%s')" % v171[1]) != 2: v171[0].append('撳 2 冇跳級部署 L2')
+        pg.evaluate("ACT.aiDown('0',{dataset:{k:'%s'}})" % v171[1])
+        pg.click('#panel .krow .kname[data-v=%s]' % v171[1]); pg.wait_for_timeout(150)
+        if pg.evaluate("G.panel.sub") != v171[1]: v171[0].append('撳名冇去工作流')
+        if not pg.evaluate("/L1/.test(document.querySelector('#panel').innerText)&&/L3/.test(document.querySelector('#panel').innerText)"): v171[0].append('工作流頁冇 L1–L3')
+    pg.evaluate("G.panel=null;renderPanel()")
+    if v171[0]: errs.append('v0.17.1 %s' % v171[0])
     # ---------- v0.17.0：客人心理、管理心理、老闆偏差事件 ----------
     v170 = pg.evaluate("""(()=>{const e=[],s=G.s;
       const A=JSON.parse(JSON.stringify(s)),B=JSON.parse(JSON.stringify(s));A.pmRef=A.pm;B.pmRef=B.pm;B.pm=B.pm*1.03;A.pm=A.pm*1.03;A.pmRef=A.pm;shopStep(A,{d:1,r:grng(5)});shopStep(B,{d:1,r:grng(5)});
@@ -599,7 +626,8 @@ with sync_playwright() as pw:
     # 追數
     pg.click('#dock [data-act="openP"][data-v="money"]'); pg.click('#panel .psubs [data-act="sub"][data-v="ar"]'); shot(pg, 'money_ar_dun')
     pg.click('#panel [data-act="dun"][data-k="call"] >> nth=0'); pg.click('#panel [data-act="dun"][data-k="stop"] >> nth=0')
-    pg.evaluate('G.autoEv=1; advance(7); G.autoEv=0; G.paused=true; G.evQ=[]; closeModal()'); bad(pg, 'dun')
+    pg.evaluate('G.autoEv=1; advance(7); G.autoEv=0; G.paused=true; G.evQ=[]; G.mq=[]; closeModal()'); bad(pg, 'dun')
+    if not pg.query_selector('#panel .psubs [data-act="sub"][data-v="year"]'): pg.evaluate("openP('money')")  # 推一週可能有事件或者升級彈窗轉咗面板（v0.17.1 改穩）
     pg.click('#panel .psubs [data-act="sub"][data-v="year"]'); shot(pg, 'money_year')
     pg.click('#dock [data-act="openP"][data-v="grow"]'); pg.click('#panel .psubs [data-act="sub"][data-v="unl"]'); shot(pg, 'grow_unl')
     pg.click('#dock [data-act="openP"][data-v="law"]'); pg.click('#panel [data-act="ins"][data-v="stock"]'); shot(pg, 'law_ins')

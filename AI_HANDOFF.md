@@ -87,3 +87,7 @@
 85. HUD（`MORPH_IDS`：hud-tl、hud-tr、hud-bl、dock、hud-vis）用 `morphKids` 逐個節點更新，唔好喺呢幾個框用會成塊重砌嘅方法（例如直接設 innerHTML），否則時鐘一變掣就撳唔到。面板（#panel）未用呢套，因為篩選靠 class。
 86. 分段收費：張單揀慢送就設 `o.slot`、`o.winT`、`o.disc`（`genOrders`），所有用收貨時限嘅地方一律用 `winOf(o)`；冷貨分單跟主單 `winT`。引擎嘅折扣要喺 `cogs` 之後扣。每日自動調車只喺 `buildPlan` 包住嗰度計，`G._fleetN`（估算車數）唔計。
 87. 客人心理：引擎 `s.pmRef`（參考價）同 `s.bond`（關係深度）係狀態，改價或者加新嘅客人體驗因素要諗佢哋點樣影響 `bond`；心理頁嘅字（例如「加 1% 走多 12%」）係照抄引擎係數，改咗要同步。
+88. AI 總覽崗位行由 `kRow`（`p_v16.js`）砌，級數格用 `lvPick`：高過而家嘅級行 `aiDo`（跳級），低過行 `aiDown`；名同印章用 `data-act="sub"` 去崗位頁。改 `aiDo` 嘅費用或週數規則，滑鼠提示嘅字要跟住改。
+89. 街上 `W3.cars` 除咗車仲有「打燈佔位」（`userData.mk`，睇唔到，記住 `owner`）。任何重砌或者移走自己車嘅地方都要清埋佔位，否則條線永遠塞車；`p_v17.js` 每幀會清走冇主嘅佔位，街車停超過 `STUCK_MAX` 秒會兜路。加新交通物件要記住呢兩樣。
+90. 自己幢工廈地下由 `podiumBuild`（`p_v17.js`，包住 `buildShop`）封頂：自己單位同一人公司上落貨區留空。改 `DIM`、`SLOT`、`BLD_D` 或者加新開局，要截圖睇平台有冇蓋住自己單位。
+91. 時段運力改善建議（`slotAdvice`）逐站分類遲到原因，每張卡嘅掣用現有動作（`finderGo`、`set`、`aiDo`、`replan`）；加新運力功能（例如下晝第二轉）要加返對應建議。
