@@ -348,6 +348,14 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.14.0：生意 › 客點解揀我哋、營業做乜、售價水平 ----------
+    v140 = pg.evaluate("""(()=>{const e=[],pm0=G.s.pm;openP('biz','why');const h=document.querySelector('#panel').innerHTML;
+      ['餐廳揀批發行睇咩','價錢','準時','齊貨','數期','有人跟','營業做乜','跟熟客','處理投訴'].forEach(k=>{if(h.indexOf(k)<0)e.push('冇 '+k);});
+      const pb=document.querySelector('#panel .pbody');if(pb&&pb.scrollWidth>pb.clientWidth+2)e.push('超出面板闊度');
+      for(let i=0;i<10;i++)ACT.pmSet('1');if(Math.abs(G.s.pm-1.06)>1e-9)e.push('售價上限唔係 106% '+G.s.pm);for(let i=0;i<20;i++)ACT.pmSet('-1');if(Math.abs(G.s.pm-0.94)>1e-9)e.push('售價下限唔係 94% '+G.s.pm);
+      const a=JSON.parse(JSON.stringify(G.s)),b=JSON.parse(JSON.stringify(G.s));a.pm=1;b.pm=1.05;shopStep(a,{d:1,r:grng(77)});shopStep(b,{d:1,r:grng(77)});const ha=a.hist[a.hist.length-1],hb=b.hist[b.hist.length-1];if(!(hb.lostC>ha.lostC&&hb.newC<ha.newC))e.push('貴咗客冇走多');
+      G.s.pm=pm0;G.panel=null;renderPanel();return e})()""")
+    if v140: errs.append('v0.14.0 %s' % v140)
     # ---------- v0.13.3：星期日晚夜更照返工（做星期一嘅貨）；冷車有自己一片區；Or-opt 唔會令路線差過 2-opt ----------
     v133 = pg.evaluate("""(()=>{const e=[],P=G.plan;if(!P)return [];const day=P.day,keepT=JSON.stringify(P.trucks.map(t=>t.stops));
       const sun=day-((day%7)-6);const pk=G.s.staff.filter(p=>p.role==='picker'&&!isRest(p,(sun+1)%7)).length;if(G.s.staff.some(p=>p.role==='picker')&&!pk)e.push('星期日晚冇倉務做星期一嘅貨');

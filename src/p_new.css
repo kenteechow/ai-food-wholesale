@@ -570,3 +570,14 @@ body.mapon #hud-bl + .mattr { display: none; }
 /* v0.13.2：裝車時間表「等執貨」斜紋 */
 .gb.pk { background: repeating-linear-gradient(135deg, rgba(240,195,106,.22) 0 6px, transparent 6px 12px); color: #f0c36a; box-shadow: inset 0 0 0 1px rgba(240,195,106,.55); font-size: 10.5px; }
 .hint b.warn { color: #f0c36a; display: block; margin-top: 3px; }
+
+/* v0.14.0：客點解揀我哋、營業工時、售價水平 */
+.pmset { display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; }
+.pmset b { min-width: 3.2em; text-align: center; }
+.spcards.whyc { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.spc.why .wnow { font-size: 15px; font-weight: 700; margin: 2px 0 4px; line-height: 1.45; }
+.spc.why .wnow small { display: block; font-weight: 400; font-size: 11.5px; opacity: .75; }
+.spc.why .who { font-size: 11.5px; opacity: .7; margin: 4px 0 0; }
+.salesbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.06); margin: 8px 0 4px; }
+.salesbar i { display: block; height: 100%; }
+.salesbar i.k { background: #4f8ff7; } .salesbar i.c { background: #e8833a; } .salesbar i.s { background: #3fb68b; } .salesbar i.x { background: #e5484d; }
