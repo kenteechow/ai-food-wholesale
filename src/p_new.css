@@ -623,3 +623,14 @@ tr.tot td { border-top: 1px solid rgba(255,255,255,.18); }
 /* v0.15.1：全部玻璃面板（側邊面板、右上數字、左上時鐘、dock、彈窗、地圖側欄）磨砂加強：底色由 78% 加到 88%、模糊由 10 像素加到 24 像素 */
 .glass { background: rgba(16,20,28,.88); backdrop-filter: blur(24px) saturate(1.45); -webkit-backdrop-filter: blur(24px) saturate(1.45); }
 #panel.glass, #modal .mbox.glass { background: rgba(16,20,28,.92); }
+
+/* v0.16.0：時段運力圖 */
+.slotc { position: relative; display: grid; grid-template-columns: repeat(28, 1fr); gap: 2px; height: 170px; padding: 6px 4px 0; border-radius: 10px; background: rgba(255,255,255,.03); }
+.slotc .sc { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.slotc .bars { flex: 1; display: flex; align-items: flex-end; gap: 1px; }
+.slotc .bars i { flex: 1; display: block; border-radius: 2px 2px 0 0; min-height: 1px; }
+.slotc i.on { background: #4f8ff7; } .slotc i.dn { background: #3fb68b; } .slotc i.du { background: #e8833a; }
+.slotc .sc span { height: 18px; font-size: 10px; opacity: .6; text-align: left; line-height: 18px; }
+.slotc em.need { position: absolute; left: 4px; right: 4px; border-top: 2px dashed #f0c36a; pointer-events: none; }
+.hint b.warn { color: #f0c36a; }
+.stcard > .seg { display: inline-flex; width: auto; margin-left: 8px; vertical-align: middle; }

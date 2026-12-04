@@ -61,6 +61,7 @@ function genOrders(day) {
       const at = 840 + Math.floor(Math.pow(r(), 0.8) * 540), ch = r() < 0.7 ? c.chan : Math.floor(r() * 5);
       const lines = Math.max(2, Math.round(CT[c.t].lines * (0.6 + r() * 0.8))), val = Math.round(valPer[c.t] * (0.6 + r() * 0.8));
       const o = { id: G.oid++, day: day, cid: c.id, at: at, ch: ch, lines: lines, val: val, st: 'wait' };
+      { const T = TIERS[G.s.tier || 'flat'], f = TFLEX[c.t] || 0.2, u = grng(o.id * 7 + 3)(); let acc = 0; if (T && winOfC(c) <= 630) for (const x of T.slots) { acc += Math.min(0.9, f * x.m); if (u < acc) { o.slot = x.k; o.winT = x.t; o.disc = x.d; o.val = Math.round(o.val * (1 - x.d)); break; } } }   /* v0.16.0：客揀咗慢送，收貨時限改晏、價錢打折 */
       o.miss = r() < h.missRate; o.err = !o.miss && r() < h.errRate; o.short = !o.miss && r() < (1 - h.fill) * 2.2; o.late = r() < lv(G.s, 'drv', DEPT.drv.late) * 1.1;   /* 塞車等排程以外嘅遲到；排程造成嘅遲到由 planEta 嘅 lateW 決定 */ o.undel = !o.miss && r() < (1 - h.f.drv);
       const autoP = ordL >= 3 ? 0.82 * (CHAN[ch].id === 'phone' ? 0.4 : 1) : ordL === 2 ? 0.6 * CHAN[ch].ai : 0;
       o.ai = r() < autoP && c.consent.ai; o.by = o.ai ? 'AI' : clerks.length ? clerks[Math.floor(r() * clerks.length)].name : '你';
@@ -97,7 +98,7 @@ function buildPlan(day) {
   /* v0.12：每個溫度一個格，唔混裝。雙溫車一架車兩格（凍＋冷）；凍車淨凍貨、冷車淨冷貨、常溫車乾貨同常溫貨；van 分格保溫箱（細單） */
   const own = {}; CLSS.forEach(k => own[k] = []); G.s.veh.forEach((k, i) => own[VCLS[k] || 'frz'].push(i));
   const avail = {}; CLSS.forEach(k => avail[k] = own[k].length); if (FN) avail[FN.cls] = FN.n;
-  const nH = FN ? 0 : (G.s.hireV || 0), drvN = FN ? 999 : Math.min(dv.n, G.s.useV || 99);
+  const nH = FN ? 0 : G.s.dayAuto ? (G.dayHire && G.dayHire.day === day ? G.dayHire.n : 0) : (G.s.hireV || 0), drvN = FN ? 999 : Math.min(dv.n, G.s.useV || 99);
   const U = {}; CLSS.forEach(k => U[k] = []); const hireCls = avail.dual > 0 ? 'dual' : avail.chl > 0 && !avail.frz ? 'chl' : 'frz', has = k => avail[k] > 0 || (k === hireCls && nH > 0), anyCold = COLD_CLS.some(has), vanCap = avail.van * VAN_CAP;
   os.forEach(o => { o.split = 0; o.viol = 0; o.mixd = 0; o.take = null; });
   const cgOf = o => typeof ordCargo === 'function' ? ordCargo(o) : { box: { frz: 1, chl: 1, dry: 1, amb: 0 }, kg: { frz: 10, chl: 10, dry: 10, amb: 0 } };
@@ -118,7 +119,7 @@ function buildPlan(day) {
   const pick = (temps, o) => { let cand = ['frz', 'chl', 'dry', 'dual', 'van'].filter(k => has(k) && temps.every(t => ALLOW[k].includes(t))); if (!cand.length) return null; if (cand.length > 1) cand = cand.filter(k => k !== 'van');   /* van 只收揀咗嘅細單 */
     if (o && cand.includes('dual') && cntK.dual < bud.dual) cand = cand.filter(k => !terr[k] || terr[k].has(dOf(o)));
     const k = cand.find(x => cntK[x] < bud[x]) || cand.slice().sort((a, b) => cntK[a] / Math.max(1, bud[a]) - cntK[b] / Math.max(1, bud[b]))[0]; cntK[k]++; return k; };
-  let pn = 0; const addPart = (o, take, cls, tag) => { const pid = o.id * 10 + tag; parts[pid] = { id: -pid, part: take.includes('frz') ? 'frz' : take.includes('chl') ? 'chl' : 'dry', of: o.id, take, day: o.day, cid: o.cid, lines: Math.max(1, Math.round(o.lines * 0.4)), val: 0, st: o.st === 'in' ? 'ok' : o.st, late: 0, undel: false, winT: take.includes('frz') || take.includes('chl') ? 0 : DRY_WIN, ch: o.ch, at: o.at }; if (!parts[pid].winT) delete parts[pid].winT; U[cls].push(-pid); pn++; };
+  let pn = 0; const addPart = (o, take, cls, tag) => { const pid = o.id * 10 + tag; parts[pid] = { id: -pid, part: take.includes('frz') ? 'frz' : take.includes('chl') ? 'chl' : 'dry', of: o.id, take, day: o.day, cid: o.cid, lines: Math.max(1, Math.round(o.lines * 0.4)), val: 0, st: o.st === 'in' ? 'ok' : o.st, late: 0, undel: false, winT: take.includes('frz') || take.includes('chl') ? (o.winT || 0) : DRY_WIN, ch: o.ch, at: o.at }; if (!parts[pid].winT) delete parts[pid].winT; U[cls].push(-pid); pn++; };
   /* v0.13.3：按地區繞倉一圈嘅次序分（`distSweep`），單溫車（例如得一架冷車）就會攞到相連幾區，唔會成個香港兜 */
   os.slice().sort((a, b) => swK(a) - swK(b) || a.id - b.id).forEach(o => { if (toVan.has(o.id)) { U.van.push(o.id); o.take = ['frz', 'chl', 'dry', 'amb']; return; }
     const c = cgOf(o), F = c.box.frz > 0, C = c.box.chl > 0, D = c.box.dry + c.box.amb > 0, groups = [];
@@ -171,6 +172,7 @@ function ordTmp(o) { if (o.tmp) return o.tmp; const c = G.custs.find(x => x.id =
 function stopFits(o, tk) { if (!o || !tk || !tk.cls) return true; if (o.viol) return true; const a = ALLOW[tk.cls] || ALLOW.van, take = o.take || ['frz', 'chl', 'dry', 'amb'], cg = typeof ordCargo === 'function' ? ordCargo(o.part ? (G.orders.find(x => x.id === o.of) || o) : o) : null;
   return take.every(t => a.includes(t) || (cg && !(cg.box[t] > 0))); }
 function oById(id) { if (id < 0) return G.plan && G.plan.parts ? G.plan.parts[-id] : null; return G.orders.find(o => o.id === id); }
+function winOfC(c) { const m = /(\d\d):(\d\d)/.exec(c && c.win ? c.win : '10:00'); return +m[1] * 60 + +m[2]; }
 function winOf(o) { if (o.winT) return o.winT; const c = G.custs.find(x => x.id === o.cid), m = /(\d\d):(\d\d)/.exec(c ? c.win : '10:00'); return +m[1] * 60 + +m[2]; }
 function planEta() {
   if (!G.plan) return; const h = G.wk || {}, drvK = lv(G.s, 'drv', DEPT.drv.keep), helpers = G.s.staff.filter(p => p.role === 'helper').length;

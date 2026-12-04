@@ -126,3 +126,15 @@
 - 凍車 2,000 公斤／200 箱（凍格）；冷車 2,100 公斤／210 箱（冷格）；雙溫車 1,900 公斤／190 箱（凍格 90、冷格 100，固定隔熱板，兩部冷氣）；常溫車 2,500 公斤／240 箱；van 900 公斤／60 箱（凍 10、冷 14、常溫 40 箱保溫箱）。
 - 買二手：凍車 $280,000、冷車 $260,000、雙溫車 $320,000、常溫車 $180,000、van $120,000；凍櫃機保養每年：凍車 $7,200、冷車 $6,000、雙溫車 $9,600（兩部）；凍櫃機多食油：凍車 12%、冷車 8%、雙溫車 14%。
 - 貨品拆法：凍肉 → 凍貨；冰鮮、蔬果 → 冷貨；蛋奶 → 雞蛋六成（乾貨、易碎）、奶類四成（冷貨）；乾貨米油 → 乾貨；醬料 → 玻璃樽五成（乾貨、易碎）、調味粉五成（常溫）；用品 → 常溫。
+
+## 分段送貨收費（v0.16.0）
+
+市場例子（2026-12 查）：
+- Ocado（英國）：送貨費 £0 至 £9，按時段同有冇位：https://www.ocado.com/content/ms-sparks-members-free-delivery
+- Sainsbury's：Saver slot 時段 4 個鐘或以上，平過標準時段；green slot 係附近已經有車：https://help.sainsburys.co.uk/help/delivery-collection/grocery-delivery-times
+- Tesco 2020 年由繁忙／非繁忙分價改一口價：https://www.moneysavingexpert.com/news/2020/08/tesco-customers-voice-anger-after-delivery-cost-changes---what-y/
+- TfL retiming deliveries：自 2015 年幫超過 500 個地點將每年 16.6 萬次送貨移出繁忙時間：https://tfl.gov.uk/info-for/deliveries-in-london/delivering-efficiently/consolidating-deliveries
+- Martin Brower（麥當勞物流）因 retiming 全國車隊少 18 架：https://motortransport.co.uk/tfl-expands-retiming-deliveries-work-in-the-capital/15057.article
+- 餐飲批發主打晚截單、冇最低消費：US Foods 晚上 8 點截單、一星期送六日 https://usfoods.com/why-us-foods/our-programs/next-day-restaurant-delivery.html ；冇搵到公開嘅「晏啲送打折」。
+
+遊戲設定（估）：兩段 10:30 前原價、10:30–17:00 95 折；三段 10:30–14:00 95 折、14:00–17:00 9 折。每類客肯轉：西餐廳 45%、小店 40%、日式 30%、茶餐廳 22%、飯堂 18%、酒樓 12%、酒店 10%（三段每個時段 ×0.6）。轉走 1 成單，引擎遲到率少 12%。

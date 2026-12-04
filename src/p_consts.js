@@ -1,6 +1,6 @@
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.15.2';
+const VERSION = '0.16.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -237,3 +237,16 @@ function socDem(so, t, w) {
   const z = SOC_SENS[t], hol = HOLW.indexOf(((w - 1) % 52) + 1) >= 0 ? 2 : 1;
   return (1 + so.local * z.L) * Math.max(0.5, 1 - so.north * z.N * hol) * (1 + so.tour * z.T);
 }
+
+/* v0.16.0：分段送貨收費。繁忙時段（10:30 前到）原價；肯晏啲收貨就有折。
+   TFLEX：每類客有幾多張單肯改晏啲收（95 折，估）；凍貨乾貨多、有地方擺嘅客肯啲，酒樓、酒店朝早要貨就少。 */
+const TIERS = {
+  flat: { n: '一口價', d: '全部原價，客要幾點就幾點', slots: [] },
+  two: { n: '兩段', d: '10:30 前到：原價；10:30 至 17:00 到：95 折', slots: [{ k: 'mid', t: 1020, d: 0.05, n: '慢送 17:00 前', m: 1 }] },
+  three: { n: '三段', d: '10:30 前到：原價；10:30 至 14:00：95 折；14:00 至 17:00：9 折', slots: [{ k: 'mid', t: 840, d: 0.05, n: '慢送 14:00 前', m: 0.6 }, { k: 'late', t: 1020, d: 0.10, n: '下晝送 17:00 前', m: 0.6 }] }
+};
+const TFLEX = { cha: 0.22, jau: 0.12, jp: 0.30, west: 0.45, fast: 0.40, canteen: 0.18, hotel: 0.10 };
+/* 引擎用：每星期預計幾多張單轉咗去慢送（shift）、營業額少咗幾多（disc） */
+function tierStats(s) { const T = TIERS[s.tier || 'flat']; if (!T || !T.slots.length) return { shift: 0, disc: 0 }; let on = 0, ov = 0, sh = 0, dv = 0;
+  CTYPE.forEach(c => { const n = s.cust[c.id] || 0, f = TFLEX[c.id] || 0.2; if (n <= 0) return; const o = n * c.freq, v = n * c.spend; on += o; ov += v; T.slots.forEach(x => { const p = Math.min(0.9, f * x.m); sh += o * p; dv += v * p * x.d; }); });
+  return { shift: on ? sh / on : 0, disc: ov ? dv / ov : 0 }; }

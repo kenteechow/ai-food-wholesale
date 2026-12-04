@@ -135,7 +135,7 @@ function shopStep(s, nz) {
   const rampK = lvx(s, 'train', DEPT.train.ramp); s.staff.forEach(p => { if (p.train > 0) p.train--; if (p.ramp > 0) p.ramp = Math.max(0, p.ramp - rampK); });
   ALLD.forEach(d => { const a = s.ai[d.id]; if (!a) return; if (a.p && w >= a.p.ready) { a.prev = a.lvl; a.lvl = a.p.lvl; a.since = w; a.p = null; s.log.push({ w: w, t: d.name + ' L' + a.lvl + ' 上線，磨合四週' }); } });
 
-  const dq = s.dataQ, pm = s.pm, so = socAt(s.soc, w);
+  const dq = s.dataQ, pm = s.pm, so = socAt(s.soc, w), tst = typeof tierStats === 'function' ? tierStats(s) : { shift: 0, disc: 0 };   /* v0.16.0 分段收費 */
   (SOC[s.soc] || SOC.now).news.forEach(n => { if (((w - 1) % 52) + 1 === n[0]) s.log.push({ w: w, t: '社會：' + n[1], soc: 1 }); });
   /* 入貨價升，大約遲兩個月先轉嫁到售價，期間毛利被蠶食 */
   const inflC = 1 + so.infl, inflP = 1 + so.infl * clamp((w - 8) / Math.max(1, w), 0, 1) * 0.85;
@@ -237,6 +237,7 @@ function shopStep(s, nz) {
   if (model !== 'cashcarry') lateRate = clamp(lateRate * (1 - outF) + (s.outLate === undefined ? 0.15 : s.outLate) * outF + bayP, 0, 0.6);
   /* v0.13 提早裝車：早幾個鐘出車，趕得切酒店酒樓嘅早更；但夜更要執得切貨（倉務做唔晒就冇用）；員工自己搞交通會有人遲到（估） */
   const earlyHr = clamp((LOAD0 - ltE) / 60, 0, 1.5), pickOK = clamp(1 - (need.wh / Math.max(1, cap.wh) - 0.75) * 2.5, 0, 1);
+  if (model !== 'cashcarry' && tst.shift > 0) lateRate = clamp(lateRate * (1 - Math.min(0.9, tst.shift * 1.2)), 0, 0.6);   /* 有啲單轉咗去慢送，繁忙時段嘅車做得切（估） */
   if (model !== 'cashcarry' && earlyHr > 0) lateRate = clamp(lateRate - earlyHr * 0.03 * pickOK * (earlyE && rideE === 'self' ? 0.6 : 1), 0, 0.6);
   const onTime = delivered * (1 - lateRate), complete = onTime * fill;
   let rev = 0; const revT = {};
@@ -250,6 +251,7 @@ function shopStep(s, nz) {
   const gmUp = dqLv(s, 'buy', DEPT.buy.gmUp);
   const gmPx = lvx(s, 'price', DEPT.price.gm) * f.buy, retK = lvx(s, 'returns', DEPT.returns.cogs);
   const cogs = rev / (pm * M.price * inflP) * inflC * (1 - GM0 - sc.gm - gmUp - mGM - fxOf(s, 'gm', 0) - gmPx) * M.cogs * tmpF(s, 'cogs') * (1 - (1 - retK) * f.ar) * (s.supCogs || 1);
+  const tierCut = rev * tst.disc; rev -= tierCut;   /* 慢送嘅折扣喺計完入貨成本之後先扣，唔會令入貨平咗 */
   const spoil = cogs * PERISH * 0.06 * dqLv(s, 'buy', DEPT.buy.spoil) * (1 + (1 - f.buy)) * M.spoil * (s.invSpK || 1) + cogs * (s.supDef || 0) * 0.3;
   let coldLoss = 0;
   if (nz.r() < (sc.coldRoom ? 0.02 : 0.012)) {

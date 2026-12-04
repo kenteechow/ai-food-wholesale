@@ -173,6 +173,7 @@ with sync_playwright() as pw:
     ids = pg.evaluate("EVENTS.filter(e=>e.id!=='coldFail'&&e.id!=='crash'?e.when():true).map(e=>e.id)")
     for i in ids:
         if i == 'coldFail': pg.evaluate('G.evCtx={x:52000}')
+        pg.wait_for_timeout(120); pg.evaluate("G.mq=[]; closeModal(); G.modal=0")   # v0.16.0：落手做期間排隊嘅升級視窗可能啱啱彈出，先清走
         pg.evaluate("evFire('%s')" % i); pg.wait_for_selector('#modal.show')
         if i == 'closure': shot(pg, 'event_closure')
         pg.click('#modal [data-act="evPick"]:not([disabled]) >> nth=0'); bad(pg, 'event ' + i)
@@ -348,6 +349,17 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.16.0：每日自動調車、時段運力、分段收費 ----------
+    v160 = pg.evaluate("""(()=>{const e=[],s=G.s,k0=[s.tier,s.dayAuto,s.useV];
+      s.tier='three';const ts=tierStats(s);if(!(ts.shift>0.05&&ts.disc>0&&ts.disc<0.05))e.push('三段收費數唔合理 '+JSON.stringify(ts));
+      const a=JSON.parse(JSON.stringify(s)),b=JSON.parse(JSON.stringify(s));a.tier='flat';b.tier='three';shopStep(a,{d:1,r:grng(91)});shopStep(b,{d:1,r:grng(91)});const ha=a.hist[a.hist.length-1],hb=b.hist[b.hist.length-1];
+      if(!(hb.lateRate<ha.lateRate||ha.lateRate===0))e.push('分段收費冇減遲到');if(!(hb.rev<ha.rev))e.push('分段收費冇少收錢');
+      const os=genOrders(G.day);const sl=os.filter(o=>o.slot);if(!sl.length)e.push('冇單揀慢送');if(sl.some(o=>!(o.winT>=840)||!(o.disc>0)))e.push('慢送單冇改時限或者折');
+      if(sl.length&&!/折/.test(winTxt(sl[0],custOf(sl[0]))))e.push('慢送冇寫折');G.oid-=0;os.forEach(o=>{});
+      if(G.plan){const d=G.plan.day;s.dayAuto=1;s.useV=2;const P=buildPlan(d);if(!(G.dayHire&&G.dayHire.day===d&&G.dayHire.n>0))e.push('自己車唔夠都冇自動租車 '+JSON.stringify(G.dayHire));else if(P.trucks.filter(t=>t.hire).length!==G.dayHire.n)e.push('租車數同排車唔夾');
+        openP('space','slot');const h=document.querySelector('#panel').innerText;if(!/要幾多架車/.test(h)||!/分段送貨收費/.test(h))e.push('時段運力頁唔齊');const pb=document.querySelector('#panel .pbody');if(pb.scrollWidth>pb.clientWidth+2)e.push('時段運力超出面板');}
+      s.tier=k0[0];s.dayAuto=k0[1];s.useV=k0[2];G.dayHire=null;if(G.plan)buildPlan(G.plan.day);G.panel=null;renderPanel();return e})()""")
+    if v160: errs.append('v0.16.0 %s' % v160)
     # ---------- v0.15.0：dock 分組、分頁分組、篩選列、搵功能 ----------
     v150 = pg.evaluate("""(()=>{const e=[];renderGameUI();if(document.querySelectorAll('#dock .dsep').length<4)e.push('dock 冇分組');
       const so=PDEF.ai.subs().map(x=>x[0]);if(so.indexOf('cut')!==so.indexOf('earn')+1)e.push('AI 分頁次序唔啱 '+so.join(','));
@@ -584,7 +596,7 @@ with sync_playwright() as pw:
     # 參觀隔籬
     mo = pg.evaluate("(()=>{const m=document.getElementById('modal');return m.className.includes('show')?m.innerText.slice(0,80):''})()")
     if mo: print(' 參觀隔籬前有彈窗：', mo.replace('\n', ' '))
-    pg.evaluate("G.evQ=[]; G.mq=[]; closeModal()")
+    pg.evaluate("G.evQ=[]; G.mq=[]; G.evCur=null; closeModal()")   # 事件視窗未揀就清走，要連 G.evCur 一齊清，否則 Esc 唔開設定
     pg.keyboard.press('Escape'); pg.click('#modal [data-act="visit"]'); pg.wait_for_timeout(200)
     if '你 vs 隔籬' not in pg.inner_text('#hud-bl'): errs.append('參觀隔籬冇比較表')
     shot(pg, 'visit'); bad(pg, 'visit')
