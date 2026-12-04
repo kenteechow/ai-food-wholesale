@@ -349,6 +349,18 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.17.0：客人心理、管理心理、老闆偏差事件 ----------
+    v170 = pg.evaluate("""(()=>{const e=[],s=G.s;
+      const A=JSON.parse(JSON.stringify(s)),B=JSON.parse(JSON.stringify(s));A.pmRef=A.pm;B.pmRef=B.pm;B.pm=B.pm*1.03;A.pm=A.pm*1.03;A.pmRef=A.pm;shopStep(A,{d:1,r:grng(5)});shopStep(B,{d:1,r:grng(5)});
+      if(!(B.hist[B.hist.length-1].lostC>A.hist[A.hist.length-1].lostC))e.push('突然加價冇令客走多啲（損失厭惡）');
+      const C=JSON.parse(JSON.stringify(s)),D=JSON.parse(JSON.stringify(s));C.bond=0.2;D.bond=0.85;shopStep(C,{d:1,r:grng(6)});shopStep(D,{d:1,r:grng(6)});if(!(C.hist[C.hist.length-1].lostC>D.hist[D.hist.length-1].lostC))e.push('關係淺嘅客冇走多啲');
+      const E2=JSON.parse(JSON.stringify(s));E2.recover=1;shopStep(E2,{d:1,r:grng(7)});if(!(E2.hist[E2.hist.length-1].cost.rec>0))e.push('補救冇計錢');
+      openP('cust','psy');let h=document.querySelector('#panel').innerText;['損失厭惡','峰終定律','服務補救','互惠','框架效應'].forEach(k=>{if(h.indexOf(k)<0)e.push('客人心理冇 '+k);});
+      const c0=G.s.cash,w0=G.s.giftW;G.s.giftW=0;const oo=G.s.oneoff;ACT.psyGift();if(!(G.s.oneoff<oo))e.push('送禮冇扣錢');if(!(G.s.giftW>G.s.week))e.push('送禮冇冷卻');
+      openP('staff','mgmt');h=document.querySelector('#panel').innerText;if(!/員工點諗/.test(h)||!/老闆自己嘅偏差/.test(h))e.push('管理心理頁唔齊');
+      ['psySunk','psySq','psyOc'].forEach(id=>{if(!EVN[id])e.push('冇事件 '+id);else{const m=EVN[id].make();if(!m.o||m.o.length!==3||!m.ai)e.push('事件唔齊 '+id);}});
+      G.panel=null;renderPanel();return e})()""")
+    if v170: errs.append('v0.17.0 %s' % v170)
     # ---------- v0.16.0：每日自動調車、時段運力、分段收費 ----------
     v160 = pg.evaluate("""(()=>{const e=[],s=G.s,k0=[s.tier,s.dayAuto,s.useV];
       s.tier='three';const ts=tierStats(s);if(!(ts.shift>0.05&&ts.disc>0&&ts.disc<0.05))e.push('三段收費數唔合理 '+JSON.stringify(ts));

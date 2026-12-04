@@ -1,6 +1,6 @@
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.16.0';
+const VERSION = '0.17.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -250,3 +250,5 @@ const TFLEX = { cha: 0.22, jau: 0.12, jp: 0.30, west: 0.45, fast: 0.40, canteen:
 function tierStats(s) { const T = TIERS[s.tier || 'flat']; if (!T || !T.slots.length) return { shift: 0, disc: 0 }; let on = 0, ov = 0, sh = 0, dv = 0;
   CTYPE.forEach(c => { const n = s.cust[c.id] || 0, f = TFLEX[c.id] || 0.2; if (n <= 0) return; const o = n * c.freq, v = n * c.spend; on += o; ov += v; T.slots.forEach(x => { const p = Math.min(0.9, f * x.m); sh += o * p; dv += v * p * x.d; }); });
   return { shift: on ? sh / on : 0, disc: ov ? dv / ov : 0 }; }
+
+const REC_COST = 80;   /* v0.17.0：每宗投訴即刻補救（道歉、補送運費、細禮）大約幾錢（估） */

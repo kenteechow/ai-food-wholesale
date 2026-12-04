@@ -86,3 +86,4 @@
 84. 加新面板或者分頁：記得喺 `DOCK_G`（dock 組）、`SUB_GROUP`（分頁組）、`FKW`（搵功能關鍵字）加返；長列表加 `FCFG` 篩選（篩選係畫完之後喺 DOM 收埋元素，測試要用元素入面嘅字或者 class，唔好靠 index）。搜尋格用 `input` 事件，唔好用 `data-act`。
 85. HUD（`MORPH_IDS`：hud-tl、hud-tr、hud-bl、dock、hud-vis）用 `morphKids` 逐個節點更新，唔好喺呢幾個框用會成塊重砌嘅方法（例如直接設 innerHTML），否則時鐘一變掣就撳唔到。面板（#panel）未用呢套，因為篩選靠 class。
 86. 分段收費：張單揀慢送就設 `o.slot`、`o.winT`、`o.disc`（`genOrders`），所有用收貨時限嘅地方一律用 `winOf(o)`；冷貨分單跟主單 `winT`。引擎嘅折扣要喺 `cogs` 之後扣。每日自動調車只喺 `buildPlan` 包住嗰度計，`G._fleetN`（估算車數）唔計。
+87. 客人心理：引擎 `s.pmRef`（參考價）同 `s.bond`（關係深度）係狀態，改價或者加新嘅客人體驗因素要諗佢哋點樣影響 `bond`；心理頁嘅字（例如「加 1% 走多 12%」）係照抄引擎係數，改咗要同步。

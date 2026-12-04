@@ -634,3 +634,7 @@ tr.tot td { border-top: 1px solid rgba(255,255,255,.18); }
 .slotc em.need { position: absolute; left: 4px; right: 4px; border-top: 2px dashed #f0c36a; pointer-events: none; }
 .hint b.warn { color: #f0c36a; }
 .stcard > .seg { display: inline-flex; width: auto; margin-left: 8px; vertical-align: middle; }
+
+/* v0.17.0：管理心理 */
+.bias { padding: 8px 10px; margin: 6px 0; border-radius: 10px; background: rgba(240,195,106,.07); border-left: 3px solid #f0c36a; }
+.bias b { display: inline-block; margin-right: 8px; color: #f0c36a; } .bias p { margin: 4px 0 0; }

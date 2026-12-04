@@ -135,6 +135,9 @@ function shopStep(s, nz) {
   const rampK = lvx(s, 'train', DEPT.train.ramp); s.staff.forEach(p => { if (p.train > 0) p.train--; if (p.ramp > 0) p.ramp = Math.max(0, p.ramp - rampK); });
   ALLD.forEach(d => { const a = s.ai[d.id]; if (!a) return; if (a.p && w >= a.p.ready) { a.prev = a.lvl; a.lvl = a.p.lvl; a.since = w; a.p = null; s.log.push({ w: w, t: d.name + ' L' + a.lvl + ' 上線，磨合四週' }); } });
 
+  /* v0.17.0 客人心理：參考價（損失厭惡：加價嘅痛大過減價嘅好）、關係深度（習慣同轉換成本） */
+  if (s.pmRef === undefined) s.pmRef = s.pm; if (s.bond === undefined) s.bond = s.sc === 'solo' ? 0.35 : 0.55;
+  const pGap = s.pm - s.pmRef, lossK = clamp(1 + Math.max(0, pGap) * 12 + Math.min(0, pGap) * 3, 0.85, 2), bondK = 1.25 - 0.5 * s.bond;
   const dq = s.dataQ, pm = s.pm, so = socAt(s.soc, w), tst = typeof tierStats === 'function' ? tierStats(s) : { shift: 0, disc: 0 };   /* v0.16.0 分段收費 */
   (SOC[s.soc] || SOC.now).news.forEach(n => { if (((w - 1) % 52) + 1 === n[0]) s.log.push({ w: w, t: '社會：' + n[1], soc: 1 }); });
   /* 入貨價升，大約遲兩個月先轉嫁到售價，期間毛利被蠶食 */
@@ -310,7 +313,7 @@ function shopStep(s, nz) {
     tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET,
     ride: earlyE && rideE === 'taxi' ? nEarly * dd * TAXI_NIGHT : 0,   /* 凌晨返工報銷的士（放工有車坐） */
     out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,
-    comm: model === 'platform' ? rev * 0.04 : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0
+    comm: model === 'platform' ? rev * 0.04 : 0, rec: s.recover ? compl * REC_COST : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0
   };
   let opex = 0; for (const k in cost) opex += cost[k];
   const profit = rev - cogs - spoil - coldLoss - errCost - bad - opex;
@@ -320,9 +323,9 @@ function shopStep(s, nz) {
   const w0 = 1.2 * (1 + (1 - f.ord) * 6);
   const wait = lv(s, 'ord', [w0, w0 * 0.8, 0.3 + 0.1 * w0, 0.08]);
   const errRate = delivered > 0 ? errs / delivered : 0;
-  const exp = clamp(94 - lateRate * 100 - (1 - fill) * 120 - errRate * 180 - missRate * 100 - Math.min(12, wait * 2) - (1 - f.cs) * 12 + lv(s, 'drv', DEPT.drv.eta), 0, 100);
+  const exp = clamp(94 - lateRate * 100 - (1 - fill) * 120 - errRate * 180 * (s.recover ? 0.6 : 1) - missRate * 100 - Math.min(12, wait * 2) - (1 - f.cs) * 12 + lv(s, 'drv', DEPT.drv.eta), 0, 100);
   s.exp = exp; s.rep = clamp(s.rep + (exp - s.rep) * 0.05, 5, 98);
-  const churnR = 0.0035 * clamp(1 + (68 - exp) / 45, 0.6, 2.2) * lv(s, 'cs', DEPT.cs.churn) * clamp(1 + (pm - 1) * 8, 0.5, 3) * (1 + (1 - f.cs) * 1.5) * tmpF(s, 'churn') * lvx(s, 'price', DEPT.price.churnK);
+  const churnR = 0.0035 * clamp(1 + (68 - exp) / 45, 0.6, 2.2) * lv(s, 'cs', DEPT.cs.churn) * clamp(1 + (pm - 1) * 8, 0.5, 3) * (1 + (1 - f.cs) * 1.5) * tmpF(s, 'churn') * lvx(s, 'price', DEPT.price.churnK) * lossK * bondK;   /* v0.17.0：加價嗰陣客特別敏感；關係深嘅客唔易走 */
   let lost = 0; CTYPE.forEach(c => { const x = s.cust[c.id] * churnR; s.cust[c.id] -= x; lost += x; });
   const csSpare = Math.max(0, cap.cs - need.cs);
   const nNew = sc.lead * Math.pow(s.rep / 60, 0.7) * (1 + 0.6 * clamp((csSpare + oh * 0.7) / Math.max(20, cap.cs + sc.owner.h), 0, 0.6)) * (model === 'cashcarry' ? 0.5 : model === 'platform' ? 1.4 : 1) * clamp(1 - (pm - 1) * 4, 0.3, 1.5);
@@ -382,6 +385,8 @@ function shopStep(s, nz) {
   s.cash += cf + oo;
   if (s.cash < -(s.od + 30000)) { s.dead = w; s.log.push({ w: w, t: '現金斷流：透支額用晒，結業' }); }
 
+  /* v0.17.0：關係深度跟體驗分慢慢行；出錯即刻補救（道歉、補送、細禮）有少少加分（服務補救）；送禮加一次；參考價每週行 15% 去而家嘅價 */
+  s.bond = clamp(s.bond + (exp - 66) / 800 + (s.recover ? Math.min(0.01, compl / Math.max(1, custN) * 0.05) : 0) + (s.giftB || 0), 0.1, 0.92); s.giftB = 0; s.pmRef += (s.pm - s.pmRef) * 0.15;
   const arT = arTotal(s), apT = s.ap.reduce((a, v) => a + v, 0);
   s.hist.push({
     w: w, so: so, cash: s.cash, rev: rev, profit: profit, cf: cf, oneoff: oo, ooBy: ooBy, cost: cost, opex: opex, cogs: cogs, spoil: spoil, coldLoss: coldLoss, errCost: errCost, bad: bad,
@@ -390,7 +395,7 @@ function shopStep(s, nz) {
     need: need, need0: need0, cap: cap, f: f, cov: cov, ownerH: ownerH, ownerBy: ownerBy, utilDrv: utilDrv,
     office: need.ord + need.cs + need.buy + need.ar, office0: need0.ord + need0.cs + need0.buy + need0.ar,
     ar: arT, aging: arAging(s), ap: apT, inv: s.inv, coll: collections, apPay: apPay, purch: purch, overdue: overdue,
-    dso: rev > 0 ? arT / rev * 7 : 0, staffN: s.staff.length, vehN: s.veh.length, dataQ: s.dataQ, revT: revT
+    dso: rev > 0 ? arT / rev * 7 : 0, bond: s.bond, lossK: lossK, pmRef: s.pmRef, staffN: s.staff.length, vehN: s.veh.length, dataQ: s.dataQ, revT: revT
   });
 }
 
