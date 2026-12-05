@@ -185,7 +185,7 @@ function shopStep(s, nz) {
   const recK = lv(s, 'wh', DEPT.wh.rec);
   const need = {
     ord: (minAI + orders * 0.5 * ordK) / 60 * ordMul * learnTax(s, 'ord'),
-    cs: need0.cs * keepOf(s, 'cs'),
+    cs: need0.cs * keepOf(s, 'cs') + (s.segH || 0),   /* v0.18.0：分級跟進要營業時間 */
     buy: need0.buy * keepOf(s, 'buy'),
     wh: (orders * (2.5 + (lineN / Math.max(1, orders)) * 0.9) / 60) * (model === 'process' ? 1.25 : 1) * keepOf(s, 'wh') * fxOf(s, 'whK', 1) + (2 + cogsW / 10000 * 0.35 + nHotel * 0.3 + (sc.coldRoom ? 3 : 0)) * recK,
     drv: model === 'cashcarry' ? 0 : ordOwn * (8 * drvK + unload) / 60 + nUse * dd * 0.75 + splitH,
@@ -325,12 +325,12 @@ function shopStep(s, nz) {
   const errRate = delivered > 0 ? errs / delivered : 0;
   const exp = clamp(94 - lateRate * 100 - (1 - fill) * 120 - errRate * 180 * (s.recover ? 0.6 : 1) - missRate * 100 - Math.min(12, wait * 2) - (1 - f.cs) * 12 + lv(s, 'drv', DEPT.drv.eta), 0, 100);
   s.exp = exp; s.rep = clamp(s.rep + (exp - s.rep) * 0.05, 5, 98);
-  const churnR = 0.0035 * clamp(1 + (68 - exp) / 45, 0.6, 2.2) * lv(s, 'cs', DEPT.cs.churn) * clamp(1 + (pm - 1) * 8, 0.5, 3) * (1 + (1 - f.cs) * 1.5) * tmpF(s, 'churn') * lvx(s, 'price', DEPT.price.churnK) * lossK * bondK;   /* v0.17.0：加價嗰陣客特別敏感；關係深嘅客唔易走 */
+  const churnR = 0.0035 * clamp(1 + (68 - exp) / 45, 0.6, 2.2) * lv(s, 'cs', DEPT.cs.churn) * clamp(1 + (pm - 1) * 8, 0.5, 3) * (1 + (1 - f.cs) * 1.5) * tmpF(s, 'churn') * lvx(s, 'price', DEPT.price.churnK) * lossK * bondK * (s.segChurnK || 1);   /* v0.18.0 客戶分級策略；v0.17.0：加價嗰陣客特別敏感；關係深嘅客唔易走 */
   let lost = 0; CTYPE.forEach(c => { const x = s.cust[c.id] * churnR; s.cust[c.id] -= x; lost += x; });
   const csSpare = Math.max(0, cap.cs - need.cs);
   const nNew = sc.lead * Math.pow(s.rep / 60, 0.7) * (1 + 0.6 * clamp((csSpare + oh * 0.7) / Math.max(20, cap.cs + sc.owner.h), 0, 0.6)) * (model === 'cashcarry' ? 0.5 : model === 'platform' ? 1.4 : 1) * clamp(1 - (pm - 1) * 4, 0.3, 1.5);
   const leadM = 1 + (lvx(s, 'lead', DEPT.lead.leadK) - 1) * f.cs;
-  const nNewX = s.noNew ? 0 : nNew * fxOf(s, 'lead', 1) * tmpF(s, 'lead') * leadM;
+  const nNewX = s.noNew ? 0 : nNew * fxOf(s, 'lead', 1) * tmpF(s, 'lead') * leadM * (s.capLeadK || 1) + (s.segLead || 0);   /* v0.18.0：營業只承諾保障運力會少啲新客；滿意客介紹新客 */
   for (const t in sc.newMix) s.cust[t] += nNewX * sc.newMix[t];
   /* 機構合約：投中就多飯堂同酒店客（老闆冇時間就打折） */
   const tendN = s.noNew ? 0 : lvx(s, 'tender', DEPT.tender.win) * (oh > 1 ? 1 : 0.4) * (custN > 40 ? 1 : 0.4);

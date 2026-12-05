@@ -349,6 +349,33 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.18.0：地圖揀車去區、WASD、做唔做到、上限同保障運力、客戶分級策略 ----------
+    v180 = pg.evaluate("""(()=>{const e=[];const P=G.plan;
+      if(P&&P.trucks.length&&osmInit().dist){ G.mapOn=1; const i=P.trucks.findIndex(k=>k.stops.length); MAP.tab='line'; ACT.mapSel(i); const w=truckDistNow(i);
+        if(w.d>=0&&MAP.dist!==w.d)e.push('撳車號冇轉去嗰架車所在嘅區'); if(MAP.sel!==i)e.push('撳車號冇揀車'); if(MAP.tab!=='line')e.push('撳車號唔應該轉分頁');
+        const sd=mapSide(); if(sd.indexOf('號車')<0||sd.indexOf('返全港')<0)e.push('路線分頁揀咗區冇區資料');
+        ACT.mapDist(-1); MAP.tab='line'; const d2=osmInit().dist.findIndex((d,k)=>distStats()[k].cust>0); ACT.mapDist(d2); if(MAP.tab!=='line'||mapSide().indexOf('呢區嘅客')<0)e.push('路線分頁撳區唔同分區一樣');
+        const x0=MAP.vb[0]; MAP.keys={d:1}; mapKeyStep(0.2); MAP.keys={}; if(!(MAP.vb[0]>x0))e.push('WASD 冇郁地圖');
+        ACT.mapDist(-1); G.mapOn=0; }
+      const C=capPlan(); if(P&&P.trucks.length){ if(!C)e.push('冇運力計算'); else { C.rows.forEach((r,k)=>{ if(r.g>r.max)e.push('保障大過上限 '+hm(r.w)); if(k&&r.D<C.rows[k-1].D)e.push('累計要送跌咗'); if(k&&r.max<C.rows[k-1].max)e.push('上限運力跌咗'); });
+          const tot=P.trucks.reduce((a,k)=>a+k.stops.length,0); if(C.total!==tot)e.push('要送總數唔等於排程站數');
+          openP('space','slot'); const tx=document.querySelector('#panel').innerText; if(!/做唔做到/.test(tx)||!/保障運力/.test(tx)||!/上限運力/.test(tx))e.push('時段運力冇做唔做到');
+          if(!document.querySelector('#panel svg.capc'))e.push('冇運力圖');
+          openP('biz','promise'); const tp=document.querySelector('#panel').innerText; if(!/營業只承諾保障運力/.test(tp)||!/仲可以接/.test(tp))e.push('營業承諾頁唔齊');
+          G.s.capGuard=1; capWeek(); if(!(G.s.capLeadK<=1&&G.s.capLeadK>0))e.push('capLeadK 唔合理');
+          const full=C.rows.find(r=>r.head<=0&&CAP_W.includes(r.w)), alt=full&&C.rows.find(x=>x.w>full.w&&x.head>0&&CAP_W.includes(x.w));
+          if(full&&alt){ const nc=makeCust(Object.keys(CT).find(k=>winOfC({win:CT[k].win})<=full.w)||'jau',0,grng(3)); if(winOfC(nc)<=full.w&&winOfC({win:CT[nc.t].win})<=full.w)e.push('爆咗嘅時段冇改新客收貨時間'); G.cid--; }
+          G.s.capGuard=0; capWeek(); if(G.s.capLeadK!==1)e.push('關咗都減新客'); } }
+      const sg=segPol(), keep=JSON.stringify(sg); Object.keys(SEGO).forEach(k=>delete sg[k]); const x0=segCalc(); if(Math.abs(x0.churnK-1)>1e-9||x0.h!==0)e.push('全部照常都有效果');
+      sg.rHi='visit'; sg.rMid='call'; const x1=segCalc(); if(!(x1.churnK<1&&x1.h>0))e.push('上門致電冇效果');
+      sg.rHi=sg.rMid=undefined; sg.rLo='less'; const x2=segCalc(); if(!(x2.churnK>1&&x2.h<=0))e.push('少啲跟應該走多啲慳時間');
+      const s=G.s, A=JSON.parse(JSON.stringify(s)), B=JSON.parse(JSON.stringify(s)); A.segChurnK=1; B.segChurnK=0.5; shopStep(A,{d:1,r:grng(9)}); shopStep(B,{d:1,r:grng(9)});
+      if(!(B.hist[B.hist.length-1].lostC<A.hist[A.hist.length-1].lostC))e.push('引擎冇按分級策略減流失');
+      Object.keys(SEGO).forEach(k=>delete sg[k]); Object.assign(sg,JSON.parse(keep));
+      openP('cust','seg'); const ts=document.querySelector('#panel').innerText; if(!/流失風險高/.test(ts)||!/信用黃燈/.test(ts)||!/評分高/.test(ts))e.push('分級策略頁唔齊');
+      const b=document.querySelector('#panel [data-k="seg_rHi"][data-v="call"]'); if(!b)e.push('冇分級掣'); else { b.click(); if(segPol().rHi!=='call')e.push('撳分級掣冇改'); segPol().rHi=undefined; }
+      G.panel=null; renderPanel(); return e})()""")
+    if v180: errs.append('v0.18.0 %s' % v180)
     # ---------- v0.17.2：交通唔再卡死、工廈封頂、時段運力改善建議 ----------
     v172 = pg.evaluate("""(()=>{const e=[];
       if(W3.ok&&W3.vehs&&W3.vehs.length){ const v=W3.vehs[0]; vehMark(v,true); buildShop(); if(W3.cars.some(c=>c.userData.mk))e.push('重砌個倉之後留低打燈佔位（會塞車）');

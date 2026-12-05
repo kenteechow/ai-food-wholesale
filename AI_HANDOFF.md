@@ -91,3 +91,7 @@
 89. 街上 `W3.cars` 除咗車仲有「打燈佔位」（`userData.mk`，睇唔到，記住 `owner`）。任何重砌或者移走自己車嘅地方都要清埋佔位，否則條線永遠塞車；`p_v17.js` 每幀會清走冇主嘅佔位，街車停超過 `STUCK_MAX` 秒會兜路。加新交通物件要記住呢兩樣。
 90. 自己幢工廈地下由 `podiumBuild`（`p_v17.js`，包住 `buildShop`）封頂：自己單位同一人公司上落貨區留空。改 `DIM`、`SLOT`、`BLD_D` 或者加新開局，要截圖睇平台有冇蓋住自己單位。
 91. 時段運力改善建議（`slotAdvice`）逐站分類遲到原因，每張卡嘅掣用現有動作（`finderGo`、`set`、`aiDo`、`replan`）；加新運力功能（例如下晝第二轉）要加返對應建議。
+92. 地圖揀咗區（`MAP.dist`）唔再跟分頁：路線分頁都顯示 `distSide`，`lineOn` 揀咗區就只跟 `MAP.dline`。`ACT.mapSel` 會轉區（`truckDistNow`），再撳收返。
+93. 地圖 WASD 喺 document 捕獲階段攔截（開住地圖先），`stopImmediatePropagation` 令 3D 鏡頭唔郁；加新快捷鍵要避開 W A S D Q E。
+94. 上限、保障運力（`capPlan`）用排程嘅出車時間同 `minPerStop`，冇計車種、載貨量同路線；`G.capInfo` 按排程快取。營業承諾開關會改新客嘅收貨時間（`makeCust` 包住），引擎新客 × `capLeadK`。改 `truckNeed`、`minPerStop` 或者收貨時間格式要跟住睇呢度。
+95. 客戶分級策略只係引擎嘅成間公司倍數（`segChurnK`、`segH`、`segLead`），冇逐間客改流失；黃燈自動做喺 `weekHooks('post')`，紅燈仍然用 `G.credAuto`。
