@@ -94,3 +94,28 @@ function jobRolesHTML() { const s = G.s, cnt = r => s.staff.filter(p => p.role =
 const _staffSubs21 = PDEF.staff.subs; PDEF.staff.subs = () => _staffSubs21().concat([['roles', '職位介紹', '']]);
 const _staffBody21 = PBODY.staff; PBODY.staff = sub => sub === 'roles' ? jobRolesHTML() : _staffBody21(sub);
 if (typeof FKW === 'object') FKW['staff.roles'] = '職位 介紹 負責 文員 會計 營業 採購 倉務 司機 跟車 做乜';
+
+/* ---------- 地圖：提貨同第二轉都顯示目的地、時間 ----------
+   用戶：「如果去提貨也要等在地圖裏面顯示目的地和路綫，時間等」。路線本身已經跟時間線畫（去供應商、返倉）；而家加：
+   - 供應商點（方形「提」字，車嘅顏色框），旁邊寫供應商名、幾點到、提貨幾點至幾點、要唔要等開門、幾點返倉、提幾多箱。
+   - 揀咗車：站表加「返倉裝第二轉」同「去 X 提貨」兩行，有時間。 */
+function tkExtras(tk, i) { const out = [], tl = tk.tl || [], P = G.plan, trip = P && P.bh ? P.bh.trips.find(x => x.i === i) : null;
+  (tk.ev || []).forEach(e => { if (e.k === 'bh') { const w = tl.find(x => x.k === 'w' && x.lab === '喺 ' + e.site + ' 提貨'), op = tl.find(x => x.k === 'w' && x.lab === '等 ' + e.site + ' 開門'), dv = tl.find(x => x.k === 'd' && x.b === e.node), back = tl.filter(x => x.k === 'd' && x.a === e.node).pop();
+      if (w) out.push({ k: 'bh', node: e.node, name: e.site, arr: dv ? dv.t1 : w.t0, wait: op ? op.t1 : 0, t0: w.t0, t1: w.t1, back: back ? back.t1 : tk.ret, box: trip ? trip.box : 0, idx: e.idx }); }
+    if (e.k === 'load') { const w = tl.find(x => x.k === 'w' && x.lab === (e.lab || '返倉裝貨')); if (w) out.push({ k: 'load', name: e.lab || '返倉裝貨', t0: w.t0, t1: w.t1, idx: e.idx }); } });
+  return out; }
+const _mapDyn21 = mapDyn; mapDyn = function (sw) { let h = _mapDyn21(sw); const P = G.plan; if (!P) return h; let add = '';
+  P.trucks.forEach((tk, i) => { if (!lineOn(i)) return; const col = LCOL[i % LCOL.length], dim = MAP.sel >= 0 && MAP.sel !== i;
+    tkExtras(tk, i).filter(x => x.k === 'bh').forEach(x => { const p = nodeXY(x.node), done = planLive() && G.t >= x.t1, r = sw * 8;
+      add += '<g class="mbh' + (dim ? ' dim' : '') + (done ? ' done' : '') + '" data-line="' + i + '"><rect x="' + f3(p[0] - r) + '" y="' + f3(p[1] - r) + '" width="' + f3(2 * r) + '" height="' + f3(2 * r) + '" rx="' + f3(sw * 2.5) + '" fill="#fff4dc" stroke="' + col + '" stroke-width="' + f3(sw * 2.6) + '"/><text x="' + f3(p[0]) + '" y="' + f3(p[1] + sw * 3.6) + '" style="font-size:' + f3(sw * 9.5) + 'px" fill="#7a4b00">提</text>' +
+        (!dim ? '<text class="meta" x="' + f3(p[0] + sw * 11) + '" y="' + f3(p[1] - sw * 1) + '" style="font-size:' + f3(sw * 10.5) + 'px">' + esc(x.name) + '（' + (i + 1) + ' 號車提貨）</text><text class="meta sub" x="' + f3(p[0] + sw * 11) + '" y="' + f3(p[1] + sw * 10) + '" style="font-size:' + f3(sw * 9) + 'px">' + hm(x.arr) + ' 到' + (x.wait ? '，等到 ' + hm(x.wait) + ' 開門' : '') + ' · 提貨 ' + hm(x.t0) + '–' + hm(x.t1) + ' · ' + hm(x.back) + ' 返倉' + (done ? ' · 提咗' : '') + '</text>' : '') +
+        '<title>' + (i + 1) + ' 號車回程提貨：' + esc(x.name) + '\n' + hm(x.arr) + ' 到' + (x.wait ? '，等 ' + hm(x.wait) + ' 開門' : '') + '\n提貨 ' + hm(x.t0) + '–' + hm(x.t1) + (x.box ? '（約 ' + x.box + ' 箱）' : '') + '\n' + hm(x.back) + ' 返到倉</title></g>'; }); });
+  const k = h.lastIndexOf('<g class="mdepot">'); return k < 0 ? h + add : h.slice(0, k) + add + h.slice(k); };
+/* 站表加返倉裝貨同提貨嗰兩行 */
+function exLi(x) { return x.k === 'bh' ? '<li class="mbhli"><b>' + hm(x.arr) + '</b> 去 ' + esc(x.name) + ' 提貨<small>' + (x.wait ? '等到 ' + hm(x.wait) + ' 開門 · ' : '') + '提貨 ' + hm(x.t0) + '–' + hm(x.t1) + (x.box ? '（約 ' + x.box + ' 箱）' : '') + ' · ' + hm(x.back) + ' 返倉</small></li>' : '<li class="mbhli ld"><b>' + hm(x.t0) + '</b> ' + esc(x.name) + '<small>' + hm(x.t0) + '–' + hm(x.t1) + ' 喺倉裝貨，之後繼續送</small></li>'; }
+function addExLi(h, i) { const P = G.plan, tk = P && P.trucks[i]; if (!tk) return h; const ex = tkExtras(tk, i); if (!ex.length) return h;
+  const s0 = h.indexOf('<ol class="mstops">'); if (s0 < 0) return h; const s1 = h.indexOf('</ol>', s0); let ol = h.slice(s0, s1);
+  ex.forEach(x => { if (x.idx < tk.stops.length) { const key = 'data-oid="' + tk.stops[x.idx] + '"', j = ol.indexOf(key); if (j >= 0) { const li = ol.lastIndexOf('<li', j); ol = ol.slice(0, li) + exLi(x) + ol.slice(li); return; } }
+    const a = ol.indexOf('<li class="add"'); ol = a >= 0 ? ol.slice(0, a) + exLi(x) + ol.slice(a) : ol + exLi(x); });
+  return h.slice(0, s0) + ol + h.slice(s1); }
+const _mapSide21 = mapSide; mapSide = function () { const h = _mapSide21(); return MAP.sel >= 0 ? addExLi(h, MAP.sel) : h; };

@@ -732,3 +732,6 @@ details.capmore { margin-top: 10px; } details.capmore > summary { cursor: pointe
 .rlc { border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; background: var(--panel2); display: grid; gap: 4px; align-content: start; min-width: 0; }
 .rlh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; } .rlh b { font-size: 15px; } .rlh span { font-size: 12px; color: var(--ink2); } .rlc small { color: var(--mute); }
 .rlc ul { margin: 2px 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; } .rla { display: grid; gap: 3px; } .rla .mini { justify-self: start; } .rlc .hint { margin: 0; font-size: 11.5px; }
+/* v0.21.1：地圖提貨點同站表 */
+.mbh.dim { opacity: .25; } .mbh.done { opacity: .5; } .mbh text { text-anchor: middle; font-weight: 700; } .mbh text.meta { text-anchor: start; font-weight: 600; }
+.mstops li.mbhli { border-left: 3px solid #e8a33a; background: color-mix(in srgb, #e8a33a 10%, transparent); cursor: default; } .mstops li.mbhli.ld { border-left-color: #6b4fd6; background: color-mix(in srgb, #6b4fd6 10%, transparent); }

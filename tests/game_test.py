@@ -349,6 +349,13 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.21.1：地圖顯示提貨點、時間同路線 ----------
+    v211 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(!P||!osmInit()) return e; const keep=G.s.bh; G.s.bh=1; bhAssign(P); const T=(P.bh||{}).trips||[];
+      if(T.length){ const i=T[0].i, x=tkExtras(P.trucks[i],i).find(y=>y.k==='bh'); if(!x) e.push('搵唔到提貨時間'); else { if(!(x.arr<=x.t0&&x.t0<x.t1&&x.t1<=x.back)) e.push('提貨時間次序唔啱'); }
+        G.mapOn=1; MAP.tab='line'; MAP.sel=i; MAP.show[i]=1; const svg=mapDyn(0.02); if(svg.indexOf('class="mbh')<0) e.push('地圖冇提貨點'); if(svg.indexOf(T[0].n)<0) e.push('地圖冇供應商名');
+        if(mapSide().indexOf('mbhli')<0) e.push('站表冇提貨嗰行'); if(!truckLegs(P.trucks[i]).length) e.push('冇路線'); MAP.sel=-1; G.mapOn=0; }
+      G.s.bh=keep; bhAssign(P); return e})()""")
+    if v211: errs.append('v0.21.1 %s' % v211)
     # ---------- v0.21.0：回程提貨、員工職位介紹 ----------
     v210 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(P&&P.trucks.length&&osmInit()){ const keep=G.s.bh; G.s.bh=1; bhAssign(P); const T=(P.bh||{}).trips||[];
         T.forEach(x=>{ const tk=P.trucks[x.i], site=BH_SITES.find(s=>s.id===x.site); if(!(tk.ev||[]).some(v=>v.bh)) e.push('提貨冇入時間線'); if(!(tk.tl||[]).some(v=>/提貨/.test(v.lab||''))) e.push('時間線冇提貨段'); if(tk.ret>BH_END+1) e.push('提貨之後 18:00 後先返倉'); if(!bhFits(tk,site)) e.push('凍肉上咗唔啱嘅車'); if(x.net<=0) e.push('唔抵都去提貨'); });
