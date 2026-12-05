@@ -95,3 +95,10 @@
 93. 地圖 WASD 喺 document 捕獲階段攔截（開住地圖先），`stopImmediatePropagation` 令 3D 鏡頭唔郁；加新快捷鍵要避開 W A S D Q E。
 94. 上限、保障運力（`capPlan`）用排程嘅出車時間同 `minPerStop`，冇計車種、載貨量同路線；`G.capInfo` 按排程快取。營業承諾開關會改新客嘅收貨時間（`makeCust` 包住），引擎新客 × `capLeadK`。改 `truckNeed`、`minPerStop` 或者收貨時間格式要跟住睇呢度。
 95. 客戶分級策略只係引擎嘅成間公司倍數（`segChurnK`、`segH`、`segLead`），冇逐間客改流失；黃燈自動做喺 `weekHooks('post')`，紅燈仍然用 `G.credAuto`。
+96. 車嘅時間線（`planEta`）而家有三樣新嘢：`tk.hold`（某站前嗰段路停低，`leg.stall`）、`ev.k === 'load'`（返倉裝貨：第二轉、急單）、等開門／等午市完（`w` 段，有 `n`）。`truckPos` 識畫停低同喺客門口等。加新時間線類型記得兩邊都改。
+97. 第二轉喺 `resequence` 之後做（`trip2Assign`），搬完用真實路線核對，差咗會還原；`tk.t2` 係第二轉開始嘅站序。手動排程（`P.auto === 0`）唔郁。
+98. 路上突發所有「預計」都係 `incTry`：snapshot → 改 → `planEta` → 計 → 還原。改排程結構（加新欄位）要加入 `SNAP_F` 或者 `planSnap`，否則試計會留低改動。
+99. 收貨時間（`RECV`）影響排車成本：`seqTools` 回傳 `opn`，`lateOf`、`lateCost`、`realRepair`、`seqNoLate`、AI 排車 `cost` 都用 `max(到達, 開門)`。新排車函數要跟。
+100. 「同一日比較」（`cmpRun`）會暫時改 `s.ai.drv`、`G.title`、`G.plan` 再排兩次車，`finally` 一定還原（排程用 `planSnap`／`planRestore`、日誌截返長度）。加新排車副作用（例如寫入 `G` 嘅統計）要喺度一齊還原。
+101. 面板說明（`PHELP`）喺 `renderPanel` 之後用 DOM 插入，唔改 `PBODY`；新面板加說明就喺 `PHELP` 加一行。`G.helpSeen` 跟存檔。
+102. 每週揀邊間客轉走用 `churnPick`（風險 × 跟進效果）；執笠只按出事名單（`c.dis`）加權，唔受跟進影響。改 `SEG_RED` 會同時影響引擎倍數同逐間客揀法。

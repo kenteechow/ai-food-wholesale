@@ -683,3 +683,39 @@ details.capmore { margin-top: 10px; } details.capmore > summary { cursor: pointe
 .sgrow { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 6px; } .sgrow .hint { margin: 0; font-size: 11.5px; }
 .sgl { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .sgl small { color: var(--mute); white-space: nowrap; }
 .sgo .seg { flex-wrap: wrap; }
+
+/* v0.19.0：第二轉、分貨類運力、路上突發 */
+.chip.t2 { background: #6b4fd6; color: #fff; }
+.capg { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.capgc { border: 1px solid var(--line); border-left: 4px solid #3fb68b; border-radius: 10px; padding: 7px 10px; background: var(--panel2); display: grid; gap: 3px; min-width: 0; }
+.capgc.tight { border-left-color: #e8a33a; } .capgc.no { border-left-color: #e5534b; }
+.capgc span { font-size: 12px; color: var(--ink2); } .capgc .chip { justify-self: start; } .capgc small { font-size: 11px; color: var(--mute); line-height: 1.45; } .capgc small.bad { color: #e5534b; }
+.evopt.aiopt { border-color: #4f8ff7; } .evopt.aiopt b::after { content: ' AI'; font-size: 10px; color: #4f8ff7; margin-left: 4px; }
+.minc { display: grid; gap: 4px; margin: 6px 0; padding: 6px 8px; border-radius: 10px; border: 1px solid #e8833a; background: color-mix(in srgb, #e8833a 10%, transparent); }
+.minc > div { display: grid; font-size: 12px; } .minc small { color: var(--ink2); } .mincc { display: flex !important; justify-content: space-between; align-items: center; gap: 6px; }
+
+/* v0.20.0：營運流程、AI 營業回覆、同一日比較、面板說明 */
+.opsflow { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.opsc { flex: 1 1 180px; min-width: 170px; max-width: 260px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; background: var(--panel2); display: grid; gap: 4px; align-content: start; }
+.opsh { display: flex; gap: 6px; align-items: baseline; } .opsh small { color: var(--mute); margin-left: auto; font-size: 11px; white-space: nowrap; }
+.opsn { width: 20px; height: 20px; border-radius: 50%; background: #4f8ff7; color: #fff; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; flex: none; }
+.opsc > .hint { margin: 0; font-size: 11.5px; } .opsm { display: flex; gap: 6px; align-items: baseline; font-size: 12px; } .opsm span { color: var(--mute); } .opsm i { color: #3fb68b; font-style: normal; font-size: 11px; }
+.opsk { display: grid; font-size: 11.5px; color: var(--ink2); } .opsa { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.opsmd { font-size: 10.5px; padding: 1px 6px; border-radius: 6px; background: var(--line); } .opsmd.a { background: #4f8ff7; color: #fff; } .opsmd.m { background: #3fb68b; color: #fff; }
+.opsar { align-self: center; color: var(--mute); font-size: 18px; }
+.opstr { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; } .opstr li { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; border-bottom: 1px solid var(--line); padding: 3px 0; font-size: 12.5px; } .opstr small { color: var(--mute); }
+.inqs { display: grid; gap: 6px; margin-bottom: 8px; } .inq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; } .inq > div { border-radius: 10px; padding: 6px 9px; display: grid; gap: 2px; font-size: 12.5px; }
+.inqq { background: var(--panel2); border: 1px solid var(--line); } .inqa { background: color-mix(in srgb, #3fb68b 14%, transparent); border: 1px solid #3fb68b; } .inq.bad .inqa { background: color-mix(in srgb, #e5534b 14%, transparent); border-color: #e5534b; }
+.inq small { color: var(--ink2); font-size: 11px; }
+.cmpt .cbar { display: grid; gap: 2px; width: 120px; } .cmpt .cbar i { display: block; height: 5px; border-radius: 3px; background: var(--mute); } .cmpt .cbar i.r { background: #4f8ff7; } .cmpt td.good { color: #3fb68b; } .cmpt td.bad { color: #e5534b; }
+.cmpg { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.gnt { display: grid; gap: 3px; } .gr { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; align-items: center; font-size: 11px; } .gr > span { color: var(--mute); text-align: right; }
+.gb { position: relative; height: 12px; background: var(--panel2); border-radius: 4px; } .gb i { position: absolute; top: 3px; height: 6px; background: #4f8ff7; border-radius: 3px; opacity: .55; }
+.gb b { position: absolute; top: 2px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #3fb68b; } .gb b.g1 { background: #e8a33a; } .gb b.g2 { background: #e5534b; }
+.gr.gx .gb { background: none; height: 14px; } .gb em { position: absolute; transform: translateX(-50%); font-style: normal; color: var(--mute); font-size: 10px; }
+.phelp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; border: 1px solid #4f8ff7; background: color-mix(in srgb, #4f8ff7 10%, transparent); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 12px; }
+.phelp > div { display: grid; gap: 2px; } .phelp b { font-size: 11px; color: #4f8ff7; } .phq { margin-left: auto; margin-right: 6px; min-width: 32px; }
+.segln { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 2px 0 6px; } .sgl2 { display: flex; flex-wrap: wrap; gap: 4px; }
+@media (max-width: 640px) { .phelp { grid-template-columns: 1fr; } .inq { grid-template-columns: 1fr; } .opsc { max-width: none; } .opsar { display: none; } }
+@media (max-width: 860px) { .dockbar { mask-image: linear-gradient(90deg, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); } }
+.cmpt { max-width: 760px; } .cmpt td:first-child, .cmpt th:first-child { text-align: left; }

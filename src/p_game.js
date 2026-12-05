@@ -36,9 +36,9 @@ function syncCusts(h) {
     const want = Math.round(G.s.cust[ct.id]), have = live.filter(c => c.t === ct.id);
     const r = grng(G.s.week * 131 + ct.id.length);
     for (let i = have.length; i > want; i--) {
-      const c = have.splice(Math.floor(r() * have.length), 1)[0]; c.closed = G.s.week;
+      const close = r() < share, c = have.splice(typeof churnPick === 'function' ? churnPick(have, r, close) : Math.floor(r() * have.length), 1)[0]; c.closed = G.s.week;   /* v0.20.0：轉走嘅客按風險同跟進揀 */
       const arT = G.s.ar[ct.id].reduce((a, v) => a + v, 0) / Math.max(1, want + 1);
-      if (r() < share) { c.why = '執笠'; glog('客戶執笠：' + c.name + '（' + c.dist + '）結業，欠約 ' + fmt$(arT) + ' 收唔返大部分', 'cust', { cid: c.id }); custStory(c, '結業，欠款大部分收唔返'); }
+      if (close) { c.why = '執笠'; glog('客戶執笠：' + c.name + '（' + c.dist + '）結業，欠約 ' + fmt$(arT) + ' 收唔返大部分', 'cust', { cid: c.id }); custStory(c, '結業，欠款大部分收唔返'); }
       else { c.why = '轉咗第二間'; glog('流失客：' + c.name + ' 轉咗第二間供應商' + (c.err + c.late > 2 ? '（之前錯單、遲到多咗）' : ''), 'cust', { cid: c.id }); custStory(c, '轉咗用第二間供應商'); }
     }
     for (let i = have.length; i < want; i++) { const c = makeCust(ct.id, i, r); G.custs.push(c); custStory(c, '第一次落單，' + (r() < 0.5 ? '熟客介紹' : '營業上門傾') + '。'); if (G.s.week > 1) glog('新客：' + c.name + '（' + CT[ct.id].name + '，' + c.dist + '）', 'cust', { cid: c.id }); }
@@ -243,8 +243,8 @@ function tick(dm) {
     if (o.st === 'picked' && tk && G.t >= tk.dep) o.st = 'out';
     if (o.st === 'out' && G.t >= (o.eta || 600)) {
       const c = G.custs.find(x => x.id === o.cid);
-      if (o.undel) { o.st = 'undel'; if (c) { custStory(c, '今朝冇送到（車做唔切）'); c.late++; } }
-      else { o.st = o.lateW || (o.late && !o.out) ? 'late' : 'done'; G.wkDel = G.wkDel || { n: 0, lw: 0, b: 0 }; if (!o.out) G.wkDel.n++; if (o.lateW && !o.out) G.wkDel.lw = (G.wkDel.lw || 0) + 1; if (o.lw0 && !o.out) G.wkDel.b = (G.wkDel.b || 0) + 1; if (c) { c.n++; c.spend += o.val; if (o.err) { c.err++; custStory(c, '錯單：' + (o.err ? '數量或者貨唔啱，要補送' : '')); } if (o.st === 'late') { c.late++; custStory(c, '遲咗到（' + hm(o.eta) + '，要求 ' + c.win + '）'); } c.stars.push(o.err ? 2 : o.st === 'late' ? 3 : o.short ? 4 : 5); if (c.stars.length > 20) c.stars.shift(); } }
+      if (o.undel) { o.st = 'undel'; if (c) { custStory(c, o.rej ? '今朝冇收到貨（' + o.rej + '），要改聽日' : '今朝冇送到（車做唔切）'); c.late++; } }
+      else { o.st = o.lateW || (o.late && !o.out) ? 'late' : 'done'; G.wkDel = G.wkDel || { n: 0, lw: 0, b: 0 }; if (!o.out) G.wkDel.n++; if (o.lateW && !o.out) G.wkDel.lw = (G.wkDel.lw || 0) + 1; if (o.lw0 && !o.out) G.wkDel.b = (G.wkDel.b || 0) + 1; if (c) { c.n++; c.spend += o.val; if (o.err) { c.err++; custStory(c, '錯單：' + (o.err ? '數量或者貨唔啱，要補送' : '')); } if (o.st === 'late') { c.late++; custStory(c, '遲咗到（' + hm(o.eta) + '，要求 ' + c.win + '）'); } c.stars.push(Math.max(1, (o.err ? 2 : o.st === 'late' ? (o.notified ? 4 : 3) : o.short ? 4 : 5) - (o.busy ? 1 : 0))); if (c.stars.length > 20) c.stars.shift(); } }
     }
   });
   if (cross(1080)) { glog('收工結數：現金 ' + fmt$(cashNow()) + '（今日 ' + (todayDelta() >= 0 ? '+' : '') + fmt$(todayDelta()) + '）', 'money'); if (lvlOf(G.s, 'ar') >= 2) G.aiDay.push({ day: G.day, t: 1080, k: 'ar', txt: '自動對數：銀行入帳同發票對好，逾期客擬好追數訊息等會計批' }); if (lvlOf(G.s, 'buy') >= 2) G.aiDay.push({ day: G.day, t: 1050, k: 'buy', txt: '補貨建議：按落單同天氣預計聽日用量，出咗採購單草稿' }); }

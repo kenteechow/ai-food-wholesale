@@ -349,6 +349,48 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.20.0：營運流程、逐間客分級、AI 營業回覆、同一日比較、面板說明 ----------
+    v200 = pg.evaluate("""(()=>{const e=[];
+      openP('biz','ops'); const tx=document.querySelector('#panel').innerText; if(document.querySelectorAll('#panel .opsc').length!==OPS.length) e.push('營運流程步數唔啱'); if(!/跟一張真單/.test(tx)) e.push('冇跟一張真單');
+      const b=document.querySelector('#panel .opsc [data-p="ai"]'); if(b){ b.click(); if(!G.panel||G.panel.id!=='ai') e.push('撳崗位冇去 AI 頁'); }
+      /* 逐間客：有跟進嘅機會細啲 */
+      const cs=liveCusts().slice(0,40); if(cs.length>5){ const c0=cs[0], keep=c0.segA; c0.segA=''; const w0=churnW(c0,false); c0.segA='visit'; const w1=churnW(c0,false); if(!(w1<w0)) e.push('上門跟進冇令轉走機會細啲'); if(churnW(c0,true)!==churnW(Object.assign({},c0,{segA:''}),true)) e.push('跟進唔應該影響執笠'); c0.segA=keep;
+        const sg=segPol(), k2=sg.rHi; sg.rHi='call'; segMark(); if(!liveCusts().some(c=>c.segA&&c.segA.indexOf('call')>=0) && liveCusts().some(c=>segOf(c).r==='高')) e.push('segMark 冇記跟進'); sg.rHi=k2; segMark(); }
+      openP('cust','seg'); if(!/跟進結果/.test(document.querySelector('#panel').innerText)) e.push('分級頁冇跟進結果');
+      /* AI 營業回覆 */
+      if(capPlan()){ const keepG=G.s.capGuard; G.s.capGuard=0; const L=inqList(); if(L.length<3) e.push('查詢例子太少'); if(lvlOf(G.s,'cs')<2 && L.some(x=>!x.ok && !x.bad)) e.push('冇 AI 冇承諾應該答應咗爆咗嘅時段');
+        openP('biz','promise'); if(!/今日客嘅查詢/.test(document.querySelector('#panel').innerText)) e.push('營業承諾冇查詢例子'); G.s.capGuard=keepG; }
+      /* 同一日比較：唔可以改到排程 */
+      if(G.plan&&G.plan.trucks.length){ const sig=JSON.stringify(G.plan.trucks.map(t=>t.stops)), lvl=lvlOf(G.s,'drv'), lg=G.log.length; const C=cmpRun(); if(!C) e.push('比較冇結果'); else { if(C.A.n!==C.B.n) e.push('兩邊站數唔同'); if(!(C.B.late+2*C.B.und<=C.A.late+2*C.A.und+3)) e.push('AI 排車明顯差過人手 '+JSON.stringify([C.A.late,C.A.und,C.B.late,C.B.und])); }
+        if(JSON.stringify(G.plan.trucks.map(t=>t.stops))!==sig) e.push('比較之後排程變咗'); if(lvlOf(G.s,'drv')!==lvl) e.push('比較之後 AI 等級變咗'); if(G.log.length>lg+1) e.push('比較寫咗日誌');
+        openP('ai','cmp'); if(!document.querySelector('#panel .gnt')) e.push('比較頁冇車時間圖'); }
+      /* 面板說明 */
+      G.helpSeen={}; openP('stock'); renderPanel(); if(!document.querySelector('#panel .phelp')) e.push('第一次開冇說明'); const ok=document.querySelector('#panel .phelp [data-act="helpOk"]'); if(ok){ ok.click(); renderPanel(); if(document.querySelector('#panel .phelp')) e.push('撳知道之後仲有說明'); }
+      const q=document.querySelector('#panel .phq'); if(!q) e.push('冇問號掣'); else { q.click(); if(!document.querySelector('#panel .phelp')) e.push('撳問號冇再出說明'); }
+      G.panel=null; renderPanel(); return e})()""")
+    if v200: errs.append('v0.20.0 %s' % v200)
+    # ---------- v0.19.0：第二轉、收貨開門時間、分貨類運力、即日病假、路上突發 ----------
+    v190 = pg.evaluate("""(()=>{const e=[]; G.paused=false; G.autoEv=1; let g=0; while(g++<4 && !(planLive() && G.t>=400 && G.t<=480)) { advance(Math.max(1,(1440-G.t+420)%1440)/1440); G.evQ=[]; G.mq=[]; closeModal(); }
+      G.paused=true; G.evQ=[]; G.mq=[]; closeModal(); const P=G.plan; if(!P||!planLive()){ e.push('推唔到送貨時間'); return e; }
+      let early=0, after=0; P.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id),c=o&&custOf(o); if(!c)return; if(o.arr<recvOpen(c)-0.5) early++; if(!o.undel&&o.arr>=((RECV[c.t]||{}).close||1080)) after++; }));
+      if(early) e.push(early+' 站未開門就落貨'); if(after) e.push(after+' 站收咗工都當送到');
+      const jp=liveCusts().find(c=>c.t==='jp'||c.t==='west'); if(jp){ const k=jp.key; jp.key=0; if(!(recvOpen(jp)>=540)) e.push('西餐日本餐廳冇開門時間'); jp.key=1; if(recvOpen(jp)!==0) e.push('有鎖匙都要等開門'); jp.key=k; }
+      const t2=P.trucks.filter(t=>t.t2!==undefined); t2.forEach(tk=>{ if(!(tk.tl||[]).some(x=>x.lab==='返倉裝第二轉')) e.push('第二轉冇返倉裝貨'); tk.stops.slice(tk.t2).forEach(id=>{const o=oById(id); if(o&&winOf(o)<T2_WIN) e.push('第二轉送咗朝早要嘅站');}); });
+      const L=(G.t2Log||{})[P.day]; if(L&&L.n&&L.gain<0) e.push('第二轉反而差咗');
+      const cg=capGroups(); if(!cg||!cg.cold||!cg.dry) e.push('冇分貨類運力'); else ['cold','dry'].forEach(k=>cg[k].rows.forEach(r=>{ if(r.g>r.max) e.push('分類保障大過上限'); }));
+      const drv=P.trucks.find(t=>t.drv&&t.drv!=='–'&&!t.hire); if(drv){ const n0=driversFor(P.day).n, keep=G.absToday; G.absToday=Object.assign({},keep||{}); G.absToday[drv.drv]='病假'; const n1=driversFor(P.day).n; if(!(n1===n0-1)) e.push('即日病假冇減出車司機 '+n0+'→'+n1); G.absToday=keep; }
+      /* 突發：試計唔可以改到排程 */
+      const sig=()=>JSON.stringify(P.trucks.map(t=>[t.stops,(t.ev||[]).length,(t.hold||[]).length]));
+      const s0=sig(); incTry(()=>{ const i=P.trucks.findIndex(t=>t.stops.length>3); incHold(i,40,'塞車'); }); if(sig()!==s0) e.push('試計之後排程冇還原');
+      const TR=incTrucks(G.t); if(TR.length){ const n0=(G.incLog||[]).length;
+        ['jam','brk','add'].forEach(k=>{ G.incToday={t:G.t,k,seed:G.day*31+k.length,day:G.day}; incFire(); if((G.incLog||[]).length===n0) e.push('突發 '+k+' 冇記錄'); });
+        if(!P.trucks.some(t=>(t.hold||[]).length||(t.ev||[]).some(x=>x.k==='load'||x.k==='hold'))) e.push('突發之後時間線冇變');
+        const lk=P.trucks.find(t=>(t.tl||[]).some(x=>x.stall)); if(lk){ const x=lk.tl.find(x=>x.stall), keepT=G.t; G.t=x.stall.at+1; const p=truckPos(lk,P.trucks.indexOf(lk)); if(!p.inc) e.push('停低嗰陣地圖冇顯示'); G.t=keepT; }
+        window.NOPOP=false; G.autoEv=0; G.incToday={t:G.t,k:'jam',seed:3,day:G.day}; incFire(); const ops=document.querySelectorAll('#modal .evopt'); if(ops.length<3) e.push('突發彈窗做法唔齊'); if(!/預計後面遲/.test(document.querySelector('#modal').innerText)) e.push('突發冇預計數');
+        const b=document.querySelector('#modal .evopt:not([disabled])'); if(b){ const n1=G.incLog.length; b.click(); if(G.incLog.length!==n1+1||G.modal) e.push('揀突發做法冇生效'); } window.NOPOP=true; closeModal(); }
+      else console.log('v0.19.0：而家冇車喺路上，跳過突發');
+      G.panel=null; renderPanel(); return e})()""")
+    if v190: errs.append('v0.19.0 %s' % v190)
     # ---------- v0.18.0：地圖揀車去區、WASD、做唔做到、上限同保障運力、客戶分級策略 ----------
     v180 = pg.evaluate("""(()=>{const e=[];const P=G.plan;
       if(P&&P.trucks.length&&osmInit().dist){ G.mapOn=1; const i=P.trucks.findIndex(k=>k.stops.length); MAP.tab='line'; ACT.mapSel(i); const w=truckDistNow(i);
@@ -457,7 +499,7 @@ with sync_playwright() as pw:
     if v142: errs.append('v0.14.2 %s' % v142)
     # ---------- v0.14.1：真實出車時間再排、早要嘅站唔會俾遲要嘅站拖遲、有新車新人重新排、客唔喺高速、線貼路 ----------
     v141 = pg.evaluate("""(()=>{const e=[];const O=osmInit();if(G.custs.some(c=>!custOK(custNode(c))))e.push('有客擺喺高速旁邊或者單程路');
-      const P=G.plan;if(P&&P.trucks.length){P.trucks.forEach((tk,ti)=>{const L=tk.stops.map(oById);if(L.length<3||L.some(o=>!o||!custOf(o)))return;const T=seqTools(ti,tk.dep),cost=Lx=>{let t=T.t0,q=T.s0,c=0,d=0;Lx.forEach(o=>{const n=T.nd(o),r=routeN(q,n);t+=(3+r.min)*T.drv;d+=r.km;if(t>T.dl(o))c+=30+t-T.dl(o);t+=T.u*stopUnK(o)+(o.late?20:0);q=n;});return c+(d+routeN(q,T.d0).km)*2;};const sh=L.slice().reverse(),R=realRepair(sh,T);if(cost(R)>cost(sh)+0.6)e.push('realRepair 差咗');if(R.length!==L.length)e.push('realRepair 漏站');});
+      const P=G.plan;if(P&&P.trucks.length){P.trucks.forEach((tk,ti)=>{const L=tk.stops.map(oById);if(L.length<3||L.some(o=>!o||!custOf(o)))return;const T=seqTools(ti,tk.dep),cost=Lx=>{let t=T.t0,q=T.s0,c=0,d=0;Lx.forEach(o=>{const n=T.nd(o),r=routeN(q,n);t=Math.max(t+(3+r.min)*T.drv,T.opn?T.opn(o):0);d+=r.km;if(t>T.dl(o))c+=30+t-T.dl(o);t+=T.u*stopUnK(o)+(o.late?20:0);q=n;});return c+(d+routeN(q,T.d0).km)*2;};const sh=L.slice().reverse(),R=realRepair(sh,T);if(cost(R)>cost(sh)+0.6)e.push('realRepair 差咗');if(R.length!==L.length)e.push('realRepair 漏站');});
         const sw=1;if(Math.abs(laneOff(0,sw))>sw*3.01)e.push('線偏離條路太遠 '+laneOff(0,sw));const pt=Object.values(P.parts||{})[0];if(pt&&winTxt(pt,custOf(pt)).indexOf('乾貨')<0)e.push('乾貨部分冇寫 17:00');}
       let n=0;G.autoEv=1;while(!(G.t>=CUTOFF+5&&G.t<CUTOFF+20)&&n++<3000)tick(1);G.autoEv=0;buyVeh('dual');if(!G.log.slice(0,6).some(l=>/重新排過|冇重新排/.test(l.txt||'')))e.push('截單後買車冇重新排');
       ACT.sellVeh(String(G.s.veh.length-1));return e})()""")
@@ -629,7 +671,7 @@ with sync_playwright() as pw:
     pg.evaluate("openP('biz','rival')"); shot(pg, 'rival')
     rv = pg.evaluate("(()=>{G.rv=null;rivalInit();const b=G.rv.br;for(let i=0;i<80;i++){G.s.week++;rivalWeek();}G.s.week-=80;return [G.rv.br>=b, G.rv.news.length>1]})()")
     if not all(rv): errs.append('對手冇變化 %s' % rv)
-    pg.evaluate("G.autoEv=1; ffTo(1230); G.paused=true; openP('orders','tonight')")
+    pg.evaluate("G.autoEv=1; ffTo(1230); if(!G.orders.some(o=>o.day===G.day&&!o.miss)){G.paused=false;advance(1);G.paused=true;ffTo(1230);} G.paused=true; openP('orders','tonight')")   # v0.19.0：之前推咗日數，可能啱啱係星期六冇單
     if pg.query_selector('#panel [data-act="ordSel"]'):
         pg.click('#panel [data-act="ordSel"] >> nth=0')
         if pg.eval_on_selector_all('#panel .ostep', 'e=>e.length') < 5: errs.append('一張單工時拆解唔夠段')
