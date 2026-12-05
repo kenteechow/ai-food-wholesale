@@ -821,16 +821,29 @@ details.capmore { margin-top: 10px; } details.capmore > summary { cursor: pointe
 .inq small { color: var(--ink2); font-size: 11px; }
 .cmpt .cbar { display: grid; gap: 2px; width: 120px; } .cmpt .cbar i { display: block; height: 5px; border-radius: 3px; background: var(--mute); } .cmpt .cbar i.r { background: #4f8ff7; } .cmpt td.good { color: #3fb68b; } .cmpt td.bad { color: #e5534b; }
 .cmpg { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-.gnt { display: grid; gap: 3px; } .gr { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; align-items: center; font-size: 11px; } .gr > span { color: var(--mute); text-align: right; }
-.gb { position: relative; height: 12px; background: var(--panel2); border-radius: 4px; } .gb i { position: absolute; top: 3px; height: 6px; background: #4f8ff7; border-radius: 3px; opacity: .55; }
-.gb b { position: absolute; top: 2px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #3fb68b; } .gb b.g1 { background: #e8a33a; } .gb b.g2 { background: #e5534b; }
-.gr.gx .gb { background: none; height: 14px; } .gb em { position: absolute; transform: translateX(-50%); font-style: normal; color: var(--mute); font-size: 10px; }
+.cgnt { display: grid; gap: 3px; } .cgr { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; align-items: center; font-size: 11px; } .cgr > span { color: var(--mute); text-align: right; }
+.cgb { position: relative; height: 12px; background: var(--panel2); border-radius: 4px; } .cgb i { position: absolute; top: 3px; height: 6px; background: #4f8ff7; border-radius: 3px; opacity: .55; }
+.cgb b { position: absolute; top: 2px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #3fb68b; } .cgb b.g1 { background: #e8a33a; } .cgb b.g2 { background: #e5534b; }
+.cgr.cgx .cgb { background: none; height: 14px; } .cgb em { position: absolute; transform: translateX(-50%); font-style: normal; color: var(--mute); font-size: 10px; }
 .phelp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; border: 1px solid #4f8ff7; background: color-mix(in srgb, #4f8ff7 10%, transparent); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 12px; }
 .phelp > div { display: grid; gap: 2px; } .phelp b { font-size: 11px; color: #4f8ff7; } .phq { margin-left: auto; margin-right: 6px; min-width: 32px; }
 .segln { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 2px 0 6px; } .sgl2 { display: flex; flex-wrap: wrap; gap: 4px; }
 @media (max-width: 640px) { .phelp { grid-template-columns: 1fr; } .inq { grid-template-columns: 1fr; } .opsc { max-width: none; } .opsar { display: none; } }
 @media (max-width: 860px) { .dockbar { mask-image: linear-gradient(90deg, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); } }
 .cmpt { max-width: 760px; } .cmpt td:first-child, .cmpt th:first-child { text-align: left; }
+/* v0.20.1：上落貨位時間表（v0.20.0 嘅比較圖撞咗 .gr／.gb 名，已改名）；未生效嘅位 */
+.gr .gl { white-space: nowrap; }
+.baypend { display: grid; gap: 3px; border-left: 4px solid #4f8ff7; background: color-mix(in srgb, #4f8ff7 10%, transparent); border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 12px; } .baypend span { color: var(--ink2); }
+.gr.bayfut .gb.fut { background: none; box-shadow: inset 0 0 0 1px dashed; border: 1px dashed #4f8ff7; color: #4f8ff7; box-shadow: none; }
+
+/* v0.21.0：回程提貨、職位介紹 */
+.bhs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.bhc { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--panel2); display: grid; gap: 3px; opacity: .7; min-width: 0; } .bhc.on { opacity: 1; border-left: 4px solid #3fb68b; }
+.bhh { display: flex; justify-content: space-between; gap: 6px; align-items: center; flex-wrap: wrap; } .bhc small { color: var(--mute); font-size: 11.5px; } .bhc > span { font-size: 12px; } .bhc .hint { margin: 0; }
+.rlcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.rlc { border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; background: var(--panel2); display: grid; gap: 4px; align-content: start; min-width: 0; }
+.rlh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; } .rlh b { font-size: 15px; } .rlh span { font-size: 12px; color: var(--ink2); } .rlc small { color: var(--mute); }
+.rlc ul { margin: 2px 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; } .rla { display: grid; gap: 3px; } .rla .mini { justify-self: start; } .rlc .hint { margin: 0; font-size: 11.5px; }
 
 </style>
 </head>
@@ -850,7 +863,7 @@ details.capmore { margin-top: 10px; } details.capmore > summary { cursor: pointe
 <script>
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.20.0';
+const VERSION = '0.21.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -1446,7 +1459,7 @@ function shopStep(s, nz) {
   const need = {
     ord: (minAI + orders * 0.5 * ordK) / 60 * ordMul * learnTax(s, 'ord'),
     cs: need0.cs * keepOf(s, 'cs') + (s.segH || 0),   /* v0.18.0：分級跟進要營業時間 */
-    buy: need0.buy * keepOf(s, 'buy'),
+    buy: need0.buy * keepOf(s, 'buy') + (s.bhH || 0),   /* v0.21.0：約供應商提貨要採購時間 */
     wh: (orders * (2.5 + (lineN / Math.max(1, orders)) * 0.9) / 60) * (model === 'process' ? 1.25 : 1) * keepOf(s, 'wh') * fxOf(s, 'whK', 1) + (2 + cogsW / 10000 * 0.35 + nHotel * 0.3 + (sc.coldRoom ? 3 : 0)) * recK,
     drv: model === 'cashcarry' ? 0 : ordOwn * (8 * drvK + unload) / 60 + nUse * dd * 0.75 + splitH,
     ar: need0.ar * keepOf(s, 'ar')
@@ -1513,7 +1526,7 @@ function shopStep(s, nz) {
   /* 5 毛利、損耗、凍房壞機 */
   const gmUp = dqLv(s, 'buy', DEPT.buy.gmUp);
   const gmPx = lvx(s, 'price', DEPT.price.gm) * f.buy, retK = lvx(s, 'returns', DEPT.returns.cogs);
-  const cogs = rev / (pm * M.price * inflP) * inflC * (1 - GM0 - sc.gm - gmUp - mGM - fxOf(s, 'gm', 0) - gmPx) * M.cogs * tmpF(s, 'cogs') * (1 - (1 - retK) * f.ar) * (s.supCogs || 1);
+  const cogs = rev / (pm * M.price * inflP) * inflC * (1 - GM0 - sc.gm - gmUp - mGM - fxOf(s, 'gm', 0) - gmPx) * M.cogs * tmpF(s, 'cogs') * (1 - (1 - retK) * f.ar) * (s.supCogs || 1) * (1 - (s.bhCogs || 0));   /* v0.21.0：回程自己去供應商提貨，攞自提價 */
   const tierCut = rev * tst.disc; rev -= tierCut;   /* 慢送嘅折扣喺計完入貨成本之後先扣，唔會令入貨平咗 */
   const spoil = cogs * PERISH * 0.06 * dqLv(s, 'buy', DEPT.buy.spoil) * (1 + (1 - f.buy)) * M.spoil * (s.invSpK || 1) + cogs * (s.supDef || 0) * 0.3;
   let coldLoss = 0;
@@ -4684,6 +4697,7 @@ planEta = function () {
     const drive = (q, lab, h) => { if (q === p) { if (h) { tl.push({ k: 'w', n: p, t0: t, t1: t + h.min, lab: h.lab }); t += h.min; } if (lab !== '返倉') t += legMin(p, p); return; } const m = legMin(p, q);   /* 同一個路口兩間客：唔使揸車，但照計泊車 3 分鐘 */
       const leg = { k: 'd', a: p, b: q, t0: t, t1: t + m, lab }; if (h) { leg.stall = { at: clamp(h.at, t, t + m), min: h.min, lab: h.lab }; leg.t1 += h.min; }   /* v0.19.0：路上突發（塞車、壞車）喺呢段路停低 */ tl.push(leg); km += routeN(p, q).km + (h && h.km || 0); t = leg.t1; p = q; };
     const doEv = k => ev.filter(e => e.idx === k).forEach(e => {
+      if (e.k === 'bh') { drive(e.node, '去 ' + e.site + ' 提貨'); if (t < e.open) { tl.push({ k: 'w', n: e.node, t0: t, t1: e.open, lab: '等 ' + e.site + ' 開門' }); t = e.open; } tl.push({ k: 'w', n: e.node, t0: t, t1: t + e.min, lab: '喺 ' + e.site + ' 提貨' }); t += e.min; e.done = t; return; }   /* v0.21.0：回程提貨 */
       if (e.k === 'load') { drive(d0, '返倉'); const t0 = Math.max(t, e.fromT || 0); if (t0 > t) tl.push({ k: 'w', n: d0, t0: t, t1: t0, lab: '喺倉等' }); tl.push({ k: 'w', n: d0, t0, t1: t0 + e.min, lab: e.lab || '返倉裝貨' }); t = t0 + e.min; return; }   /* v0.19.0：第二轉、急單返倉裝貨 */
       if (e.k === 'meet') { if (e.fromNode === d0) { drive(d0, '返倉'); if (e.fromT > t) { tl.push({ k: 'w', n: d0, t0: t, t1: e.fromT }); t = e.fromT; } }
         else if (e.fromNode !== p) { const m = legMin(p, e.fromNode), t1 = Math.max(t + m, e.fromT); tl.push({ k: 'd', a: p, b: e.fromNode, t0: t, t1, lab: '返倉' }); km += routeN(p, e.fromNode).km; t = t1; p = e.fromNode; }
@@ -6391,7 +6405,7 @@ function planSnap() { const P = G.plan, os = G.orders.filter(o => o.day === P.da
   return { tk: P.trucks.map(t => ({ s: t.stops.slice(), ev: JSON.parse(JSON.stringify(t.ev || [])), hold: JSON.parse(JSON.stringify(t.hold || [])) })), pk: Object.keys(P.parts || {}), os: os.map(o => [o, SNAP_F.map(k => o[k])]) }; }
 function planRestore(S) { const P = G.plan; P.trucks.forEach((t, i) => { t.stops = S.tk[i].s; t.ev = S.tk[i].ev; t.hold = S.tk[i].hold; }); Object.keys(P.parts || {}).forEach(k => { if (!S.pk.includes(k)) delete P.parts[k]; }); S.os.forEach(([o, v]) => SNAP_F.forEach((k, i) => o[k] = v[i])); planEta(); }
 function aheadStats(T) { const P = G.plan; let late = 0, und = 0, n = 0; P.trucks.forEach(tk => tk.stops.forEach(id => { const o = oById(id); if (!o || o.arr <= T) return; n++; if (o.undel) und++; else if (o.lateW) late++; })); return { late, und, n }; }
-function incTry(fn) { const S = planSnap(); let st; try { fn(); planEta(); st = aheadStats(G.t); } finally { planRestore(S); } return st; }
+function incTry(fn) { const S = planSnap(); let st; try { fn(); planEta(); st = aheadStats(G.t); const u = Object.values(G.plan.parts || {}).find(x => x.urgent && x.at === G.t && x.eta); if (u) st.urg = { eta: u.eta, ok: u.eta <= winOf(u) + 15 }; } finally { planRestore(S); } return st; }
 function nextIdx(tk, T) { const k = tk.stops.findIndex(id => { const o = oById(id); return o && o.arr > T; }); return k < 0 ? tk.stops.length : k; }
 function incTrucks(T) { const P = G.plan; return P.trucks.map((tk, i) => i).filter(i => { const tk = P.trucks[i]; return T > tk.dep + 5 && T < tk.ret - 20 && tk.stops.filter(id => { const o = oById(id); return o && o.arr > T; }).length >= 3; }); }
 /* 壞車／塞車：喺而家行緊嗰段路停低 */
@@ -6427,7 +6441,7 @@ function incBuild() { const I = G.incToday, P = G.plan, T = G.t, r = grng(I.seed
   const os = G.orders.filter(o => o.day === P.day && !o.miss && custOf(o)), src = os[Math.floor(r() * os.length)]; if (!src) return null; const c = custOf(src), win = Math.min(1020, Math.ceil((T + 180) / 30) * 30), part = { cid: c.id };
   const ret = P.trucks.map((t, j) => j).filter(j => P.trucks[j].ret < 1080).sort((a, b) => P.trucks[a].ret - P.trucks[b].ret), pk = () => incAddPart(c, src, win);
   const o = [{ id: 'no', l: '唔接', d: '同客講今日做唔到，聽日先送；客唔開心（呢次評分得 2 粒星）', f: () => { c.stars.push(2); custStory(c, '臨時加單我哋接唔到，佢唔開心'); } }];
-  if (ret.length) o.push({ id: 'man', l: '等最早返倉嗰架車送', d: (ret[0] + 1) + ' 號車大約 ' + hm(P.trucks[ret[0]].ret) + ' 返倉，再裝貨送去', f: () => incAddTo(ret[0], pk(), true) });
+  if (ret.length) o.push({ id: 'man', l: '等最早返倉嗰架車送', d: (ret[0] + 1) + ' 號車' + (P.trucks[ret[0]].ret <= T ? '已經返咗倉（' + hm(P.trucks[ret[0]].ret) + '），執好貨即刻送' : '大約 ' + hm(P.trucks[ret[0]].ret) + ' 返倉，再裝貨送去'), f: () => incAddTo(ret[0], pk(), true) });
   let best = null; P.trucks.forEach((t, j) => { if (G.t < t.dep) return; [false, true].forEach(end => { const st = incTry(() => incAddTo(j, pk(), end)); if (!best || st.late + 2 * st.und < best.st.late + 2 * best.st.und) best = { j, end, st }; }); });
   if (best) o.push({ id: 'ai', l: 'AI 揀最好嘅車同時間', d: '試晒每架車「而家返倉裝」同「送完先返倉裝」：' + (best.j + 1) + ' 號車' + (best.end ? '送完先返倉裝' : '送完呢站即刻返倉裝'), f: () => incAddTo(best.j, pk(), best.end), ai: 1 });
   return { i: -1, k: 'add', t: c.name + ' 臨時加單', b: c.name + '（' + c.dist + '）打嚟話今日多咗一圍酒席，要加' + (ordTmp(src) === 'D' ? '一批乾貨' : '幾箱冰鮮同蔬菜') + '，' + hm(win) + ' 前要。倉務要 30 分鐘執貨。', o, base }; }
@@ -6437,7 +6451,7 @@ function incFire() { const I = G.incToday; I.done = 1; const m = incBuild(); if 
   G.incCur = m; G.incLog = G.incLog || []; const pick = (G.autoEv || G.title || window.NOPOP) ? (m.o.find(o => o.id === (ai3 ? 'ai' : 'man') && !o.dis) || m.o[0]) : null;
   if (pick) { incApply(m, pick, 1); return; }
   if (typeof sfx === 'function') sfx('alert');
-  const row = o => '<button class="evopt' + (o.ai ? ' aiopt' : '') + '" data-act="incPick" data-v="' + o.id + '"' + (o.dis ? ' disabled' : '') + '><b>' + o.l + '</b><span>' + o.d + '</span><span class="' + (o.st.late + o.st.und > m.base.late + m.base.und ? 'con' : 'pro') + '">預計後面遲 ' + o.st.late + ' 站（' + dlt(o.st.late - m.base.late) + '）' + (o.st.und || m.base.und ? '、送唔到 ' + o.st.und + ' 站（' + dlt(o.st.und - m.base.und) + '）' : '') + '</span>' + (o.dis ? '<em>' + o.dis + '（照計俾你睇）</em>' : '') + '</button>';
+  const row = o => '<button class="evopt' + (o.ai ? ' aiopt' : '') + '" data-act="incPick" data-v="' + o.id + '"' + (o.dis ? ' disabled' : '') + '><b>' + o.l + '</b><span>' + o.d + '</span><span class="' + (o.st.late + o.st.und > m.base.late + m.base.und ? 'con' : 'pro') + '">預計後面遲 ' + o.st.late + ' 站（' + dlt(o.st.late - m.base.late) + '）' + (o.st.und || m.base.und ? '、送唔到 ' + o.st.und + ' 站（' + dlt(o.st.und - m.base.und) + '）' : '') + (o.st.urg ? '；急單 ' + hm(o.st.urg.eta) + ' 到（' + (o.st.urg.ok ? '趕得切' : '遲咗') + '）' : '') + '</span>' + (o.dis ? '<em>' + o.dis + '（照計俾你睇）</em>' : '') + '</button>';
   m.html = ('<p class="evtag">路上突發 · ' + hm(G.t) + '</p><h2>' + m.t + '</h2><p>' + esc(m.b) + '</p><p class="hint">未發生之前：全部車仲未送嘅 ' + m.base.n + ' 站預計遲 ' + m.base.late + ' 站' + (m.base.und ? '、送唔到 ' + m.base.und + ' 站' : '') + '。每個做法都用真實路線試計過。</p><div class="evopts">' + m.o.map(row).join('') + '</div><p class="hint"><button class="mini ghost" data-act="incMap">揀之前喺地圖睇吓</button></p>'); popQ(m.html);
   glog('路上突發：' + m.t, 'order', { toast: 1 }); }
 function incApply(m, o, auto) { o.f(); planEta(); mapDirty && mapDirty(); const st = aheadStats(G.t), man = m.o.find(x => x.id === 'man'), ai = m.o.find(x => x.id === 'ai');
@@ -6579,8 +6593,8 @@ function cmpRun() { const P = G.plan; if (!P || !P.trucks.length) return null; c
   const os = G.orders.filter(o => o.day === day && !o.miss); let m0 = 0, m = 0; os.forEach(o => { orderSteps(o).forEach(x => { m0 += x.m0; m += x.m; }); });
   return G.cmp = { day, A, B, right, cur, m0, m, n: os.length }; }
 function gantt(R) { const t0 = 240, t1 = 1200, X = t => ((Math.min(t1, Math.max(t0, t)) - t0) / (t1 - t0) * 100).toFixed(2) + '%';
-  return '<div class="gnt">' + R.g.map(r => '<div class="gr"><span>' + (r.i + 1) + '</span><div class="gb"><i style="left:' + X(r.dep) + ';width:calc(' + X(r.ret) + ' - ' + X(r.dep) + ')"></i>' + r.st.map(x => '<b class="g' + x.b + '" style="left:' + X(x.t) + '"></b>').join('') + '</div></div>').join('') +
-    '<div class="gr gx"><span></span><div class="gb">' + [300, 480, 660, 840, 1020, 1200].map(t => '<em style="left:' + X(t) + '">' + hm(t) + '</em>').join('') + '</div></div></div>'; }
+  return '<div class="cgnt">' + R.g.map(r => '<div class="cgr"><span>' + (r.i + 1) + '</span><div class="cgb"><i style="left:' + X(r.dep) + ';width:calc(' + X(r.ret) + ' - ' + X(r.dep) + ')"></i>' + r.st.map(x => '<b class="g' + x.b + '" style="left:' + X(x.t) + '"></b>').join('') + '</div></div>').join('') +
+    '<div class="cgr cgx"><span></span><div class="cgb">' + [300, 480, 660, 840, 1020, 1200].map(t => '<em style="left:' + X(t) + '">' + hm(t) + '</em>').join('') + '</div></div></div>'; }
 function cmpHTML() { const C = G.cmp && G.plan && G.cmp.day === G.plan.day ? G.cmp : null;
   const btn = '<button class="pill" data-act="cmpGo">' + (C ? '用聽朝張單再比較' : '用聽朝張單比較') + '</button>';
   if (!C) return '<h3>同一日：冇 AI vs 而家</h3><p class="hint">用聽朝同一批單喺遊戲入面排兩次車：左邊當冇送貨 AI（文員按區排），右邊用你而家嘅 AI（未有送貨 AI 就示範 L2）。唔會改到你嘅排程。中型分銷商要計幾秒。</p>' + (G.plan ? btn : '<p class="empty">今晚截單（23:00）排完車先比較到。</p>');
@@ -6621,6 +6635,161 @@ const _renderPanel20 = renderPanel; renderPanel = function () { _renderPanel20.a
   else if (has && helpSeen(id) && G.helpOpen !== id) has.remove(); } catch (e) { } };
 Object.assign(ACT, { helpOk: v => { G.helpSeen = G.helpSeen || {}; G.helpSeen[v] = 1; G.helpOpen = null; const h = document.querySelector('#panel .phelp'); if (h) h.remove(); },
   helpShow: () => { if (!G.panel) return; G.helpOpen = G.helpOpen === G.panel.id ? null : G.panel.id; if (!G.helpOpen) { const h = document.querySelector('#panel .phelp'); if (h) h.remove(); } else renderPanel(); } });
+
+/* ---------- 上落貨位：租咗未生效都睇到效果 ----------
+   用戶：「我租的車位怎麽不顯示？」：多租嘅上落貨位要下星期一先生效（改裝、同引擎每週結算一齊），以前時間表完全冇提，好似冇租到。
+   而家：時間表多一行虛線「7 號位（下星期一起）」；卡入面用聽朝張單試排一次，講多咗個位等位、最後出車、遲到會變幾多（估）。 */
+function nextMonTxt() { for (let d = G.day + 1; d <= G.day + 7; d++) { const s = dateStr(d); if (s.indexOf('星期一') >= 0) return s.replace(/^\d+ 年 /, '').replace(/（星期一）/, ''); } return ''; }
+function bayWhatIf(B2) { const P = G.plan; if (!P || !P.loads || !P.loads.length) return null; const keepB = bayN, keep = { loads: P.loads, bays: P.bays, tk: P.trucks.map(t => ({ dep: t.dep, load: t.load })) }, S = planSnap();
+  const met = () => { const W = P.loads.filter(j => j.wait > 0); return { wait: W.reduce((a, j) => a + j.wait, 0), maxW: W.length ? Math.max.apply(null, W.map(j => j.wait)) : 0, last: Math.max.apply(null, P.trucks.filter(t => t.stops.length).map(t => t.dep)), late: aheadStats(-1).late + aheadStats(-1).und }; };
+  const now = met(); let after; try { bayN = () => B2; loadSched(P); planEta(); after = met(); } finally { bayN = keepB; P.loads = keep.loads; P.bays = keep.bays; P.trucks.forEach((t, i) => { t.dep = keep.tk[i].dep; t.load = keep.tk[i].load; }); planRestore(S); }
+  return { now, after }; }
+const _loadHTML20 = loadHTML; loadHTML = function () { let h = _loadHTML20(); const s = G.s, sp = spaceOf(s), q = n9(), B = bayN(s), B2 = Math.min(sp.bayMax, sp.bays + (q.baysAdd || 0)); if (B2 === B) return h;
+  const W = G.plan && G.plan.loads ? bayWhatIf(B2) : null, d = B2 - B;
+  const card = '<div class="baypend"><b>' + (d > 0 ? '多租咗 ' + d + ' 個位' : '退咗 ' + (-d) + ' 個位') + '，下星期一（' + nextMonTxt() + '）先生效</b><span>要先改裝上落貨台，同其他車隊設定一樣喺星期一同引擎一齊計；今晚同聽朝仲係 ' + B + ' 個位。</span>' +
+    (W ? '<span>用聽朝張單試排（估）：等位合共 ' + W.now.wait + ' → <b>' + W.after.wait + '</b> 分鐘，最耐等 ' + W.now.maxW + ' → ' + W.after.maxW + ' 分鐘，最後一架 ' + hm(W.now.last) + ' → <b>' + hm(W.after.last) + '</b> 出車，遲到或者送唔到 ' + W.now.late + ' → <b>' + W.after.late + '</b> 站。' + (W.after.wait >= W.now.wait - 5 ? '等位主要係等執貨，加位幫唔到幾多，可以考慮多請夜更倉務。' : '') + '</span>' : '') + '</div>';
+  const i = h.indexOf('<div class="prow">', h.indexOf('上落貨位：')); h = i < 0 ? h : h.slice(0, i) + card + h.slice(i);
+  if (d > 0) { const j = h.lastIndexOf('<div class="gr ax">'); if (j > 0) { let rows = ''; for (let b = B; b < B2; b++) rows += '<div class="gr bayfut"><span class="gl">' + (b + 1) + ' 號位</span><div class="gt"><div class="gb fut" style="left:0;width:100%">下星期一起有呢個位</div></div></div>'; h = h.slice(0, j) + rows + h.slice(j); } }
+  return h; };
+
+/* ---------- 經營策略：路上突發同所有事件加「按上次做」 ----------
+   用戶：「突發事件都加入“按上次做”的預設營業策略項」。
+   - 路上突發（塞車、壞車、急單）入「生意 › 經營策略」：每次問我／按上次做／指定做法（AI 做法冇送貨 AI L3 會自動改用人手做法）。突發彈窗都有「以後都咁做」。
+   - 原本嘅事件策略（供應商加價、錯單等）都加「按上次做」：用你上一次喺彈窗或者自動揀嘅做法；未揀過就照問。 */
+const INCS = {
+  jam: { n: '路上塞車', d: '送貨途中隧道或者大路塞車', o: [['wait', '照行'], ['man', '司機自己兜路'], ['ai', 'AI 即時改路線兼通知客']], fx: { wait: '遲成段塞車時間', man: '遲大約一半，多 6 公里油', ai: '遲大約三分一，被通知嘅客唔扣星；要送貨 AI L3' } },
+  brk: { n: '貨車壞喺路中', d: '死火、水箱過熱、電池冇電', o: [['wait', '等維修'], ['man', '調度員叫最近嘅車接貨'], ['ai', 'AI 試晒揀最少遲']], fx: { wait: '停 90–130 分鐘，後面全部遲', man: '30 分鐘後會合，接貨嗰架車自己啲站會遲', ai: '10 分鐘安排好，試晒等維修、一架或者兩架車接貨；要送貨 AI L3' } },
+  add: { n: '客臨時加單', d: '客打嚟要即日加貨，3 個鐘內要', o: [['no', '唔接'], ['man', '等最早返倉嗰架車送'], ['ai', 'AI 揀最好嘅車同時間']], fx: { no: '客唔開心（2 粒星）', man: '穩陣但可能趕唔切', ai: '試晒每架車即刻返倉或者送完先返；要送貨 AI L3' } }
+};
+function incStrat(k) { G.incSt = G.incSt || {}; return G.incSt[k] || 'ask'; }
+function incAutoPick(m) { const st = incStrat(m.k); if (st === 'ask') return null; const want = st === 'last' ? (G.incLast || {})[m.k] : st; if (!want) return null;
+  let o = m.o.find(x => x.id === want && !x.dis); if (!o && want === 'ai') o = m.o.find(x => x.id === 'man' && !x.dis); return o ? { o, why: st === 'last' ? '按上次做' : '按經營策略' } : null; }
+const _incFire20 = incFire; incFire = function () { const I = G.incToday; if (!I || G.title || G.autoEv || window.NOPOP) return _incFire20();
+  /* 有預設就唔彈窗：先照原本計好每個做法，再自動揀 */
+  const keepPop = popQ; let built = null; popQ = () => { built = G.incCur; }; try { _incFire20(); } finally { popQ = keepPop; }
+  const m = built || G.incCur; if (!m) return; const a = incAutoPick(m);
+  if (a) { incApply(m, a.o, 1); const L = G.incLog[G.incLog.length - 1]; if (L) L.auto = a.why; toast('路上突發：' + m.t + ' → ' + a.why + '「' + a.o.l + '」'); return; }
+  m.html = m.html.replace('<p class="hint"><button class="mini ghost" data-act="incMap">', '<label class="evkeep"><input type="checkbox" id="inckeep"> 以後都咁做（喺「生意 › 經營策略」改返）</label><p class="hint"><button class="mini ghost" data-act="incMap">'); popQ(m.html); };
+const _incApply20 = incApply; incApply = function (m, o, auto) { (G.incLast = G.incLast || {})[m.k] = o.id; if (!auto && G.incKeep) { G.incKeep = 0; (G.incSt = G.incSt || {})[m.k] = o.id; glog('經營策略：' + INCS[m.k].n + ' 以後都「' + o.l + '」', 'event'); } return _incApply20(m, o, auto); };
+/* 原本事件：加「按上次做」（-2） */
+const _evFire20 = evFire; evFire = function (id) { if (G && STRATS[id] && stratOf(id) === -2) { const last = (G.stLast || {})[id]; if (last !== undefined) { G.strat[id] = last; try { return _evFire20(id); } finally { G.strat[id] = -2; } } G.strat[id] = -1; try { return _evFire20(id); } finally { G.strat[id] = -2; } } return _evFire20(id); };
+const _evPick20 = ACT.evPick; ACT.evPick = (v, b) => { const id = G.evCurId; if (id && STRATS[id]) (G.stLast = G.stLast || {})[id] = +v; const keep = document.getElementById('evkeep'), was = id && stratOf(id) === -2; _evPick20(v, b); if (was && !(keep && keep.checked)) G.strat[id] = -2; };
+const _stLog20 = stLog; stLog = function (id, i, m) { if (STRATS[id] && i >= 0) (G.stLast = G.stLast || {})[id] = i; return _stLog20(id, i, m); };
+/* 經營策略頁 */
+const _bizBody20b = PBODY.biz; PBODY.biz = sub => { let h = _bizBody20b(sub); if (sub !== 'strat') return h;
+  /* 原本卡：喺「每次問我」後面加「按上次做」 */
+  Object.keys(STRATS).forEach(id => { const k = stratOf(id), last = (G.stLast || {})[id], btn = '<button data-act="strat" data-k="' + id + '" data-v="-2" aria-pressed="' + (k === -2) + '">按上次做' + (last !== undefined ? '（上次：' + STRATS[id].o[last] + '）' : '') + (k === -2 ? '（而家）' : '') + '</button>';
+    const key = 'data-k="' + id + '" data-v="-1"', i = h.indexOf(key); if (i < 0) return; const j = h.indexOf('</button>', i) + 9; h = h.slice(0, j) + btn + h.slice(j);
+  });
+  h = h.split('<div class="stcard">').map(seg => { const m = seg.match(/data-act="strat" data-k="(\w+)"/); if (!m || stratOf(m[1]) !== -2) return seg; const last = (G.stLast || {})[m[1]];
+    return seg.replace('每次彈窗問你', last !== undefined ? '按上次做：下次照「' + STRATS[m[1]].o[last] + '」（預計：' + STRATS[m[1]].fx[last] + '）' : '按上次做：未揀過，第一次照問'); }).join('<div class="stcard">');
+  const L4 = (G.incLog || []).filter(x => x.day > G.day - 28), ai3 = lvlOf(G.s, 'drv') >= 3;
+  const inc = '<h3>路上突發</h3><p class="hint">送貨途中出事嘅預設做法。揀咗就唔彈窗、自動照做；「按上次做」用你上一次揀嘅做法。AI 做法要送貨 AI L3，未有就改用人手做法。' + (ai3 ? '' : '你而家未有送貨 AI L3。') + '</p><div class="stcards">' + Object.keys(INCS).map(k => { const S = INCS[k], cur = incStrat(k), last = (G.incLast || {})[k], lo = last && S.o.find(x => x[0] === last), l = L4.filter(x => x.k === k);
+    const B = [['ask', '每次問我'], ['last', '按上次做' + (lo ? '（上次：' + lo[1] + '）' : '')]].concat(S.o).map(x => '<button data-act="incSt" data-k="' + k + '" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '"' + (x[0] === 'ai' && !ai3 ? ' title="未有送貨 AI L3：會改用人手做法"' : '') + '>' + x[1] + (cur === x[0] ? '（而家）' : '') + '</button>').join('');
+    const fx = cur === 'ask' ? '每次彈窗問你，見到每個做法預計遲幾多' : cur === 'last' ? (lo ? '下次照「' + lo[1] + '」' : '未揀過，第一次照問') : S.fx[cur] + (cur === 'ai' && !ai3 ? '（而家會改用人手做法）' : '');
+    return '<div class="stcard"><b>' + S.n + '</b><small>' + S.d + '</small><div class="seg wrap">' + B + '</div><p class="hint">' + fx + ' · 近四週 ' + l.length + ' 次' + (l.length ? '，後面平均遲 ' + Math.round(l.reduce((a, x) => a + x.st.late, 0) / l.length) + ' 站' : '') + '</p></div>'; }).join('') + '</div>';
+  return h + inc; };
+ACT.incSt = (v, b) => { const k = b.dataset.k; (G.incSt = G.incSt || {})[k] = v; const o = INCS[k].o.find(x => x[0] === v); glog('經營策略：' + INCS[k].n + ' → ' + (v === 'ask' ? '每次問我' : v === 'last' ? '按上次做' : o ? o[1] : v), 'event'); };
+const _actStrat20 = ACT.strat; ACT.strat = (v, b) => { if (+v === -2) { const id = b.dataset.k; G.strat = G.strat || {}; G.strat[id] = -2; glog('經營策略：' + STRATS[id].n + ' → 按上次做', 'event'); return; } return _actStrat20(v, b); };
+const _incPick20 = ACT.incPick; ACT.incPick = (v, b) => { const kp = document.getElementById('inckeep'); G.incKeep = !!(kp && kp.checked); return _incPick20(v, b); };
+const _bizSubs20b = PDEF.biz.subs; PDEF.biz.subs = () => _bizSubs20b().map(s => s[0] === 'strat' ? [s[0], s[1], (Object.keys(G.strat || {}).length + (G.dunAuto ? 1 : 0) + Object.values(G.incSt || {}).filter(v => v !== 'ask').length) || ''] : s);
+
+/* v0.21.0：回程提貨（車隊送完去供應商提貨返倉）、員工 › 職位介紹
+   用戶：「那如果車隊再分別對接供應商，把他們的產品送到倉庫，減少閑置運力和降低進貨成本？同時，員工面版單加一個介紹頁面，分別説一下每個職位是負責什麽的」 */
+
+/* ---------- 回程提貨（backhaul） ----------
+   供應商送貨價包咗運費；自己架車去佢個倉提貨，代理通常畀「自提價」（遊戲估 2–3.5%）。
+   車朝早送完（加埋第二轉）先去：要喺供應商收工前到、提貨約 40 分鐘加每箱 0.15 分鐘，再返倉；18:00 前返到。
+   凍肉要凍車或者雙溫車；蛋奶要有冷格；乾貨、醬料、用品咩車都得。蔬果、冰鮮要凌晨去菜欄同街市，同送貨撞時間，唔做。
+   每架車一日最多一轉提貨，裝到佢車廂上限；每個供應商只提佢每日供貨量（按上星期入貨額同貨類比例計）。
+   冇「採購同補貨」AI L2：採購要逐間打電話約，一日最多約兩轉，每轉用 15 分鐘；L2 起 AI 自動配對，冇上限，每轉 5 分鐘。
+   錢：自提價慳嘅入引擎入貨成本（`s.bhCogs`）；油錢每公里 $3.2、司機做超過 8.25 個鐘按 1.5 倍補水，每星期記帳。全部估算。 */
+const BH_SITES = [
+  { id: 'frz1', n: '葵涌凍肉代理凍倉', cat: ['frozen'], ll: [114.128, 22.360], open: 480, close: 1050, save: 0.03, d: '凍肉代理自提價；近倉，順路' },
+  { id: 'frz2', n: '屯門進口凍肉倉', cat: ['frozen'], ll: [113.973, 22.392], open: 480, close: 1020, save: 0.035, d: '進口商凍倉，平啲但遠' },
+  { id: 'dairy', n: '荃灣蛋奶代理', cat: ['dairy'], ll: [114.115, 22.372], open: 420, close: 1020, save: 0.02, d: '蛋同奶類，要冷格' },
+  { id: 'dry1', n: '西環海味乾貨行', cat: ['dry', 'sauce'], ll: [114.137, 22.286], open: 540, close: 1050, save: 0.025, d: '米油乾貨、醬料，街道窄，泊車慢' },
+  { id: 'dry2', n: '元朗米油代理倉', cat: ['dry'], ll: [114.031, 22.445], open: 510, close: 1020, save: 0.025, d: '米、油大批，遠但好泊車' },
+  { id: 'sup', n: '觀塘用品批發', cat: ['supply'], ll: [114.224, 22.313], open: 540, close: 1080, save: 0.03, d: '外賣盒、清潔用品' }
+];
+const BH_LOAD = 40, BH_BOX = 0.15, BH_END = 18 * 60, BH_KM = 3.2, BH_OT = 1.5, BH_SHIFT = 8.25 * 60;
+const BH_CAN = { frozen: ['dual', 'truck'], dairy: ['dual', 'truck', 'chill'], dry: null, sauce: null, supply: null };
+const BH_GRP = { frozen: 'frz', dairy: 'chl', dry: 'dry', sauce: 'amb', supply: 'amb' };
+function bhOn() { return G.s && G.s.bh !== 0; }
+function bhSites() { G.s.bhSite = G.s.bhSite || { frz1: 1, dairy: 1, dry1: 1, sup: 1 }; return BH_SITES.filter(x => G.s.bhSite[x.id]); }
+function bhNode(x) { const O = osmInit(), k = 'BH' + x.id; if (O.cn.has(k)) return O.cn.get(k); const n = nearNode(ll2km(x.ll[0], x.ll[1]), i => O.nmin[i] >= 3); O.cn.set(k, n); return n; }
+/* 每日要入幾多（$）：上星期入貨額 × 貨類比例 ÷ 送貨日；兩間供應商做同一類就平分 */
+function bhNeed() { const h = G.s.hist[G.s.hist.length - 1] || {}, pur = (h.purch || h.cogs || 0) / (G.days7 ? 7 : 6), S = bhSites(), need = {};
+  S.forEach(x => { x.cat.forEach(c => { const share = CAT.find(k => k.id === c).share, n = S.filter(y => y.cat.includes(c)).length; need[x.id] = (need[x.id] || 0) + pur * share / n; }); }); return need; }
+function bhFits(tk, x) { return x.cat.every(c => !BH_CAN[c] || BH_CAN[c].includes(tk.cls)); }
+function bhBoxOf(x, val) { return x.cat.reduce((a, c) => a + val / x.cat.length / KGP[c] / TBOX[BH_GRP[c]], 0); }
+function kmE(a, b) { const O = osmInit(), r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.35; }
+function bhAssign(P) { if (!P || P.auto === 0 || !osmInit()) return; P.trucks.forEach(tk => { tk.ev = (tk.ev || []).filter(e => !e.bh); }); delete P.bh;
+  if (!bhOn()) { planEta(); return; } planEta();
+  const ai = lvlOf(G.s, 'buy') >= 2, maxT = ai ? 99 : 2, d0 = depotNode(), need = bhNeed(), left = Object.assign({}, need), trips = [];
+  const free = P.trucks.map((tk, i) => { if (!tk.stops.length || tk.hire) return null; const last = tk.tl && tk.tl.length ? tk.tl.filter(x => x.k === 's').pop() : null; if (!last) return null; return { i, tk, node: last.n, t: last.t1 }; }).filter(Boolean).sort((a, b) => a.t - b.t);
+  free.forEach(f => { if (trips.length >= maxT) return; let best = null;
+    bhSites().forEach(x => { if (!(left[x.id] > 300) || !bhFits(f.tk, x)) return; const n = bhNode(x), go = 3 + ttEst(f.node, n), back = 3 + ttEst(n, d0);   /* 用估算揀（真實路線好慢），揀定先用真實路線計時間線 */ let t = Math.max(f.t + go, x.open); if (t > x.close - 30) return;
+      const cap = capOf(f.tk), cb = x.cat.includes('frozen') ? (cap.frz || cap.box) : x.cat.includes('dairy') ? (cap.chl || cap.box) : cap.box, box = Math.min(cb, bhBoxOf(x, left[x.id])), val = left[x.id] * box / Math.max(0.01, bhBoxOf(x, left[x.id])), min = BH_LOAD + box * BH_BOX;
+      const end = t + min + back; if (end > BH_END) return; const km = Math.max(0, kmE(f.node, n) + kmE(n, d0) - kmE(f.node, d0)), sv = val * x.save, wage = (f.tk.drv && G.s.staff.find(p => p.name === f.tk.drv) || { pay: 22000 }).pay / 26 / 8.25, ot = Math.max(0, end - (loadStart() + BH_SHIFT) - Math.max(0, f.tk.ret - (loadStart() + BH_SHIFT))) / 60 * wage * BH_OT;
+      const net = sv - km * BH_KM - ot; if (net > 50 && (!best || net > best.net)) best = { x, n, box: Math.round(box), val, sv, km, ot, net, end }; });
+    if (!best) return; left[best.x.id] -= best.val; const e = { k: 'bh', idx: f.tk.stops.length, node: best.n, site: best.x.n, open: best.x.open, min: Math.round(BH_LOAD + best.box * BH_BOX), bh: 1 }; f.tk.ev.push(e);
+    trips.push({ i: f.i, site: best.x.id, n: best.x.n, box: best.box, val: Math.round(best.val), save: Math.round(best.sv), km: Math.round(best.km * 10) / 10, ot: Math.round(best.ot), net: Math.round(best.net) }); });
+  if (trips.length) planEta(); P.bh = { trips, need, ai, day: P.day };
+  G.bhLog = G.bhLog || {}; G.bhLog[P.day] = { save: trips.reduce((a, x) => a + x.save, 0), cost: trips.reduce((a, x) => a + x.km * BH_KM + x.ot, 0), n: trips.length, ai };
+  if (trips.length && !G.title) glog('回程提貨：' + trips.length + ' 架車送完去供應商提貨（' + [...new Set(trips.map(x => x.n))].join('、') + '），自提價慳約 ' + fmt$(trips.reduce((a, x) => a + x.save, 0)), 'order'); }
+const _reseq21 = resequence; resequence = function (P) { _reseq21.apply(this, arguments); try { if (P && P.auto !== 0) bhAssign(P); } catch (e) { console.warn('bh', e); } };
+/* 引擎：每星期按上星期實際提貨計 */
+function bhWeek() { const s = G.s, L = Object.values(G.bhLog || {}), h = s.hist[s.hist.length - 1] || {}; if (!L.length || !bhOn()) { s.bhCogs = 0; s.bhH = 0; G.bhLog = {}; return; }
+  const sv = L.reduce((a, x) => a + x.save, 0), cost = L.reduce((a, x) => a + x.cost, 0), n = L.reduce((a, x) => a + x.n, 0);
+  s.bhCogs = h.cogs > 0 ? Math.min(0.03, sv / h.cogs) : 0; s.bhH = n * (L[0].ai ? 5 : 15) / 60; if (cost > 1) oneOff(s, -Math.round(cost), '車：回程提貨油錢同司機補水（估）');
+  G.bhWk = { sv: Math.round(sv), cost: Math.round(cost), n, w: s.week }; G.bhLog = {}; }
+const _weekHooks21 = weekHooks; weekHooks = function (when) { if (when === 'pre' && G && !G.title) try { bhWeek(); } catch (e) { } _weekHooks21(when); };
+/* 車有幾閒：出車到 18:00 之間，喺路上或者提貨嘅時間佔幾多 */
+function fleetUse(P, withBh) { let used = 0, avail = 0; P.trucks.forEach(tk => { if (!tk.stops.length) return; const a = BH_END - tk.dep; avail += a; let u = 0; (tk.tl || []).forEach(x => { if (!withBh && /提貨/.test(x.lab || '')) return; if (x.t0 >= tk.dep && x.t0 < BH_END) u += Math.min(BH_END, x.t1) - x.t0; }); used += Math.min(a, u); }); return avail ? used / avail : 0; }
+function bhHTML() { const P = G.plan, s = G.s, on = bhOn(), B = P && P.bh, ai = lvlOf(s, 'buy') >= 2, need = bhNeed(), W = G.bhWk;
+  const head = '<h3>回程提貨：送完順路去供應商提貨</h3><p class="hint">供應商送貨價包咗運費；自己車去提貨通常有「自提價」（估 2–3.5%）。啲車朝早送完就閒住（時段運力見到下晝空），送完順路去供應商倉提貨返倉，車用得盡啲、入貨平啲。代價：油錢、司機做長咗要補水、要人約時間。蔬果同冰鮮要凌晨去菜欄同街市，同送貨撞時間，唔做。</p>' +
+    '<div class="stcard"><b>回程提貨</b> ' + seg2('bh', on ? 1 : 0, [[1, '開'], [0, '關']]) + '<p class="hint">' + (ai ? '「採購同補貨」AI L' + lvlOf(s, 'buy') + '：自動配對邊架車去邊間，冇上限，每轉 5 分鐘採購覆核。' : '冇採購 AI L2：採購逐間打電話約，一日最多約兩轉，每轉用 15 分鐘。部署「採購同補貨」L2 可以自動配對。') + '今晚排車起生效。</p></div>';
+  const sites = '<div class="bhs">' + BH_SITES.map(x => { const sel = (s.bhSite || {})[x.id], tr = B ? B.trips.filter(t => t.site === x.id) : [], nd = need[x.id] || 0;
+    return '<div class="bhc' + (sel ? ' on' : '') + '"><div class="bhh"><b>' + x.n + '</b>' + seg2('bhs_' + x.id, sel ? 1 : 0, [[1, '用'], [0, '唔用']]) + '</div><small>' + x.cat.map(c => CAT.find(k => k.id === c).name).join('、') + ' · ' + hm(x.open) + '–' + hm(x.close) + ' · 自提價平 ' + (x.save * 100).toFixed(1) + '%（估）</small><span class="hint">' + x.d + (x.cat.includes('frozen') ? '；要凍車或者雙溫車' : x.cat.includes('dairy') ? '；要有冷格' : '') + '</span>' +
+      (sel ? '<span>每日入貨約 ' + fmtK(nd) + '（約 ' + Math.round(bhBoxOf(x, nd)) + ' 箱）' + (tr.length ? '；聽朝 ' + tr.map(t => (t.i + 1) + ' 號車提 ' + t.box + ' 箱').join('、') : '；聽朝冇車去') + '</span>' : '') + '</div>'; }).join('') + '</div>';
+  let plan = '';
+  if (P && on) { const T = B ? B.trips : [], sv = T.reduce((a, x) => a + x.save, 0), km = T.reduce((a, x) => a + x.km, 0), ot = T.reduce((a, x) => a + x.ot, 0), u0 = fleetUse(P, false), u1 = fleetUse(P, true), totNeed = Object.values(need).reduce((a, b) => a + b, 0), got = T.reduce((a, x) => a + x.val, 0);
+    plan = '<h3>聽朝安排</h3><div class="kcs"><div class="kc"><span>去提貨</span><b>' + T.length + ' 架車</b><i>' + (T.length ? T.reduce((a, x) => a + x.box, 0) + ' 箱，佔揀咗嘅供應商每日入貨 ' + Math.round(got / Math.max(1, totNeed) * 100) + '%' : '冇車喺供應商收工前送完，或者唔抵') + '</i></div>' +
+      '<div class="kc"><span>自提價慳</span><b>' + fmt$(sv) + '</b><i>每日（估）</i></div><div class="kc"><span>油錢＋司機補水</span><b>' + fmt$(Math.round(km * BH_KM + ot)) + '</b><i>多行 ' + Math.round(km) + ' 公里</i></div>' +
+      '<div class="kc"><span>車用得幾盡</span><b>' + Math.round(u0 * 100) + '% → ' + Math.round(u1 * 100) + '%</b><i>出車至 18:00 喺路上或者提貨嘅時間</i></div></div>' +
+      (T.length ? '<div class="tw"><table><tr><th>車</th><th>去邊</th><th>箱</th><th>貨值</th><th>慳</th><th>多行</th><th>補水</th><th>淨慳</th></tr>' + T.map(x => '<tr><td>' + (x.i + 1) + ' 號車</td><td>' + x.n + '</td><td class="num">' + x.box + '</td><td class="num">' + fmtK(x.val) + '</td><td class="num">' + fmt$(x.save) + '</td><td class="num">' + x.km + ' 公里</td><td class="num">' + fmt$(x.ot) + '</td><td class="num good">' + fmt$(x.net) + '</td></tr>').join('') + '</table></div>' : '') +
+      (W ? '<p class="hint">上星期：' + W.n + ' 轉，自提慳 ' + fmt$(W.sv) + '，油錢同補水 ' + fmt$(W.cost) + '；入貨成本少約 ' + ((s.bhCogs || 0) * 100).toFixed(2) + '%。</p>' : ''); }
+  else if (!P) plan = '<p class="empty">今晚截單（23:00）排完車先計到。</p>';
+  return head + sites + plan + '<p class="hint">揀法：最早送完嘅車先揀，喺佢最後一站去每間供應商試計：要喺收工前 30 分鐘到、18:00 前返倉，自提價慳嘅錢扣油錢同補水仲有 $50 以上先去；揀最抵嗰間。每架車一日一轉，裝到車廂上限。地圖見到車去提貨。</p>'; }
+const _spaceSubs21 = PDEF.space.subs; PDEF.space.subs = () => { const L = _spaceSubs21(), i = L.findIndex(x => x[0] === 'out'), B = G.plan && G.plan.bh; L.splice(i + 1, 0, ['bh', '回程提貨', bhOn() && B && B.trips.length ? B.trips.length + ' 架' : '']); return L; };
+const _spaceBody21 = PBODY.space; PBODY.space = sub => sub === 'bh' ? bhHTML() : _spaceBody21(sub);
+if (typeof FKW === 'object') FKW['space.bh'] = '回程 提貨 供應商 自提 閒置 運力 入貨成本 backhaul';
+const _set21 = ACT.set; ACT.set = (v, b) => { const k = b && b.dataset.k;
+  if (k === 'bh') { G.s.bh = +v ? 1 : 0; glog('回程提貨：' + (+v ? '開' : '關') + '（今晚排車起生效）', 'order', { toast: 1 }); if (G.plan && G.plan.auto !== 0) bhAssign(G.plan); return; }
+  if (k && k.indexOf('bhs_') === 0) { bhSites(); G.s.bhSite[k.slice(4)] = +v ? 1 : 0; if (G.plan && G.plan.auto !== 0) bhAssign(G.plan); return; }
+  return _set21(v, b); };
+
+/* ---------- 員工 › 職位介紹 ---------- */
+const ROLEDESC = {
+  owner: { n: '老闆', h: '冇固定', day: ['見大客、傾價、傾數期', '睇數：現金、應收、保本', '人手唔夠時頂：開車、執貨、追數', '決定請人、買車、上 AI'], human: '同客同供應商嘅關係、最後拍板', kpi: '現金流、利潤、客走唔走' },
+  clerk: { n: '文員', h: '13:00–23:00', day: ['收 WhatsApp、語音、手寫單相、電話單', '抄入系統，問清楚貨名、數量、幾點要', '截單（23:00）之後開送貨單、排車（冇送貨 AI 時）', '覆客：幾點到、有冇貨、改單'], human: '問清楚模糊嘅單、處理特別要求', kpi: '漏單、入錯單、覆客快唔快' },
+  sales: { n: '營業', h: '09:00–18:00', day: ['跟熟客：上門、試新貨、處理投訴', '追落單少咗嘅客', '搵新客（新開嘅餐廳）', '答客「聽朝做唔做到」（睇保障運力）'], human: '面對面信任、傾價、處理投訴', kpi: '新客、走咗幾多客、答應咗做唔做到' },
+  buyer: { n: '採購', h: '09:00–18:00', day: ['對存貨、落單畀供應商', '揀供應商同入貨渠道（代理、入口、街市）', '節日前加存貨、缺貨搵代替品', '約供應商回程提貨'], human: '同供應商傾價、驗新供應商', kpi: '齊貨率、入貨成本、損耗' },
+  acct: { n: '會計', h: '09:00–18:00', day: ['開發票、月結單', '對銀行入數、對現金', '追逾期數、提醒停貨', '出糧、強積金、交稅'], human: '追數嘅電話、決定停唔停貨', kpi: '收數日數、壞帳' },
+  picker: { n: '倉務', h: '22:00–05:00（夜更）', day: ['按單執貨：先入先出、磅重', '凍房冷房溫度、冷鏈紀錄', '驗收供應商送嚟（或者回程提返嚟）嘅貨', '幫手上車、點數'], human: '搬貨、驗貨、凍房入面做嘢', kpi: '錯單、執貨快唔快、損耗' },
+  driver: { n: '司機', h: '04:15–13:00（加第二轉、提貨會長啲）', day: ['驗貨上車、凍櫃機溫度', '按排程送貨、落貨、等開門', '收現金、簽收、退貨', '下晝第二轉、回程去供應商提貨'], human: '揸車、落貨、同客見面', kpi: '準時、錯單、意外' },
+  helper: { n: '跟車', h: '04:15–13:00', day: ['同司機一齊落貨（每站快大約三成）', '點貨、搬上樓、搬入凍房', '幫司機睇位、收現金'], human: '搬貨', kpi: '落貨快唔快、整爛嘢' }
+};
+function jobRolesHTML() { const s = G.s, cnt = r => s.staff.filter(p => p.role === r).length;
+  const card = (id, R) => { const ro = ROLES[id], d = ro && (DEPT[ro.dept] || null), L = d ? lvlOf(s, d.id) : 0, lvTxt = d && L ? d.levels[L - 1].title : '';
+    return '<div class="rlc"><div class="rlh"><b>' + R.n + '</b><span>' + (id === 'owner' ? '1 人' : cnt(id) + ' 人' + (ro ? ' · 月薪約 ' + fmtK(ro.pay) : '')) + '</span></div><small>返工：' + R.h + '</small><ul>' + R.day.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+      (d ? '<div class="rla"><button class="mini ghost" data-act="sub" data-v="' + d.id + '" data-p="ai" title="睇工作流">' + d.seal + ' ' + d.name + ' L' + L + '</button><span class="hint">' + (L ? 'AI 而家做：' + esc(lvTxt) : 'AI 可以接手：' + esc(d.levels[1].title) + '（L2）') + '</span></div>' : '') +
+      '<p class="hint"><b>一定要人做：</b>' + R.human + '<br><b>睇佢做得好唔好：</b>' + R.kpi + '</p></div>'; };
+  return '<h3>職位介紹</h3><p class="hint">批發行每個職位負責乜、幾點返工、AI 接手到邊度、邊度一定要人做。撳 AI 崗位名去 AI 頁睇工作流。</p><div class="rlcs">' + Object.keys(ROLEDESC).map(id => card(id, ROLEDESC[id])).join('') + '</div>'; }
+const _staffSubs21 = PDEF.staff.subs; PDEF.staff.subs = () => _staffSubs21().concat([['roles', '職位介紹', '']]);
+const _staffBody21 = PBODY.staff; PBODY.staff = sub => sub === 'roles' ? jobRolesHTML() : _staffBody21(sub);
+if (typeof FKW === 'object') FKW['staff.roles'] = '職位 介紹 負責 文員 會計 營業 採購 倉務 司機 跟車 做乜';
 
 /* p_i18n：三種語言（粵語原文／書面語／English）。原始碼照寫粵語；喺 DOM 層用 MutationObserver 轉文字節點同
    title、data-tip、placeholder、aria-label，原文記喺節點，切返粵語就還原。canvas 貼圖字唔轉（KNOWN_ISSUES）。 */

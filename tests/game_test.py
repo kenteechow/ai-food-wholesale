@@ -118,7 +118,7 @@ with sync_playwright() as pw:
         pg.click('#panel [data-act="cv"][data-v="picker"]'); pg.click('#panel [data-act="hire"][data-v="0"]')
         if sc == 'family': shot(pg, 'staff_hire')
         pg.click('#panel .psubs [data-act="sub"][data-v="list"]')
-        if pg.query_selector('#panel [data-act="dismissQ"]'): pg.click('#panel [data-act="dismissQ"] >> nth=-1'); pg.click('#modal [data-act="dismissDo"]')
+        if pg.query_selector('#panel [data-act="dismissQ"]'): pg.evaluate('G.mq=[]; G.evQ=[]; closeModal()'); pg.wait_for_timeout(60); pg.click('#panel [data-act="dismissQ"] >> nth=-1'); pg.click('#modal [data-act="dismissDo"]')   # v0.20.2：先清走排隊嘅視窗（試過 30 毫秒後蓋咗請走確認）
         # 客戶故事
         pg.click('#dock [data-act="openP"][data-v="cust"]'); pg.click('#panel .psubs [data-act="sub"][data-v="story"]')
         if sc == 'family': shot(pg, 'cust_story')
@@ -349,6 +349,34 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.21.0：回程提貨、員工職位介紹 ----------
+    v210 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(P&&P.trucks.length&&osmInit()){ const keep=G.s.bh; G.s.bh=1; bhAssign(P); const T=(P.bh||{}).trips||[];
+        T.forEach(x=>{ const tk=P.trucks[x.i], site=BH_SITES.find(s=>s.id===x.site); if(!(tk.ev||[]).some(v=>v.bh)) e.push('提貨冇入時間線'); if(!(tk.tl||[]).some(v=>/提貨/.test(v.lab||''))) e.push('時間線冇提貨段'); if(tk.ret>BH_END+1) e.push('提貨之後 18:00 後先返倉'); if(!bhFits(tk,site)) e.push('凍肉上咗唔啱嘅車'); if(x.net<=0) e.push('唔抵都去提貨'); });
+        if(lvlOf(G.s,'buy')<2&&T.length>2) e.push('冇採購 AI 一日多過兩轉');
+        G.s.bh=0; bhAssign(P); if(P.trucks.some(t=>(t.ev||[]).some(v=>v.bh))) e.push('關咗都仲有提貨'); G.s.bh=keep; bhAssign(P);
+        openP('space','bh'); if(!/回程提貨/.test(document.querySelector('#panel').innerText)) e.push('冇回程提貨頁'); }
+      const s=G.s, A=JSON.parse(JSON.stringify(s)), B=JSON.parse(JSON.stringify(s)); A.bhCogs=0; B.bhCogs=0.02; shopStep(A,{d:1,r:grng(19)}); shopStep(B,{d:1,r:grng(19)}); const ca=A.hist[A.hist.length-1].cogs, cb=B.hist[B.hist.length-1].cogs; if(!(cb<ca*0.99&&cb>ca*0.97)) e.push('引擎自提價冇減入貨成本 '+Math.round(ca)+'→'+Math.round(cb));
+      openP('staff','roles'); const n=document.querySelectorAll('#panel .rlc').length; if(n!==Object.keys(ROLEDESC).length) e.push('職位介紹張數唔啱 '+n); const b=document.querySelector('#panel .rlc [data-p="ai"]'); if(b){ b.click(); if(!G.panel||G.panel.id!=='ai') e.push('撳 AI 崗位冇去 AI 頁'); } else e.push('職位介紹冇 AI 崗位掣');
+      G.panel=null; renderPanel(); return e})()""")
+    if v210: errs.append('v0.21.0 %s' % v210)
+    # ---------- v0.20.2：路上突發入經營策略、所有事件加「按上次做」 ----------
+    v202 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; openP('biz','strat'); const tx=document.querySelector('#panel').innerText; if(!/路上突發/.test(tx)||!/按上次做/.test(tx)) e.push('經營策略冇突發或者按上次做');
+      if(!document.querySelector('#panel [data-act="strat"][data-v="-2"]')) e.push('事件策略冇按上次做掣');
+      const kS=JSON.stringify(G.strat||{}), kL=JSON.stringify(G.stLast||{}); G.strat={supplier:-2}; G.stLast={supplier:1}; const n=G.log.length; G.autoEv=0; const np=window.NOPOP; window.NOPOP=false; evFire('supplier');
+      if(G.modal) e.push('按上次做都彈窗'); if(!G.log.slice(0,6).some(x=>/按經營策略/.test(x.txt||''))) e.push('按上次做冇自動照做');   /* 日誌係新嘅喺頭，而且有上限 */ if(G.strat.supplier!==-2) e.push('按上次做之後設定變咗'); closeModal(); G.strat=JSON.parse(kS); G.stLast=JSON.parse(kL);
+      if(P&&planLive()&&incTrucks(G.t).length){ const kI=JSON.stringify(G.incSt||{}); G.incSt={jam:'man'}; const n2=(G.incLog||[]).length; G.incToday={t:G.t,k:'jam',seed:9,day:G.day}; incFire(); if(G.modal) e.push('突發有預設都彈窗'); const L=(G.incLog||[])[n2]; if(!L||!/兜路/.test(L.pick)) e.push('突發冇按預設做');
+        G.incSt={add:'ai'}; if(lvlOf(G.s,'drv')<3){ G.incToday={t:G.t,k:'add',seed:4,day:G.day}; incFire(); const L2=G.incLog[G.incLog.length-1]; if(G.modal||!L2||/AI/.test(L2.pick)) e.push('冇 L3 揀 AI 做法應該改用人手'); }
+        G.incSt=JSON.parse(kI); } closeModal(); window.NOPOP=np; G.panel=null; renderPanel(); return e})()""")
+    if v202: errs.append('v0.20.2 %s' % v202)
+    # ---------- v0.20.1：租咗未生效嘅上落貨位顯示同試排；比較圖唔再撞上落貨位時間表 ----------
+    v201 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(!P||!P.loads||!P.loads.length) return e; const q=n9(), keep=q.baysAdd, sp=spaceOf(G.s);
+      if(sp.bays+(keep||0)>=sp.bayMax) return e; const sig=JSON.stringify([P.trucks.map(t=>t.dep),P.bays,P.loads.length]);
+      ACT.bayAdd('1'); openP('space','load'); renderPanel(); const tx=document.querySelector('#panel').innerText;
+      if(!/下星期一/.test(tx)||!/試排/.test(tx)) e.push('租咗上落貨位冇講幾時生效同效果'); if(!document.querySelector('#panel .gr.bayfut')) e.push('時間表冇未生效嘅位');
+      if(JSON.stringify([P.trucks.map(t=>t.dep),P.bays,P.loads.length])!==sig) e.push('試排之後排程變咗');
+      const gb=document.querySelector('#panel .gantt .gb:not(.fut):not(.pk)'); if(gb&&getComputedStyle(gb).position!=='absolute') e.push('時間表格仔唔係絕對定位（樣式撞名）');
+      ACT.bayAdd('-1'); G.panel=null; renderPanel(); return e})()""")
+    if v201: errs.append('v0.20.1 %s' % v201)
     # ---------- v0.20.0：營運流程、逐間客分級、AI 營業回覆、同一日比較、面板說明 ----------
     v200 = pg.evaluate("""(()=>{const e=[];
       openP('biz','ops'); const tx=document.querySelector('#panel').innerText; if(document.querySelectorAll('#panel .opsc').length!==OPS.length) e.push('營運流程步數唔啱'); if(!/跟一張真單/.test(tx)) e.push('冇跟一張真單');
@@ -363,7 +391,7 @@ with sync_playwright() as pw:
       /* 同一日比較：唔可以改到排程 */
       if(G.plan&&G.plan.trucks.length){ const sig=JSON.stringify(G.plan.trucks.map(t=>t.stops)), lvl=lvlOf(G.s,'drv'), lg=G.log.length; const C=cmpRun(); if(!C) e.push('比較冇結果'); else { if(C.A.n!==C.B.n) e.push('兩邊站數唔同'); if(!(C.B.late+2*C.B.und<=C.A.late+2*C.A.und+3)) e.push('AI 排車明顯差過人手 '+JSON.stringify([C.A.late,C.A.und,C.B.late,C.B.und])); }
         if(JSON.stringify(G.plan.trucks.map(t=>t.stops))!==sig) e.push('比較之後排程變咗'); if(lvlOf(G.s,'drv')!==lvl) e.push('比較之後 AI 等級變咗'); if(G.log.length>lg+1) e.push('比較寫咗日誌');
-        openP('ai','cmp'); if(!document.querySelector('#panel .gnt')) e.push('比較頁冇車時間圖'); }
+        openP('ai','cmp'); if(!document.querySelector('#panel .cgnt')) e.push('比較頁冇車時間圖'); }
       /* 面板說明 */
       G.helpSeen={}; openP('stock'); renderPanel(); if(!document.querySelector('#panel .phelp')) e.push('第一次開冇說明'); const ok=document.querySelector('#panel .phelp [data-act="helpOk"]'); if(ok){ ok.click(); renderPanel(); if(document.querySelector('#panel .phelp')) e.push('撳知道之後仲有說明'); }
       const q=document.querySelector('#panel .phq'); if(!q) e.push('冇問號掣'); else { q.click(); if(!document.querySelector('#panel .phelp')) e.push('撳問號冇再出說明'); }
@@ -723,7 +751,7 @@ with sync_playwright() as pw:
     pg.click('[data-act="demo"]'); pg.wait_for_selector('#demo .dcard')
     for i in range(pg.evaluate('DEMO.length')):
         if i in (1, 4, 6, 7, 10, 11, 13): shot(pg, 'demo_%02d' % (i + 1))
-        bad(pg, 'demo %d' % i); pg.click('#demo [data-act="demoGo"][data-v="1"]')
+        bad(pg, 'demo %d' % i); pg.click('#demo [data-act="demoGo"][data-v="1"]', timeout=90000)   # 快進五週嗰步要十幾秒（realRepair 每晚有時間上限）
     if pg.query_selector('#demo .dcard'): errs.append('示範冇完')
     print('demo week', pg.evaluate('G.s.week'), 'ai', pg.evaluate("DEPTS.map(d=>G.s.ai[d.id].lvl).join('')"), flush=True)
     pg.close()

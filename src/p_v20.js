@@ -114,8 +114,8 @@ function cmpRun() { const P = G.plan; if (!P || !P.trucks.length) return null; c
   const os = G.orders.filter(o => o.day === day && !o.miss); let m0 = 0, m = 0; os.forEach(o => { orderSteps(o).forEach(x => { m0 += x.m0; m += x.m; }); });
   return G.cmp = { day, A, B, right, cur, m0, m, n: os.length }; }
 function gantt(R) { const t0 = 240, t1 = 1200, X = t => ((Math.min(t1, Math.max(t0, t)) - t0) / (t1 - t0) * 100).toFixed(2) + '%';
-  return '<div class="gnt">' + R.g.map(r => '<div class="gr"><span>' + (r.i + 1) + '</span><div class="gb"><i style="left:' + X(r.dep) + ';width:calc(' + X(r.ret) + ' - ' + X(r.dep) + ')"></i>' + r.st.map(x => '<b class="g' + x.b + '" style="left:' + X(x.t) + '"></b>').join('') + '</div></div>').join('') +
-    '<div class="gr gx"><span></span><div class="gb">' + [300, 480, 660, 840, 1020, 1200].map(t => '<em style="left:' + X(t) + '">' + hm(t) + '</em>').join('') + '</div></div></div>'; }
+  return '<div class="cgnt">' + R.g.map(r => '<div class="cgr"><span>' + (r.i + 1) + '</span><div class="cgb"><i style="left:' + X(r.dep) + ';width:calc(' + X(r.ret) + ' - ' + X(r.dep) + ')"></i>' + r.st.map(x => '<b class="g' + x.b + '" style="left:' + X(x.t) + '"></b>').join('') + '</div></div>').join('') +
+    '<div class="cgr cgx"><span></span><div class="cgb">' + [300, 480, 660, 840, 1020, 1200].map(t => '<em style="left:' + X(t) + '">' + hm(t) + '</em>').join('') + '</div></div></div>'; }
 function cmpHTML() { const C = G.cmp && G.plan && G.cmp.day === G.plan.day ? G.cmp : null;
   const btn = '<button class="pill" data-act="cmpGo">' + (C ? '用聽朝張單再比較' : '用聽朝張單比較') + '</button>';
   if (!C) return '<h3>同一日：冇 AI vs 而家</h3><p class="hint">用聽朝同一批單喺遊戲入面排兩次車：左邊當冇送貨 AI（文員按區排），右邊用你而家嘅 AI（未有送貨 AI 就示範 L2）。唔會改到你嘅排程。中型分銷商要計幾秒。</p>' + (G.plan ? btn : '<p class="empty">今晚截單（23:00）排完車先比較到。</p>');
@@ -156,3 +156,61 @@ const _renderPanel20 = renderPanel; renderPanel = function () { _renderPanel20.a
   else if (has && helpSeen(id) && G.helpOpen !== id) has.remove(); } catch (e) { } };
 Object.assign(ACT, { helpOk: v => { G.helpSeen = G.helpSeen || {}; G.helpSeen[v] = 1; G.helpOpen = null; const h = document.querySelector('#panel .phelp'); if (h) h.remove(); },
   helpShow: () => { if (!G.panel) return; G.helpOpen = G.helpOpen === G.panel.id ? null : G.panel.id; if (!G.helpOpen) { const h = document.querySelector('#panel .phelp'); if (h) h.remove(); } else renderPanel(); } });
+
+/* ---------- 上落貨位：租咗未生效都睇到效果 ----------
+   用戶：「我租的車位怎麽不顯示？」：多租嘅上落貨位要下星期一先生效（改裝、同引擎每週結算一齊），以前時間表完全冇提，好似冇租到。
+   而家：時間表多一行虛線「7 號位（下星期一起）」；卡入面用聽朝張單試排一次，講多咗個位等位、最後出車、遲到會變幾多（估）。 */
+function nextMonTxt() { for (let d = G.day + 1; d <= G.day + 7; d++) { const s = dateStr(d); if (s.indexOf('星期一') >= 0) return s.replace(/^\d+ 年 /, '').replace(/（星期一）/, ''); } return ''; }
+function bayWhatIf(B2) { const P = G.plan; if (!P || !P.loads || !P.loads.length) return null; const keepB = bayN, keep = { loads: P.loads, bays: P.bays, tk: P.trucks.map(t => ({ dep: t.dep, load: t.load })) }, S = planSnap();
+  const met = () => { const W = P.loads.filter(j => j.wait > 0); return { wait: W.reduce((a, j) => a + j.wait, 0), maxW: W.length ? Math.max.apply(null, W.map(j => j.wait)) : 0, last: Math.max.apply(null, P.trucks.filter(t => t.stops.length).map(t => t.dep)), late: aheadStats(-1).late + aheadStats(-1).und }; };
+  const now = met(); let after; try { bayN = () => B2; loadSched(P); planEta(); after = met(); } finally { bayN = keepB; P.loads = keep.loads; P.bays = keep.bays; P.trucks.forEach((t, i) => { t.dep = keep.tk[i].dep; t.load = keep.tk[i].load; }); planRestore(S); }
+  return { now, after }; }
+const _loadHTML20 = loadHTML; loadHTML = function () { let h = _loadHTML20(); const s = G.s, sp = spaceOf(s), q = n9(), B = bayN(s), B2 = Math.min(sp.bayMax, sp.bays + (q.baysAdd || 0)); if (B2 === B) return h;
+  const W = G.plan && G.plan.loads ? bayWhatIf(B2) : null, d = B2 - B;
+  const card = '<div class="baypend"><b>' + (d > 0 ? '多租咗 ' + d + ' 個位' : '退咗 ' + (-d) + ' 個位') + '，下星期一（' + nextMonTxt() + '）先生效</b><span>要先改裝上落貨台，同其他車隊設定一樣喺星期一同引擎一齊計；今晚同聽朝仲係 ' + B + ' 個位。</span>' +
+    (W ? '<span>用聽朝張單試排（估）：等位合共 ' + W.now.wait + ' → <b>' + W.after.wait + '</b> 分鐘，最耐等 ' + W.now.maxW + ' → ' + W.after.maxW + ' 分鐘，最後一架 ' + hm(W.now.last) + ' → <b>' + hm(W.after.last) + '</b> 出車，遲到或者送唔到 ' + W.now.late + ' → <b>' + W.after.late + '</b> 站。' + (W.after.wait >= W.now.wait - 5 ? '等位主要係等執貨，加位幫唔到幾多，可以考慮多請夜更倉務。' : '') + '</span>' : '') + '</div>';
+  const i = h.indexOf('<div class="prow">', h.indexOf('上落貨位：')); h = i < 0 ? h : h.slice(0, i) + card + h.slice(i);
+  if (d > 0) { const j = h.lastIndexOf('<div class="gr ax">'); if (j > 0) { let rows = ''; for (let b = B; b < B2; b++) rows += '<div class="gr bayfut"><span class="gl">' + (b + 1) + ' 號位</span><div class="gt"><div class="gb fut" style="left:0;width:100%">下星期一起有呢個位</div></div></div>'; h = h.slice(0, j) + rows + h.slice(j); } }
+  return h; };
+
+/* ---------- 經營策略：路上突發同所有事件加「按上次做」 ----------
+   用戶：「突發事件都加入“按上次做”的預設營業策略項」。
+   - 路上突發（塞車、壞車、急單）入「生意 › 經營策略」：每次問我／按上次做／指定做法（AI 做法冇送貨 AI L3 會自動改用人手做法）。突發彈窗都有「以後都咁做」。
+   - 原本嘅事件策略（供應商加價、錯單等）都加「按上次做」：用你上一次喺彈窗或者自動揀嘅做法；未揀過就照問。 */
+const INCS = {
+  jam: { n: '路上塞車', d: '送貨途中隧道或者大路塞車', o: [['wait', '照行'], ['man', '司機自己兜路'], ['ai', 'AI 即時改路線兼通知客']], fx: { wait: '遲成段塞車時間', man: '遲大約一半，多 6 公里油', ai: '遲大約三分一，被通知嘅客唔扣星；要送貨 AI L3' } },
+  brk: { n: '貨車壞喺路中', d: '死火、水箱過熱、電池冇電', o: [['wait', '等維修'], ['man', '調度員叫最近嘅車接貨'], ['ai', 'AI 試晒揀最少遲']], fx: { wait: '停 90–130 分鐘，後面全部遲', man: '30 分鐘後會合，接貨嗰架車自己啲站會遲', ai: '10 分鐘安排好，試晒等維修、一架或者兩架車接貨；要送貨 AI L3' } },
+  add: { n: '客臨時加單', d: '客打嚟要即日加貨，3 個鐘內要', o: [['no', '唔接'], ['man', '等最早返倉嗰架車送'], ['ai', 'AI 揀最好嘅車同時間']], fx: { no: '客唔開心（2 粒星）', man: '穩陣但可能趕唔切', ai: '試晒每架車即刻返倉或者送完先返；要送貨 AI L3' } }
+};
+function incStrat(k) { G.incSt = G.incSt || {}; return G.incSt[k] || 'ask'; }
+function incAutoPick(m) { const st = incStrat(m.k); if (st === 'ask') return null; const want = st === 'last' ? (G.incLast || {})[m.k] : st; if (!want) return null;
+  let o = m.o.find(x => x.id === want && !x.dis); if (!o && want === 'ai') o = m.o.find(x => x.id === 'man' && !x.dis); return o ? { o, why: st === 'last' ? '按上次做' : '按經營策略' } : null; }
+const _incFire20 = incFire; incFire = function () { const I = G.incToday; if (!I || G.title || G.autoEv || window.NOPOP) return _incFire20();
+  /* 有預設就唔彈窗：先照原本計好每個做法，再自動揀 */
+  const keepPop = popQ; let built = null; popQ = () => { built = G.incCur; }; try { _incFire20(); } finally { popQ = keepPop; }
+  const m = built || G.incCur; if (!m) return; const a = incAutoPick(m);
+  if (a) { incApply(m, a.o, 1); const L = G.incLog[G.incLog.length - 1]; if (L) L.auto = a.why; toast('路上突發：' + m.t + ' → ' + a.why + '「' + a.o.l + '」'); return; }
+  m.html = m.html.replace('<p class="hint"><button class="mini ghost" data-act="incMap">', '<label class="evkeep"><input type="checkbox" id="inckeep"> 以後都咁做（喺「生意 › 經營策略」改返）</label><p class="hint"><button class="mini ghost" data-act="incMap">'); popQ(m.html); };
+const _incApply20 = incApply; incApply = function (m, o, auto) { (G.incLast = G.incLast || {})[m.k] = o.id; if (!auto && G.incKeep) { G.incKeep = 0; (G.incSt = G.incSt || {})[m.k] = o.id; glog('經營策略：' + INCS[m.k].n + ' 以後都「' + o.l + '」', 'event'); } return _incApply20(m, o, auto); };
+/* 原本事件：加「按上次做」（-2） */
+const _evFire20 = evFire; evFire = function (id) { if (G && STRATS[id] && stratOf(id) === -2) { const last = (G.stLast || {})[id]; if (last !== undefined) { G.strat[id] = last; try { return _evFire20(id); } finally { G.strat[id] = -2; } } G.strat[id] = -1; try { return _evFire20(id); } finally { G.strat[id] = -2; } } return _evFire20(id); };
+const _evPick20 = ACT.evPick; ACT.evPick = (v, b) => { const id = G.evCurId; if (id && STRATS[id]) (G.stLast = G.stLast || {})[id] = +v; const keep = document.getElementById('evkeep'), was = id && stratOf(id) === -2; _evPick20(v, b); if (was && !(keep && keep.checked)) G.strat[id] = -2; };
+const _stLog20 = stLog; stLog = function (id, i, m) { if (STRATS[id] && i >= 0) (G.stLast = G.stLast || {})[id] = i; return _stLog20(id, i, m); };
+/* 經營策略頁 */
+const _bizBody20b = PBODY.biz; PBODY.biz = sub => { let h = _bizBody20b(sub); if (sub !== 'strat') return h;
+  /* 原本卡：喺「每次問我」後面加「按上次做」 */
+  Object.keys(STRATS).forEach(id => { const k = stratOf(id), last = (G.stLast || {})[id], btn = '<button data-act="strat" data-k="' + id + '" data-v="-2" aria-pressed="' + (k === -2) + '">按上次做' + (last !== undefined ? '（上次：' + STRATS[id].o[last] + '）' : '') + (k === -2 ? '（而家）' : '') + '</button>';
+    const key = 'data-k="' + id + '" data-v="-1"', i = h.indexOf(key); if (i < 0) return; const j = h.indexOf('</button>', i) + 9; h = h.slice(0, j) + btn + h.slice(j);
+  });
+  h = h.split('<div class="stcard">').map(seg => { const m = seg.match(/data-act="strat" data-k="(\w+)"/); if (!m || stratOf(m[1]) !== -2) return seg; const last = (G.stLast || {})[m[1]];
+    return seg.replace('每次彈窗問你', last !== undefined ? '按上次做：下次照「' + STRATS[m[1]].o[last] + '」（預計：' + STRATS[m[1]].fx[last] + '）' : '按上次做：未揀過，第一次照問'); }).join('<div class="stcard">');
+  const L4 = (G.incLog || []).filter(x => x.day > G.day - 28), ai3 = lvlOf(G.s, 'drv') >= 3;
+  const inc = '<h3>路上突發</h3><p class="hint">送貨途中出事嘅預設做法。揀咗就唔彈窗、自動照做；「按上次做」用你上一次揀嘅做法。AI 做法要送貨 AI L3，未有就改用人手做法。' + (ai3 ? '' : '你而家未有送貨 AI L3。') + '</p><div class="stcards">' + Object.keys(INCS).map(k => { const S = INCS[k], cur = incStrat(k), last = (G.incLast || {})[k], lo = last && S.o.find(x => x[0] === last), l = L4.filter(x => x.k === k);
+    const B = [['ask', '每次問我'], ['last', '按上次做' + (lo ? '（上次：' + lo[1] + '）' : '')]].concat(S.o).map(x => '<button data-act="incSt" data-k="' + k + '" data-v="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '"' + (x[0] === 'ai' && !ai3 ? ' title="未有送貨 AI L3：會改用人手做法"' : '') + '>' + x[1] + (cur === x[0] ? '（而家）' : '') + '</button>').join('');
+    const fx = cur === 'ask' ? '每次彈窗問你，見到每個做法預計遲幾多' : cur === 'last' ? (lo ? '下次照「' + lo[1] + '」' : '未揀過，第一次照問') : S.fx[cur] + (cur === 'ai' && !ai3 ? '（而家會改用人手做法）' : '');
+    return '<div class="stcard"><b>' + S.n + '</b><small>' + S.d + '</small><div class="seg wrap">' + B + '</div><p class="hint">' + fx + ' · 近四週 ' + l.length + ' 次' + (l.length ? '，後面平均遲 ' + Math.round(l.reduce((a, x) => a + x.st.late, 0) / l.length) + ' 站' : '') + '</p></div>'; }).join('') + '</div>';
+  return h + inc; };
+ACT.incSt = (v, b) => { const k = b.dataset.k; (G.incSt = G.incSt || {})[k] = v; const o = INCS[k].o.find(x => x[0] === v); glog('經營策略：' + INCS[k].n + ' → ' + (v === 'ask' ? '每次問我' : v === 'last' ? '按上次做' : o ? o[1] : v), 'event'); };
+const _actStrat20 = ACT.strat; ACT.strat = (v, b) => { if (+v === -2) { const id = b.dataset.k; G.strat = G.strat || {}; G.strat[id] = -2; glog('經營策略：' + STRATS[id].n + ' → 按上次做', 'event'); return; } return _actStrat20(v, b); };
+const _incPick20 = ACT.incPick; ACT.incPick = (v, b) => { const kp = document.getElementById('inckeep'); G.incKeep = !!(kp && kp.checked); return _incPick20(v, b); };
+const _bizSubs20b = PDEF.biz.subs; PDEF.biz.subs = () => _bizSubs20b().map(s => s[0] === 'strat' ? [s[0], s[1], (Object.keys(G.strat || {}).length + (G.dunAuto ? 1 : 0) + Object.values(G.incSt || {}).filter(v => v !== 'ask').length) || ''] : s);

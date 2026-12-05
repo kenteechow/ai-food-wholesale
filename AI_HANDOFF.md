@@ -102,3 +102,8 @@
 100. 「同一日比較」（`cmpRun`）會暫時改 `s.ai.drv`、`G.title`、`G.plan` 再排兩次車，`finally` 一定還原（排程用 `planSnap`／`planRestore`、日誌截返長度）。加新排車副作用（例如寫入 `G` 嘅統計）要喺度一齊還原。
 101. 面板說明（`PHELP`）喺 `renderPanel` 之後用 DOM 插入，唔改 `PBODY`；新面板加說明就喺 `PHELP` 加一行。`G.helpSeen` 跟存檔。
 102. 每週揀邊間客轉走用 `churnPick`（風險 × 跟進效果）；執笠只按出事名單（`c.dis`）加權，唔受跟進影響。改 `SEG_RED` 會同時影響引擎倍數同逐間客揀法。
+103. CSS 類名係全域：加新圖表前先 grep `p_new.css` 有冇同名（v0.20.0 比較圖用咗 `.gr`／`.gb`，撞咗上落貨位時間表）。新樣式用有前綴嘅名。
+104. 「下星期一生效」嘅設定（`n9()`：外判、租車、出車上限、上落貨位）要喺用嘅地方講明生效日；上落貨位有 `bayWhatIf` 試排，其他設定想加試排可以跟呢個做法（暫時換 `bayN` 之類，`finally` 還原）。
+105. 經營策略：事件 `G.strat[id] === -2` 係「按上次做」，由 `evFire` 包裝暫時換做 `G.stLast[id]` 再還原；路上突發用 `G.incSt[k]`（ask／last／做法 id）。加新事件或者突發類型，要加入 `STRATS` 或者 `INCS` 先會喺經營策略出現。
+106. 回程提貨喺 `resequence` 最尾做（第二轉之後），用 `ev.k === "bh"`（`idx` = 站數，送完先去）。`bhAssign` 每次先清走舊嘅 `bh` 事件。改送貨時間線或者車種要睇 `BH_CAN`。
+107. 頂層 function 名同沙盒、舊檔撞名會靜靜被後面嗰個蓋咗（`rolesHTML` 試過）；加之前 `grep -h "^function 名"`，或者跑 game_test 嘅重複檢查。

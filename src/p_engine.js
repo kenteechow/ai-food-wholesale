@@ -186,7 +186,7 @@ function shopStep(s, nz) {
   const need = {
     ord: (minAI + orders * 0.5 * ordK) / 60 * ordMul * learnTax(s, 'ord'),
     cs: need0.cs * keepOf(s, 'cs') + (s.segH || 0),   /* v0.18.0：分級跟進要營業時間 */
-    buy: need0.buy * keepOf(s, 'buy'),
+    buy: need0.buy * keepOf(s, 'buy') + (s.bhH || 0),   /* v0.21.0：約供應商提貨要採購時間 */
     wh: (orders * (2.5 + (lineN / Math.max(1, orders)) * 0.9) / 60) * (model === 'process' ? 1.25 : 1) * keepOf(s, 'wh') * fxOf(s, 'whK', 1) + (2 + cogsW / 10000 * 0.35 + nHotel * 0.3 + (sc.coldRoom ? 3 : 0)) * recK,
     drv: model === 'cashcarry' ? 0 : ordOwn * (8 * drvK + unload) / 60 + nUse * dd * 0.75 + splitH,
     ar: need0.ar * keepOf(s, 'ar')
@@ -253,7 +253,7 @@ function shopStep(s, nz) {
   /* 5 毛利、損耗、凍房壞機 */
   const gmUp = dqLv(s, 'buy', DEPT.buy.gmUp);
   const gmPx = lvx(s, 'price', DEPT.price.gm) * f.buy, retK = lvx(s, 'returns', DEPT.returns.cogs);
-  const cogs = rev / (pm * M.price * inflP) * inflC * (1 - GM0 - sc.gm - gmUp - mGM - fxOf(s, 'gm', 0) - gmPx) * M.cogs * tmpF(s, 'cogs') * (1 - (1 - retK) * f.ar) * (s.supCogs || 1);
+  const cogs = rev / (pm * M.price * inflP) * inflC * (1 - GM0 - sc.gm - gmUp - mGM - fxOf(s, 'gm', 0) - gmPx) * M.cogs * tmpF(s, 'cogs') * (1 - (1 - retK) * f.ar) * (s.supCogs || 1) * (1 - (s.bhCogs || 0));   /* v0.21.0：回程自己去供應商提貨，攞自提價 */
   const tierCut = rev * tst.disc; rev -= tierCut;   /* 慢送嘅折扣喺計完入貨成本之後先扣，唔會令入貨平咗 */
   const spoil = cogs * PERISH * 0.06 * dqLv(s, 'buy', DEPT.buy.spoil) * (1 + (1 - f.buy)) * M.spoil * (s.invSpK || 1) + cogs * (s.supDef || 0) * 0.3;
   let coldLoss = 0;

@@ -709,13 +709,26 @@ details.capmore { margin-top: 10px; } details.capmore > summary { cursor: pointe
 .inq small { color: var(--ink2); font-size: 11px; }
 .cmpt .cbar { display: grid; gap: 2px; width: 120px; } .cmpt .cbar i { display: block; height: 5px; border-radius: 3px; background: var(--mute); } .cmpt .cbar i.r { background: #4f8ff7; } .cmpt td.good { color: #3fb68b; } .cmpt td.bad { color: #e5534b; }
 .cmpg { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-.gnt { display: grid; gap: 3px; } .gr { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; align-items: center; font-size: 11px; } .gr > span { color: var(--mute); text-align: right; }
-.gb { position: relative; height: 12px; background: var(--panel2); border-radius: 4px; } .gb i { position: absolute; top: 3px; height: 6px; background: #4f8ff7; border-radius: 3px; opacity: .55; }
-.gb b { position: absolute; top: 2px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #3fb68b; } .gb b.g1 { background: #e8a33a; } .gb b.g2 { background: #e5534b; }
-.gr.gx .gb { background: none; height: 14px; } .gb em { position: absolute; transform: translateX(-50%); font-style: normal; color: var(--mute); font-size: 10px; }
+.cgnt { display: grid; gap: 3px; } .cgr { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 4px; align-items: center; font-size: 11px; } .cgr > span { color: var(--mute); text-align: right; }
+.cgb { position: relative; height: 12px; background: var(--panel2); border-radius: 4px; } .cgb i { position: absolute; top: 3px; height: 6px; background: #4f8ff7; border-radius: 3px; opacity: .55; }
+.cgb b { position: absolute; top: 2px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #3fb68b; } .cgb b.g1 { background: #e8a33a; } .cgb b.g2 { background: #e5534b; }
+.cgr.cgx .cgb { background: none; height: 14px; } .cgb em { position: absolute; transform: translateX(-50%); font-style: normal; color: var(--mute); font-size: 10px; }
 .phelp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; border: 1px solid #4f8ff7; background: color-mix(in srgb, #4f8ff7 10%, transparent); border-radius: 10px; padding: 7px 10px; margin-bottom: 8px; font-size: 12px; }
 .phelp > div { display: grid; gap: 2px; } .phelp b { font-size: 11px; color: #4f8ff7; } .phq { margin-left: auto; margin-right: 6px; min-width: 32px; }
 .segln { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 2px 0 6px; } .sgl2 { display: flex; flex-wrap: wrap; gap: 4px; }
 @media (max-width: 640px) { .phelp { grid-template-columns: 1fr; } .inq { grid-template-columns: 1fr; } .opsc { max-width: none; } .opsar { display: none; } }
 @media (max-width: 860px) { .dockbar { mask-image: linear-gradient(90deg, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); } }
 .cmpt { max-width: 760px; } .cmpt td:first-child, .cmpt th:first-child { text-align: left; }
+/* v0.20.1：上落貨位時間表（v0.20.0 嘅比較圖撞咗 .gr／.gb 名，已改名）；未生效嘅位 */
+.gr .gl { white-space: nowrap; }
+.baypend { display: grid; gap: 3px; border-left: 4px solid #4f8ff7; background: color-mix(in srgb, #4f8ff7 10%, transparent); border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 12px; } .baypend span { color: var(--ink2); }
+.gr.bayfut .gb.fut { background: none; box-shadow: inset 0 0 0 1px dashed; border: 1px dashed #4f8ff7; color: #4f8ff7; box-shadow: none; }
+
+/* v0.21.0：回程提貨、職位介紹 */
+.bhs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.bhc { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--panel2); display: grid; gap: 3px; opacity: .7; min-width: 0; } .bhc.on { opacity: 1; border-left: 4px solid #3fb68b; }
+.bhh { display: flex; justify-content: space-between; gap: 6px; align-items: center; flex-wrap: wrap; } .bhc small { color: var(--mute); font-size: 11.5px; } .bhc > span { font-size: 12px; } .bhc .hint { margin: 0; }
+.rlcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.rlc { border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; background: var(--panel2); display: grid; gap: 4px; align-content: start; min-width: 0; }
+.rlh { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; } .rlh b { font-size: 15px; } .rlh span { font-size: 12px; color: var(--ink2); } .rlc small { color: var(--mute); }
+.rlc ul { margin: 2px 0; padding-left: 18px; font-size: 12.5px; line-height: 1.55; } .rla { display: grid; gap: 3px; } .rla .mini { justify-self: start; } .rlc .hint { margin: 0; font-size: 11.5px; }
