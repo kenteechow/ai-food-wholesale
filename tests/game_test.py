@@ -368,6 +368,16 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.27.1：關咗每日自動調車唔再照租車（用戶「爲什麽系統會自動替我日租雙溫車，我在哪裏關掉」） ----------
+        v271 = pg.evaluate("""(()=>{const e=[], s=G.s, keep={a:s.dayAuto,h:s.hireV,m:s.hireMan,n9:G.n9?G.n9.hireV:null}; closeModal();
+          s.dayAuto=0; s.hireV=0; if(G.n9) G.n9.hireV=0; ACT.set('1',{dataset:{k:'dayAuto'}}); s.hireV=4.5; if(G.n9) G.n9.hireV=4.5;
+          if(PBODY.space('fleet').indexOf('即刻關')<0) e.push('車隊冇講自動調車');
+          ACT.hireOff(); if(s.dayAuto||s.hireV!==0||(G.n9&&G.n9.hireV!==0)) e.push('關咗仲留租車數 '+s.hireV);
+          s.hireV=2.7; hireFix(); if(s.hireV!==0) e.push('舊存檔小數冇清');
+          s.hireV=2; hireFix(); if(s.hireV!==2) e.push('自己定嘅租車數俾清走');
+          if(G.plan){ const P=G.plan, k=P.trucks.length; P.trucks.push({hire:1,stops:[],cls:'dual'}); if(hireBanner().indexOf('日租')<0) e.push('排程冇講點解租車'); P.trucks.length=k; }
+          s.dayAuto=keep.a; s.hireV=keep.h; s.hireMan=keep.m; if(G.n9&&keep.n9!==null) G.n9.hireV=keep.n9; return e})()""")
+        if v271: errs.append('v0.27.1 %s' % v271)
         # ---------- v0.27.0：拍片字幕、錄影、挑戰多關、排行榜、新年劇情、背景預計路線、壓縮地圖 ----------
         v270 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal();
           if(!OSMD||!osmInit()) e.push('地圖數據冇解壓'); if(typeof OSMD_Z!=='string') e.push('冇壓縮地圖');

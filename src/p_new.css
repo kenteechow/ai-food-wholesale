@@ -840,3 +840,6 @@ body:not(.m-film) #filmsub{display:none}
 
 /* v0.27.0 系列入口連結 */
 .tseries{margin:10px 0 0;font-size:13px}.tseries a{color:var(--acc,#3cc2a0);text-decoration:none;border-bottom:1px dashed currentColor}
+/* v0.27.1 日租車說明 */
+.hirebn{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:rgba(234,179,8,.12);border:1px solid rgba(234,179,8,.35);font-size:13px;line-height:1.6}.hireauto{border-color:rgba(234,179,8,.45)}
+.hireauto .mini{width:auto;display:inline-block}

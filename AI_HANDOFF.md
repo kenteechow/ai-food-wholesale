@@ -128,3 +128,4 @@
 126. `OSMD` 而家開遊戲先由 `OSMD_Z` 解壓（非同步）；任何用地圖嘅嘢要喺啟動解壓之後先行，唔好喺載入 script 時讀 `OSMD`。
 127. `game_test.py` 分 `part=a|b|c`（3D／四個開局同主選單／其餘）；新測試段放 c，用 `tests/run_all.py` 同時跑；`quick_test.py` 照用版本標記抽段。
 128. 系列入口頁原始檔 `hub/series.html`，發佈時抄去 gh-pages `series/index.html`，同時更新 Artifact（slug f4d27ec9-1777-4c42-a068-1279a5648b5d）。
+129. 每日自動調車開住時 `G.s.hireV` 係引擎用嘅「上星期平均」（有小數），唔係玩家設定；玩家自己定嘅數記喺 `s.hireMan`。改租車相關嘢要經 `ACT.set('dayAuto')`，唔好直接改 `s.dayAuto`，否則 `hireV` 會留低繼續租。

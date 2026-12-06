@@ -104,3 +104,27 @@ showTitle = function () { const r = _st27.apply(this, arguments);
   return r; };
 
 Object.assign(EN_D, { '字幕': 'Subtitles', '錄 30 秒': 'Record 30 s', '錄前後對比': 'Record before/after', '錄緊…': 'Recording…', '揀一關': 'Pick a level', '常溫車壞咗': 'Dry-goods truck broken', '落大雨': 'Heavy rain', '新年前爆單': 'Pre-New-Year rush', '中型：兩個司機病假': 'Mid-size: two drivers sick' });
+
+/* ---------- v0.27.1：日租車講清楚點嚟、喺邊度關；關咗每日自動調車唔再照租 ----------
+   用戶 12-06：「爲什麽系統會自動替我日租雙溫車，我在哪裏關掉」
+   原因：每日自動調車（空間 › 時段運力）開咗，每晚按聽朝單量租車，有雙溫車就租雙溫車。
+   bug：開住時每星期一將「上星期平均租幾多架」寫入 G.s.hireV（引擎計錢用）；關咗之後呢個數留低，
+   排車照用佢繼續租，引擎照收錢。而家關嗰下還原返開之前自己定嘅數（通常 0）；舊存檔有小數就當自動留低嘅清走。 */
+function hireClsName() { const v = G.s.veh || []; return v.indexOf('dual') >= 0 ? '雙溫車' : v.indexOf('chill') >= 0 && v.indexOf('truck') < 0 ? '冷車' : '凍車'; }
+function hireFix() { const s = G.s; if (!s || s.dayAuto) return; const bad = x => x && Math.abs(x - Math.round(x)) > 1e-6;
+  if (bad(s.hireV)) { s.hireV = Math.round(s.hireMan || 0); if (G.n9) G.n9.hireV = s.hireV; } else if (G.n9 && bad(G.n9.hireV)) G.n9.hireV = Math.round(s.hireMan || 0); }
+function hireAutoCard() { const d = G.dayHire, P = G.plan, n = P ? P.trucks.filter(t => t.hire).length : d ? d.n : 0;
+  return '<div class="stcard hireauto"><b>日租' + hireClsName() + '連司機：每日自動調車</b><p>而家開咗<b>每日自動調車</b>，每晚截單之後按聽朝單量決定租幾多架' + (d ? '（要大約 ' + d.need + ' 架，自己嘅凍冷車有 ' + d.own + ' 架）' : '') + '，呢度嘅 ＋／－ 唔生效。' + (n ? (P && P.day !== G.day ? '今朝' : '聽朝') + '租 <b>' + n + '</b> 架，' + fmt$(n * HIRE_DAY) + '。' : '聽朝唔使租。') + '</p><p class="hint">日租車跟你主要嘅車種：有雙溫車就租雙溫車。唔想租：去時段運力關咗佢，之後用呢度自己定每日租幾多架（預設 0）。</p><button class="mini" data-act="finderGo" data-v="space|slot">去時段運力關</button> <button class="mini" data-act="hireOff">即刻關，唔再租</button></div>'; }
+function hireBanner() { const P = G.plan; if (!P) return ''; const n = P.trucks.filter(t => t.hire).length; if (!n) return '';
+  return '<div class="hirebn"><b>' + (P.day === G.day ? '聽朝' : '今朝') + '日租 ' + n + ' 架' + hireClsName() + '連司機</b>（' + fmt$(n * HIRE_DAY) + '）：' + (G.s.dayAuto ? '因為開咗<b>每日自動調車</b>，自己車唔夠送啲單。' : '因為喺車隊定咗每日租 ' + Math.round(G.s.hireV || 0) + ' 架。') + ' <button class="mini" data-act="finderGo" data-v="' + (G.s.dayAuto ? 'space|slot' : 'space|fleet') + '">喺邊度改</button>' + (G.s.dayAuto ? ' <button class="mini" data-act="hireOff">關咗自動調車</button>' : '') + '</div>'; }
+const _set271 = ACT.set; ACT.set = (v, b) => { const k = b && b.dataset && b.dataset.k, s = G.s;
+  if (k === 'dayAuto' && s) { const on = +v ? 1 : 0;
+    if (on && !s.dayAuto) s.hireMan = Math.round((G.n9 ? G.n9.hireV : s.hireV) || 0);
+    if (!on && s.dayAuto) { const m = Math.round(s.hireMan || 0); s.hireV = m; if (G.n9) G.n9.hireV = m; G.dayHire = null; } }
+  return _set271(v, b); };
+ACT.hireOff = () => { ACT.set('0', { dataset: { k: 'dayAuto' } }); const P = G.plan, still = P && P.trucks.some(t => t.hire); glog('唔再自動租車' + (still ? '（已經排好嘅車照出，下一晚排車起唔租）' : '') + (G.s.hireV ? '；車隊仲定咗每日租 ' + G.s.hireV + ' 架' : '') + '。聽朝自己車唔夠送就會有站遲到，可以睇時段運力嘅建議。', 'order', { toast: 1 }); };
+const _hireSet271 = ACT.hireSet; ACT.hireSet = (v, b) => { if (G.s.dayAuto) { glog('而家開咗每日自動調車，車隊嘅租車數唔生效；要自己定就先喺 空間 › 時段運力 關咗佢', 'order', { toast: 1 }); return; } return _hireSet271(v, b); };
+const _buildPlan271 = buildPlan; buildPlan = function () { hireFix(); return _buildPlan271.apply(this, arguments); };
+const _weekHooks271 = weekHooks; weekHooks = function (when) { if (when === 'pre') hireFix(); _weekHooks271(when); };
+const _schedBody271 = PBODY.sched; PBODY.sched = sub => { const h = _schedBody271(sub); return sub === 'pick' ? h : hireBanner() + h; };
+
