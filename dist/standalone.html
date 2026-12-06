@@ -847,6 +847,37 @@ details.capmore { margin-top: 10px; } details.capmore > summary { cursor: pointe
 /* v0.21.1：地圖提貨點同站表 */
 .mbh.dim { opacity: .25; } .mbh.done { opacity: .5; } .mbh text { text-anchor: middle; font-weight: 700; } .mbh text.meta { text-anchor: start; font-weight: 600; }
 .mstops li.mbhli { border-left: 3px solid #e8a33a; background: color-mix(in srgb, #e8a33a 10%, transparent); cursor: default; } .mstops li.mbhli.ld { border-left-color: #6b4fd6; background: color-mix(in srgb, #6b4fd6 10%, transparent); }
+/* v0.22.0：司機工時、畫面同錢、回程提貨到倉 */
+.dhl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin:8px 0}
+.dhr{background:var(--card2,rgba(127,127,127,.08));border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.dhr.bad{outline:2px solid var(--bad,#e5484d)}
+.dhr small{opacity:.85}
+.dhb{position:relative;display:block;height:10px;border-radius:5px;background:rgba(127,127,127,.18);overflow:hidden}
+.dhb i{position:absolute;top:0;bottom:0}
+.dhb b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad,#e5484d)}
+.dhb i.n,.dhleg i.n{background:#3b82c4}.dhb i.o,.dhleg i.o{background:#e0a92e}.dhb i.f,.dhleg i.f{background:#e0702e}.dhb i.x,.dhleg i.x{background:#e5484d}
+.dhleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:6px}
+.dhleg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.obsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:6px 0}
+.obsg span{display:flex;flex-direction:column;gap:2px;background:rgba(127,127,127,.08);border-radius:8px;padding:6px 8px;font-size:12px}
+.obsg b{font-size:16px}.obsg i{font-style:normal;opacity:.8}
+.bhil{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.bhil span{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.12)}
+.bhil span.ok{background:rgba(46,160,90,.2)}
+/* v0.23.0：拍片模式、新手任務、存檔位 */
+body.m-film #hud-tl,body.m-film #hud-tr,body.m-film #hud-bl,body.m-film #hud-vis,body.m-film #dock,body.m-film #panel,body.m-film #toast,body.m-film #pops,body.m-film #demo,body.m-film #tip,body.m-film #map{display:none!important}
+#filmbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;opacity:0;transition:opacity .4s;pointer-events:none}
+#filmbar.show{opacity:1;pointer-events:auto}
+#filmbar .flab{font-size:12px;opacity:.8;padding:0 6px}
+#filmbar button{border:0;border-radius:999px;padding:6px 12px;background:rgba(127,127,127,.2);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#filmbar button[aria-pressed="true"]{background:var(--acc,#3b82c4);color:#fff}
+.tutbar{margin-top:8px;padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:4px;max-width:340px;pointer-events:auto}
+.tutbar small{opacity:.75}.tutbar b{font-size:14px}
+.tutd{display:flex;gap:4px}.tutd i{width:18px;height:5px;border-radius:3px;background:rgba(127,127,127,.3)}.tutd i.on{background:#2ea05a}.tutd i.cur{background:var(--acc,#3b82c4)}
+.tutb{display:flex;gap:6px;margin-top:2px}
+.tslotp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 2px}.tslotp small{opacity:.75}
+#tslots .tcont{margin-bottom:6px}
+.savebox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(127,127,127,.25)}
 
 </style>
 </head>
@@ -866,7 +897,7 @@ details.capmore { margin-top: 10px; } details.capmore > summary { cursor: pointe
 <script>
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.21.1';
+const VERSION = '0.23.0';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -1278,6 +1309,7 @@ const SMART = {
    冇用任何 DOM，可以喺 node 直接跑。隨機數只用 nz.r。
    金錢有兩條線：利潤（應計，賣咗就計收入）同現金（收到錢先算）。批發行死，通常係死喺現金。 */
 
+const OBS_W = 0.7;   /* v0.22.0：遊戲實際結果佔幾多（估） */
 const MOD0 = { demand: 1, price: 1, cogs: 1, rent: 1, wage: 1, aifee: 1, fuel: 1, haz: 1, col: 1, spoil: 1 };
 const AR_N = 26;                       /* 應收帳按週齡分 26 格，最後一格係 25 週或以上 */
 function dueWeeks(term) { return term <= 0 ? 0 : term <= 7 ? 1 : term <= 30 ? 5 : 9; }   /* 月結：月尾出單再加數期，平均幾多週到期（估） */
@@ -1505,9 +1537,11 @@ function shopStep(s, nz) {
   const missRate = clamp(lv(s, 'ord', DEPT.ord.miss) + (1 - f.ord) * 0.25, 0, 0.6);
   const captured = orders * (1 - missRate);
   const errE = dqLv(s, 'ord', s.review ? DEPT.ord.err : DEPT.ord.errN) * (1 + (1 - f.ord) * 2) * tmpF(s, 'err');
-  const newPk = s.staff.filter(p => p.role === 'picker' && p.ramp > 0).length, misp = dqLv(s, 'wh', DEPT.wh.mispick) * (1 + (1 - f.wh) * 2) * (1 + (s.fatigue || 0) * 3) * (newPk ? lvx(s, 'train', DEPT.train.misp) : 1);
+  const newPk = s.staff.filter(p => p.role === 'picker' && p.ramp > 0).length, misp = dqLv(s, 'wh', DEPT.wh.mispick) * (1 + (1 - f.wh) * 2) * (1 + ((s.fatigue || 0) + (s.fatX || 0)) * 3) * (newPk ? lvx(s, 'train', DEPT.train.misp) : 1);
   const fill = clamp((dqLv(s, 'buy', DEPT.buy.fill) - (1 - f.buy) * 0.06 + fxOf(s, 'fill', 0)) * (s.fillK || 1), 0.5, 0.99);   /* fillK：遊戲存貨計劃（v0.7） */
-  const delivered = captured * (model === 'cashcarry' ? 1 : f.drv);
+  /* v0.22.0：遊戲地圖上星期實際冇送到（客唔要咗）嘅比例，同引擎估算撈埋（OBS_W），用完清走 */
+  const fD = s.obsUnd !== undefined && s.obsUnd !== null ? clamp(f.drv * (1 - OBS_W) + (1 - s.obsUnd) * OBS_W, 0, 1) : f.drv;
+  const delivered = captured * (model === 'cashcarry' ? 1 : fD);
   let lateRate = model === 'cashcarry' ? 0 : clamp(lv(s, 'drv', DEPT.drv.late) + (1 - f.wh) * 0.5 + Math.max(0, Math.min(1, utilDrv) - 0.92) * 1.5 + tmpF(s, 'late'), 0, 0.6);
   /* 遊戲：上週玩家手動排程比自動排程多（正）或者少（負）咗幾多個遲到站，直接加減 */
   if (s.playAdj && model !== 'cashcarry') { lateRate = clamp(lateRate + s.playAdj, 0, 0.6); s.playAdj = 0; }
@@ -1518,9 +1552,12 @@ function shopStep(s, nz) {
   const earlyHr = clamp((LOAD0 - ltE) / 60, 0, 1.5), pickOK = clamp(1 - (need.wh / Math.max(1, cap.wh) - 0.75) * 2.5, 0, 1);
   if (model !== 'cashcarry' && tst.shift > 0) lateRate = clamp(lateRate * (1 - Math.min(0.9, tst.shift * 1.2)), 0, 0.6);   /* 有啲單轉咗去慢送，繁忙時段嘅車做得切（估） */
   if (model !== 'cashcarry' && earlyHr > 0) lateRate = clamp(lateRate - earlyHr * 0.03 * pickOK * (earlyE && rideE === 'self' ? 0.6 : 1), 0, 0.6);
+  /* v0.22.0：畫面同錢對得上：遊戲有上星期地圖實際遲到率就撈埋；冇（例如對照店）就用第二轉嘅估計效果 */
+  if (model !== 'cashcarry') { s.lateEng = lateRate; if (s.obsLate !== undefined && s.obsLate !== null) lateRate = clamp(lateRate * (1 - OBS_W) + s.obsLate * OBS_W, 0, 0.6); else if (s.trip2Gain) lateRate = clamp(lateRate * (1 - s.trip2Gain), 0, 0.6); }
+  s.obsLate = null; s.obsUnd = null;
   const onTime = delivered * (1 - lateRate), complete = onTime * fill;
   let rev = 0; const revT = {};
-  CTYPE.forEach(c => { const v = valT[c.id] * (1 - missRate) * (model === 'cashcarry' ? 1 : f.drv) * fill; revT[c.id] = v; rev += v; });
+  CTYPE.forEach(c => { const v = valT[c.id] * (1 - missRate) * (model === 'cashcarry' ? 1 : fD) * fill; revT[c.id] = v; rev += v; });
   const errs = delivered * (errE + misp + violF * 0.012), errCost = errs * ERR_COST;
   const undelivered = captured - delivered;
   const compl = errs + delivered * lateRate * 0.15 + captured * (1 - fill) * 0.1 + undelivered * 0.5 + captured * (s.supDef || 0) * 0.2;
@@ -1584,9 +1621,9 @@ function shopStep(s, nz) {
   const vc = vehCostW(s, km, nUse);
   const cost = {
     wage: st.wage / WPM, mpf: st.mpf / WPM, owner: OWNER_PAY / WPM,
-    rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay,
+    rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay + (s.xOT || 0),
     veh: vc.fix, vsvc: vc.svc, vrep: vc.rep, fuel: km * lpk * DIESEL * M.fuel * (1 + (nVeh ? s.veh.reduce((a, v) => a + (VEH[v] && VEH[v].rf ? VEH[v].rf.fuel : 0), 0) / nVeh : 0)),
-    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET,
+    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET, toll: stops * (1 - outF) * (s.tollPer || 0), vx: s.xVeh || 0,   /* v0.22.0：隧道費（按遊戲路線每站平均）、第二轉同回程提貨油錢 */
     ride: earlyE && rideE === 'taxi' ? nEarly * dd * TAXI_NIGHT : 0,   /* 凌晨返工報銷的士（放工有車坐） */
     out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,
     comm: model === 'platform' ? rev * 0.04 : 0, rec: s.recover ? compl * REC_COST : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0
@@ -3125,7 +3162,7 @@ PBODY.staff = sub => {
 
 /* 財務 */
 PDEF.money = { t: '財務', wide: 1, subs: () => [['week', '今週', ''], ['month', '每月', ''], ['ar', '應收帳', fmtK(G.wk.ar)], ['cash', '現金流', ''], ['year', '年度總結', G.yearDue ? '新' : '']] };
-const COSTN = { hol: '公眾假期返工補償（估）', ot: '超時補水', wage: '員工人工', mpf: '強積金', owner: '老闆底薪', rent: '租金', util: '水電（凍房）', ins: '保險', mk: '宣傳', veh: '車：牌費、保險、驗車、凍櫃機保養', vsvc: '車：保養同輪胎（按公里）', vrep: '車：壞車維修（估）', out: '外判送貨同租車', park: '車位同上落貨位', ride: '凌晨返工交通（的士報銷）', fuel: '柴油', tick: '告票', ai: 'AI 月費', comm: '平台佣金', misc: '雜項', int: '透支利息' };
+const COSTN = { toll: '車：隧道費', vx: '車：第二轉同回程提貨油錢', hol: '公眾假期返工補償（估）', ot: '超時補水', wage: '員工人工', mpf: '強積金', owner: '老闆底薪', rent: '租金', util: '水電（凍房）', ins: '保險', mk: '宣傳', veh: '車：牌費、保險、驗車、凍櫃機保養', vsvc: '車：保養同輪胎（按公里）', vrep: '車：壞車維修（估）', out: '外判送貨同租車', park: '車位同上落貨位', ride: '凌晨返工交通（的士報銷）', fuel: '柴油', tick: '告票', ai: 'AI 月費', comm: '平台佣金', misc: '雜項', int: '透支利息' };
 PBODY.money = sub => {
   const s = G.s, h = G.wk, H = s.hist;
   if (sub === 'year') { G.yearDue = 0; return yearHTML(); }
@@ -4671,20 +4708,26 @@ function nodeXY(n) { const O = osmInit(); return [O.nx[n], O.ny[n]]; }
 function custXY(c) { return nodeXY(custNode(c)); }
 function depotXY() { return nodeXY(depotNode()); }
 /* A*：最短時間（分鐘），回傳 {min, km, pts}；結果快取 */
+/* v0.22.0：貨車隧道費（運輸署收費表，2025–26）：三條過海隧道全日劃一 $50；大欖 $43（2025-05-31 起）；大老山輕型貨車 $24；獅子山、城門、香港仔、尖山、沙田嶺、大圍 $8。
+   貨車冇分時段收費。將軍澳隧道 2022 年起免費。每次入隧道收一次（兩個方向都收，估）。 */
+const TOLL_GV = { '海底隧道': 50, '東區海底隧道': 50, '西區海底隧道': 50, '大欖隧道': 43, '大老山隧道': 24, '獅子山隧道': 8, '城門隧道': 8, '香港仔隧道': 8, '尖山隧道': 8, '沙田嶺隧道': 8, '大圍隧道': 8 }, TOLL_VOT = 3;
+function tollE() { const O = osmInit(); if (O.te) return O.te; const te = new Float32Array(O.nE), byN = O.names.map(n => TOLL_GV[n] || 0); for (let i = 0; i < O.nE; i++) te[i] = byN[O.enm[i]] || 0; return (O.te = te); }
 function routeN(a, b) {
   const O = osmInit(); if (a === b) return { min: 0, km: 0, pts: [O.nx[a], O.ny[a]] }; const key = a * 65536 + b; let r = O.rc.get(key); if (r) return r;
-  const run = ++O.run, g = O.g, pe = O.pe, stp = O.stamp, F = O.F, tx = O.nx[b], ty = O.ny[b], vm = 60 / RSPD[1], hq = [], hk = [];
+  const TE = tollE(), run = ++O.run, g = O.g, pe = O.pe, stp = O.stamp, F = O.F, tx = O.nx[b], ty = O.ny[b], vm = 60 / RSPD[1], hq = [], hk = [];
   const push = (f, v) => { hq.push(f); hk.push(v); let i = hq.length - 1; while (i) { const p = (i - 1) >> 1; if (hq[p] <= hq[i]) break; [hq[p], hq[i]] = [hq[i], hq[p]]; [hk[p], hk[i]] = [hk[i], hk[p]]; i = p; } };
   const pop = () => { const v = hk[0], lf = hq.pop(), lk = hk.pop(); if (hq.length) { hq[0] = lf; hk[0] = lk; let i = 0; for (;;) { const l = 2 * i + 1, rr = l + 1; let m = i; if (l < hq.length && hq[l] < hq[m]) m = l; if (rr < hq.length && hq[rr] < hq[m]) m = rr; if (m === i) break; [hq[m], hq[i]] = [hq[i], hq[m]]; [hk[m], hk[i]] = [hk[i], hk[m]]; i = m; } } return v; };
   stp[a] = run; g[a] = 0; pe[a] = -1; push(0, a); let found = false;
   while (hq.length) { const v = pop(); if (v === b) { found = true; break; } const gv = g[v];
-    for (let j = F.off[v]; j < F.off[v + 1]; j++) { const w = F.to[j], e = F.ed[j], ei = e < 0 ? ~e : e, nd = gv + O.elen[ei] / RSPD[O.erk[ei]] * 60;
+    const pnm = v === a ? -1 : O.enm[pe[v] < 0 ? ~pe[v] : pe[v]];   /* v0.22.0：入收費隧道當幾分鐘計（$3 一分鐘，估），細隧道繞路唔多就會避 */
+    for (let j = F.off[v]; j < F.off[v + 1]; j++) { const w = F.to[j], e = F.ed[j], ei = e < 0 ? ~e : e, tl$ = TE[ei], nd = gv + O.elen[ei] / RSPD[O.erk[ei]] * 60 + (tl$ && O.enm[ei] !== pnm ? tl$ / TOLL_VOT : 0);
       if (stp[w] !== run || nd < g[w]) { stp[w] = run; g[w] = nd; pe[w] = e; push(nd + Math.hypot(O.nx[w] - tx, O.ny[w] - ty) * vm, w); } } }
   if (!found) { const km = Math.hypot(O.nx[a] - tx, O.ny[a] - ty) * 1.35; r = { min: km / 15 * 60, km, pts: [O.nx[a], O.ny[a], tx, ty] }; }
   else { const es = []; let v = b; while (v !== a) { const e = pe[v]; es.push(e); v = e < 0 ? O.eb[~e] : O.ea[e]; } es.reverse(); const pts = [O.nx[a], O.ny[a]]; let km = 0;
-    es.forEach(e => { const ei = e < 0 ? ~e : e, p = O.ept[ei]; km += O.elen[ei]; if (e >= 0) for (let k = 2; k < p.length; k += 2) pts.push(p[k], p[k + 1]); else for (let k = p.length - 4; k >= 0; k -= 2) pts.push(p[k], p[k + 1]); });
-    r = { min: g[b], km, pts }; }
-  if (O.rc.size > 30000) O.rc.clear(); O.rc.set(key, r); return r;
+    let tm = 0, toll = 0, pn = -1; const tun = [];
+    es.forEach(e => { const ei = e < 0 ? ~e : e, p = O.ept[ei]; km += O.elen[ei]; tm += O.elen[ei] / RSPD[O.erk[ei]] * 60; if (TE[ei] && O.enm[ei] !== pn) { toll += TE[ei]; tun.push(O.names[O.enm[ei]]); } pn = O.enm[ei]; if (e >= 0) for (let k = 2; k < p.length; k += 2) pts.push(p[k], p[k + 1]); else for (let k = p.length - 4; k >= 0; k -= 2) pts.push(p[k], p[k + 1]); });
+    r = { min: tm, km, pts: Float32Array.from(pts), toll, tun }; }   /* v0.23.0：Float32 慳一半記憶體，快取可以大啲 */
+  if (O.rc.size > 80000) O.rc.clear(); O.rc.set(key, r); return r;   /* v0.23.0：由 3 萬加到 8 萬，中型分銷商玩耐咗唔會成日清快取再計過 */
 }
 function custOf(o) { return o && G.custs.find(x => x.id === o.cid); }
 /* 一段路幾多分鐘：泊車 3 分鐘 + 行車；送貨 AI 排路線會快啲 */
@@ -4697,8 +4740,8 @@ planEta = function () {
   G.plan.trucks.forEach((tk, i) => {
     /* tk.tl：成日嘅時間線（d 揸車、s 落貨、x 過貨、w 喺倉等），畫車位置同路線用；tk.ev：支援事件（v0.8.10） */
     const un = 8 * (1 - (i < helpers ? 0.3 : 0)) * (tk.hire ? 1.15 : 1) * (tk.drvK || 1), ev = tk.ev || [], tl = []; let t = tk.dep + 6, p = d0, km = 0;
-    const drive = (q, lab, h) => { if (q === p) { if (h) { tl.push({ k: 'w', n: p, t0: t, t1: t + h.min, lab: h.lab }); t += h.min; } if (lab !== '返倉') t += legMin(p, p); return; } const m = legMin(p, q);   /* 同一個路口兩間客：唔使揸車，但照計泊車 3 分鐘 */
-      const leg = { k: 'd', a: p, b: q, t0: t, t1: t + m, lab }; if (h) { leg.stall = { at: clamp(h.at, t, t + m), min: h.min, lab: h.lab }; leg.t1 += h.min; }   /* v0.19.0：路上突發（塞車、壞車）喺呢段路停低 */ tl.push(leg); km += routeN(p, q).km + (h && h.km || 0); t = leg.t1; p = q; };
+    const drive = (q, lab, h) => { if (q === p) { if (h) { tl.push({ k: 'w', n: p, t0: t, t1: t + h.min, lab: h.lab }); t += h.min; } if (lab !== '返倉') t += legMin(p, p); return; } const tq = typeof tunQ === 'function' ? tunQ(p, q, t) : 0, m = legMin(p, q) + tq;   /* v0.22.0：繁忙時段過海排隊 */   /* 同一個路口兩間客：唔使揸車，但照計泊車 3 分鐘 */
+      const leg = { k: 'd', a: p, b: q, t0: t, t1: t + m, lab }; if (tq) { leg.tq = tq; leg.lab = (lab || '') + '（隧道排隊 ' + Math.round(tq) + ' 分鐘）'; } if (h) { leg.stall = { at: clamp(h.at, t, t + m), min: h.min, lab: h.lab }; leg.t1 += h.min; }   /* v0.19.0：路上突發（塞車、壞車）喺呢段路停低 */ tl.push(leg); km += routeN(p, q).km + (h && h.km || 0); t = leg.t1; p = q; };
     const doEv = k => ev.filter(e => e.idx === k).forEach(e => {
       if (e.k === 'bh') { drive(e.node, '去 ' + e.site + ' 提貨'); if (t < e.open) { tl.push({ k: 'w', n: e.node, t0: t, t1: e.open, lab: '等 ' + e.site + ' 開門' }); t = e.open; } tl.push({ k: 'w', n: e.node, t0: t, t1: t + e.min, lab: '喺 ' + e.site + ' 提貨' }); t += e.min; e.done = t; return; }   /* v0.21.0：回程提貨 */
       if (e.k === 'load') { drive(d0, '返倉'); const t0 = Math.max(t, e.fromT || 0); if (t0 > t) tl.push({ k: 'w', n: d0, t0: t, t1: t0, lab: '喺倉等' }); tl.push({ k: 'w', n: d0, t0, t1: t0 + e.min, lab: e.lab || '返倉裝貨' }); t = t0 + e.min; return; }   /* v0.19.0：第二轉、急單返倉裝貨 */
@@ -4825,7 +4868,7 @@ function aiPlan(p) {
   /* 搬站改善：逐個站拎出嚟，搵最平嘅位插返（唔准為咗少少遲到而多兜超過 0.8 公里）；
      每輪之後用真實路線計一次，估算就會越嚟越準；最多四輪或者 400 毫秒 */
   const t0 = performance.now();
-  for (let pass = 0; pass < 4 && performance.now() - t0 < 400; pass++) { let moved = 0;
+  for (let pass = 0, lim = typeof rrMs === 'function' && rrMs() < 100 ? 150 : 400; pass < 4 && performance.now() - t0 < lim; pass++) {   /* v0.23.0：快進時短啲 */ let moved = 0;
     for (let ti = 0; ti < R.length; ti++) for (let k = 0; k < R[ti].length; k++) { const o = R[ti][k], L0 = R[ti].slice(), c0 = C[ti], k0 = distOf(L0); R[ti].splice(k, 1); C[ti] = cost(R[ti], ti); const gain = c0 - C[ti], b = bestIns(o, undefined, k0 - distOf(R[ti]) + 0.8);
       if (b && b.d < gain - 0.5) { R[b.ti].splice(b.k, 0, o); C[b.ti] = cost(R[b.ti], b.ti); moved++; if (b.ti === ti && b.k <= k) k++; } else { R[ti] = L0; C[ti] = c0; } }
     planScore(asT(R)); C = R.map((L, i) => cost(L, i));
@@ -5687,7 +5730,7 @@ ACT.pmSet = v => { const s = G.s, n = Math.round(((s.pm || 1) + (+v) / 100) * 10
 /* v0.14.1：知道真實出車時間先排次序；有新車、新人到位就重新排。
    用戶 12-04：「重新幫我設計規則解決一下這2個問題，有的餐廳要求送到的時間晚，但我卻提前送了，導致後面有些餐廳遲到（要求有新貨車和人手到位就重新排）」
    以前截單嗰下排次序時當車 05:00 前後出，之後等上落貨位、等執貨，真係出車晏咗，早要嘅站就遲；而家執貨時間表定咗（pickSched）再用真實出車時間排多次。 */
-function resequence(P) { if (!P) return; P.trucks.forEach((tk, ti) => { const L = tk.stops.map(oById); if (L.length < 2 || L.some(o => !o || !custOf(o))) return; tk.stops = realRepair(L, seqTools(ti, tk.dep)).map(o => o.id); }); planEta(); }   /* 用真實出車時間同真實路線執一次（`realRepair`，每架車最多 0.12 秒） */
+function resequence(P) { if (!P) return; P.trucks.forEach((tk, ti) => { const L = tk.stops.map(oById); if (L.length < 2 || L.some(o => !o || !custOf(o))) return; tk.stops = realRepair(L, seqTools(ti, tk.dep), typeof rrMs === 'function' ? rrMs() : 120).map(o => o.id); }); planEta(); }   /* 用真實出車時間同真實路線執一次（`realRepair`，每架車最多 0.12 秒） */
 const _pickSched13 = pickSched; pickSched = function (day) { const r = _pickSched13.apply(this, arguments); const P = G.plan; if (P && P.day === day && P.auto !== 0) resequence(P); return r; };
 /* 聽朝啲車未開始裝就可以重新排（截單之後至裝車前 5 分鐘） */
 function canReplan() { const P = G.plan; if (!P) return false; const D = P.day; return (G.day === D && G.t >= CUTOFF) || (G.day === D + 1 && G.t < loadStart() - 5); }
@@ -6338,7 +6381,7 @@ function trip2Assign(P) { if (!P || P.auto === 0 || !osmInit()) return; const da
     host.forEach(h => { if (h.i === si) return; const H = P.trucks[h.i], cap = capOf(H), bx = boxesOf(h.L.concat([o])); if (bx.box > cap.box || bx.kg > cap.kg) return;
       const TH = seqTools(h.i, H.dep, d0, h.r1 + T2_LOAD + bx.box * 0.3); for (let k = 0; k <= h.L.length; k++) { const L2 = h.L.slice(0, k).concat([o], h.L.slice(k));
         const c0 = TH.lateCost(h.L, TH.t0, d0) + 2 * (h.L.length ? TH.kmOf(h.L) : 0), c1 = TH.lateCost(L2, TH.t0, d0) + 2 * TH.kmOf(L2); let tt = TH.t0, cur = d0; L2.forEach(x => { tt += TH.tt(cur, TH.nd(x)) + TH.u * stopUnK(x); cur = TH.nd(x); });
-        if (tt + TH.tt(cur, d0) > T2_END) continue; const net = gainS - (c1 - c0); if (net > 3 && (!best || net > best.net)) best = { h, L2, net }; } });
+        if (tt + TH.tt(cur, d0) > (typeof drvEnd === 'function' ? Math.min(T2_END, drvEnd(H)) : T2_END)) continue;   /* v0.22.0：司機每日工時上限 */ const net = gainS - (c1 - c0); if (net > 3 && (!best || net > best.net)) best = { h, L2, net }; } });
     if (best) { best.h.L = best.L2; S.stops = S.stops.filter(id => id !== o.id); moved.push(o); } });
   if (!moved.length) return;
   host.forEach(h => { if (!h.L.length) return; const H = P.trucks[h.i], bx = boxesOf(h.L); H.t2 = H.stops.length; (H.ev = H.ev || []).push({ k: 'load', idx: H.t2, min: Math.round(T2_LOAD + bx.box * 0.3), lab: '返倉裝第二轉', t2: 1 }); H.stops = H.stops.concat(h.L.map(x => x.id)); });
@@ -6351,9 +6394,10 @@ const _reseq19 = resequence; resequence = function (P) { _reseq19.apply(this, ar
 const _stopInfo19 = typeof stopInfoHTML === 'function' ? stopInfoHTML : null;
 if (_stopInfo19) stopInfoHTML = function (o) { const h = _stopInfo19.apply(this, arguments), P = G.plan; if (!o || !P) return h; const tk = P.trucks[o.truck]; if (tk && tk.t2 !== undefined && tk.stops.indexOf(o.id) >= tk.t2) return '<span class="chip t2">第二轉</span> ' + h; return h; };
 /* 引擎：每星期按遊戲實際「第二轉令遲到少幾多」計（`s.trip2Gain`），加油錢 */
-function trip2Week() { const s = G.s, L = Object.values(G.t2Log || {}).slice(-6); if (!trip2On() || !L.length) { s.trip2Gain = 0; return; }
+function trip2Week() { const s = G.s, L = Object.values(G.t2Log || {}).slice(-6); if (!trip2On() || !L.length) { s.trip2Gain = 0; s.t2Fuel = 0; return; }
   const g = L.reduce((a, x) => a + Math.max(0, x.gain || 0), 0), b = L.reduce((a, x) => a + (x.b0 || 0), 0), n = L.reduce((a, x) => a + (x.n || 0), 0);
-  s.trip2Gain = b > 0 ? Math.min(0.4, g / b) : 0; const cost = Math.round(n / L.length * (delivDays7() || 6) * 140); if (cost > 0) oneOff(s, -cost, '車：第二轉油錢同隧道費（估）'); G.t2Log = {}; }
+  s.trip2Gain = b > 0 ? Math.min(0.4, g / b) : 0; s.t2Fuel = Math.round(n / L.length * (delivDays7() || 6) * T2_FUEL); G.t2Log = {}; }   /* v0.22.0：改入引擎每週開支（對照店都計）；隧道費、補水另計 */
+const T2_FUEL = 100;   /* 第二轉每轉約 25 公里柴油（估） */
 function delivDays7() { return G.days7 ? 7 : 6; }
 
 /* ---------- 運力分凍冷同乾貨 ----------
@@ -6734,18 +6778,18 @@ function bhAssign(P) { if (!P || P.auto === 0 || !osmInit()) return; P.trucks.fo
   free.forEach(f => { if (trips.length >= maxT) return; let best = null;
     bhSites().forEach(x => { if (!(left[x.id] > 300) || !bhFits(f.tk, x)) return; const n = bhNode(x), go = 3 + ttEst(f.node, n), back = 3 + ttEst(n, d0);   /* 用估算揀（真實路線好慢），揀定先用真實路線計時間線 */ let t = Math.max(f.t + go, x.open); if (t > x.close - 30) return;
       const cap = capOf(f.tk), cb = x.cat.includes('frozen') ? (cap.frz || cap.box) : x.cat.includes('dairy') ? (cap.chl || cap.box) : cap.box, box = Math.min(cb, bhBoxOf(x, left[x.id])), val = left[x.id] * box / Math.max(0.01, bhBoxOf(x, left[x.id])), min = BH_LOAD + box * BH_BOX;
-      const end = t + min + back; if (end > BH_END) return; const km = Math.max(0, kmE(f.node, n) + kmE(n, d0) - kmE(f.node, d0)), sv = val * x.save, wage = (f.tk.drv && G.s.staff.find(p => p.name === f.tk.drv) || { pay: 22000 }).pay / 26 / 8.25, ot = Math.max(0, end - (loadStart() + BH_SHIFT) - Math.max(0, f.tk.ret - (loadStart() + BH_SHIFT))) / 60 * wage * BH_OT;
+      const end = t + min + back; if (end > BH_END || (typeof drvEnd === 'function' && end > drvEnd(f.tk))) return;   /* v0.22.0：司機工時上限 */ const km = Math.max(0, kmE(f.node, n) + kmE(n, d0) - kmE(f.node, d0)), sv = val * x.save, wage = (f.tk.drv && G.s.staff.find(p => p.name === f.tk.drv) || { pay: 22000 }).pay / 26 / 8.25, ot = Math.max(0, end - (loadStart() + BH_SHIFT) - Math.max(0, f.tk.ret - (loadStart() + BH_SHIFT))) / 60 * wage * BH_OT;
       const net = sv - km * BH_KM - ot; if (net > 50 && (!best || net > best.net)) best = { x, n, box: Math.round(box), val, sv, km, ot, net, end }; });
     if (!best) return; left[best.x.id] -= best.val; const e = { k: 'bh', idx: f.tk.stops.length, node: best.n, site: best.x.n, open: best.x.open, min: Math.round(BH_LOAD + best.box * BH_BOX), bh: 1 }; f.tk.ev.push(e);
     trips.push({ i: f.i, site: best.x.id, n: best.x.n, box: best.box, val: Math.round(best.val), save: Math.round(best.sv), km: Math.round(best.km * 10) / 10, ot: Math.round(best.ot), net: Math.round(best.net) }); });
   if (trips.length) planEta(); P.bh = { trips, need, ai, day: P.day };
-  G.bhLog = G.bhLog || {}; G.bhLog[P.day] = { save: trips.reduce((a, x) => a + x.save, 0), cost: trips.reduce((a, x) => a + x.km * BH_KM + x.ot, 0), n: trips.length, ai };
+  G.bhLog = G.bhLog || {}; G.bhLog[P.day] = { save: trips.reduce((a, x) => a + x.save, 0), cost: trips.reduce((a, x) => a + x.km * BH_KM + x.ot, 0), fuel: trips.reduce((a, x) => a + x.km * BH_KM, 0), n: trips.length, ai };
   if (trips.length && !G.title) glog('回程提貨：' + trips.length + ' 架車送完去供應商提貨（' + [...new Set(trips.map(x => x.n))].join('、') + '），自提價慳約 ' + fmt$(trips.reduce((a, x) => a + x.save, 0)), 'order'); }
 const _reseq21 = resequence; resequence = function (P) { _reseq21.apply(this, arguments); try { if (P && P.auto !== 0) bhAssign(P); } catch (e) { console.warn('bh', e); } };
 /* 引擎：每星期按上星期實際提貨計 */
-function bhWeek() { const s = G.s, L = Object.values(G.bhLog || {}), h = s.hist[s.hist.length - 1] || {}; if (!L.length || !bhOn()) { s.bhCogs = 0; s.bhH = 0; G.bhLog = {}; return; }
+function bhWeek() { const s = G.s, L = Object.values(G.bhLog || {}), h = s.hist[s.hist.length - 1] || {}; if (!L.length || !bhOn()) { s.bhCogs = 0; s.bhH = 0; s.bhFuel = 0; s.bhTrips = 0; G.bhLog = {}; return; }
   const sv = L.reduce((a, x) => a + x.save, 0), cost = L.reduce((a, x) => a + x.cost, 0), n = L.reduce((a, x) => a + x.n, 0);
-  s.bhCogs = h.cogs > 0 ? Math.min(0.03, sv / h.cogs) : 0; s.bhH = n * (L[0].ai ? 5 : 15) / 60; if (cost > 1) oneOff(s, -Math.round(cost), '車：回程提貨油錢同司機補水（估）');
+  s.bhCogs = h.cogs > 0 ? Math.min(0.03, sv / h.cogs) : 0; s.bhH = n * (L[0].ai ? 5 : 15) / 60; s.bhFuel = Math.round(L.reduce((a, x) => a + (x.fuel === undefined ? x.cost : x.fuel), 0)); s.bhTrips = n / L.length;   /* v0.22.0：油錢入引擎每週開支；補水由「司機工時」統一計 */
   G.bhWk = { sv: Math.round(sv), cost: Math.round(cost), n, w: s.week }; G.bhLog = {}; }
 const _weekHooks21 = weekHooks; weekHooks = function (when) { if (when === 'pre' && G && !G.title) try { bhWeek(); } catch (e) { } _weekHooks21(when); };
 /* 車有幾閒：出車到 18:00 之間，喺路上或者提貨嘅時間佔幾多 */
@@ -6818,6 +6862,126 @@ function addExLi(h, i) { const P = G.plan, tk = P && P.trucks[i]; if (!tk) retur
     const a = ol.indexOf('<li class="add"'); ol = a >= 0 ? ol.slice(0, a) + exLi(x) + ol.slice(a) : ol + exLi(x); });
   return h.slice(0, s0) + ol + h.slice(s1); }
 const _mapSide21 = mapSide; mapSide = function () { const h = _mapSide21(); return MAP.sel >= 0 ? addExLi(h, MAP.sel) : h; };
+
+/* v0.22.0：營運真實（畫面同錢對得上、司機工時同疲勞、隧道費、回程提貨入存貨、冇收到貨改聽日、對照店同步）
+   用戶：「全部做」（上一輪我建議：畫面同錢對得上、司機每日工時上限同疲勞、按時段收隧道費、回程提貨入存貨、冇收到貨改聽日、對照店跟第二轉同提貨、平衡） */
+
+/* ---------- 司機每日工時 ----------
+   運輸署《非專營公共巴士司機工作及休息時間指引》：每日當值最長 14 小時、駕駛最長 11 小時；專營巴士更次 12 小時。
+   貨車司機冇法定上限，遊戲用 12 個鐘做預設（由開始裝車計，估），玩家可以揀 10–14。
+   超過上限唔會再排第二轉或者回程提貨；朝早嗰轉本身已經超過就標紅（要加車或者加人）。
+   做咗 8.25 個鐘之後按 1.5 倍補水；做咗 10 個鐘之後嘅站叫「攰站」：錯單機會多 5%，泊車刮花機會 0.15%（每次 $3,000–8,000）。全部估算。 */
+const DRV_OPT = [10, 11, 12, 13, 14], FAT_H = 10, FAT_ERR = 0.05, FAT_ACC = 0.0015, OT_K = 1.5;
+function drvMax() { return (G && G.s && G.s.drvMax) || 12; }
+function drvStart() { return loadStart(); }
+function drvEnd(tk) { return drvStart() + drvMax() * 60; }
+function drvPay(tk) { const p = tk && tk.drv && G.s.staff.find(x => x.name === tk.drv); return p ? p.pay : 22000; }
+function drvShift(tk) { if (!tk || !tk.stops.length || !tk.tl || !tk.tl.length) return null; const s0 = drvStart(), end = tk.ret || tk.tl[tk.tl.length - 1].t1; let toll = 0, tq = 0; const tun = [];
+  tk.tl.forEach(x => { if (x.k !== 'd') return; const r = routeN(x.a, x.b); toll += r.toll || 0; (r.tun || []).forEach(n => tun.push(n)); tq += x.tq || 0; });
+  const os = tk.stops.map(oById).filter(Boolean), fat = os.filter(o => !o.undel && o.arr - s0 > FAT_H * 60).length, otH = tk.hire ? 0 : Math.max(0, end - s0 - BH_SHIFT) / 60;
+  return { s0, end, h: (end - s0) / 60, toll, tun, tq, fat, otH, ot$: otH * drvPay(tk) / 26 / 8.25 * OT_K, over: end > drvEnd(tk) + 1, hire: !!tk.hire }; }
+
+/* ---------- 隧道：繁忙時段過海排隊 ----------
+   貨車隧道費全日劃一（見 p_map TOLL_GV），所以冇得靠時段慳錢；但繁忙時段（星期一至六 07:30–10:15、16:30–19:00）過海要排隊（估：紅隧 15、東隧 10、西隧 5 分鐘；獅子山 8、大老山 5、城門 3）。 */
+const TUNQ = { '海底隧道': 15, '東區海底隧道': 10, '西區海底隧道': 5, '獅子山隧道': 8, '大老山隧道': 5, '城門隧道': 3 };
+function peakAt(t) { return (t >= 450 && t < 615) || (t >= 990 && t < 1140); }
+function tunQ(p, q, t) { if (!peakAt(t)) return 0; const r = routeN(p, q); if (!r.tun || !r.tun.length) return 0; return r.tun.reduce((a, n) => Math.max(a, TUNQ[n] || 0), 0); }
+
+/* ---------- 攰站：送到前一刻先決定（固定種子） ---------- */
+function fatTick() { if (!delivDay(G.day)) return; const P = G.plan; if (!P || P.day !== G.day - 1) return; const s0 = drvStart();
+  G.orders.forEach(o => { if (o.day !== G.day - 1 || o.st !== 'out' || o.fatC || !o.eta || G.t < o.eta - 20) return; o.fatC = 1; const tk = P.trucks[o.truck]; if (o.undel || !tk || tk.hire || o.eta - s0 <= FAT_H * 60) return;
+    if (grng(o.id * 41 + 9)() < FAT_ERR && !o.err) { o.err = true; o.fatE = 1; const c = custOf(o); glog((o.truck + 1) + ' 號車司機做咗 ' + ((o.eta - s0) / 60).toFixed(1) + ' 個鐘，攰到點錯貨：' + (c ? c.name : '') + ' 要補送', 'order'); }
+    if (grng(o.id * 43 + 1)() < FAT_ACC) { const amt = 3000 + Math.round(grng(o.id * 47 + 3)() * 50) * 100; oneOff(G.s, -amt, '車：司機攰泊車刮花（估）'); G.fatAcc = (G.fatAcc || 0) + 1; glog((o.truck + 1) + ' 號車司機做咗 ' + ((o.eta - s0) / 60).toFixed(1) + ' 個鐘，泊車刮花，維修 ' + fmt$(amt), 'money', { toast: 1 }); } }); }
+
+/* ---------- 每日 21:00 結算：地圖實際結果、工時、隧道費、冇收到貨改聽日 ---------- */
+const REDO_CX = 0.15;   /* 冇收到貨嘅客有幾多唔再要（估） */
+/* 同一間客聽日本身有單：併入嗰張（同一個站，加行數同金額），唔會多一個站；冇先開新單 */
+function redoOrder(o) { const day = delivDay(G.day + 1) ? G.day : G.day + 1, at = day === G.day ? Math.max(Math.ceil(G.t), 840) + 1 : 840;
+  const x = G.orders.find(y => y.day === day && y.cid === o.cid && !y.miss && y.st !== 'miss' && !y.out); if (x) { x.val += o.val; x.lines += o.lines; x.redoM = (x.redoM || 0) + 1; return x; }
+  if (day !== G.day) { (G.redoQ = G.redoQ || []).push({ day, o: { id: o.id, cid: o.cid, ch: o.ch, lines: o.lines, val: o.val, slot: o.slot, winT: o.winT, disc: o.disc } }); return null; }   /* 聽日唔送貨：等嗰日收單先併 */
+  const n = { id: G.oid++, day, cid: o.cid, at, ch: o.ch, lines: o.lines, val: o.val, st: 'wait', proc: at + 5, by: '你', redo: o.id, miss: false, err: false, short: false, late: false, undel: false };
+  ['slot', 'winT', 'disc'].forEach(k => { if (o[k] !== undefined) n[k] = o[k]; }); G.orders.push(n); return n; }
+const _genOrders22 = genOrders; genOrders = function (day) { const L = _genOrders22.apply(this, arguments); if (!G.redoQ || !G.redoQ.length) return L; const keep = [];
+  G.redoQ.forEach(q => { if (q.day !== day) { if (q.day > day) keep.push(q); return; } const o = q.o, x = L.find(y => y.cid === o.cid && !y.miss);
+    if (x) { x.val += o.val; x.lines += o.lines; x.redoM = (x.redoM || 0) + 1; return; } const n = { id: G.oid++, day, cid: o.cid, at: 841, ch: o.ch, lines: o.lines, val: o.val, st: 'wait', proc: 846, by: '你', redo: o.id, miss: false, err: false, short: false, late: false, undel: false };
+    ['slot', 'winT', 'disc'].forEach(k => { if (o[k] !== undefined) n[k] = o[k]; }); L.unshift(n); }); G.redoQ = keep; return L; };
+function dayLog22(day) { if (!delivDay(day) || G.dLog22 === day) return; const P = G.plan; if (!P || P.day !== day - 1) return; G.dLog22 = day;
+  const O = G.obs = G.obs || { n: 0, late: 0, und: 0, re: 0, cx: 0, inc: 0, fat: 0, days: 0 }; let re = 0, cx = 0;
+  G.orders.forEach(o => { if (o.day !== day - 1 || o.miss || o.out || o.redo2) return; if (!['done', 'late', 'undel'].includes(o.st)) return; O.n++; if (o.st === 'late') O.late++; if (o.fatE) O.fat++;
+    if (o.st === 'undel') { O.und++; o.redo2 = 1; const c = custOf(o); if (grng(o.id * 53 + 11)() < REDO_CX) { cx++; O.cx++; if (c) custStory(c, '冇收到貨，改咗搵第二間（呢張單冇咗）'); } else { re++; O.re++; redoOrder(o); if (c) custStory(c, '冇收到貨，已經改咗聽日再送（今晚截單一齊執）'); } } });
+  O.days++; O.inc += G.incTodayN || 0; G.incTodayN = 0;
+  if (re + cx) glog('今日冇送到 ' + (re + cx) + ' 張：' + re + ' 張改咗聽日再送（今晚截單一齊執）' + (cx ? '，' + cx + ' 間客唔要咗' : ''), 'order', { toast: 1 });
+  const L = P.trucks.map(drvShift).filter(Boolean), sum = f => L.reduce((a, x) => a + f(x), 0), tun = {};
+  L.forEach(x => x.tun.forEach(n => tun[n] = (tun[n] || 0) + 1));
+  G.drvLog = G.drvLog || {}; G.drvLog[day] = { toll: sum(x => x.toll), ot$: sum(x => x.ot$), otH: sum(x => x.otH), fat: sum(x => x.fat), over: L.filter(x => x.over).length, tq: sum(x => x.tq), stops: P.trucks.reduce((a, tk) => a + tk.stops.length, 0), tun }; }
+
+/* 回程提貨返到倉：計入存貨（嗰類貨喺途嘅少咗） */
+function bhArrive() { const P = G.plan; if (!P || !P.bh || P.day !== G.day - 1 || !delivDay(G.day)) return; G.bhIn = G.bhIn || {}; G.bhInK = G.bhInK || {};
+  P.bh.trips.forEach(tr => { const tk = P.trucks[tr.i], key = P.day + '|' + tr.i + '|' + tr.site; if (!tk || G.bhInK[key] || !(G.t >= (tk.ret || 1e9))) return; G.bhInK[key] = 1; const x = BH_SITES.find(y => y.id === tr.site); if (!x) return;
+    x.cat.forEach(c => G.bhIn[c] = (G.bhIn[c] || 0) + tr.val / x.cat.length); (G.bhInL = G.bhInL || []).unshift({ day: G.day, t: tk.ret, i: tr.i, n: x.n, box: tr.box, val: tr.val }); if (G.bhInL.length > 20) G.bhInL.pop();
+    glog((tr.i + 1) + ' 號車提貨返到倉：' + x.n + ' ' + tr.box + ' 箱（' + fmtK(tr.val) + '）入咗存貨', 'order'); }); }
+
+const _tick22 = tick; tick = function (dt) { const t0 = G.t, d0 = G.day; try { if (!G.title) fatTick(); } catch (e) { console.warn('fat', e); } _tick22.apply(this, arguments);
+  try { if (G.title) return; if ((G.day === d0 && t0 < 1260 && G.t >= 1260) || (G.day !== d0 && t0 < 1260)) dayLog22(d0); bhArrive(); } catch (e) { console.warn('v22', e); } };
+const _incApply22 = incApply; incApply = function () { G.incTodayN = (G.incTodayN || 0) + 1; return _incApply22.apply(this, arguments); };
+
+/* ---------- 每星期：撈入引擎、對照店同步 ---------- */
+function week22() { const s = G.s, O = G.obs, L = Object.values(G.drvLog || {}), h = s.hist[s.hist.length - 1] || {};
+  G.obsLast = null;
+  /* 用最近兩個星期一齊計，一日爆咗（例如連環突發）唔會令成個星期嘅錢大起大落 */
+  const Q = O ? [O].concat(G.obsPrev && G.obsPrev.n ? [G.obsPrev] : []) : [], qn = Q.reduce((a, x) => a + x.n, 0), qs = f => Q.reduce((a, x) => a + f(x), 0); G.obsPrev = O && O.n ? Object.assign({}, O) : G.obsPrev;
+  if (O && O.n >= 12 && !G.noObs) { s.obsLate = Math.min(0.6, qs(x => x.late + x.re) / qn); s.obsUnd = Math.min(0.5, qs(x => x.cx) / qn); s.playAdj = 0;
+    G.obsLast = { n: O.n, late: O.late, re: O.re, cx: O.cx, und: O.und, inc: O.inc, fat: O.fat, days: O.days, obsLate: s.obsLate, obsUnd: s.obsUnd, eng: s.lateEng === undefined ? h.lateRate : s.lateEng, engU: h.f ? 1 - h.f.drv : 0, w: s.week }; }
+  G.obs = { n: 0, late: 0, und: 0, re: 0, cx: 0, inc: 0, fat: 0, days: 0 };
+  if (L.length) { const days = G.days7 ? 7 : 6, k = days / L.length, st = L.reduce((a, x) => a + x.stops, 0), sm = f => L.reduce((a, x) => a + f(x), 0);
+    s.tollPer = st ? sm(x => x.toll) / st : 0; s.xOT = Math.round(sm(x => x.ot$) * k); s.fatX = st ? sm(x => x.fat) / st * 0.5 : 0;
+    G.drvWk = { toll: Math.round(sm(x => x.toll) * k), ot: s.xOT, otH: sm(x => x.otH) * k, fat: sm(x => x.fat), over: sm(x => x.over), tq: sm(x => x.tq), days: L.length, acc: G.fatAcc || 0, w: s.week }; G.fatAcc = 0; }
+  s.xVeh = (s.t2Fuel || 0) + (s.bhFuel || 0);
+  G.drvLog = {}; G.bhIn = {}; G.bhInK = {};
+  /* 對照店：第二轉、回程提貨（人手約，每日最多兩轉）、隧道費、補水、攰站都跟；冇計路上突發同地圖實際結果 */
+  const S = G.sh; if (S) { const ho = (S.hist[S.hist.length - 1] || {}).orders, mo = h.orders, r = ho && mo ? clamp(ho / mo, 0.3, 3) : 1, man = s.bhTrips ? Math.min(1, 2 / s.bhTrips) : 1;
+    S.trip2Gain = trip2On() ? s.trip2Gain || 0 : 0; S.bhCogs = (s.bhCogs || 0) * man; S.bhH = bhOn() && s.bhTrips ? Math.min(s.bhTrips, 2) * (G.days7 ? 7 : 6) * 15 / 60 : 0;
+    S.tollPer = s.tollPer || 0; S.xOT = Math.round((s.xOT || 0) * r); S.xVeh = Math.round(((s.t2Fuel || 0) + (s.bhFuel || 0) * man) * r); S.fatX = s.fatX || 0; S.drvMax = s.drvMax; } }
+const _wh22 = weekHooks; weekHooks = function (when) { _wh22(when); if (when !== 'pre' || !G || G.title) return; try { week22(); } catch (e) { console.warn('week22', e); } };
+
+/* ---------- 面板：空間同車隊 › 司機工時 ---------- */
+function drvBar(x) { const A = 240, B = 1260, W = B - A, pc = t => clamp((t - A) / W * 100, 0, 100), s0 = x.s0, e = x.end, ot = s0 + BH_SHIFT, ft = s0 + FAT_H * 60, mx = drvEnd();
+  const seg = (a, b, c) => b > a ? '<i class="' + c + '" style="left:' + pc(a) + '%;width:' + (pc(b) - pc(a)) + '%"></i>' : '';
+  return '<span class="dhb">' + seg(s0, Math.min(e, ot), 'n') + seg(ot, Math.min(e, ft), 'o') + seg(ft, Math.min(e, mx), 'f') + seg(mx, e, 'x') + '<b style="left:' + pc(mx) + '%" title="上限 ' + hm(mx) + '"></b></span>'; }
+function drvHTML() { const P = G.plan, mx = drvMax(), W = G.drvWk, s0 = drvStart();
+  let h = '<h3>司機每日工時同隧道費</h3><p class="hint">由開始裝車（' + hm(s0) + '）計到返倉。運輸署畀非專營巴士司機嘅指引係每日當值最長 14 小時、駕駛最長 11 小時；貨車司機冇法定上限，遊戲預設 12 個鐘（估）。超過上限唔會再排第二轉同回程提貨；做咗 8.25 個鐘之後 1.5 倍補水；做咗 ' + FAT_H + ' 個鐘之後嘅站叫「攰站」，錯單同刮車機會高啲（估）。</p>' +
+    '<div class="stcard"><b>每日上限</b> ' + seg2('drvMax', mx, DRV_OPT.map(x => [x, x + ' 個鐘'])) + '<p class="hint">' + hm(s0) + ' 開工 → 最遲 ' + hm(s0 + mx * 60) + ' 收工。改咗今晚排車起生效。</p></div>';
+  if (P) { const L = P.trucks.map((tk, i) => ({ i, tk, x: drvShift(tk) })).filter(r => r.x);
+    h += '<div class="dhleg"><span><i class="n"></i>正常</span><span><i class="o"></i>補水</span><span><i class="f"></i>攰（' + FAT_H + ' 個鐘後）</span><span><i class="x"></i>超過上限</span></div><div class="dhl">' + (L.length ? L.map(({ i, tk, x }) =>
+      '<div class="dhr' + (x.over ? ' bad' : '') + '"><b>' + (i + 1) + ' 號車' + (tk.drv ? ' · ' + esc(tk.drv) : tk.hire ? ' · 租車連司機' : '') + '</b><small>' + hm(x.s0) + '–' + hm(x.end) + ' · ' + x.h.toFixed(1) + ' 個鐘' + (x.otH ? ' · 補水 ' + x.otH.toFixed(1) + ' 個鐘（' + fmt$(x.ot$) + '）' : '') + (x.fat ? ' · 攰站 ' + x.fat : '') + (x.over ? ' · 超過上限' : '') + '</small>' + drvBar(x) +
+      '<small>' + (x.tun.length ? '隧道：' + [...new Set(x.tun)].map(n => n + ' ×' + x.tun.filter(m => m === n).length).join('、') + ' · ' + fmt$(x.toll) + (x.tq ? ' · 排隊 ' + Math.round(x.tq) + ' 分鐘' : '') : '冇過收費隧道') + '</small></div>').join('') : '<p class="empty">聽朝冇車出。</p>') + '</div>';
+    const ov = L.filter(r => r.x.over).length; if (ov) h += '<p class="warn">' + ov + ' 架車朝早嗰轉本身已經超過 ' + mx + ' 個鐘：要加車、請多個司機，或者「時段運力」轉部分單做慢送。</p>'; }
+  if (W) h += '<div class="kcs"><div class="kc"><span>上星期隧道費</span><b>' + fmt$(W.toll) + '</b><i>入引擎「車：隧道費」</i></div><div class="kc"><span>上星期補水</span><b>' + fmt$(W.ot) + '</b><i>' + W.otH.toFixed(0) + ' 個鐘</i></div><div class="kc"><span>攰站</span><b>' + W.fat + '</b><i>刮車 ' + W.acc + ' 次</i></div><div class="kc"><span>過海排隊</span><b>' + Math.round(W.tq) + ' 分鐘</b><i>繁忙時段</i></div></div>';
+  h += '<details><summary>貨車隧道費同繁忙時段排隊</summary><p class="hint">運輸署收費表（2025–26）：三條過海隧道貨車全日劃一 $50（私家車先有分時段收費，所以貨車揀幾點過海都係同一個價）；大欖隧道 $43；大老山隧道輕型貨車 $24；獅子山、城門、香港仔、尖山、沙田嶺 $8；將軍澳隧道免費。排路線時隧道費當每分鐘 $3 計（司機同車嘅時間值，估）：細隧道繞路唔多就會避。</p><p class="hint">繁忙時段（星期一至六 07:30–10:15、16:30–19:00）過海要排隊（估）：紅隧 15 分鐘、東隧 10、西隧 5；獅子山 8、大老山 5、城門 3。地圖時間線已經計埋。</p></details>';
+  return h; }
+const _spaceSubs22 = PDEF.space.subs; PDEF.space.subs = () => { const L = _spaceSubs22(), i = L.findIndex(x => x[0] === 'bh'), P = G.plan, ov = P ? P.trucks.filter(tk => { const x = drvShift(tk); return x && x.over; }).length : 0; L.splice(i + 1, 0, ['drvh', '司機工時', ov ? ov + ' 架超時' : '']); return L; };
+const _spaceBody22 = PBODY.space; PBODY.space = sub => sub === 'drvh' ? drvHTML() : _spaceBody22(sub);
+if (typeof FKW === 'object') FKW['space.drvh'] = '司機 工時 超時 補水 攰 疲勞 隧道費 過海 紅隧 排隊';
+const _set22 = ACT.set; ACT.set = (v, b) => { const k = b && b.dataset.k; if (k === 'drvMax') { G.s.drvMax = +v; glog('司機每日工時上限改做 ' + v + ' 個鐘（今晚排車起生效）', 'order', { toast: 1 }); if (G.plan && canReplan()) replanIf('改咗司機工時上限'); return; } return _set22(v, b); };
+
+/* ---------- 面板：生意 › 營運流程 加「畫面同錢」 ---------- */
+function obsCard() { const O = G.obsLast, C = G.obs || { n: 0, late: 0, re: 0, cx: 0 }, pc = x => (x * 100).toFixed(1) + '%';
+  return '<div class="stcard obsc"><b>畫面同錢對唔對得上</b><p class="hint">每個星期一，最近兩個星期地圖上真係遲到、冇送到嘅比例會撈埋入引擎（實際佔 ' + Math.round(OBS_W * 100) + '%，估），再計營業額、投訴同流失。你喺地圖排得好、處理突發處理得好，錢都會好。改咗聽日送嘅單當遲到計；客唔要咗嘅當冇送到（少咗營業額）。</p>' +
+    (O ? '<div class="obsg"><span>地圖實際（兩星期）<b>遲到 ' + pc(O.obsLate) + '</b><i>' + '上星期 ' + O.n + ' 張單：遲 ' + O.late + '、改聽日 ' + O.re + '、客唔要 ' + O.cx + '；突發 ' + O.inc + ' 次</i></span><span>引擎原本估<b>遲到 ' + pc(O.eng || 0) + '</b><i>冇送到 ' + pc(O.engU || 0) + '</i></span><span>今個星期用<b>遲到 ' + pc((G.wk || {}).lateRate || 0) + '</b><i>冇送到（客唔要）' + pc(O.obsUnd) + '</i></span></div>'
+      : '<p class="hint">上星期地圖送咗唔夠 12 張單，今個星期淨係用引擎估算。</p>') +
+    '<small>今個星期到而家：' + C.n + ' 張，遲 ' + C.late + '，改聽日 ' + C.re + '，客唔要 ' + C.cx + '</small></div>'; }
+const _ops22 = opsHTML; opsHTML = function () { return obsCard() + _ops22.apply(this, arguments); };
+
+/* ---------- 面板：存貨 › 回程提貨到倉 ---------- */
+const _invByCat22 = invByCat; invByCat = function () { const L = _invByCat22(), B = G.bhIn || {}; return L.map(x => { const got = B[x.c.id] || 0, add = Math.min(x.tr, got); return Object.assign({}, x, { have: x.have + add, tr: x.tr - add, bh: got }); }); };
+function bhInCard() { const P = G.plan, B = G.bhIn || {}, tot = Object.values(B).reduce((a, v) => a + v, 0), live = P && P.bh && P.day === G.day - 1 && delivDay(G.day) ? P.bh.trips : [];
+  if (!bhOn() && !tot) return ''; const done = k => G.bhInK && G.bhInK[P.day + '|' + k.i + '|' + k.site];
+  return '<div class="stcard bhin"><b>回程提貨到倉</b><p class="hint">車送完去供應商提貨，返到倉嗰下計入存貨，嗰類貨「在途」少咗。今個星期已到 ' + fmtK(tot) + '。</p>' + (live.length ? '<div class="bhil">' + live.map(k => { const tk = P.trucks[k.i], x = BH_SITES.find(y => y.id === k.site); return '<span class="' + (done(k) ? 'ok' : '') + '">' + (k.i + 1) + ' 號車 · ' + (x ? x.n : '') + ' · ' + k.box + ' 箱 ' + fmtK(k.val) + ' · ' + (done(k) ? '已到倉 ' : '預計 ') + hm(tk && tk.ret || 0) + '</span>'; }).join('') + '</div>' : '<small>今日冇車去提貨。</small>') + '</div>'; }
+const _stockBody22 = PBODY.stock; PBODY.stock = sub => { const h = _stockBody22(sub); if (sub && sub !== 'plan') return h; const i = h.indexOf('<p class="sub">每類貨想存幾多日'); return i < 0 ? bhInCard() + h : h.slice(0, i) + bhInCard() + h.slice(i); };
+
+/* ---------- 對照店：講清楚有咩計、有咩冇計 ---------- */
+const SH_NOTE = '<p class="hint">對照店跟你嘅非 AI 決定：第二轉、回程提貨（人手約，每日最多兩轉）、隧道費、司機補水同攰站都計。冇計：路上突發（塞車、壞車、急單）同遊戲地圖實際結果嘅校正；呢兩樣淨係計你間行。</p>';
+const _yearHTML22 = yearHTML; yearHTML = function () { const h = _yearHTML22.apply(this, arguments); return /<table/.test(h) ? h + SH_NOTE : h; };
 
 /* p_i18n：三種語言（粵語原文／書面語／English）。原始碼照寫粵語；喺 DOM 層用 MutationObserver 轉文字節點同
    title、data-tip、placeholder、aria-label，原文記喺節點，切返粵語就還原。canvas 貼圖字唔轉（KNOWN_ISSUES）。 */
@@ -7325,6 +7489,90 @@ document.addEventListener('mousemove', e => {
   const x = Math.min(window.innerWidth - tip.offsetWidth - 8, e.clientX + 12), y = Math.min(window.innerHeight - tip.offsetHeight - 8, e.clientY + 12);
   tip.style.left = x + 'px'; tip.style.top = y + 'px';
 });
+
+/* v0.23.0：展示同易用（拍片模式、新手任務、快進效能、英文新頁、三個存檔位同匯出匯入）
+   用戶：「全部做」（上一輪我建議嘅後六項） */
+
+/* ---------- 拍片模式 ----------
+   收埋所有介面，淨係 3D（同埋要你揀嘅彈窗）；鏡頭慢慢自己轉；一撳切換「你（有 AI）」同「隔籬行（冇 AI）」。Esc 退出。 */
+function filmBarHTML() { const v = G && G.visit; return '<span class="flab">拍片模式</span><button data-act="filmAI">' + (v ? '而家：隔籬行（冇 AI）→ 睇返你' : '而家：你（有 AI）→ 睇隔籬（冇 AI）') + '</button><button data-act="filmOrbit" aria-pressed="' + !!(G && G.filmOrbit) + '">鏡頭自己轉</button><button data-act="filmOff">退出（Esc）</button>'; }
+function filmBar() { let b = document.getElementById('filmbar'); if (!b) { b = document.createElement('div'); b.id = 'filmbar'; b.className = 'glass'; document.body.appendChild(b); } b.innerHTML = filmBarHTML(); filmPoke(); }
+function filmPoke() { const b = document.getElementById('filmbar'); if (!b) return; b.classList.add('show'); clearTimeout(G._filmT); G._filmT = setTimeout(() => b.classList.remove('show'), 2500); }
+function filmOn() { if (!G || G.title || G.hands) return; closeModal(); G.film = 1; if (G.filmOrbit === undefined) G.filmOrbit = 1; G.panel = null; renderPanel(); G.mapOn = 0; const m = document.getElementById('map'); if (m) m.classList.remove('show'); document.body.classList.add('m-film'); filmBar(); }
+function filmOff() { if (!G) return; G.film = 0; document.body.classList.remove('m-film'); const b = document.getElementById('filmbar'); if (b) b.remove(); }
+Object.assign(ACT, { filmOn: () => filmOn(), filmOff: () => filmOff(), filmOrbit: () => { G.filmOrbit = G.filmOrbit ? 0 : 1; filmBar(); }, filmAI: () => { if (G.visit) visitEnd(); else visitStart(); document.body.classList.add('m-film'); filmBar(); } });
+document.addEventListener('keydown', e => { if (G && G.film && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); filmOff(); } }, true);
+document.addEventListener('mousemove', () => { if (G && G.film) filmPoke(); });
+const _update3D23 = update3D; update3D = function (dt) { if (G && G.film && G.filmOrbit && W3.c && !G.modal) W3.c.yaw += Math.min(0.2, dt || 0) * 0.08; return _update3D23.apply(this, arguments); };
+const _settings23 = settingsHTML; settingsHTML = function () { const h = _settings23(); return h.replace('<button class="pill pri" data-act="closeM">繼續</button>', '<button class="pill pri" data-act="closeM">繼續</button><button class="pill" data-act="filmOn"' + (G && G.hands ? ' disabled' : '') + '>拍片模式（收埋介面，鏡頭自己轉）</button>') + saveBoxHTML(); };
+
+/* ---------- 新手任務（頭 30 分鐘） ---------- */
+const TUT = [
+  { id: 'map', t: '打開送貨地圖', d: '睇聽朝每架車行邊條路、幾點到邊間。', go: () => ACT.mapOpen && ACT.mapOpen(), ok: T => T.m.map },
+  { id: 'sched', t: '睇送貨排程', d: '每架車有咩站、邊個站會遲；可以拖站調車。', go: () => openP('sched'), ok: T => T.m['p:sched'] },
+  { id: 'slot', t: '聽朝做唔做得切', d: '空間 › 時段運力：架車隊趕唔趕得切每個時限。', go: () => openP('space', 'slot'), ok: T => T.m['p:space.slot'] },
+  { id: 'cust', t: '睇一間客嘅檔案', d: '撳一間客：佢幾點收貨、落過咩單、對你有咩意見。', go: () => openP('cust'), ok: T => T.m.cust },
+  { id: 'ops', t: '一張單點樣變成錢', d: '生意 › 營運流程：由落單、執貨、送貨到收數，每步邊個做、幾耐。', go: () => openP('biz', 'ops'), ok: T => T.m['p:biz.ops'] },
+  { id: 'ai', t: '部署第一個 AI 崗位', d: 'AI 面板：睇顧問建議，揀一個崗位升級（例如收單）。', go: () => openP('ai'), ok: T => ALLD.some(d => lvlOf(G.s, d.id) > (T.ai0[d.id] || 0)) },
+  { id: 'strat', t: '揀一個經營策略', d: '生意 › 經營策略：常見事件預先揀做法，唔使次次彈窗。', go: () => openP('biz', 'strat'), ok: () => Object.keys(G.strat || {}).length > 0 || Object.values(G.incSt || {}).some(v => v !== 'ask') },
+  { id: 'week', t: '推到下個星期一', d: '撳 3 或者 4 快進，睇週結：錢、準時率、客人體驗點變。', go: () => { G.paused = false; G.speed = 10; }, ok: T => G.s.week > T.w0 }
+];
+function tutInit() { if (!G || G.title || G.demo || G.tut) return; G.tut = { w0: G.s.week, ai0: {}, m: {}, hide: 0, done: 0 }; ALLD.forEach(d => G.tut.ai0[d.id] = lvlOf(G.s, d.id)); }
+function tutMark(k) { if (G && G.tut && !G.tut.done) G.tut.m[k] = 1; }
+function tutCheck() { const T = G && G.tut; if (!T || T.done || G.title || G.visit) return; if (G.mapOn) T.m.map = 1;
+  if (TUT.every(x => x.ok(T))) { T.done = 1; if (typeof xpAdd === 'function') xpAdd(300, '完成新手任務'); popQ('<p class="evtag">新手任務完成</p><h2>你已經識得點睇呢間行</h2><p>地圖、排程、運力、客、營運流程、AI、經營策略、週結都睇過。之後可以按左上目標慢慢玩，或者喺設定開「拍片模式」。</p><div class="mbtns"><button class="pill pri" data-act="closeM">好</button></div>'); } }
+function tutHTML() { const T = G && G.tut; if (!T || T.done || T.hide || G.title || G.visit || G.demo || G.film) return ''; const n = TUT.filter(x => x.ok(T)).length, nx = TUT.find(x => !x.ok(T)); if (!nx) return '';
+  return '<div class="tutbar glass"><small>新手任務 ' + n + '／' + TUT.length + '</small><span class="tutd">' + TUT.map(x => '<i class="' + (x.ok(T) ? 'on' : x === nx ? 'cur' : '') + '"></i>').join('') + '</span><b>' + nx.t + '</b><span class="hint">' + nx.d + '</span><span class="tutb"><button class="mini" data-act="tutGo" data-v="' + nx.id + '">帶我去</button><button class="mini ghost" data-act="tutHide">收埋</button></span></div>'; }
+const _hudTL23 = hudTL; hudTL = function () { try { tutCheck(); } catch (e) { } return _hudTL23() + tutHTML(); };
+const _openP23 = openP; openP = function (id, sub) { const r = _openP23.apply(this, arguments); try { if (G.panel) tutMark('p:' + G.panel.id); tutMark('p:' + G.panel.id + (G.panel.sub ? '.' + G.panel.sub : '')); } catch (e) { } return r; };
+const _renderPanel23 = renderPanel; renderPanel = function () { const r = _renderPanel23.apply(this, arguments); try { if (G && G.panel) tutMark('p:' + G.panel.id); tutMark('p:' + G.panel.id + (G.panel.sub ? '.' + G.panel.sub : '')); } catch (e) { } return r; };
+if (ACT.custOpen) { const _co23 = ACT.custOpen; ACT.custOpen = function () { tutMark('cust'); return _co23.apply(this, arguments); }; }
+Object.assign(ACT, { tutGo: v => { const x = TUT.find(y => y.id === v); if (x) x.go(); }, tutHide: () => { if (G.tut) G.tut.hide = 1; }, tutShow: () => { if (G.tut) G.tut.hide = 0; else tutInit(); closeModal(); } });
+
+/* ---------- 三個存檔位、匯出、匯入 ---------- */
+let TSLOT = 0;
+function slotKey(n) { return +n > 1 ? SAVE_KEY + '_' + n : SAVE_KEY; }
+function slotRead(n) { try { const t = localStorage.getItem(slotKey(n)); if (!t) return null; const g = JSON.parse(t); return g && g.s && SCEN[g.sc] ? g : null; } catch (e) { return null; } }
+function slotFree() { for (let n = 1; n <= 3; n++) if (!slotRead(n)) return n; return 1; }
+save = function () { if (!G || G.title || G.visit || G.hands) return; try { localStorage.setItem(slotKey(G.slot || 1), JSON.stringify(G)); } catch (e) { } };
+loadGame = function (n) { return slotRead(n || 1); };
+hasSave = function () { return [1, 2, 3].some(n => !!slotRead(n)); };
+let NEXT_SLOT = 0;   /* startGame 入面 newGame 之後即刻 save()，所以要喺 newGame 度設定存檔位，唔係會寫咗去存檔 1 */
+const _newGame23 = newGame; newGame = function () { const r = _newGame23.apply(this, arguments); if (G && NEXT_SLOT) G.slot = NEXT_SLOT; return r; };
+const _startGame23 = startGame; startGame = function (sc, g) { if (!g) { NEXT_SLOT = TSLOT || slotFree(); try { _startGame23.apply(this, arguments); } finally { NEXT_SLOT = 0; } tutInit(); save(); return; } _startGame23.apply(this, arguments); if (!G.slot) G.slot = 1; };
+const _titleRender23 = titleRender; titleRender = function () { const hs = hasSave; hasSave = () => false; try { _titleRender23(); } finally { hasSave = hs; }
+  const el = document.querySelector('#title .tlead'); if (!el || document.getElementById('tslots')) return; el.insertAdjacentHTML('afterend', titleSlotsHTML()); };
+function titleSlotsHTML() { const L = [1, 2, 3].map(n => ({ n, g: slotRead(n) })), cur = TSLOT || slotFree();
+  return '<div id="tslots">' + L.filter(x => x.g).map(x => '<button class="tcont" data-act="contS" data-v="' + x.n + '"><span><b>繼續 · 存檔 ' + x.n + '</b><i>' + SCEN[x.g.sc].shop + ' · 第 ' + x.g.s.week + ' 週</i></span><em>' + fmtK(x.g.s.cash) + '<small>現金</small></em></button>').join('') +
+    '<div class="tslotp"><small>新開一局存入</small>' + '<span class="seg">' + L.map(x => '<button data-act="tslot" data-v="' + x.n + '" aria-pressed="' + (cur === x.n) + '">存檔 ' + x.n + (x.g ? '（會蓋）' : '（空）') + '</button>').join('') + '</span><button class="mini ghost" data-act="impPick">匯入存檔</button></div></div>'; }
+function saveBoxHTML() { if (!G || G.title) return ''; return '<div class="savebox"><b>存檔 ' + (G.slot || 1) + '</b><span class="hint">自動存喺呢部機嘅瀏覽器；換機或者備份就匯出。</span><span class="seg"><button data-act="saveNow">而家存</button><button data-act="expSave">匯出檔案</button><button data-act="impPick">匯入</button></span></div>'; }
+async function expSave() { if (!G || G.title) return; save(); const fn = 'AI重構食材批發_存檔' + (G.slot || 1) + '_第' + G.s.week + '週.json';
+  /* Claude Artifact 入面瀏覽器下載會被擋，要經 downloads 能力；網站版就用普通下載 */
+  try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { try { await dl.save({ filename: fn, data: JSON.stringify(G) }); toast('已匯出存檔'); } catch (e) { toast('冇匯出（取消咗或者唔畀）'); } return; } } catch (e) { }
+  try { const blob = new Blob([JSON.stringify(G)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('已匯出存檔'); } catch (e) { toast('呢個瀏覽器唔畀下載'); } }
+function impPick() { let i = document.getElementById('impFile'); if (!i) { i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.id = 'impFile'; i.style.display = 'none'; document.body.appendChild(i); } i.value = ''; i.click(); }
+function impText(txt) { let g = null; try { g = JSON.parse(txt); } catch (e) { } if (!g || !g.s || !SCEN[g.sc] || !g.s.hist) { toast('唔係呢個遊戲嘅存檔'); return false; }
+  const n = (G && !G.title && G.slot) || TSLOT || slotFree(); g.slot = n; g.title = 0; try { localStorage.setItem(slotKey(n), JSON.stringify(g)); } catch (e) { } closeModal(); if (G && G.visit) visitEnd(); startGame(g.sc, g); toast('已匯入去存檔 ' + n); return true; }
+document.addEventListener('change', e => { if (e.target && e.target.id === 'impFile' && e.target.files && e.target.files[0]) { const r = new FileReader(); r.onload = () => impText(String(r.result || '')); r.readAsText(e.target.files[0]); } });
+Object.assign(ACT, { contS: v => { const g = slotRead(+v); if (g) { g.slot = +v; startGame(g.sc, g); } }, cont: () => { const n = [1, 2, 3].find(k => slotRead(k)); if (n) ACT.contS(n); }, tslot: v => { TSLOT = +v; const t = document.getElementById('tslots'); if (t) t.outerHTML = titleSlotsHTML(); }, expSave: () => expSave(), impPick: () => impPick() });
+
+/* ---------- 效能：快進、示範、主選單背景時，排車修正嘅時間上限縮短 ----------
+   `realRepair` 平時每架車 0.12 秒；10 倍速以上、示範、主選單用 0.05 秒（排得差少少，但唔會卡）。 */
+function rrMs() { return G && (G.title || G.demo || G.speed >= 10) ? 50 : 120; }
+
+/* ---------- English：新頁面（v0.17–v0.23） ---------- */
+Object.assign(EN_D, {
+  '營運流程': 'Operations flow', '營業承諾': 'Sales promises', '分級策略': 'Customer tiers', '職位介紹': 'Job roles', '回程提貨': 'Backhaul pickup', '司機工時': 'Driver hours', '時段運力': 'Capacity by time', '同一日比較': 'Same-day comparison',
+  '做唔做到': 'Can we make it?', '改善建議': 'Suggestions', '上限運力': 'Max capacity', '保障運力': 'Safe capacity', '按貨類分開計': 'By goods type', '下晝第二轉': 'Afternoon second run', '今日突發': 'Today\'s incidents', '路上突發': 'Road incidents',
+  '按上次做': 'Same as last time', '每次問我': 'Ask me each time', '每週致電': 'Weekly call', '上門跟進': 'Visit', '少啲跟': 'Less follow-up', '主管致電補救': 'Manager call', '請佢介紹新客': 'Ask for referrals', '信貸上限': 'Credit limit', '縮數期': 'Shorter terms', '唔接': 'Decline', '照常': 'As usual',
+  '照行': 'Carry on', '等維修': 'Wait for repair', '司機自己兜路': 'Driver reroutes', 'AI 即時改路線兼通知客': 'AI reroutes and notifies', '調度員叫最近嘅車接貨': 'Dispatcher sends nearest truck', '等最早返倉嗰架車送': 'Wait for first truck back', 'AI 揀最好嘅車同時間': 'AI picks truck and time', 'AI 試晒揀最少遲': 'AI minimises lateness',
+  '畫面同錢對唔對得上': 'Does the map match the money?', '地圖實際（兩星期）': 'Map actual (2 weeks)', '引擎原本估': 'Engine estimate', '今個星期用': 'Used this week', '司機每日工時同隧道費': 'Driver hours and tunnel tolls', '每日上限': 'Daily limit', '正常': 'Normal', '補水': 'Overtime',
+  '超過上限': 'Over limit', '冇過收費隧道': 'No toll tunnels', '上星期隧道費': 'Tolls last week', '上星期補水': 'Overtime last week', '攰站': 'Tired stops', '過海排隊': 'Harbour queue', '貨車隧道費同繁忙時段排隊': 'Goods-vehicle tolls and peak queues', '回程提貨到倉': 'Backhaul arrivals', '今日冇車去提貨。': 'No backhaul today.',
+  '拍片模式': 'Filming mode', '拍片模式（收埋介面，鏡頭自己轉）': 'Filming mode (hide UI, auto camera)', '鏡頭自己轉': 'Auto camera', '退出（Esc）': 'Exit (Esc)', '而家：你（有 AI）→ 睇隔籬（冇 AI）': 'Now: you (with AI) → view neighbour (no AI)', '而家：隔籬行（冇 AI）→ 睇返你': 'Now: neighbour (no AI) → back to you',
+  '帶我去': 'Show me', '收埋': 'Hide', '打開送貨地圖': 'Open the delivery map', '睇送貨排程': 'Check the delivery schedule', '聽朝做唔做得切': 'Can we deliver tomorrow on time?', '睇一間客嘅檔案': 'Open a customer file', '一張單點樣變成錢': 'How an order becomes cash', '部署第一個 AI 崗位': 'Deploy your first AI role', '揀一個經營策略': 'Pick a strategy', '推到下個星期一': 'Play to next Monday',
+  '新開一局存入': 'Save new game to', '匯入存檔': 'Import save', '而家存': 'Save now', '匯出檔案': 'Export file', '匯入': 'Import', '已匯出存檔': 'Save exported', '老闆': 'Owner', '開': 'On', '關': 'Off', '用': 'Use', '唔用': 'Skip'
+});
+EN_R.push([/^新手任務 (\d+)／(\d+)$/, 'Getting started $1 / $2'], [/^存檔 (\d+)$/, 'Slot $1'], [/^存檔 (\d+)（空）$/, 'Slot $1 (empty)'], [/^存檔 (\d+)（會蓋）$/, 'Slot $1 (overwrite)'], [/^繼續 · 存檔 (\d+)$/, 'Continue · slot $1'], [/^(\d+) 個鐘$/, '$1 h'], [/^(\d+) 號車$/, 'Truck $1'], [/^(\d+) 架超時$/, '$1 over hours']);
 
 /* p_tail: 啟動。冇 three.js（CDN 擋咗）都照開主選單同沙盒，只係冇 3D。 */
 (function boot() {

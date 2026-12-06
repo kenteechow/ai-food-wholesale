@@ -107,3 +107,11 @@
 105. 經營策略：事件 `G.strat[id] === -2` 係「按上次做」，由 `evFire` 包裝暫時換做 `G.stLast[id]` 再還原；路上突發用 `G.incSt[k]`（ask／last／做法 id）。加新事件或者突發類型，要加入 `STRATS` 或者 `INCS` 先會喺經營策略出現。
 106. 回程提貨喺 `resequence` 最尾做（第二轉之後），用 `ev.k === "bh"`（`idx` = 站數，送完先去）。`bhAssign` 每次先清走舊嘅 `bh` 事件。改送貨時間線或者車種要睇 `BH_CAN`。
 107. 頂層 function 名同沙盒、舊檔撞名會靜靜被後面嗰個蓋咗（`rolesHTML` 試過）；加之前 `grep -h "^function 名"`，或者跑 game_test 嘅重複檢查。
+108. 錢嘅真相仍然係引擎，但 v0.22.0 起每星期將地圖實際遲到、冇送到（最近兩個星期）撈入去（`s.obsLate`／`s.obsUnd`，`OBS_W` 0.7），喺 `shopStep` 用完即清。改送貨時間線會直接影響錢；對照店冇呢個校正，改用 `trip2Gain`。
+109. 遊戲入面嘅車開支（隧道費 `tollPer`、補水 `xOT`、第二轉同提貨油錢 `xVeh`）一律做引擎參數，唔好用 `oneOff`，咁對照店先可以同步（`week22` 按單量比例縮放）。
+110. `routeN` 嘅 `min` 係真實行車分鐘；A* 揀路時加咗隧道費（`TOLL_VOT` 每分鐘 $3），所以最短時間未必係揀咗嗰條。結果帶 `toll`、`tun`。冇搵到路嗰個情況冇 `toll`，用 `r.toll || 0`。
+111. 冇收到貨嘅單喺 21:00（`dayLog22`）處理一次（`o.redo2`），改聽日優先併入同一間客嘅單（`redoM`），唔好再開多個站，試過開新站令中型分銷商每日多百幾個站、越積越多。
+112. 存檔：`G.slot`（1–3），存檔 1 用舊 `SAVE_KEY`，2、3 加 `_2`、`_3`。`save`、`loadGame`、`hasSave` 喺 `p_v23.js` 重新定義；新開一局由 `startGame` 包住設 `G.slot`。改存檔格式要照顧三個位同匯入（`impText` 只檢查 `s`、`sc`、`s.hist`）。
+113. `p_v23.js` 用 `EN_D`、`EN_R`，所以排喺 `p_i18n.js` 之後（`p_tail.js` 之前）。新頁加英文：整句一樣先對到（`EN_D`），有數字嘅用 `EN_R` 正則。
+114. 每版喺 `game_test.py` 加嘅段要以「# ---------- v0.xx.x：」開頭、同一層縮排，`quick_test.py` 先抽得到；段入面唔好依賴前面段整嘅變數（只用 `pg`、`errs`、`shot`、`bad`、`br`）。
+

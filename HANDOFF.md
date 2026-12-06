@@ -2,7 +2,7 @@
 
 畀下一個接手嘅人或者 AI。讀完呢份就知做咗咩、點運作、邊度改咩。
 
-最後更新：2026-12-05，v0.21.1。
+最後更新：2026-12-06，v0.23.0。
 
 ## 0. 接手嘅 AI 一定要做（用戶要求，沿用維修店）
 
@@ -53,6 +53,7 @@
 | 12-05 | 「突發事件都加入“按上次做”的預設營業策略項」 | v0.20.2：經營策略加路上突發三張卡（每次問我、按上次做、指定做法），原本事件策略都加「按上次做」；突發彈窗有「以後都咁做」 |
 | 12-05 | 「那如果車隊再分別對接供應商，把他們的產品送到倉庫，減少閑置運力和降低進貨成本？同時，員工面版單加一個介紹頁面，分別説一下每個職位是負責什麽的」 | v0.21.0：空間 › 回程提貨（六間供應商、自提價、油錢補水、採購 AI 配對、車用得幾盡）；員工 › 職位介紹（八個職位） |
 | 12-05 | 「如果去提貨也要等在地圖裏面顯示目的地和路綫，時間等」 | v0.21.1：地圖供應商「提」字點同時間、站表加提貨同第二轉兩行 |
+| 12-05 | 「還有什麽值得改善？」→「全部做」 | v0.22.0：畫面同錢對得上（地圖實際遲到撈入引擎）、司機工時上限同疲勞、隧道費同繁忙排隊、提貨入存貨、冇收到貨改聽日、對照店同步；v0.23.0：拍片模式、新手任務、快進效能、英文新頁、三個存檔位同匯出匯入、快測試 |
 | 12-03 | 「你冷貨也不能和凍貨混裝吧，2個溫度不一樣，而且你在生意面板說清楚你主要供應的是什麽，蔬果要用冷車，凍肉/魚/海鮮用凍貨標準，乾貨(要注意是不是易碎）如鷄蛋/玻璃瓶等等。常溫是調味粉等等，你幫我補充，要清楚知道我們是做什麽生意的」 | v0.12.0：每個溫度一格（凍車、冷車、雙溫車兩格、常溫車、van 分格保溫箱）；單按溫度拆；雞蛋玻璃樽易碎；生意 › 我哋賣乜 |
 | 12-03 | 「而且送貨排程要給每單貨一個空間單位和説明當前是常溫貨物（不可和凍貨混裝）//乾貨（不可和凍貨混裝）/凍貨（維持某個溫度）/冷貨（維持某個溫度），同時要求在那輛車的承受範圍内。排程那裏至少出現不同餐廳要的貨物類型和貨物重量，車輛當前空間，餐廳是用現金結賬還是之後以月算，車輛目前收到的款項等。而且你幫我查一下不同貨物的運輸標準，看有需要對車輛成本/空間/上貨時間/工資/員工資歷等做出調整」 | v0.11.0：四類貨（凍、冷、乾、常溫）同每單公斤箱數；車載重同凍冷格空間、排車唔超載；上落貨時間跟箱數；司機年資；排程顯示貨、空間、付款、收款；運輸標準寫入車隊頁 |
 | 12-03 | 「要加上車輛保養，冷凍機等維持一輛車的成本」 | v0.10.1：養車成本拆開（牌費、保險、驗車、GPS、箱身、凍櫃機保養同儲備、按公里保養輪胎、凍櫃機用油、壞車期望值），跟車齡變；保養策略；壞車事件 |
@@ -123,6 +124,8 @@
 | v0.20.2 | 突發同事件「按上次做」（`INCS`、`incAutoPick`、`G.incSt`、`G.incLast`、`G.stLast`、`stratOf === -2`） |
 | v0.21.0 | 回程提貨、職位介紹（`p_v21.js`；`planEta` 加 `ev.k === "bh"`；引擎 `bhCogs`、`bhH`） |
 | v0.21.1 | 地圖提貨點同站表（`tkExtras`、`mapDyn`／`mapSide` 包住） |
+| v0.22.0 | 畫面同錢、司機工時、隧道費、改聽日、提貨入存貨、對照店同步（`p_v22.js`；`routeN` 計隧道費；引擎 `obsLate`、`obsUnd`、`tollPer`、`xOT`、`xVeh`、`fatX`、`trip2Gain`） |
+| v0.23.0 | 拍片模式、新手任務、快進效能、英文、三個存檔位同匯出匯入、`tests/quick_test.py`（`p_v23.js`，排喺 `p_sandbox` 後、`p_tail` 前） |
 | v0.12.0 | 凍冷唔同格、冷車雙溫車、易碎、生意 › 我哋賣乜（`CSPLIT`、`ALLOW`、`goodsHTML`） |
 | v0.11.0 | 貨類、重量、箱數、車空間、司機年資、排程顯示收款（`p_v11.js`） |
 | v0.10.1 | 養車成本、車齡、保養策略、壞車事件（`vehFixY`、`vehCostW`、`vehYear`、`vbreak`） |
@@ -207,6 +210,8 @@
 | 第二轉、收貨時間、分貨類運力、即日病假遲到、路上突發 | `p_v19.js`（`T2_RET`、`trip2Assign`、`RECV`、`recvOpen`、`recvShut`、`capGroups`、`driversFor`／`assignDrivers` 包住、`drvLateApply`、`INC_P`、`incBuild`、`incFire`、`incTry`、`planSnap`）；`p_map.js` `planEta`（`tk.hold`→`leg.stall`、`ev.k==="load"`、等開門）、`truckPos`（停低） |
 | 營運流程頁、逐間客分級、AI 營業回覆、同一日有冇 AI 比較、面板說明 | `p_v20.js`（`OPS`、`opsKpi`、`opsHTML`、`opsTrace`、`segMark`、`churnW`、`churnPick`、`segKept`、`inqList`、`inqHTML`、`capCheckWeek`、`cmpRun`、`cmpHTML`、`gantt`、`PHELP`、`ACT.helpOk`／`helpShow`）；`p_game.js` `syncCusts` 揀轉走嘅客 |
 | 回程提貨、職位介紹 | `p_v21.js`（`BH_SITES`、`BH_CAN`、`bhNeed`、`bhAssign`、`bhWeek`、`fleetUse`、`bhHTML`、`ROLEDESC`、`jobRolesHTML`）；`p_map.js` `planEta` `bh` 事件；引擎 `cogs × (1 − bhCogs)`、`need.buy + bhH` |
+| 地圖實際結果撈入引擎、司機工時、疲勞、隧道費、排隊、改聽日、提貨入存貨 | `p_v22.js`（`dayLog22`、`week22`、`drvShift`、`drvHTML`、`fatTick`、`TUNQ`、`redoOrder`、`bhArrive`、`obsCard`）；隧道費表 `p_map.js` `TOLL_GV`；比重 `p_engine.js` `OBS_W` |
+| 拍片模式、新手任務、存檔位、匯出匯入、快進排車時間、新頁英文 | `p_v23.js`（`filmOn`、`TUT`、`slotKey`、`expSave`、`impText`、`rrMs`、`EN_D`） |
 | 每日自動調車、時段運力、分段收費 | `p_v15.js`（`truckNeed`、`autoHire`、`slotHTML`、`winTxt`）；`p_consts.js`（`TIERS`、`TFLEX`、`tierStats`）；引擎 `tst`、`tierCut` |
 | dock 分組、分頁分組、篩選列、搵功能 | `p_v14.js`（`DOCK_G`、`SUB_ORDER`、`SUB_GROUP`、`FCFG`、`fbarHTML`、`fApply`、`FKW`、`finderList`） |
 | 財務總成本、保本、淨利潤、右上數字 | `p_v13.js`（`totCost`、`VAR_COST`、`beOf`、`beHTML`、`netMonth`、`hudTR`、`PBODY.money` 包住） |

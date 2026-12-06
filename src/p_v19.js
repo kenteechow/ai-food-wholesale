@@ -39,7 +39,7 @@ function trip2Assign(P) { if (!P || P.auto === 0 || !osmInit()) return; const da
     host.forEach(h => { if (h.i === si) return; const H = P.trucks[h.i], cap = capOf(H), bx = boxesOf(h.L.concat([o])); if (bx.box > cap.box || bx.kg > cap.kg) return;
       const TH = seqTools(h.i, H.dep, d0, h.r1 + T2_LOAD + bx.box * 0.3); for (let k = 0; k <= h.L.length; k++) { const L2 = h.L.slice(0, k).concat([o], h.L.slice(k));
         const c0 = TH.lateCost(h.L, TH.t0, d0) + 2 * (h.L.length ? TH.kmOf(h.L) : 0), c1 = TH.lateCost(L2, TH.t0, d0) + 2 * TH.kmOf(L2); let tt = TH.t0, cur = d0; L2.forEach(x => { tt += TH.tt(cur, TH.nd(x)) + TH.u * stopUnK(x); cur = TH.nd(x); });
-        if (tt + TH.tt(cur, d0) > T2_END) continue; const net = gainS - (c1 - c0); if (net > 3 && (!best || net > best.net)) best = { h, L2, net }; } });
+        if (tt + TH.tt(cur, d0) > (typeof drvEnd === 'function' ? Math.min(T2_END, drvEnd(H)) : T2_END)) continue;   /* v0.22.0：司機每日工時上限 */ const net = gainS - (c1 - c0); if (net > 3 && (!best || net > best.net)) best = { h, L2, net }; } });
     if (best) { best.h.L = best.L2; S.stops = S.stops.filter(id => id !== o.id); moved.push(o); } });
   if (!moved.length) return;
   host.forEach(h => { if (!h.L.length) return; const H = P.trucks[h.i], bx = boxesOf(h.L); H.t2 = H.stops.length; (H.ev = H.ev || []).push({ k: 'load', idx: H.t2, min: Math.round(T2_LOAD + bx.box * 0.3), lab: '返倉裝第二轉', t2: 1 }); H.stops = H.stops.concat(h.L.map(x => x.id)); });
@@ -52,9 +52,10 @@ const _reseq19 = resequence; resequence = function (P) { _reseq19.apply(this, ar
 const _stopInfo19 = typeof stopInfoHTML === 'function' ? stopInfoHTML : null;
 if (_stopInfo19) stopInfoHTML = function (o) { const h = _stopInfo19.apply(this, arguments), P = G.plan; if (!o || !P) return h; const tk = P.trucks[o.truck]; if (tk && tk.t2 !== undefined && tk.stops.indexOf(o.id) >= tk.t2) return '<span class="chip t2">第二轉</span> ' + h; return h; };
 /* 引擎：每星期按遊戲實際「第二轉令遲到少幾多」計（`s.trip2Gain`），加油錢 */
-function trip2Week() { const s = G.s, L = Object.values(G.t2Log || {}).slice(-6); if (!trip2On() || !L.length) { s.trip2Gain = 0; return; }
+function trip2Week() { const s = G.s, L = Object.values(G.t2Log || {}).slice(-6); if (!trip2On() || !L.length) { s.trip2Gain = 0; s.t2Fuel = 0; return; }
   const g = L.reduce((a, x) => a + Math.max(0, x.gain || 0), 0), b = L.reduce((a, x) => a + (x.b0 || 0), 0), n = L.reduce((a, x) => a + (x.n || 0), 0);
-  s.trip2Gain = b > 0 ? Math.min(0.4, g / b) : 0; const cost = Math.round(n / L.length * (delivDays7() || 6) * 140); if (cost > 0) oneOff(s, -cost, '車：第二轉油錢同隧道費（估）'); G.t2Log = {}; }
+  s.trip2Gain = b > 0 ? Math.min(0.4, g / b) : 0; s.t2Fuel = Math.round(n / L.length * (delivDays7() || 6) * T2_FUEL); G.t2Log = {}; }   /* v0.22.0：改入引擎每週開支（對照店都計）；隧道費、補水另計 */
+const T2_FUEL = 100;   /* 第二轉每轉約 25 公里柴油（估） */
 function delivDays7() { return G.days7 ? 7 : 6; }
 
 /* ---------- 運力分凍冷同乾貨 ----------

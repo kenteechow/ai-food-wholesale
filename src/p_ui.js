@@ -170,7 +170,7 @@ PBODY.staff = sub => {
 
 /* 財務 */
 PDEF.money = { t: '財務', wide: 1, subs: () => [['week', '今週', ''], ['month', '每月', ''], ['ar', '應收帳', fmtK(G.wk.ar)], ['cash', '現金流', ''], ['year', '年度總結', G.yearDue ? '新' : '']] };
-const COSTN = { hol: '公眾假期返工補償（估）', ot: '超時補水', wage: '員工人工', mpf: '強積金', owner: '老闆底薪', rent: '租金', util: '水電（凍房）', ins: '保險', mk: '宣傳', veh: '車：牌費、保險、驗車、凍櫃機保養', vsvc: '車：保養同輪胎（按公里）', vrep: '車：壞車維修（估）', out: '外判送貨同租車', park: '車位同上落貨位', ride: '凌晨返工交通（的士報銷）', fuel: '柴油', tick: '告票', ai: 'AI 月費', comm: '平台佣金', misc: '雜項', int: '透支利息' };
+const COSTN = { toll: '車：隧道費', vx: '車：第二轉同回程提貨油錢', hol: '公眾假期返工補償（估）', ot: '超時補水', wage: '員工人工', mpf: '強積金', owner: '老闆底薪', rent: '租金', util: '水電（凍房）', ins: '保險', mk: '宣傳', veh: '車：牌費、保險、驗車、凍櫃機保養', vsvc: '車：保養同輪胎（按公里）', vrep: '車：壞車維修（估）', out: '外判送貨同租車', park: '車位同上落貨位', ride: '凌晨返工交通（的士報銷）', fuel: '柴油', tick: '告票', ai: 'AI 月費', comm: '平台佣金', misc: '雜項', int: '透支利息' };
 PBODY.money = sub => {
   const s = G.s, h = G.wk, H = s.hist;
   if (sub === 'year') { G.yearDue = 0; return yearHTML(); }

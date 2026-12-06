@@ -73,20 +73,26 @@ function nodeXY(n) { const O = osmInit(); return [O.nx[n], O.ny[n]]; }
 function custXY(c) { return nodeXY(custNode(c)); }
 function depotXY() { return nodeXY(depotNode()); }
 /* A*：最短時間（分鐘），回傳 {min, km, pts}；結果快取 */
+/* v0.22.0：貨車隧道費（運輸署收費表，2025–26）：三條過海隧道全日劃一 $50；大欖 $43（2025-05-31 起）；大老山輕型貨車 $24；獅子山、城門、香港仔、尖山、沙田嶺、大圍 $8。
+   貨車冇分時段收費。將軍澳隧道 2022 年起免費。每次入隧道收一次（兩個方向都收，估）。 */
+const TOLL_GV = { '海底隧道': 50, '東區海底隧道': 50, '西區海底隧道': 50, '大欖隧道': 43, '大老山隧道': 24, '獅子山隧道': 8, '城門隧道': 8, '香港仔隧道': 8, '尖山隧道': 8, '沙田嶺隧道': 8, '大圍隧道': 8 }, TOLL_VOT = 3;
+function tollE() { const O = osmInit(); if (O.te) return O.te; const te = new Float32Array(O.nE), byN = O.names.map(n => TOLL_GV[n] || 0); for (let i = 0; i < O.nE; i++) te[i] = byN[O.enm[i]] || 0; return (O.te = te); }
 function routeN(a, b) {
   const O = osmInit(); if (a === b) return { min: 0, km: 0, pts: [O.nx[a], O.ny[a]] }; const key = a * 65536 + b; let r = O.rc.get(key); if (r) return r;
-  const run = ++O.run, g = O.g, pe = O.pe, stp = O.stamp, F = O.F, tx = O.nx[b], ty = O.ny[b], vm = 60 / RSPD[1], hq = [], hk = [];
+  const TE = tollE(), run = ++O.run, g = O.g, pe = O.pe, stp = O.stamp, F = O.F, tx = O.nx[b], ty = O.ny[b], vm = 60 / RSPD[1], hq = [], hk = [];
   const push = (f, v) => { hq.push(f); hk.push(v); let i = hq.length - 1; while (i) { const p = (i - 1) >> 1; if (hq[p] <= hq[i]) break; [hq[p], hq[i]] = [hq[i], hq[p]]; [hk[p], hk[i]] = [hk[i], hk[p]]; i = p; } };
   const pop = () => { const v = hk[0], lf = hq.pop(), lk = hk.pop(); if (hq.length) { hq[0] = lf; hk[0] = lk; let i = 0; for (;;) { const l = 2 * i + 1, rr = l + 1; let m = i; if (l < hq.length && hq[l] < hq[m]) m = l; if (rr < hq.length && hq[rr] < hq[m]) m = rr; if (m === i) break; [hq[m], hq[i]] = [hq[i], hq[m]]; [hk[m], hk[i]] = [hk[i], hk[m]]; i = m; } } return v; };
   stp[a] = run; g[a] = 0; pe[a] = -1; push(0, a); let found = false;
   while (hq.length) { const v = pop(); if (v === b) { found = true; break; } const gv = g[v];
-    for (let j = F.off[v]; j < F.off[v + 1]; j++) { const w = F.to[j], e = F.ed[j], ei = e < 0 ? ~e : e, nd = gv + O.elen[ei] / RSPD[O.erk[ei]] * 60;
+    const pnm = v === a ? -1 : O.enm[pe[v] < 0 ? ~pe[v] : pe[v]];   /* v0.22.0：入收費隧道當幾分鐘計（$3 一分鐘，估），細隧道繞路唔多就會避 */
+    for (let j = F.off[v]; j < F.off[v + 1]; j++) { const w = F.to[j], e = F.ed[j], ei = e < 0 ? ~e : e, tl$ = TE[ei], nd = gv + O.elen[ei] / RSPD[O.erk[ei]] * 60 + (tl$ && O.enm[ei] !== pnm ? tl$ / TOLL_VOT : 0);
       if (stp[w] !== run || nd < g[w]) { stp[w] = run; g[w] = nd; pe[w] = e; push(nd + Math.hypot(O.nx[w] - tx, O.ny[w] - ty) * vm, w); } } }
   if (!found) { const km = Math.hypot(O.nx[a] - tx, O.ny[a] - ty) * 1.35; r = { min: km / 15 * 60, km, pts: [O.nx[a], O.ny[a], tx, ty] }; }
   else { const es = []; let v = b; while (v !== a) { const e = pe[v]; es.push(e); v = e < 0 ? O.eb[~e] : O.ea[e]; } es.reverse(); const pts = [O.nx[a], O.ny[a]]; let km = 0;
-    es.forEach(e => { const ei = e < 0 ? ~e : e, p = O.ept[ei]; km += O.elen[ei]; if (e >= 0) for (let k = 2; k < p.length; k += 2) pts.push(p[k], p[k + 1]); else for (let k = p.length - 4; k >= 0; k -= 2) pts.push(p[k], p[k + 1]); });
-    r = { min: g[b], km, pts }; }
-  if (O.rc.size > 30000) O.rc.clear(); O.rc.set(key, r); return r;
+    let tm = 0, toll = 0, pn = -1; const tun = [];
+    es.forEach(e => { const ei = e < 0 ? ~e : e, p = O.ept[ei]; km += O.elen[ei]; tm += O.elen[ei] / RSPD[O.erk[ei]] * 60; if (TE[ei] && O.enm[ei] !== pn) { toll += TE[ei]; tun.push(O.names[O.enm[ei]]); } pn = O.enm[ei]; if (e >= 0) for (let k = 2; k < p.length; k += 2) pts.push(p[k], p[k + 1]); else for (let k = p.length - 4; k >= 0; k -= 2) pts.push(p[k], p[k + 1]); });
+    r = { min: tm, km, pts: Float32Array.from(pts), toll, tun }; }   /* v0.23.0：Float32 慳一半記憶體，快取可以大啲 */
+  if (O.rc.size > 80000) O.rc.clear(); O.rc.set(key, r); return r;   /* v0.23.0：由 3 萬加到 8 萬，中型分銷商玩耐咗唔會成日清快取再計過 */
 }
 function custOf(o) { return o && G.custs.find(x => x.id === o.cid); }
 /* 一段路幾多分鐘：泊車 3 分鐘 + 行車；送貨 AI 排路線會快啲 */
@@ -99,8 +105,8 @@ planEta = function () {
   G.plan.trucks.forEach((tk, i) => {
     /* tk.tl：成日嘅時間線（d 揸車、s 落貨、x 過貨、w 喺倉等），畫車位置同路線用；tk.ev：支援事件（v0.8.10） */
     const un = 8 * (1 - (i < helpers ? 0.3 : 0)) * (tk.hire ? 1.15 : 1) * (tk.drvK || 1), ev = tk.ev || [], tl = []; let t = tk.dep + 6, p = d0, km = 0;
-    const drive = (q, lab, h) => { if (q === p) { if (h) { tl.push({ k: 'w', n: p, t0: t, t1: t + h.min, lab: h.lab }); t += h.min; } if (lab !== '返倉') t += legMin(p, p); return; } const m = legMin(p, q);   /* 同一個路口兩間客：唔使揸車，但照計泊車 3 分鐘 */
-      const leg = { k: 'd', a: p, b: q, t0: t, t1: t + m, lab }; if (h) { leg.stall = { at: clamp(h.at, t, t + m), min: h.min, lab: h.lab }; leg.t1 += h.min; }   /* v0.19.0：路上突發（塞車、壞車）喺呢段路停低 */ tl.push(leg); km += routeN(p, q).km + (h && h.km || 0); t = leg.t1; p = q; };
+    const drive = (q, lab, h) => { if (q === p) { if (h) { tl.push({ k: 'w', n: p, t0: t, t1: t + h.min, lab: h.lab }); t += h.min; } if (lab !== '返倉') t += legMin(p, p); return; } const tq = typeof tunQ === 'function' ? tunQ(p, q, t) : 0, m = legMin(p, q) + tq;   /* v0.22.0：繁忙時段過海排隊 */   /* 同一個路口兩間客：唔使揸車，但照計泊車 3 分鐘 */
+      const leg = { k: 'd', a: p, b: q, t0: t, t1: t + m, lab }; if (tq) { leg.tq = tq; leg.lab = (lab || '') + '（隧道排隊 ' + Math.round(tq) + ' 分鐘）'; } if (h) { leg.stall = { at: clamp(h.at, t, t + m), min: h.min, lab: h.lab }; leg.t1 += h.min; }   /* v0.19.0：路上突發（塞車、壞車）喺呢段路停低 */ tl.push(leg); km += routeN(p, q).km + (h && h.km || 0); t = leg.t1; p = q; };
     const doEv = k => ev.filter(e => e.idx === k).forEach(e => {
       if (e.k === 'bh') { drive(e.node, '去 ' + e.site + ' 提貨'); if (t < e.open) { tl.push({ k: 'w', n: e.node, t0: t, t1: e.open, lab: '等 ' + e.site + ' 開門' }); t = e.open; } tl.push({ k: 'w', n: e.node, t0: t, t1: t + e.min, lab: '喺 ' + e.site + ' 提貨' }); t += e.min; e.done = t; return; }   /* v0.21.0：回程提貨 */
       if (e.k === 'load') { drive(d0, '返倉'); const t0 = Math.max(t, e.fromT || 0); if (t0 > t) tl.push({ k: 'w', n: d0, t0: t, t1: t0, lab: '喺倉等' }); tl.push({ k: 'w', n: d0, t0, t1: t0 + e.min, lab: e.lab || '返倉裝貨' }); t = t0 + e.min; return; }   /* v0.19.0：第二轉、急單返倉裝貨 */
@@ -227,7 +233,7 @@ function aiPlan(p) {
   /* 搬站改善：逐個站拎出嚟，搵最平嘅位插返（唔准為咗少少遲到而多兜超過 0.8 公里）；
      每輪之後用真實路線計一次，估算就會越嚟越準；最多四輪或者 400 毫秒 */
   const t0 = performance.now();
-  for (let pass = 0; pass < 4 && performance.now() - t0 < 400; pass++) { let moved = 0;
+  for (let pass = 0, lim = typeof rrMs === 'function' && rrMs() < 100 ? 150 : 400; pass < 4 && performance.now() - t0 < lim; pass++) {   /* v0.23.0：快進時短啲 */ let moved = 0;
     for (let ti = 0; ti < R.length; ti++) for (let k = 0; k < R[ti].length; k++) { const o = R[ti][k], L0 = R[ti].slice(), c0 = C[ti], k0 = distOf(L0); R[ti].splice(k, 1); C[ti] = cost(R[ti], ti); const gain = c0 - C[ti], b = bestIns(o, undefined, k0 - distOf(R[ti]) + 0.8);
       if (b && b.d < gain - 0.5) { R[b.ti].splice(b.k, 0, o); C[b.ti] = cost(R[b.ti], b.ti); moved++; if (b.ti === ti && b.k <= k) k++; } else { R[ti] = L0; C[ti] = c0; } }
     planScore(asT(R)); C = R.map((L, i) => cost(L, i));

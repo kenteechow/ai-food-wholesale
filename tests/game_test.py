@@ -118,7 +118,7 @@ with sync_playwright() as pw:
         pg.click('#panel [data-act="cv"][data-v="picker"]'); pg.click('#panel [data-act="hire"][data-v="0"]')
         if sc == 'family': shot(pg, 'staff_hire')
         pg.click('#panel .psubs [data-act="sub"][data-v="list"]')
-        if pg.query_selector('#panel [data-act="dismissQ"]'): pg.evaluate('G.mq=[]; G.evQ=[]; closeModal()'); pg.wait_for_timeout(60); pg.click('#panel [data-act="dismissQ"] >> nth=-1'); pg.click('#modal [data-act="dismissDo"]')   # v0.20.2：先清走排隊嘅視窗（試過 30 毫秒後蓋咗請走確認）
+        if pg.query_selector('#panel [data-act="dismissQ"]'): pg.evaluate('G.mq=[]; G.evQ=[]; closeModal()'); pg.wait_for_timeout(60); pg.click('#panel [data-act="dismissQ"] >> nth=-1'); pg.wait_for_selector('#modal [data-act="dismissDo"]'); pg.evaluate('document.querySelector(\'#modal [data-act="dismissDo"]\').click()')   # v0.20.2：先清走排隊嘅視窗（試過 30 毫秒後蓋咗請走確認）
         # 客戶故事
         pg.click('#dock [data-act="openP"][data-v="cust"]'); pg.click('#panel .psubs [data-act="sub"][data-v="story"]')
         if sc == 'family': shot(pg, 'cust_story')
@@ -133,9 +133,9 @@ with sync_playwright() as pw:
         if not p: errs.append('空白鍵暫停冇效')
         pg.keyboard.press('Escape'); pg.wait_for_selector('#modal.show'); pg.click('#modal [data-act="toTitle"]'); pg.wait_for_selector('.trow')
     # 繼續存檔
-    if not pg.query_selector('[data-act="cont"]'): errs.append('冇「繼續」')
+    if not pg.query_selector('[data-act="contS"]'): errs.append('冇「繼續」')
     else:
-        pg.click('[data-act="cont"]'); pg.wait_for_timeout(300); bad(pg, 'cont')
+        pg.click('[data-act="contS"]'); pg.wait_for_timeout(300); bad(pg, 'cont')
         pg.keyboard.press('Escape'); pg.click('#modal [data-act="toTitle"]')
     pg.click('[data-act="sandbox"]'); pg.wait_for_selector('.tabs'); pg.click('[data-act="toTitle"]'); pg.wait_for_selector('.trow')
     pg.close()
@@ -349,6 +349,34 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.23.0：拍片模式、新手任務、存檔位同匯出匯入、快進效能、英文 ----------
+    v230 = pg.evaluate("""(()=>{const e=[]; closeModal(); filmOn(); if(!document.body.classList.contains('m-film')) e.push('拍片模式冇開'); if(getComputedStyle(document.getElementById('dock')).display!=='none') e.push('拍片模式冇收 dock');
+      if(!document.getElementById('filmbar')) e.push('冇拍片控制'); ACT.filmAI(); if(!G.visit) e.push('冇切去隔籬'); ACT.filmAI(); if(G.visit) e.push('冇切返'); if(!document.body.classList.contains('m-film')) e.push('切完冇保持拍片');
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})); if(G.film||document.body.classList.contains('m-film')) e.push('Esc 冇退出'); if(document.getElementById('modal').classList.contains('show')) e.push('Esc 退拍片又開咗設定'); closeModal();
+      if(!G.tut) tutInit(); G.tut.hide=0; if(tutHTML().indexOf('新手任務')<0) e.push('冇新手任務'); ACT.tutGo('sched'); if(!(G.panel&&G.panel.id==='sched')) e.push('帶我去冇開排程'); if(!G.tut.m['p:sched']) e.push('冇記低睇咗排程'); G.panel=null; renderPanel();
+      save(); const k=G.slot||1; if(!slotRead(k)) e.push('存唔到'); if(saveBoxHTML().indexOf('匯出')<0) e.push('設定冇匯出');
+      const sp=G.speed; G.speed=30; if(rrMs()!==50) e.push('快進冇縮短排車時間'); G.speed=1; if(rrMs()!==120) e.push('正常速度排車時間唔啱'); G.speed=sp;
+      if(!EN_D['營運流程']||!EN_D['司機工時']) e.push('英文冇新頁'); if(impText('{"a":1}')!==false) e.push('亂檔都匯入');
+      const w=G.s.week, txt=JSON.stringify(G); if(!impText(txt)) e.push('匯入失敗'); if(G.s.week!==w) e.push('匯入之後週數唔對'); closeModal(); G.paused=true; return e})()""")
+    if v230: errs.append('v0.23.0 %s' % v230)
+    # ---------- v0.22.0：隧道費、繁忙排隊、司機工時、畫面同錢、改聽日、提貨入存貨、對照店 ----------
+    v220 = pg.evaluate("""(()=>{const e=[]; if(!osmInit()) return e; const a=nearNode(ll2km(114.172,22.279)), b=nearNode(ll2km(114.170,22.318)), r=routeN(a,b);
+      if(!(r.toll>=50)) e.push('過海冇收隧道費 '+r.toll); if(!(r.tun||[]).some(n=>/海底隧道/.test(n))) e.push('冇記低過咗邊條隧道');
+      if(!(tunQ(a,b,480)>0)) e.push('繁忙時段過海冇排隊'); if(tunQ(a,b,700)!==0) e.push('非繁忙都排隊'); if(!(Math.abs(r.min-routeN(a,b).min)<1e-9)) e.push('快取唔一致');
+      const s=G.s; const w=JSON.parse(JSON.stringify(s)); w.obsLate=0.4; w.obsUnd=0.1; shopStep(w,{d:1,r:RNG(6)}); const w2=JSON.parse(JSON.stringify(s)); shopStep(w2,{d:1,r:RNG(6)});
+      const h1=w.hist[w.hist.length-1], h2=w2.hist[w2.hist.length-1]; if(!(h1.lateRate>h2.lateRate)) e.push('引擎冇撈地圖遲到'); if(!(h1.delivered<h2.delivered)) e.push('引擎冇撈冇送到'); if(w.obsLate!==null) e.push('用完冇清');
+      const w3=JSON.parse(JSON.stringify(s)); w3.tollPer=2; w3.xOT=1000; w3.xVeh=500; shopStep(w3,{d:1,r:RNG(6)}); const c3=w3.hist[w3.hist.length-1].cost; if(!(c3.toll>0&&c3.vx===500&&c3.ot>=1000)) e.push('隧道費／油錢／補水冇入帳'); if(!COSTN.toll||!COSTN.vx) e.push('帳目冇名');
+      const P=G.plan; if(P&&P.trucks.length){ const keep=s.drvMax; s.drvMax=10; resequence(P); P.trucks.forEach((tk,i)=>{ if(tk.t2!==undefined||(tk.ev||[]).some(x=>x.bh)){ if(tk.ret>drvEnd(tk)+40) e.push((i+1)+' 號車加咗第二轉／提貨但超過上限 '+hm(tk.ret)); } });
+        s.drvMax=keep; resequence(P); if(drvHTML().indexOf('號車')<0) e.push('司機工時頁冇車'); }
+      if(PBODY.space('drvh').indexOf('貨車隧道費')<0) e.push('冇隧道費說明');
+      if(obsCard().indexOf('畫面同錢')<0) e.push('冇畫面同錢卡');
+      const n0=G.orders.length, o={id:G.oid++,day:G.day-1,cid:G.custs[0].id,at:900,ch:0,lines:3,val:800,st:'undel',undel:1,rej:'收咗工'}; G.orders.push(o); const P2=G.plan, keepD=P2&&P2.day; const dd=P2&&delivDay(G.day); if(dd){ P2.day=G.day-1; G.dLog22=-1; dayLog22(G.day); P2.day=keepD; }
+      if(dd&&!o.redo2) e.push('冇收到貨冇處理'); if(dd&&!G.orders.some(x=>x.redo===o.id||x.redoM)&&!(G.obs&&G.obs.cx)) e.push('冇改聽日');
+      G.orders=G.orders.filter(x=>x!==o&&x.redo!==o.id);
+      G.bhIn={frozen:5000}; const L=invByCat(), f=L.find(x=>x.c.id==='frozen'); if(f&&!(f.bh===5000)) e.push('提貨冇入存貨'); G.bhIn={};
+      if(yearHTML().indexOf('<table')>=0&&yearHTML().indexOf('對照店跟你')<0) e.push('年結冇講對照店計咩');
+      return e})()""")
+    if v220: errs.append('v0.22.0 %s' % v220)
     # ---------- v0.21.1：地圖顯示提貨點、時間同路線 ----------
     v211 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(!P||!osmInit()) return e; const keep=G.s.bh; G.s.bh=1; bhAssign(P); const T=(P.bh||{}).trips||[];
       if(T.length){ const i=T[0].i, x=tkExtras(P.trucks[i],i).find(y=>y.k==='bh'); if(!x) e.push('搵唔到提貨時間'); else { if(!(x.arr<=x.t0&&x.t0<x.t1&&x.t1<=x.back)) e.push('提貨時間次序唔啱'); }

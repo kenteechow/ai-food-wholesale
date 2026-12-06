@@ -35,18 +35,18 @@ function bhAssign(P) { if (!P || P.auto === 0 || !osmInit()) return; P.trucks.fo
   free.forEach(f => { if (trips.length >= maxT) return; let best = null;
     bhSites().forEach(x => { if (!(left[x.id] > 300) || !bhFits(f.tk, x)) return; const n = bhNode(x), go = 3 + ttEst(f.node, n), back = 3 + ttEst(n, d0);   /* 用估算揀（真實路線好慢），揀定先用真實路線計時間線 */ let t = Math.max(f.t + go, x.open); if (t > x.close - 30) return;
       const cap = capOf(f.tk), cb = x.cat.includes('frozen') ? (cap.frz || cap.box) : x.cat.includes('dairy') ? (cap.chl || cap.box) : cap.box, box = Math.min(cb, bhBoxOf(x, left[x.id])), val = left[x.id] * box / Math.max(0.01, bhBoxOf(x, left[x.id])), min = BH_LOAD + box * BH_BOX;
-      const end = t + min + back; if (end > BH_END) return; const km = Math.max(0, kmE(f.node, n) + kmE(n, d0) - kmE(f.node, d0)), sv = val * x.save, wage = (f.tk.drv && G.s.staff.find(p => p.name === f.tk.drv) || { pay: 22000 }).pay / 26 / 8.25, ot = Math.max(0, end - (loadStart() + BH_SHIFT) - Math.max(0, f.tk.ret - (loadStart() + BH_SHIFT))) / 60 * wage * BH_OT;
+      const end = t + min + back; if (end > BH_END || (typeof drvEnd === 'function' && end > drvEnd(f.tk))) return;   /* v0.22.0：司機工時上限 */ const km = Math.max(0, kmE(f.node, n) + kmE(n, d0) - kmE(f.node, d0)), sv = val * x.save, wage = (f.tk.drv && G.s.staff.find(p => p.name === f.tk.drv) || { pay: 22000 }).pay / 26 / 8.25, ot = Math.max(0, end - (loadStart() + BH_SHIFT) - Math.max(0, f.tk.ret - (loadStart() + BH_SHIFT))) / 60 * wage * BH_OT;
       const net = sv - km * BH_KM - ot; if (net > 50 && (!best || net > best.net)) best = { x, n, box: Math.round(box), val, sv, km, ot, net, end }; });
     if (!best) return; left[best.x.id] -= best.val; const e = { k: 'bh', idx: f.tk.stops.length, node: best.n, site: best.x.n, open: best.x.open, min: Math.round(BH_LOAD + best.box * BH_BOX), bh: 1 }; f.tk.ev.push(e);
     trips.push({ i: f.i, site: best.x.id, n: best.x.n, box: best.box, val: Math.round(best.val), save: Math.round(best.sv), km: Math.round(best.km * 10) / 10, ot: Math.round(best.ot), net: Math.round(best.net) }); });
   if (trips.length) planEta(); P.bh = { trips, need, ai, day: P.day };
-  G.bhLog = G.bhLog || {}; G.bhLog[P.day] = { save: trips.reduce((a, x) => a + x.save, 0), cost: trips.reduce((a, x) => a + x.km * BH_KM + x.ot, 0), n: trips.length, ai };
+  G.bhLog = G.bhLog || {}; G.bhLog[P.day] = { save: trips.reduce((a, x) => a + x.save, 0), cost: trips.reduce((a, x) => a + x.km * BH_KM + x.ot, 0), fuel: trips.reduce((a, x) => a + x.km * BH_KM, 0), n: trips.length, ai };
   if (trips.length && !G.title) glog('回程提貨：' + trips.length + ' 架車送完去供應商提貨（' + [...new Set(trips.map(x => x.n))].join('、') + '），自提價慳約 ' + fmt$(trips.reduce((a, x) => a + x.save, 0)), 'order'); }
 const _reseq21 = resequence; resequence = function (P) { _reseq21.apply(this, arguments); try { if (P && P.auto !== 0) bhAssign(P); } catch (e) { console.warn('bh', e); } };
 /* 引擎：每星期按上星期實際提貨計 */
-function bhWeek() { const s = G.s, L = Object.values(G.bhLog || {}), h = s.hist[s.hist.length - 1] || {}; if (!L.length || !bhOn()) { s.bhCogs = 0; s.bhH = 0; G.bhLog = {}; return; }
+function bhWeek() { const s = G.s, L = Object.values(G.bhLog || {}), h = s.hist[s.hist.length - 1] || {}; if (!L.length || !bhOn()) { s.bhCogs = 0; s.bhH = 0; s.bhFuel = 0; s.bhTrips = 0; G.bhLog = {}; return; }
   const sv = L.reduce((a, x) => a + x.save, 0), cost = L.reduce((a, x) => a + x.cost, 0), n = L.reduce((a, x) => a + x.n, 0);
-  s.bhCogs = h.cogs > 0 ? Math.min(0.03, sv / h.cogs) : 0; s.bhH = n * (L[0].ai ? 5 : 15) / 60; if (cost > 1) oneOff(s, -Math.round(cost), '車：回程提貨油錢同司機補水（估）');
+  s.bhCogs = h.cogs > 0 ? Math.min(0.03, sv / h.cogs) : 0; s.bhH = n * (L[0].ai ? 5 : 15) / 60; s.bhFuel = Math.round(L.reduce((a, x) => a + (x.fuel === undefined ? x.cost : x.fuel), 0)); s.bhTrips = n / L.length;   /* v0.22.0：油錢入引擎每週開支；補水由「司機工時」統一計 */
   G.bhWk = { sv: Math.round(sv), cost: Math.round(cost), n, w: s.week }; G.bhLog = {}; }
 const _weekHooks21 = weekHooks; weekHooks = function (when) { if (when === 'pre' && G && !G.title) try { bhWeek(); } catch (e) { } _weekHooks21(when); };
 /* 車有幾閒：出車到 18:00 之間，喺路上或者提貨嘅時間佔幾多 */

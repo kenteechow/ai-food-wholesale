@@ -735,3 +735,34 @@ details.capmore { margin-top: 10px; } details.capmore > summary { cursor: pointe
 /* v0.21.1：地圖提貨點同站表 */
 .mbh.dim { opacity: .25; } .mbh.done { opacity: .5; } .mbh text { text-anchor: middle; font-weight: 700; } .mbh text.meta { text-anchor: start; font-weight: 600; }
 .mstops li.mbhli { border-left: 3px solid #e8a33a; background: color-mix(in srgb, #e8a33a 10%, transparent); cursor: default; } .mstops li.mbhli.ld { border-left-color: #6b4fd6; background: color-mix(in srgb, #6b4fd6 10%, transparent); }
+/* v0.22.0：司機工時、畫面同錢、回程提貨到倉 */
+.dhl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin:8px 0}
+.dhr{background:var(--card2,rgba(127,127,127,.08));border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.dhr.bad{outline:2px solid var(--bad,#e5484d)}
+.dhr small{opacity:.85}
+.dhb{position:relative;display:block;height:10px;border-radius:5px;background:rgba(127,127,127,.18);overflow:hidden}
+.dhb i{position:absolute;top:0;bottom:0}
+.dhb b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--bad,#e5484d)}
+.dhb i.n,.dhleg i.n{background:#3b82c4}.dhb i.o,.dhleg i.o{background:#e0a92e}.dhb i.f,.dhleg i.f{background:#e0702e}.dhb i.x,.dhleg i.x{background:#e5484d}
+.dhleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-top:6px}
+.dhleg i{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.obsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:6px 0}
+.obsg span{display:flex;flex-direction:column;gap:2px;background:rgba(127,127,127,.08);border-radius:8px;padding:6px 8px;font-size:12px}
+.obsg b{font-size:16px}.obsg i{font-style:normal;opacity:.8}
+.bhil{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.bhil span{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(127,127,127,.12)}
+.bhil span.ok{background:rgba(46,160,90,.2)}
+/* v0.23.0：拍片模式、新手任務、存檔位 */
+body.m-film #hud-tl,body.m-film #hud-tr,body.m-film #hud-bl,body.m-film #hud-vis,body.m-film #dock,body.m-film #panel,body.m-film #toast,body.m-film #pops,body.m-film #demo,body.m-film #tip,body.m-film #map{display:none!important}
+#filmbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:999px;opacity:0;transition:opacity .4s;pointer-events:none}
+#filmbar.show{opacity:1;pointer-events:auto}
+#filmbar .flab{font-size:12px;opacity:.8;padding:0 6px}
+#filmbar button{border:0;border-radius:999px;padding:6px 12px;background:rgba(127,127,127,.2);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+#filmbar button[aria-pressed="true"]{background:var(--acc,#3b82c4);color:#fff}
+.tutbar{margin-top:8px;padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:4px;max-width:340px;pointer-events:auto}
+.tutbar small{opacity:.75}.tutbar b{font-size:14px}
+.tutd{display:flex;gap:4px}.tutd i{width:18px;height:5px;border-radius:3px;background:rgba(127,127,127,.3)}.tutd i.on{background:#2ea05a}.tutd i.cur{background:var(--acc,#3b82c4)}
+.tutb{display:flex;gap:6px;margin-top:2px}
+.tslotp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 2px}.tslotp small{opacity:.75}
+#tslots .tcont{margin-bottom:6px}
+.savebox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(127,127,127,.25)}

@@ -2,6 +2,7 @@
    冇用任何 DOM，可以喺 node 直接跑。隨機數只用 nz.r。
    金錢有兩條線：利潤（應計，賣咗就計收入）同現金（收到錢先算）。批發行死，通常係死喺現金。 */
 
+const OBS_W = 0.7;   /* v0.22.0：遊戲實際結果佔幾多（估） */
 const MOD0 = { demand: 1, price: 1, cogs: 1, rent: 1, wage: 1, aifee: 1, fuel: 1, haz: 1, col: 1, spoil: 1 };
 const AR_N = 26;                       /* 應收帳按週齡分 26 格，最後一格係 25 週或以上 */
 function dueWeeks(term) { return term <= 0 ? 0 : term <= 7 ? 1 : term <= 30 ? 5 : 9; }   /* 月結：月尾出單再加數期，平均幾多週到期（估） */
@@ -229,9 +230,11 @@ function shopStep(s, nz) {
   const missRate = clamp(lv(s, 'ord', DEPT.ord.miss) + (1 - f.ord) * 0.25, 0, 0.6);
   const captured = orders * (1 - missRate);
   const errE = dqLv(s, 'ord', s.review ? DEPT.ord.err : DEPT.ord.errN) * (1 + (1 - f.ord) * 2) * tmpF(s, 'err');
-  const newPk = s.staff.filter(p => p.role === 'picker' && p.ramp > 0).length, misp = dqLv(s, 'wh', DEPT.wh.mispick) * (1 + (1 - f.wh) * 2) * (1 + (s.fatigue || 0) * 3) * (newPk ? lvx(s, 'train', DEPT.train.misp) : 1);
+  const newPk = s.staff.filter(p => p.role === 'picker' && p.ramp > 0).length, misp = dqLv(s, 'wh', DEPT.wh.mispick) * (1 + (1 - f.wh) * 2) * (1 + ((s.fatigue || 0) + (s.fatX || 0)) * 3) * (newPk ? lvx(s, 'train', DEPT.train.misp) : 1);
   const fill = clamp((dqLv(s, 'buy', DEPT.buy.fill) - (1 - f.buy) * 0.06 + fxOf(s, 'fill', 0)) * (s.fillK || 1), 0.5, 0.99);   /* fillK：遊戲存貨計劃（v0.7） */
-  const delivered = captured * (model === 'cashcarry' ? 1 : f.drv);
+  /* v0.22.0：遊戲地圖上星期實際冇送到（客唔要咗）嘅比例，同引擎估算撈埋（OBS_W），用完清走 */
+  const fD = s.obsUnd !== undefined && s.obsUnd !== null ? clamp(f.drv * (1 - OBS_W) + (1 - s.obsUnd) * OBS_W, 0, 1) : f.drv;
+  const delivered = captured * (model === 'cashcarry' ? 1 : fD);
   let lateRate = model === 'cashcarry' ? 0 : clamp(lv(s, 'drv', DEPT.drv.late) + (1 - f.wh) * 0.5 + Math.max(0, Math.min(1, utilDrv) - 0.92) * 1.5 + tmpF(s, 'late'), 0, 0.6);
   /* 遊戲：上週玩家手動排程比自動排程多（正）或者少（負）咗幾多個遲到站，直接加減 */
   if (s.playAdj && model !== 'cashcarry') { lateRate = clamp(lateRate + s.playAdj, 0, 0.6); s.playAdj = 0; }
@@ -242,9 +245,12 @@ function shopStep(s, nz) {
   const earlyHr = clamp((LOAD0 - ltE) / 60, 0, 1.5), pickOK = clamp(1 - (need.wh / Math.max(1, cap.wh) - 0.75) * 2.5, 0, 1);
   if (model !== 'cashcarry' && tst.shift > 0) lateRate = clamp(lateRate * (1 - Math.min(0.9, tst.shift * 1.2)), 0, 0.6);   /* 有啲單轉咗去慢送，繁忙時段嘅車做得切（估） */
   if (model !== 'cashcarry' && earlyHr > 0) lateRate = clamp(lateRate - earlyHr * 0.03 * pickOK * (earlyE && rideE === 'self' ? 0.6 : 1), 0, 0.6);
+  /* v0.22.0：畫面同錢對得上：遊戲有上星期地圖實際遲到率就撈埋；冇（例如對照店）就用第二轉嘅估計效果 */
+  if (model !== 'cashcarry') { s.lateEng = lateRate; if (s.obsLate !== undefined && s.obsLate !== null) lateRate = clamp(lateRate * (1 - OBS_W) + s.obsLate * OBS_W, 0, 0.6); else if (s.trip2Gain) lateRate = clamp(lateRate * (1 - s.trip2Gain), 0, 0.6); }
+  s.obsLate = null; s.obsUnd = null;
   const onTime = delivered * (1 - lateRate), complete = onTime * fill;
   let rev = 0; const revT = {};
-  CTYPE.forEach(c => { const v = valT[c.id] * (1 - missRate) * (model === 'cashcarry' ? 1 : f.drv) * fill; revT[c.id] = v; rev += v; });
+  CTYPE.forEach(c => { const v = valT[c.id] * (1 - missRate) * (model === 'cashcarry' ? 1 : fD) * fill; revT[c.id] = v; rev += v; });
   const errs = delivered * (errE + misp + violF * 0.012), errCost = errs * ERR_COST;
   const undelivered = captured - delivered;
   const compl = errs + delivered * lateRate * 0.15 + captured * (1 - fill) * 0.1 + undelivered * 0.5 + captured * (s.supDef || 0) * 0.2;
@@ -308,9 +314,9 @@ function shopStep(s, nz) {
   const vc = vehCostW(s, km, nUse);
   const cost = {
     wage: st.wage / WPM, mpf: st.mpf / WPM, owner: OWNER_PAY / WPM,
-    rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay,
+    rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay + (s.xOT || 0),
     veh: vc.fix, vsvc: vc.svc, vrep: vc.rep, fuel: km * lpk * DIESEL * M.fuel * (1 + (nVeh ? s.veh.reduce((a, v) => a + (VEH[v] && VEH[v].rf ? VEH[v].rf.fuel : 0), 0) / nVeh : 0)),
-    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET,
+    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET, toll: stops * (1 - outF) * (s.tollPer || 0), vx: s.xVeh || 0,   /* v0.22.0：隧道費（按遊戲路線每站平均）、第二轉同回程提貨油錢 */
     ride: earlyE && rideE === 'taxi' ? nEarly * dd * TAXI_NIGHT : 0,   /* 凌晨返工報銷的士（放工有車坐） */
     out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,
     comm: model === 'platform' ? rev * 0.04 : 0, rec: s.recover ? compl * REC_COST : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0

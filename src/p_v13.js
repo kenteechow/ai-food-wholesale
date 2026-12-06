@@ -48,7 +48,7 @@ ACT.pmSet = v => { const s = G.s, n = Math.round(((s.pm || 1) + (+v) / 100) * 10
 /* v0.14.1：知道真實出車時間先排次序；有新車、新人到位就重新排。
    用戶 12-04：「重新幫我設計規則解決一下這2個問題，有的餐廳要求送到的時間晚，但我卻提前送了，導致後面有些餐廳遲到（要求有新貨車和人手到位就重新排）」
    以前截單嗰下排次序時當車 05:00 前後出，之後等上落貨位、等執貨，真係出車晏咗，早要嘅站就遲；而家執貨時間表定咗（pickSched）再用真實出車時間排多次。 */
-function resequence(P) { if (!P) return; P.trucks.forEach((tk, ti) => { const L = tk.stops.map(oById); if (L.length < 2 || L.some(o => !o || !custOf(o))) return; tk.stops = realRepair(L, seqTools(ti, tk.dep)).map(o => o.id); }); planEta(); }   /* 用真實出車時間同真實路線執一次（`realRepair`，每架車最多 0.12 秒） */
+function resequence(P) { if (!P) return; P.trucks.forEach((tk, ti) => { const L = tk.stops.map(oById); if (L.length < 2 || L.some(o => !o || !custOf(o))) return; tk.stops = realRepair(L, seqTools(ti, tk.dep), typeof rrMs === 'function' ? rrMs() : 120).map(o => o.id); }); planEta(); }   /* 用真實出車時間同真實路線執一次（`realRepair`，每架車最多 0.12 秒） */
 const _pickSched13 = pickSched; pickSched = function (day) { const r = _pickSched13.apply(this, arguments); const P = G.plan; if (P && P.day === day && P.auto !== 0) resequence(P); return r; };
 /* 聽朝啲車未開始裝就可以重新排（截單之後至裝車前 5 分鐘） */
 function canReplan() { const P = G.plan; if (!P) return false; const D = P.day; return (G.day === D && G.t >= CUTOFF) || (G.day === D + 1 && G.t < loadStart() - 5); }
