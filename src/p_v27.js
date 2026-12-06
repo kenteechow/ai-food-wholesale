@@ -68,22 +68,22 @@ Object.assign(ACT, { chGo: () => modal(chPickHTML()), chLv: v => { CH_CUR = CH_L
 /* ---------- 農曆新年劇情（新年前兩星期，三段） ---------- */
 function cnyWeek(y) { return (typeof CNY_WK === 'object' ? CNY_WK[y % 3] : 6) + 52 * y; }
 const CNY_ST = [
-  { d: 0, t: '新年前兩星期：單量會多三成', b: '茶餐廳、酒樓開始入年貨：臘味、凍肉、海味、乾貨。上年呢段時間車唔夠、貨唔夠，幾間熟客要自己去街市補貨。', o: [
+  { d: 0, ai: '採購 AI 會按上年同期每類貨嘅單量，估要多入幾多箱凍肉同乾貨；送貨 AI 會用預計單量試排車，話你邊幾日要多幾多架。冇 AI 就靠老闆記憶同感覺。', t: '新年前兩星期：單量會多三成', b: '茶餐廳、酒樓開始入年貨：臘味、凍肉、海味、乾貨。上年呢段時間車唔夠、貨唔夠，幾間熟客要自己去街市補貨。', o: [
     { l: '預先多入凍肉同乾貨', pro: '唔會斷貨', con: '要多出一筆現金、凍房逼', f: k => { oneOff(G.s, -Math.round(15000 * k), '新年前加存貨（估）'); tmpAdd('churn', 0.92, 3); return '凍房塞滿咗，年貨夠晒。'; } },
     { l: '租多兩架車兩星期', pro: '送得切', con: '租車錢', f: k => { oneOff(G.s, -Math.round(1800 * 2 * 12 * Math.min(1.5, k)), '新年前租車兩架兩星期（估）'); tmpAdd('late', -0.03, 2); return '租咗兩架車連司機，早啲出車。'; } },
     { l: '照舊，盡做', pro: '唔使額外錢', con: '會遲會缺貨', f: () => { tmpAdd('churn', 1.12, 3); tmpAdd('late', 0.04, 2); return '照舊做，幾日都送到十一點先完。'; } }] },
-  { d: 4, t: '司機想早啲放假返鄉下', b: '阿輝話年廿八想放假返鄉下，坐車要一日，問可唔可以早三日走。佢係揸得最快嗰個。', o: [
+  { d: 4, ai: '排更同送貨 AI 可以試排少咗佢三日，話你邊幾日車唔夠、要租幾多車頂；但批唔批假、點樣對同事，始終係老闆自己決定。', t: '司機想早啲放假返鄉下', b: '阿輝話年廿八想放假返鄉下，坐車要一日，問可唔可以早三日走。佢係揸得最快嗰個。', o: [
     { l: '批，自己頂', pro: '士氣好、佢明年仲喺度', con: '少一個司機三日', f: () => { tmpAdd('late', 0.02, 1); G.morale = (G.morale || 60) + 3; return '阿輝多謝晒，老闆自己揸咗三日車。'; } },
     { l: '畀雙倍人工請佢留低', pro: '車照出', con: '多畀錢', f: () => { oneOff(G.s, -3000, '新年前雙倍人工（估）'); return '阿輝留低做到年廿八先走。'; } },
     { l: '唔批', pro: '唔使錢', con: '佢唔開心，可能年後唔返', f: () => { G.morale = (G.morale || 60) - 6; tmpAdd('late', 0.01, 1); return '阿輝黑口黑面做到年廿八。'; } }] },
-  { d: 8, t: '供應商年前加價兼要現金', b: '海味同凍肉代理話年前貨緊，每樣加 5%，而且要現金先出貨。', o: [
+  { d: 8, ai: '採購 AI 一早比較咗三間代理嘅現貨價同交期，最平嗰間只貴 3%；收數 AI 會提你邊幾間客年前要追數，夠現金先俾代理。', t: '供應商年前加價兼要現金', b: '海味同凍肉代理話年前貨緊，每樣加 5%，而且要現金先出貨。', o: [
     { l: '接受，自己食咗', pro: '客唔會走', con: '毛利跌', f: () => { tmpAdd('cogs', 1.012, 2); return '照入貨，毛利薄咗兩星期。'; } },
     { l: '同客加價', pro: '毛利保住', con: '有客會唔開心', f: () => { tmpAdd('churn', 1.08, 3); return '通知客年貨加價，幾間茶餐廳話考慮。'; } },
     { l: '搵第二間代理', pro: '平啲', con: '新代理未穩', f: () => { tmpAdd('cogs', 1.004, 2); tmpAdd('err', 1.12, 2); return '轉咗代理，有兩次規格唔同要換貨。'; } }] }];
 function cnyTick() { if (!G || G.title || G.demo || G.challenge || G.visit) return; const s = G.s, y = Math.floor((s.week - 1) / 52), w0 = cnyWeek(y) - 2; G.cny = G.cny || {};
   if (s.week === w0 && !G.cny[y]) G.cny[y] = { d0: G.day, step: 0 }; const C = G.cny[y]; if (!C || C.step >= CNY_ST.length || G.modal || G.mq && G.mq.length) return;
   const st = CNY_ST[C.step]; if (G.day - C.d0 < st.d || G.t < 600) return; C.step++; const k = clamp(custTotal(s) / 120, 0.3, 3.5);
-  G.cnyCur = { st, k }; popQ('<p class="evtag">新年劇情 ' + C.step + '／3</p><h2>' + st.t + '</h2><p>' + st.b + '</p><div class="opts">' + st.o.map((o, i) => '<button class="opt" data-act="cnyPick" data-v="' + i + '"><b>' + o.l + '</b><span class="pc"><i class="p">＋ ' + o.pro + '</i><i class="c">－ ' + o.con + '</i></span></button>').join('') + '</div>'); }
+  G.cnyCur = { st, k }; popQ('<p class="evtag">新年劇情 ' + C.step + '／3</p><h2>' + st.t + '</h2><p>' + st.b + '</p>' + (st.ai ? '<div class="evai"><b>如果有 AI</b><p>' + st.ai + '</p></div>' : '') + '<div class="evopts">' + st.o.map((o, i) => '<button class="evopt" data-act="cnyPick" data-v="' + i + '"><b>' + o.l + '</b><span class="pro">＋ ' + o.pro + '</span><span class="con">－ ' + o.con + '</span></button>').join('') + '</div>'); }   /* v0.28.0：同事件彈窗用同一套樣式 */
 Object.assign(ACT, { cnyPick: v => { const X = G.cnyCur; if (!X) return; const r = X.st.o[+v].f(X.k); G.cnyCur = null; closeModal(); glog('新年劇情：' + X.st.t + ' → ' + X.st.o[+v].l + '：' + r, 'event', { toast: 1 }); } });
 const _hudTL27 = hudTL; hudTL = function () { try { cnyTick(); } catch (e) { } return _hudTL27(); };
 

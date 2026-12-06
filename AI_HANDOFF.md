@@ -132,3 +132,4 @@
 130. 酒店試單嘅酒店客有 `c.trial`，`syncCusts` 會暫時當佢唔存在（唔計入引擎客數）；試單成功先刪 `trial` 兼 `G.s.cust.hotel += 1`。改 `syncCusts` 要保留呢個包裝。
 131. `o.late`（排程以外嘅遲）而家喺 `planEta` 令到達時間遲 `o.jam` 分鐘；遲唔遲只睇 `o.lateW`。唔好再喺 tick 用 `o.late` 直接當遲到。
 132. 改職責要經 `roleOK`：揸車要牌（`p.role`、`p.had`、`p.lic`），會計要資歷。
+133. 逐件存貨每晚次序：`_skuUseOnly28`（用貨）→ `expRun`（就快過期處理）→ `_skuDead28`（報廢）。改 `skuUse` 要保留呢個次序；過期貨（`exp <= G.day`）唔可以畀處理步驟賣或者送。

@@ -368,6 +368,20 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.28.0：就快過期貨預設處理步驟（熟客七折 → 清貨商三折 → 最後一日員工福利或捐出 → 過期報廢） ----------
+        v280 = pg.evaluate("""(()=>{const e=[]; closeModal(); skuInit(); const S=G.sku, keepB=JSON.stringify(S.b), keepP=JSON.stringify(S.pol||null), keepH=S.hx, oo=G.s.oneoff, rep=G.s.rep;
+          const P=expPol(); P.disc=1; P.job=1; P.last='staff'; S.hx=null;
+          SKU.forEach(x=>S.b[x.id]=[]); S.b.wing=[{q:300,in:G.day-170,exp:G.day+2}]; S.b.veg=[{q:500,in:G.day,exp:G.day+1}]; S.b.rice=[{q:5,in:G.day,exp:G.day+300}];
+          expRun(); const H=S.hx||{};
+          if(!H.disc||!H.disc[0]) e.push('冇熟客七折'); if(!H.job||!H.job[0]) e.push('凍貨冇俾清貨商');
+          if(H.job&&S.b.veg&&S.b.veg.length&&S.b.veg[0].q>0&&!H.staff[0]) e.push('菜最後一日冇處理');
+          if(S.b.rice[0].q!==5) e.push('長期貨唔使清都郁咗');
+          if(G.s.oneoff<=oo) e.push('清貨冇入帳');
+          S.hx=null; SKU.forEach(x=>S.b[x.id]=[]); S.b.veg=[{q:500,in:G.day,exp:G.day+1}]; P.disc=0; P.job=1; expRun(); if(S.hx&&S.hx.job[0]) e.push('清貨商收咗冰鮮菜');
+          S.hx=null; SKU.forEach(x=>S.b[x.id]=[]); S.b.wing=[{q:50,in:G.day-200,exp:G.day}]; P.last='donate'; expRun(); if(S.hx&&(S.hx.donate[0]||S.hx.staff[0])) e.push('過期貨都送咗出去');
+          P.disc=1; const h=skuHTML(); if(h.indexOf('就快過期點處理')<0||h.indexOf('清貨商三折')<0) e.push('逐件存貨冇處理步驟卡');
+          S.b=JSON.parse(keepB); S.pol=JSON.parse(keepP)||undefined; S.hx=keepH; G.s.oneoff=oo; G.s.rep=rep; return e})()""")
+        if v280: errs.append('v0.28.0 %s' % v280)
         # ---------- v0.27.2：文員改職責（唔使牌先轉得）、酒店試單按酒店自己張單計 ----------
         v272 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal(); const i=s.staff.findIndex(p=>p.role==='clerk'); if(i<0) return ['冇文員'];
           const p=s.staff[i], keep=JSON.stringify(p), h=retrainHTML(i);
@@ -403,7 +417,7 @@ with sync_playwright() as pw:
           if(filmBarHTML().indexOf('recGo')<0) e.push('拍片冇錄影掣'); if(!W3.ok){ ACT.recGo('30'); if(REC.mr) e.push('冇 3D 都錄'); }
           if(CH_LV.length<4) e.push('挑戰關卡唔夠'); const ph=chPickHTML(); if((ph.match(/data-act=\"chLv\"/g)||[]).length!==CH_LV.length) e.push('揀關冇齊');
           const L=lbAdd('test',{gain:3,late:1,und:0,km:100,date:'x'}); lbAdd('test',{gain:5,late:0,und:0,km:90,date:'y'}); const L2=lbRead().test; if(!L2||L2[0].gain!==5) e.push('排行榜冇排'); const lb=lbRead(); delete lb.test; localStorage.setItem(LB_KEY,JSON.stringify(lb));
-          const w0=s.week, d0=G.day, t1=G.t, c0=G.cny; s.week=cnyWeek(0)-2; G.cny={}; G.t=700; G.mq=[]; closeModal(); cnyTick(); if(!G.cnyCur) e.push('新年劇情冇開始'); else { ACT.cnyPick('2'); if(G.cnyCur) e.push('揀咗冇收'); } if(!G.cny[0]||G.cny[0].step!==1) e.push('劇情步數唔啱'); s.week=w0; G.cny=c0; G.t=t1; closeModal();
+          const w0=s.week, d0=G.day, t1=G.t, c0=G.cny; s.week=cnyWeek(0)-2; G.cny={}; G.t=700; G.mq=[]; closeModal(); const np0=window.NOPOP; window.NOPOP=false; cnyTick(); window.NOPOP=np0; if(!G.cnyCur) e.push('新年劇情冇開始'); else { { const H=((G.mq||[]).map(x=>typeof x==='string'?x:(x.h||x.html||JSON.stringify(x))).join('')+document.getElementById('modal').innerHTML); if(H.indexOf('evopt')<0||H.indexOf('如果有 AI')<0) e.push('新年劇情彈窗唔係事件樣式'); } ACT.cnyPick('2'); if(G.cnyCur) e.push('揀咗冇收'); } if(!G.cny[0]||G.cny[0].step!==1) e.push('劇情步數唔啱'); s.week=w0; G.cny=c0; G.t=t1; closeModal();
           const n0=RW.done; RW.q=null; rwStep(null); if(!(RW.done>n0)) e.push('背景冇預計路線');
           return e})()""")
         if v270: errs.append('v0.27.0 %s' % v270)
