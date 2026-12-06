@@ -368,6 +368,11 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.28.2：現金升但利潤負要講清楚（現金 = 利潤 + 應收少咗 + 欠供應商多咗 + 存貨少咗） ----------
+        v282 = pg.evaluate("""(()=>{const e=[], H=G.s.hist; if(H.length<2) return e; const h=H[H.length-1], p=H[H.length-2];
+          const br=h.profit+(p.ar-h.ar)+(h.ap-p.ap)+(p.inv-h.inv), dc=h.cash-p.cash-(h.oneoff||0); if(Math.abs(br-dc)>Math.max(500,Math.abs(dc)*0.02)) e.push('現金同利潤對唔上 '+Math.round(br)+' vs '+Math.round(dc));
+          if(cashWkTip().indexOf('點解同利潤唔同')<0) e.push('提示冇講點解同利潤唔同'); return e})()""")
+        if v282: errs.append('v0.28.2 %s' % v282)
         # ---------- v0.28.1：右上現金「本週每日」有拆分 ----------
         v281 = pg.evaluate("""(()=>{const e=[]; const h=hudTR(); if(h.indexOf('本週每日')<0) e.push('冇寫本週每日'); const tip=cashWkTip(); if(tip.indexOf('收客數')<0||tip.indexOf('唔係利潤')<0) e.push('冇拆分'); return e})()""")
         if v281: errs.append('v0.28.1 %s' % v281)

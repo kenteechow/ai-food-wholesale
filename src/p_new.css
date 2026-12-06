@@ -847,3 +847,4 @@ body:not(.m-film) #filmsub{display:none}
 .rolepick .evopt small{display:block;opacity:.75;font-size:12px}.rolepick .evopt.dis{opacity:.5;cursor:not-allowed}
 /* v0.28.0 就快過期處理 */
 .expcard{margin:0 0 12px}.expsteps{margin:6px 0 8px;padding-left:20px;line-height:1.7}.expsteps small{opacity:.75}.expl{margin:4px 0}.expl .mini.on{background:var(--acc,#3cc2a0);color:#fff}.expres{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;opacity:.9}
+.cashwarn{font-style:normal;color:#f0a14a;margin-left:2px}
