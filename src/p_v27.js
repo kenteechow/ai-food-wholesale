@@ -1,0 +1,106 @@
+/* v0.27.0：拍片同技術（拍片字幕、錄影同前後對比、挑戰多關同排行榜、新年劇情、背景預計路線、系列入口）
+   用戶：「這是14，15以後再説，你把全部做了吧」（我列嘅 16、17、19–24 項） */
+
+/* ---------- 拍片字幕 ----------
+   拍片模式底部一行旁白，按時間同狀態自動寫：而家做緊乜、AI 幫咗乜。錄影會一齊錄埋。 */
+function filmSubText() { if (!G || G.title) return ''; if (G.visit) return '隔籬行（冇 AI）：同你一樣嘅生意、一樣嘅社會背景，做唔切就請人';
+  const t = G.t, P = G.plan, s = G.s, ord2 = lvlOf(s, 'ord') >= 2, drv2 = lvlOf(s, 'drv') >= 2, wh2 = lvlOf(s, 'wh') >= 2, n = P ? P.trucks.reduce((a, tk) => a + tk.stops.length, 0) : 0;
+  if (t >= 1320 || t < 255) return '夜更執貨：倉務按裝車次序執聽朝嘅 ' + n + ' 個站' + (wh2 ? '，手機掃碼對單，執錯即刻響' : '，睇紙仔執貨');
+  if (t < 300) return '裝車：上落貨位輪住裝，' + (P ? P.trucks.filter(tk => tk.stops.length).length : 0) + ' 架車準備出倉';
+  if (t < 660) { const os = G.orders.filter(o => o.day === G.day - 1 && !o.miss && !o.out), d = os.filter(o => o.st === 'done' || o.st === 'late').length, l = os.filter(o => o.st === 'late').length;
+    return '送貨中：' + d + '／' + os.length + ' 站送咗' + (l ? '，' + l + ' 站遲' : '') + (drv2 ? '；路線由 AI 排，到之前自動通知客' : '；文員按區排車'); }
+  if (t < 840) return '寫字樓：開發票、對數、追數' + (lvlOf(s, 'ar') >= 2 ? '（AI 自動對銀行入數，會計抽查）' : '（會計逐筆對）');
+  const k = G.orders.filter(o => o.day === G.day && o.st !== 'wait').length; return '收單：餐廳 WhatsApp、語音、手寫單相，今日收咗 ' + k + ' 張' + (ord2 ? '；AI 讀單出草稿，文員覆核' : '；文員逐張打入系統'); }
+function filmSubEl() { let el = document.getElementById('filmsub'); if (!el) { el = document.createElement('div'); el.id = 'filmsub'; document.body.appendChild(el); } return el; }
+setInterval(() => { try { const on = G && G.film && G.filmSub !== 0; const el = document.getElementById('filmsub'); if (!on) { if (el) el.remove(); return; } filmSubEl().textContent = filmSubText(); } catch (e) { } }, 500);
+const _filmBarHTML27 = filmBarHTML; filmBarHTML = function () { return _filmBarHTML27().replace('<button data-act="filmOff">', '<button data-act="filmSub" aria-pressed="' + (G.filmSub !== 0) + '">字幕</button><button data-act="recGo" data-v="30">' + (G.rec ? '錄緊…' : '錄 30 秒') + '</button><button data-act="recGo" data-v="cmp">錄前後對比</button><button data-act="filmOff">'); };
+Object.assign(ACT, { filmSub: () => { G.filmSub = G.filmSub === 0 ? 1 : 0; filmBar(); } });
+
+/* ---------- 錄影（WebM） ----------
+   錄 3D 畫面加字幕同標籤；「前後對比」先錄 15 秒隔籬（冇 AI），再錄 15 秒你間（有 AI）。 */
+const REC = { cv: null, mr: null, ch: [], end: 0, cmp: 0 };
+function recDraw() { if (!REC.mr || !W3.r) return; const c = REC.cv, x = c.getContext('2d'), src = W3.r.domElement, W = c.width, H = c.height; try { x.drawImage(src, 0, 0, W, H); } catch (e) { return; }
+  const nAI = ALLD.filter(d => lvlOf(G.s, d.id) >= 1).length, lab = G.visit ? '冇 AI：' + (SH_NAME[G.sc] || '隔籬行') : (nAI ? '有 AI（' + nAI + ' 個崗位）：' : '你：') + shopName(), sub = G.filmSub === 0 ? '' : filmSubText();
+  x.font = '700 28px "Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif'; const lw = Math.max(x.measureText(lab).width, 220) + 32; x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(24, 24, lw, 80); x.fillStyle = G.visit ? '#f0b54a' : '#7cc4ff'; x.fillText(lab, 40, 58);
+  x.font = '400 18px sans-serif'; x.fillStyle = 'rgba(255,255,255,.9)'; x.fillText(dateStr(G.day) + ' ' + hm(G.t), 40, 90);
+  if (sub) { x.font = '500 26px "Noto Sans HK","PingFang HK","Microsoft JhengHei",sans-serif'; const w = Math.min(W - 80, x.measureText(sub).width + 40); x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect((W - w) / 2, H - 86, w, 52); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(sub, W / 2, H - 50, W - 100); x.textAlign = 'left'; }
+  x.font = '400 16px sans-serif'; x.fillStyle = 'rgba(255,255,255,.7)'; x.fillText('HOS LAB · AI 重構食材批發（模擬）', W - 330, H - 14); }
+const _update3D27 = update3D; update3D = function () { const r = _update3D27.apply(this, arguments); try { if (REC.mr) { recDraw(); if (REC.cmp && G.visit && Date.now() >= REC.cmp) { REC.cmp = 0; visitEnd(); document.body.classList.add('m-film'); filmBar(); } if (Date.now() >= REC.end) recStop(); } } catch (e) { } return r; };
+function recStart(mode) { if (REC.mr) return; if (!W3.ok || !W3.r) { toast('冇 3D 畫面，錄唔到'); return; } if (typeof MediaRecorder === 'undefined') { toast('呢個瀏覽器唔支援錄影'); return; }
+  const c = REC.cv = REC.cv || document.createElement('canvas'); c.width = 1280; c.height = 720; let st; try { st = c.captureStream(30); } catch (e) { toast('錄唔到（瀏覽器唔畀）'); return; }
+  const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || 'video/webm';
+  REC.ch = []; REC.mr = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 6e6 }); REC.mr.ondataavailable = e => { if (e.data && e.data.size) REC.ch.push(e.data); };
+  REC.mr.onstop = () => { const b = new Blob(REC.ch, { type: 'video/webm' }); REC.mr = null; G.rec = 0; filmBar(); dlSave('AI重構食材批發_' + (mode === 'cmp' ? '前後對比' : '片段') + '_第' + G.s.week + '週.webm', b, '已錄好，下載緊'); };
+  if (mode === 'cmp') { if (!G.visit) visitStart(); document.body.classList.add('m-film'); REC.cmp = Date.now() + 15000; } REC.end = Date.now() + 30000; G.rec = 1; G.paused = mode === 'cmp' ? G.paused : false; REC.mr.start(500); filmBar(); toast(mode === 'cmp' ? '錄緊：先 15 秒冇 AI，再 15 秒有 AI' : '錄緊 30 秒'); }
+function recStop() { if (REC.mr && REC.mr.state !== 'inactive') REC.mr.stop(); }
+Object.assign(ACT, { recGo: v => { if (REC.mr) { recStop(); return; } recStart(v === 'cmp' ? 'cmp' : 'plain'); } });
+
+/* ---------- 三分鐘挑戰：多關同排行榜（本機） ---------- */
+const CH_LV = [
+  { id: 'van', n: '常溫車壞咗', d: '家族老店，少一架常溫貨車', sc: 'family', drop: ['dry'] },
+  { id: 'rain', n: '落大雨', d: '家族老店，成日落雨，車程慢一成', sc: 'family', drop: ['dry'], rain: 1 },
+  { id: 'cny', n: '新年前爆單', d: '家族老店，單量多三成，車唔變', sc: 'family', surge: 0.3 },
+  { id: 'mid', n: '中型：兩個司機病假', d: '中型分銷商，少兩架雙溫車，三百幾個站', sc: 'mid', drop: ['dual', 'dual'] }
+];
+const LB_KEY = 'aiws_wholesale_lb';
+function lbRead() { try { return JSON.parse(localStorage.getItem(LB_KEY) || '{}'); } catch (e) { return {}; } }
+function lbAdd(id, r) { const L = lbRead(); (L[id] = L[id] || []).push(r); L[id].sort((a, b) => b.gain - a.gain || a.km - b.km); L[id] = L[id].slice(0, 5); try { localStorage.setItem(LB_KEY, JSON.stringify(L)); } catch (e) { } return L[id]; }
+function chPickHTML() { const L = lbRead(); return '<p class="evtag">三分鐘挑戰</p><h2>揀一關</h2><p class="hint">文員已經按區排好聽朝嘅車；你三分鐘喺地圖拖站，之後同送貨 AI 比。分數 = 比文員排少咗幾多個「遲到站」（送唔到當兩個）。紀錄只存喺呢部機。</p><div class="chlv">' +
+  CH_LV.map(x => { const b = (L[x.id] || [])[0]; return '<button data-act="chLv" data-v="' + x.id + '"><b>' + x.n + '</b><small>' + x.d + '</small><em>' + (b ? '最好：救返 ' + b.gain + ' 站（' + b.date + '）' : '未玩過') + '</em></button>'; }).join('') + '</div><div class="mbtns"><button class="pill" data-act="closeM">取消</button></div>'; }
+let CH_CUR = CH_LV[0];
+const _chStart27 = chStart; chStart = function () { const L = CH_CUR; const keepSc = SCEN[L.sc] ? L.sc : 'family';
+  /* 原本 chStart 固定開家族老店同拆常溫車；呢度按關卡改 */
+  closeModal(); if (typeof filmOff === 'function' && G) filmOff(); newGame(keepSc, { soc: 'now', seed: 777 }); MODE = 'game'; document.body.className = 'm-game'; setHTML('title', ''); for (const k in UIC) delete UIC[k];
+  G.challenge = { phase: 'setup', lv: L.id, rain: L.rain, surge: L.surge }; G.autoEv = 1; G.speed = 1; (L.drop || []).forEach(v => { const i = G.s.veh.lastIndexOf(v); if (i >= 0) { G.s.veh.splice(i, 1); if (G.s.vAge) G.s.vAge.splice(i, 1); } });
+  let n = 0; while (!(G.plan && G.plan.day === G.day && G.t >= CUTOFF + 5 && delivDay(G.day + 1)) && n++ < 20000) { tick(2); G.mq = []; G.evQ = []; if (G.modal) closeModal(); if (G.incPend) { G.incPend = 0; G.incCur = null; } }
+  G.autoEv = 0; G.paused = true; G.panel = null; if (W3.ok) { buildShop(); camFocus(); }
+  G.challenge = { phase: 'on', lv: L.id, rain: L.rain, surge: L.surge, end: Date.now() + CH_SEC * 1000, s0: chStats() }; if (ACT.mapOpen) ACT.mapOpen();
+  modal('<p class="evtag">三分鐘挑戰 · ' + L.n + '</p><h2>今晚排車：你 vs AI</h2><p>' + L.d + '。文員已經按區排好聽朝 ' + G.challenge.s0.n + ' 個站，會遲 ' + G.challenge.s0.late + ' 站、送唔到 ' + G.challenge.s0.und + ' 站。三分鐘喺地圖拖站，將會遲嘅站搬去有空嘅車或者改次序。</p><div class="mbtns"><button class="pill pri" data-act="closeM">開始</button></div>'); };
+const _chFinish27 = chFinish; chFinish = function () { const C = G.challenge; if (!C || C.phase !== 'on') return; const lv = C.lv, s0 = C.s0, me = chStats(); _chFinish27(); const pt = x => x.late + x.und * 2, gain = pt(s0) - pt(me);
+  const top = lbAdd(lv || 'van', { gain, late: me.late, und: me.und, km: me.km, date: dateStrNow() }); const el = document.querySelector('#modal .tw');
+  if (el) el.insertAdjacentHTML('afterend', '<h3>呢部機嘅排行榜（' + ((CH_LV.find(x => x.id === lv) || {}).n || '') + '）</h3><ol class="lb">' + top.map(r => '<li><b>救返 ' + r.gain + ' 站</b> · 遲 ' + r.late + ' · 送唔到 ' + r.und + ' · ' + r.km + ' 公里 <small>' + r.date + '</small></li>').join('') + '</ol>'); };
+function dateStrNow() { const d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+const _wxRain27 = wxRain; wxRain = function (day) { return G && G.challenge && G.challenge.rain ? true : _wxRain27.apply(this, arguments); };
+const _genOrders27 = genOrders; genOrders = function (day) { const L = _genOrders27.apply(this, arguments), C = G && G.challenge; if (!C || !C.surge || !L.length) return L; const r = grng(day * 71 + 9), have = new Set(L.map(o => o.cid)), extra = liveCusts().filter(c => !have.has(c.id));
+  const n = Math.round(L.length * C.surge); for (let i = 0; i < n; i++) { const src = L[Math.floor(r() * L.length)], c = extra.length ? extra.splice(Math.floor(r() * extra.length), 1)[0] : null; if (!c) break; const o = Object.assign({}, src, { id: G.oid++, cid: c.id }); L.push(o); } return L; };
+Object.assign(ACT, { chGo: () => modal(chPickHTML()), chLv: v => { CH_CUR = CH_LV.find(x => x.id === v) || CH_LV[0]; chStart(); }, chReal: () => { const sc = SCEN[(CH_CUR || {}).sc] ? CH_CUR.sc : 'family'; G.challenge = null; closeModal(); TSEL = sc; startGame(sc); } });
+
+/* ---------- 農曆新年劇情（新年前兩星期，三段） ---------- */
+function cnyWeek(y) { return (typeof CNY_WK === 'object' ? CNY_WK[y % 3] : 6) + 52 * y; }
+const CNY_ST = [
+  { d: 0, t: '新年前兩星期：單量會多三成', b: '茶餐廳、酒樓開始入年貨：臘味、凍肉、海味、乾貨。上年呢段時間車唔夠、貨唔夠，幾間熟客要自己去街市補貨。', o: [
+    { l: '預先多入凍肉同乾貨', pro: '唔會斷貨', con: '要多出一筆現金、凍房逼', f: k => { oneOff(G.s, -Math.round(15000 * k), '新年前加存貨（估）'); tmpAdd('churn', 0.92, 3); return '凍房塞滿咗，年貨夠晒。'; } },
+    { l: '租多兩架車兩星期', pro: '送得切', con: '租車錢', f: k => { oneOff(G.s, -Math.round(1800 * 2 * 12 * Math.min(1.5, k)), '新年前租車兩架兩星期（估）'); tmpAdd('late', -0.03, 2); return '租咗兩架車連司機，早啲出車。'; } },
+    { l: '照舊，盡做', pro: '唔使額外錢', con: '會遲會缺貨', f: () => { tmpAdd('churn', 1.12, 3); tmpAdd('late', 0.04, 2); return '照舊做，幾日都送到十一點先完。'; } }] },
+  { d: 4, t: '司機想早啲放假返鄉下', b: '阿輝話年廿八想放假返鄉下，坐車要一日，問可唔可以早三日走。佢係揸得最快嗰個。', o: [
+    { l: '批，自己頂', pro: '士氣好、佢明年仲喺度', con: '少一個司機三日', f: () => { tmpAdd('late', 0.02, 1); G.morale = (G.morale || 60) + 3; return '阿輝多謝晒，老闆自己揸咗三日車。'; } },
+    { l: '畀雙倍人工請佢留低', pro: '車照出', con: '多畀錢', f: () => { oneOff(G.s, -3000, '新年前雙倍人工（估）'); return '阿輝留低做到年廿八先走。'; } },
+    { l: '唔批', pro: '唔使錢', con: '佢唔開心，可能年後唔返', f: () => { G.morale = (G.morale || 60) - 6; tmpAdd('late', 0.01, 1); return '阿輝黑口黑面做到年廿八。'; } }] },
+  { d: 8, t: '供應商年前加價兼要現金', b: '海味同凍肉代理話年前貨緊，每樣加 5%，而且要現金先出貨。', o: [
+    { l: '接受，自己食咗', pro: '客唔會走', con: '毛利跌', f: () => { tmpAdd('cogs', 1.012, 2); return '照入貨，毛利薄咗兩星期。'; } },
+    { l: '同客加價', pro: '毛利保住', con: '有客會唔開心', f: () => { tmpAdd('churn', 1.08, 3); return '通知客年貨加價，幾間茶餐廳話考慮。'; } },
+    { l: '搵第二間代理', pro: '平啲', con: '新代理未穩', f: () => { tmpAdd('cogs', 1.004, 2); tmpAdd('err', 1.12, 2); return '轉咗代理，有兩次規格唔同要換貨。'; } }] }];
+function cnyTick() { if (!G || G.title || G.demo || G.challenge || G.visit) return; const s = G.s, y = Math.floor((s.week - 1) / 52), w0 = cnyWeek(y) - 2; G.cny = G.cny || {};
+  if (s.week === w0 && !G.cny[y]) G.cny[y] = { d0: G.day, step: 0 }; const C = G.cny[y]; if (!C || C.step >= CNY_ST.length || G.modal || G.mq && G.mq.length) return;
+  const st = CNY_ST[C.step]; if (G.day - C.d0 < st.d || G.t < 600) return; C.step++; const k = clamp(custTotal(s) / 120, 0.3, 3.5);
+  G.cnyCur = { st, k }; popQ('<p class="evtag">新年劇情 ' + C.step + '／3</p><h2>' + st.t + '</h2><p>' + st.b + '</p><div class="opts">' + st.o.map((o, i) => '<button class="opt" data-act="cnyPick" data-v="' + i + '"><b>' + o.l + '</b><span class="pc"><i class="p">＋ ' + o.pro + '</i><i class="c">－ ' + o.con + '</i></span></button>').join('') + '</div>'); }
+Object.assign(ACT, { cnyPick: v => { const X = G.cnyCur; if (!X) return; const r = X.st.o[+v].f(X.k); G.cnyCur = null; closeModal(); glog('新年劇情：' + X.st.t + ' → ' + X.st.o[+v].l + '：' + r, 'event', { toast: 1 }); } });
+const _hudTL27 = hudTL; hudTL = function () { try { cnyTick(); } catch (e) { } return _hudTL27(); };
+
+/* ---------- 背景預計路線 ----------
+   第一次計兩點之間嘅路線（A*）最慢；遊戲閒嘅時候（瀏覽器 idle）預先計「倉 ↔ 客」同「客 ↔ 最近 8 間客」，每次最多 6 毫秒，快進時排車就快啲。 */
+const RW = { q: null, i: 0, done: 0 };
+function rwBuild() { if (!osmInit() || !G || G.title) return null; const cs = liveCusts().map(c => custNode(c)).filter(n => n !== undefined && n !== null), d0 = depotNode(), Q = [], O = osmInit();
+  const xy = n => [O.nx[n], O.ny[n]]; cs.forEach(a => { Q.push([d0, a], [a, d0]); const pa = xy(a); cs.map(b => ({ b, d: (O.nx[b] - pa[0]) ** 2 + (O.ny[b] - pa[1]) ** 2 })).filter(x => x.b !== a).sort((p, q) => p.d - q.d).slice(0, 8).forEach(x => Q.push([a, x.b])); }); return Q; }
+function rwStep(deadline) { try { if (!G || G.title || G.hands || REC.mr) return; if (!RW.q || RW.n !== liveCusts().length) { RW.q = rwBuild(); RW.i = 0; RW.n = liveCusts().length; } const Q = RW.q; if (!Q) return; const t0 = performance.now();
+  while (RW.i < Q.length && performance.now() - t0 < 6 && (!deadline || deadline.timeRemaining() > 1)) { const p = Q[RW.i++]; routeN(p[0], p[1]); RW.done++; } } catch (e) { } }
+(function rwLoop() { const go = d => { rwStep(d); schedule(); }, schedule = () => { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(() => go(null), 300); }; schedule(); })();
+
+/* ---------- 系列入口 ---------- */
+const SERIES_URL = 'https://kenteechow.github.io/ai-food-wholesale/series/';   /* 系列入口頁（gh-pages 公開版；Artifact 版 https://claude.ai/artifact/XESRSKxFTtqyqYYt9NXe9S 要用戶分享先睇到） */
+const _st27 = showTitle;
+showTitle = function () { const r = _st27.apply(this, arguments);
+  const f = document.querySelector('#title .tnote'); if (f && SERIES_URL && !document.getElementById('tseries')) f.insertAdjacentHTML('beforebegin', '<p id="tseries" class="tseries"><a href="' + SERIES_URL + '" target="_blank" rel="noopener">AI 重構系列：補習社、寵物美容、維修店、茶餐廳、食材批發</a></p>');
+  return r; };
+
+Object.assign(EN_D, { '字幕': 'Subtitles', '錄 30 秒': 'Record 30 s', '錄前後對比': 'Record before/after', '錄緊…': 'Recording…', '揀一關': 'Pick a level', '常溫車壞咗': 'Dry-goods truck broken', '落大雨': 'Heavy rain', '新年前爆單': 'Pre-New-Year rush', '中型：兩個司機病假': 'Mid-size: two drivers sick' });

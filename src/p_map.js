@@ -18,7 +18,7 @@ function dkm(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]) * 1.35; }   /* 
 const RSPD = [0, 55, 40, 25, 20, 17, 12];   /* 每級道路平均車速（公里／小時，估，已計紅綠燈） */
 let OSM = null;
 function osmInit() {
-  if (OSM) return OSM; if (typeof OSMD === 'undefined') return null;
+  if (OSM) return OSM; if (typeof OSMD === 'undefined' || !OSMD) return null;
   const D = OSMD, b0 = D.base[0], b1 = D.base[1], kx = x => (b0 + x * 1e-5 - 114.05) * 102.7, ky = y => (22.42 - (b1 + y * 1e-5)) * 110.6;
   const nN = D.N.length / 2, nx = new Float64Array(nN), ny = new Float64Array(nN), qx = new Int32Array(nN), qy = new Int32Array(nN);
   let x = 0, y = 0; for (let i = 0; i < nN; i++) { x += D.N[2 * i]; y += D.N[2 * i + 1]; qx[i] = x; qy[i] = y; nx[i] = kx(x); ny[i] = ky(y); }

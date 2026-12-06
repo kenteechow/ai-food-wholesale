@@ -124,4 +124,7 @@
 122. 下晝更司機係 `role: 'driver'` 加 `pm: 1`：`assignDrivers` 唔會派佢揸朝早車（暫時當佢休息），`driversFor` 唔計佢；第二轉 host 有 `tk.pmD`，`drvEnd` 冇上限，`drvShift` 計到交更（`tk.pmAt`）。
 123. 逐件存貨（`G.sku`）同出事客落少單、錯單補送都係睇得見嘅版本，唔會直接改引擎嘅錢；要入錢就學 `obsLate` 咁做引擎參數。
 124. 新事件要加入 `EVENTS` 同 `EVN`（`EVN` 喺 `p_events.js` 載入時建，後加嘅要自己補），每個事件三個版本可以喺 `make` 入面揀。
-
+125. 錄影（`recStart`）係包住 `update3D` 每幀抄 3D 畫布；冇 3D（`W3.ok` false）唔錄。錄前後對比會自動「參觀隔籬」再切返，改參觀隔籬要試埋錄影。
+126. `OSMD` 而家開遊戲先由 `OSMD_Z` 解壓（非同步）；任何用地圖嘅嘢要喺啟動解壓之後先行，唔好喺載入 script 時讀 `OSMD`。
+127. `game_test.py` 分 `part=a|b|c`（3D／四個開局同主選單／其餘）；新測試段放 c，用 `tests/run_all.py` 同時跑；`quick_test.py` 照用版本標記抽段。
+128. 系列入口頁原始檔 `hub/series.html`，發佈時抄去 gh-pages `series/index.html`，同時更新 Artifact（slug f4d27ec9-1777-4c42-a068-1279a5648b5d）。

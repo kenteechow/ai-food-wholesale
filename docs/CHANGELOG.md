@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## v0.27.0（2026-12-06）拍片同技術：錄影、前後對比、字幕、挑戰多關同排行榜、新年劇情、系列入口、背景預計路線、壓縮地圖、測試同時跑
+
+用戶原話：（HOS LAB 服務宣傳圖）「這是14，15以後再説，你把全部做了吧」（我列嘅 16、17、19–24 項）
+
+- **錄 30 秒片同前後對比**（`p_v27.js` `REC`、`recDraw`、`recStart`、`recStop`；拍片條「錄 30 秒」「錄前後對比」）：直接喺遊戲入面錄 1280×720 webm（`MediaRecorder`），每幀由 3D 畫面抄落一張 2D 畫布，左上角寫「有 AI（n 個崗位）」或者「冇 AI」，底部有字幕。前後對比：先錄你間舖 15 秒，再自動切去「參觀隔籬」錄 15 秒，錄完自動切返。錄完用下載功能存檔。要開 3D，瀏覽器要支援 `MediaRecorder`（Chrome、Edge、Firefox 得；舊 Safari 可能唔得）。
+- **拍片字幕**（`filmSubText`；拍片條「字幕」）：按而家時間（收單、執貨、出車、送貨、收數）同 AI 部署出一句旁白式字幕，可以開關，錄影都會錄埋。
+- **挑戰多關同排行榜**（`CH_LV`、`chPickHTML`、`lbRead`、`lbAdd`、`LB_KEY`；主選單「三分鐘挑戰」先揀關）：四關：常溫車壞咗（家族老店少一架常溫貨車）、落大雨（成日落雨、車程慢一成）、新年前爆單（單量多三成、車唔變）、中型兩個司機病假（少兩架雙溫車）。每關三分鐘，完咗記入本機排行榜（每關頭 5 名，按多賺幾多排，同分睇遲到），「用真實數字再試」掣開返同一關。排行榜只喺你部機，唔會上網。
+- **新年劇情**（`CNY_ST`、`cnyWeek`、`cnyTick`、`ACT.cnyPick`）：農曆新年前三個星期各出一步：大客要加單、凍肉供應商加價、司機要求放早。每步三個選擇，記低結果，影響錢、士氣同口碑（估）。
+- **系列入口頁**（`SERIES_URL`；主選單底部連結）：一頁連去補習社、寵物美容、維修店、茶餐廳、食材批發五個遊戲，加 HOS LAB 四項服務、價錢同 Telegram QR。公開版放 GitHub Pages `https://kenteechow.github.io/ai-food-wholesale/series/`；Artifact 版 https://claude.ai/artifact/XESRSKxFTtqyqYYt9NXe9S （要用戶自己分享先其他人睇到）。原始檔 `hub/series.html`。
+- **背景預計路線**（`RW`、`rwBuild`、`rwStep`）：遊戲閒置嗰陣（`requestIdleCallback`，每次最多 6 毫秒）預先計客戶之間嘅路線放入快取，第一次開地圖同排車快啲。
+- **壓縮地圖數據**（`build.py` `osmz()`、`p_tail.js` `osmUnzip`）：OpenStreetMap 數據 build 嗰陣 gzip 再 base64，開遊戲時用 `DecompressionStream` 解返。HTML 由大約 3.5MB 跌到 2.17MB。要較新瀏覽器（Chrome 80+、Safari 16.4+、Firefox 113+）。
+- **測試同時跑**（`tests/run_all.py`；`tests/game_test.py part=a|b|c`）：平衡、煙霧同 game_test 三部分（3D／四個開局同主選單／其餘）一齊跑，輸出喺 `/tmp/aiws_test_*.log`。
+- 測試：game_test 加 v0.27.0（地圖解壓、字幕、錄影掣、冇 3D 唔錄、四關、排行榜排序、新年劇情、背景預計路線、主選單系列連結）。
+- 未做：15（三分鐘問卷版）用戶話以後先做；18（真人訪問校正數字）要等用戶訪問。
+
 ## v0.26.0（2026-12-06）營運真實：上落貨禁區、司機食飯、下晝更司機、錯單補送、出事客落少單、逐間客合約價、供應商斷貨、天氣同塞車、逐件存貨
 
 用戶原話：（HOS LAB 服務宣傳圖）「這是14，15以後再説，你把全部做了吧」（我列嘅 2–10 項）

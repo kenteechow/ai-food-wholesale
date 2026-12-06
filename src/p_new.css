@@ -830,3 +830,13 @@ body.m-film #hud-tl,body.m-film #hud-tr,body.m-film #hud-bl,body.m-film #hud-vis
 /* v0.26.0：逐件存貨、下晝更 */
 .sksoon{display:flex;flex-direction:column;gap:6px;margin:8px 0}.sksoon span{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 10px;border-radius:8px;background:rgba(250,178,25,.14);font-size:13px}
 .dn{color:#e66767}.mbtnsx{display:flex;gap:6px;margin-top:6px}
+/* v0.27.0：拍片字幕、挑戰關卡、排行榜 */
+#filmsub{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:59;max-width:min(92vw,980px);padding:10px 18px;border-radius:12px;background:rgba(0,0,0,.62);color:#fff;font-size:20px;line-height:1.4;text-align:center;pointer-events:none}
+body:not(.m-film) #filmsub{display:none}
+.chlv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.chlv button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.1);border:1px solid rgba(127,127,127,.25);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.chlv button:hover{border-color:var(--s1)}.chlv small{opacity:.8}.chlv em{font-style:normal;font-size:12px;color:#f5b82e}
+.lb{margin:4px 0 8px;padding-left:20px}.lb li{margin:2px 0}.lb small{opacity:.7}
+
+/* v0.27.0 系列入口連結 */
+.tseries{margin:10px 0 0;font-size:13px}.tseries a{color:var(--acc,#3cc2a0);text-decoration:none;border-bottom:1px dashed currentColor}
