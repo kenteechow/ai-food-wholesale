@@ -766,3 +766,48 @@ body.m-film #hud-tl,body.m-film #hud-tr,body.m-film #hud-bl,body.m-film #hud-vis
 .tslotp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 2px}.tslotp small{opacity:.75}
 #tslots .tcont{margin-bottom:6px}
 .savebox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(127,127,127,.25)}
+/* v0.24.0：自訂開局、診斷、維護、單據流、試作案例、同行、挑戰、換皮 */
+#tsvc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
+#tsvc .pill{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:10px 12px}
+#tsvc small{opacity:.75;font-size:12px}
+.mcg{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin:8px 0}
+.mcg h3{margin:0 0 6px;font-size:13px}
+.mcf{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0;font-size:13px}
+.mcf input[type=number]{width:72px}.mcf input:not([type]){width:100%}.mcf.ck{justify-content:flex-start}
+.mcf input{background:rgba(127,127,127,.12);color:inherit;border:1px solid rgba(127,127,127,.3);border-radius:8px;padding:4px 6px;font:inherit}
+@media (max-width:860px){.mcg{grid-template-columns:1fr 1fr}}
+.brandbox input{flex:1 1 180px;min-width:140px;background:rgba(127,127,127,.12);color:inherit;border:1px solid rgba(127,127,127,.3);border-radius:8px;padding:5px 8px;font:inherit}
+.bcol{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.maintc .mtl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.maintc .mtl span{font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(46,160,90,.18)}
+.maintc .mtl span.warn{background:rgba(250,178,25,.22)}.maintc .mtl span.bad{background:rgba(230,103,103,.25)}
+.docs{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:6px 0}
+.doc{flex:1 1 150px;display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08)}
+.doc small{opacity:.7}.doc i{font-style:normal;font-size:12px;opacity:.85}
+.dw{font-style:normal;font-size:11px;padding:1px 6px;border-radius:999px;align-self:flex-start;background:rgba(127,127,127,.2)}
+.dw.a{background:rgba(124,58,237,.25)}.dw.m{background:rgba(57,135,229,.25)}.dw.h{background:rgba(46,160,90,.22)}
+.darr{align-self:center;opacity:.5;font-size:18px}
+.casec{margin-top:14px}.caseg{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.caseg .cb,.caseg .ca{flex:1 1 220px;padding:8px 12px;border-radius:10px;background:rgba(127,127,127,.08)}.caseg .ca{background:rgba(57,135,229,.12)}
+.caseg ul{margin:4px 0 0;padding-left:18px}
+.casem{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px}
+.casem span{display:flex;flex-direction:column;padding:6px 10px;border-radius:8px;background:rgba(127,127,127,.06);font-size:13px}
+.peer .pr{display:grid;grid-template-columns:140px 90px minmax(80px,1fr) 150px;gap:8px;align-items:center;margin:4px 0;font-size:13px}
+.peer .pr small{grid-column:3/5;opacity:.7;margin-top:-4px}.peer .pr em{font-style:normal}
+@media (max-width:860px){.peer .pr{grid-template-columns:1fr 1fr}.peer .pr small{grid-column:1/3}}
+.diagh{display:flex;flex-direction:column;margin:4px 0 8px}.diagh b{font-size:16px}
+.diagt{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:10px 0}
+.dgc{padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.08);display:flex;flex-direction:column;gap:4px}
+.dgc p{margin:2px 0;font-size:13px}.dgn{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.dgn span{display:flex;flex-direction:column;padding:4px 8px;border-radius:8px;background:rgba(127,127,127,.1);font-size:12px}
+.ctab{display:flex;flex-direction:column;gap:3px;margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--s1)}
+.ctab small{opacity:.75}
+.chbar{margin-top:8px;padding:10px 12px;border-radius:14px;display:flex;flex-direction:column;gap:4px;max-width:340px;pointer-events:auto;border:1px solid var(--s1)}
+.chbar b{font-size:26px;font-variant-numeric:tabular-nums}
+.diagbtns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+/* v0.24.0 修：自訂開局表兩欄、主選單兩粒掣唔出界 */
+.mcg{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-height:52vh;overflow:auto}
+.mcf span{flex:1;min-width:0}.mcf input[type=number]{width:64px;flex:0 0 64px}
+#tsvc{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tsvc .pill{min-width:0;white-space:normal}
+#tsvc .pill b,#tsvc .pill small{white-space:normal;overflow-wrap:anywhere}
+.mcf span{white-space:nowrap}.mcf input:not([type]){flex:1 1 auto;width:auto}

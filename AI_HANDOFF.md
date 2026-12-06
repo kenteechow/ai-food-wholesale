@@ -114,4 +114,8 @@
 112. 存檔：`G.slot`（1–3），存檔 1 用舊 `SAVE_KEY`，2、3 加 `_2`、`_3`。`save`、`loadGame`、`hasSave` 喺 `p_v23.js` 重新定義；新開一局由 `startGame` 包住設 `G.slot`。改存檔格式要照顧三個位同匯入（`impText` 只檢查 `s`、`sc`、`s.hist`）。
 113. `p_v23.js` 用 `EN_D`、`EN_R`，所以排喺 `p_i18n.js` 之後（`p_tail.js` 之前）。新頁加英文：整句一樣先對到（`EN_D`），有數字嘅用 `EN_R` 正則。
 114. 每版喺 `game_test.py` 加嘅段要以「# ---------- v0.xx.x：」開頭、同一層縮排，`quick_test.py` 先抽得到；段入面唔好依賴前面段整嘅變數（只用 `pg`、`errs`、`shot`、`bad`、`br`）。
+115. 用你間公司開局係開局一刻暫時改 `SCEN[基本設定]`（`shop`、`cash`、`cust`、`staff`、`veh`、`vAge`、`erp`、`owner`），`startGame` 完即刻還原；之後狀態全部喺 `G.s`。唔好喺開局之後再讀 `SCEN[G.sc].staff` 之類當係玩家嘅數。
+116. AI 效果衰退經 `dqLv` 乘 `1 − aiDrift`；`s.aiMaint` 冇設定（沙盒、對照店、舊存檔）就唔衰退。新開局由 `startGame` 包住設 `staff`。
+117. ERP 校正：`SCEN.mid.erpBase` 表示原本嘅數已經計咗 ERP；`erpK` 對有 `erpBase` 嘅開局，有 ERP 唔再減、冇 ERP 反而多。加新開局要諗清楚佢本身有冇 ERP。
+118. 三分鐘挑戰期間 `G.challenge.phase === 'on'`：`save` 唔存、速度掣同空白鍵、1–4 唔郁時間；挑戰局嘅車隊少咗一架（常溫車），唔好當正常局。
 

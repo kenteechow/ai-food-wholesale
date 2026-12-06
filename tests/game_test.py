@@ -139,6 +139,20 @@ with sync_playwright() as pw:
         pg.keyboard.press('Escape'); pg.click('#modal [data-act="toTitle"]')
     pg.click('[data-act="sandbox"]'); pg.wait_for_selector('.tabs'); pg.click('[data-act="toTitle"]'); pg.wait_for_selector('.trow')
     pg.close()
+    # v0.24.0：用你間公司開局、三分鐘挑戰（新頁面，唔影響其他段）
+    pg = page(br)
+    pg.click('[data-act="myCo"]'); pg.wait_for_selector('#mc_name'); pg.fill('#mc_name', '陳記凍肉'); pg.fill('#mc_c_cha', '200'); pg.fill('#mc_r_driver', '5'); pg.fill('#mc_v_dual', '4'); pg.check('#mc_erp'); pg.click('[data-act="myCoGo"]'); pg.wait_for_timeout(300)
+    r = pg.evaluate("[G.sc, shopName(), G.s.staff.filter(p=>p.role==='driver').length, G.s.veh.length, G.s.erp, SCEN.mid.shop, SCEN.mid.staff.length, G.s.aiMaint]")
+    if r[0] != 'mid' or r[1] != '陳記凍肉' or r[2] != 5 or r[4] != 1 or r[5] != '利源泰食品供應' or r[7] != 'staff': errs.append('v0.24.0 自訂開局 %s' % r)
+    pg.evaluate("closeModal(); ACT.toTitle()"); pg.wait_for_selector('.trow'); pg.click('[data-act="chGo"]'); pg.wait_for_timeout(300)
+    r = pg.evaluate("[G.challenge&&G.challenge.phase, !!G.mapOn, G.plan&&G.plan.day===G.day, G.paused]")
+    if r != ['on', True, True, True]: errs.append('v0.24.0 挑戰開唔到 %s' % r)
+    pg.evaluate("closeModal()"); pg.keyboard.press('4'); pg.wait_for_timeout(200)
+    if not pg.evaluate("G.paused"): errs.append('v0.24.0 挑戰期間時間郁咗')
+    pg.evaluate("ACT.chDone()"); pg.wait_for_timeout(200)
+    if '文員按區排' not in pg.inner_text('#modal'): errs.append('v0.24.0 挑戰冇結果')
+    if pg.evaluate("(()=>{try{return localStorage.getItem(slotKey(1)).indexOf('\"challenge\":{')>=0}catch(e){return false}})()"): errs.append('v0.24.0 挑戰存咗檔')
+    pg.close()
     # ---------- v0.4／v0.5 ----------
     pg = page(br)
     pg.click('[data-act="tsel"][data-v="family"]'); pg.click('[data-act="start"]'); pg.click('#modal [data-act="closeM"]')
@@ -349,6 +363,23 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.24.0：ERP、AI 維護、崗位診斷、同行、單據流、試作案例、換店名 ----------
+    v240 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal();
+      const a=JSON.parse(JSON.stringify(s)); a.erp=0; shopStep(a,{d:1,r:RNG(7)}); const b=JSON.parse(JSON.stringify(s)); b.erp=1; shopStep(b,{d:1,r:RNG(7)}); const ha=a.hist[a.hist.length-1], hb=b.hist[b.hist.length-1];
+      if(!SCEN[s.sc].erpBase){ if(!(hb.office<ha.office)) e.push('ERP 冇減寫字樓工時'); if(!(hb.cost.erp>0)) e.push('ERP 冇月費'); }
+      const c=JSON.parse(JSON.stringify(s)); c.ai.ord.lvl=2; c.ai.ord.prev=2; c.ai.ord.since=c.week-30; c.aiMaint='none'; const d1=aiDrift(c,'ord'); c.aiMaint='staff'; const d2=aiDrift(c,'ord'); c.aiMaint='pro'; const d3=aiDrift(c,'ord');
+      if(!(d1>d2&&d2>0&&d3===0)) e.push('維護效果唔啱 '+[d1,d2,d3]); shopStep(c,{d:1,r:RNG(7)}); if(!(c.hist[c.hist.length-1].cost.aim>0)) e.push('外判維護冇計錢');
+      const n0=JSON.parse(JSON.stringify(s)); delete n0.aiMaint; n0.ai.ord.lvl=2; n0.ai.ord.since=-200; if(aiDrift(n0,'ord')!==0) e.push('冇設定都會跌（沙盒唔應該）');
+      if(PBODY.ai('ov').indexOf('AI 持續維護')<0) e.push('總覽冇維護卡'); if(PBODY.ai('ord').indexOf('試作案例')<0) e.push('冇試作案例');
+      if(opsHTML().indexOf('ERP 系統')<0) e.push('營運流程冇 ERP 卡');
+      ACT.diagGo(); const dh=diagHTML(); if(dh.indexOf('建議 1')<0&&dh.indexOf('冇一個崗位')<0) e.push('診斷冇結果'); if(dh.indexOf('一定要人做')<0) e.push('診斷冇講人做'); if(diagDoc().indexOf('<!DOCTYPE html>')!==0) e.push('診斷報告唔係 HTML');
+      if(dh.indexOf('NaN')>=0||dh.indexOf('undefined')>=0) e.push('診斷有 NaN');
+      const o=G.orders.find(x=>x.st==='done'||x.st==='late')||G.orders[0]; if(o&&orderDetailHTML(o.id).indexOf('單據流')<0) e.push('冇單據流'); if(o&&/undefined|NaN/.test(docsHTML(o))) e.push('單據流有 NaN');
+      const P=peerStats(); if(P&&P.some(x=>!(x.pct>=2&&x.pct<=98))) e.push('同行百分位出界');
+      const bk=G.brand; G.brand={name:'測試行'}; if(shopName()!=='測試行') e.push('換店名冇效'); G.brand=bk; brandApply();
+      if(myCoHTML().indexOf('mc_c_cha')<0) e.push('自訂開局冇客數格'); if(!SCEN.family.shop||SCEN.family.staff.length!==12) e.push('自訂開局改壞咗基本設定');
+      return e})()""")
+    if v240: errs.append('v0.24.0 %s' % v240)
     # ---------- v0.23.0：拍片模式、新手任務、存檔位同匯出匯入、快進效能、英文 ----------
     v230 = pg.evaluate("""(()=>{const e=[]; closeModal(); filmOn(); if(!document.body.classList.contains('m-film')) e.push('拍片模式冇開'); if(getComputedStyle(document.getElementById('dock')).display!=='none') e.push('拍片模式冇收 dock');
       if(!document.getElementById('filmbar')) e.push('冇拍片控制'); ACT.filmAI(); if(!G.visit) e.push('冇切去隔籬'); ACT.filmAI(); if(G.visit) e.push('冇切返'); if(!document.body.classList.contains('m-film')) e.push('切完冇保持拍片');
