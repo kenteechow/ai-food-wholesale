@@ -128,3 +128,56 @@ const _buildPlan271 = buildPlan; buildPlan = function () { hireFix(); return _bu
 const _weekHooks271 = weekHooks; weekHooks = function (when) { if (when === 'pre') hireFix(); _weekHooks271(when); };
 const _schedBody271 = PBODY.sched; PBODY.sched = sub => { const h = _schedBody271(sub); return sub === 'pick' ? h : hireBanner() + h; };
 
+
+/* ---------- v0.27.2：文員改職責、酒店試單按酒店自己張單計 ----------
+   用戶 12-06：「要求文員可以改職責去做銷售/營業/倉務/跟車等不需要證照的東西。而且有些事件例如酒店試單，明明夠運力，也沒顯示遲送到，爲什麽一直不達標」
+   1. 改職責：原本「轉崗」掣已經有，但冇講返工時間、冇擋要牌照嘅職位（文員可以變司機）、轉去寫字樓職位工時仲係 48 個鐘。
+      而家揸車要有貨車駕駛執照（本身係司機或者做過司機先有），會計要有會計資歷；營業、採購、倉務、跟車唔使牌，直接轉。
+   2. 酒店試單：舊做法用成間公司嘅準時率同錯單率（引擎每週數）判，中型行全公司遲到成日過 6%，酒店張單準時都唔達標；而且排程入面根本冇呢間酒店。
+      而家試單開始就加一間真嘅酒店客（`c.trial`），每個送貨日落一張 06:30 前嘅單，排程同地圖見到；每晚 21:00 數佢自己張單（`trialCount`），星期一按呢個判。 */
+const ROLE_SHIFT = { clerk: '13:00–23:00（收單）', sales: '09:00–18:00', buyer: '09:00–18:00', acct: '09:00–18:00', picker: '22:00–05:00（夜更執貨）', driver: '04:15–12:30', helper: '04:15–12:30（跟車出車）' };
+const ROLE_NEED = { driver: '要有貨車駕駛執照（輕型貨車 2 號牌）', acct: '要有會計資歷（做過帳或者有會計證書）' };
+function roleOK(p, r) { if (!ROLE_NEED[r]) return true; return p.role === r || (p.had || []).indexOf(r) >= 0 || (r === 'driver' && p.lic); }
+retrainHTML = function (i) { const p = G.s.staff[i], h = G.wk;
+  return '<h2>' + esc(p.name) + ' 改職責</h2><p>而家係<b>' + ROLES[p.role].name + '</b>（' + ROLE_SHIFT[p.role] + '）。改職責頭兩週學嘢，效率一半；人工照舊（' + fmt$(p.pay) + '），返工時間跟新職位，3D 同工時表會跟住變。轉去真係缺人嘅職位先有用。</p><div class="evopts rolepick">' +
+    Object.keys(ROLES).filter(r => r !== p.role).map(r => { const dd = ROLES[r].dept, gap = h ? h.need[dd] - h.cap[dd] : 0, ok = roleOK(p, r), drvFull = r === 'driver' && G.s.staff.filter(x => x.role === 'driver').length >= G.s.veh.length;
+      return '<button class="evopt' + (ok ? '' : ' dis') + '"' + (ok ? ' data-act="retrainDo" data-k="' + i + '" data-v="' + r + '"' : ' disabled title="' + ROLE_NEED[r] + '"') + '><b>' + ROLES[r].name + '</b><small>' + ROLE_SHIFT[r] + '</small>' +
+        (ok ? '' : '<span class="con">－ ' + ROLE_NEED[r] + '</span>') + '<span class="' + (gap > 0 ? 'pro' : 'con') + '">' + (gap > 0 ? '＋ 而家缺 ' + Math.round(gap) + ' 小時／週' : '－ 而家唔缺人') + '</span>' + (drvFull ? '<span class="con">－ 司機已經多過車</span>' : '') + (ROLES[r].pay > p.pay + 1500 ? '<span class="con">－ 市價 ' + fmt$(ROLES[r].pay) + '，耐咗可能要加人工</span>' : '') + '</button>'; }).join('') +
+    '</div><p class="hint">寫字樓職位（文員、營業、採購、會計）本身會互相頂；倉務同跟車唔同時段，轉過去先真係幫到夜更執貨同出車。</p><div class="mbtns"><button class="pill" data-act="closeM">唔改</button></div>'; };
+const _retrainDo272 = ACT.retrainDo; ACT.retrainDo = (v, b) => { const p = G.s.staff[+b.dataset.k]; if (!p) return; if (!roleOK(p, v)) { toast(ROLE_NEED[v]); return; }
+  const r0 = p.role; p.had = (p.had || []).concat(r0); _retrainDo272(v, b); if (!p.cut) p.h = v === 'driver' || v === 'helper' ? 48 : 44;
+  if (typeof replanIf === 'function' && (r0 === 'driver' || r0 === 'helper' || v === 'driver' || v === 'helper')) replanIf(p.name + ' 改咗職責'); };
+const _staffBody272 = PBODY.staff; PBODY.staff = sub => _staffBody272(sub).replace(/data-act="retrain" data-v="(\d+)">轉崗<\/button>/g, 'data-act="retrain" data-v="$1">改職責</button>');
+
+/* 酒店試單：真係有間酒店落單 */
+function trialCust(t) { const r = grng(t.id * 97 + G.day), c = makeCust('hotel', 0, r); c.trial = t.id; c.name += '（試單）'; c.win = CT.hotel.win; c.term = t.title.indexOf('30 日') >= 0 ? 30 : c.term;
+  G.custs.push(c); t.cid = c.id; t.cur = { n: 0, ok: 0, late: 0, err: 0, und: 0 }; custStory(c, '開始四週試單：每日 06:30 前送到，錯唔得'); return c; }
+function trialOf(t) { return t.cid ? G.custs.find(c => c.id === t.cid) : null; }
+const _taskAdd272 = taskAdd; taskAdd = function (t) { _taskAdd272(t); const x = G.tasks[G.tasks.length - 1]; if (x.type === 'trial') trialCust(x); };
+const _syncCusts272 = syncCusts; syncCusts = function () { const T = G.custs.filter(c => c.trial && !c.closed); T.forEach(c => c.closed = -1); try { return _syncCusts272.apply(this, arguments); } finally { T.forEach(c => c.closed = 0); } };
+const _genOrders272 = genOrders; genOrders = function (day) { const out = _genOrders272.apply(this, arguments), h = G.wk; if (!h || !delivDay(day + 1)) return out;
+  G.custs.filter(c => c.trial && !c.closed).forEach(c => { if (out.some(o => o.cid === c.id)) return; const r = grng(day * 131 + c.id * 7), ordL = lvlOf(G.s, 'ord'), ch = c.chan;
+    const o = { id: G.oid++, day, cid: c.id, at: 900 + Math.floor(r() * 360), ch, lines: Math.round(CT.hotel.lines * (0.8 + r() * 0.4)), val: Math.round(CT.hotel.spend / CT.hotel.freq * (0.8 + r() * 0.4)), st: 'wait', trial: 1 };
+    o.miss = r() < h.missRate; o.err = !o.miss && r() < h.errRate; o.short = !o.miss && r() < (1 - h.fill) * 2.2; o.late = r() < lv(G.s, 'drv', DEPT.drv.late) * 1.1; o.undel = !o.miss && r() < (1 - h.f.drv);
+    o.ai = ordL >= 2 && r() < 0.6 * CHAN[ch].ai && c.consent.ai; const cl = G.s.staff.filter(p => p.role === 'clerk'); o.by = o.ai ? 'AI' : cl.length ? cl[Math.floor(r() * cl.length)].name : '你';
+    o.proc = o.miss ? CUTOFF + 5 : Math.min(CUTOFF - 2, o.at + (o.ai ? 2 : 60 * h.wait * (0.4 + r() * 1.2))); out.push(o); });
+  return out.sort((a, b) => a.at - b.at); };
+function trialCount(day) { (G.tasks || []).forEach(t => { if (t.type !== 'trial' || t.st !== 'on' || !t.cid) return; const C = t.cur = t.cur || { n: 0, ok: 0, late: 0, err: 0, und: 0 };
+  G.orders.forEach(o => { if (o.cid !== t.cid || o.day !== day - 1 || o.trC) return; if (!['done', 'late', 'undel', 'miss'].includes(o.st)) return; o.trC = 1; C.n++;
+    if (o.st === 'done') C.ok++; else if (o.st === 'late') C.late++; else C.und++; if (o.err && o.st !== 'miss' && o.st !== 'undel') C.err++; }); }); }
+const _dayLog272 = dayLog22; dayLog22 = function (day) { trialCount(day); return _dayLog272.apply(this, arguments); };
+tasksWeek = (f0 => function () {
+  (G.tasks || []).forEach(t => { if (t.type !== 'trial' || t.st !== 'on') return;
+    if (!t.cid) { trialCust(t); t.weeks = []; t.due = G.day + 28; t.v2 = 1; glog(t.title + '：改咗按酒店自己張單計（06:30 前送到、唔錯單），由今個星期重新計四週', 'order', { toast: 1 }); return; }
+    const C = t.cur || { n: 0 }; t.cur = { n: 0, ok: 0, late: 0, err: 0, und: 0 }; if (!C.n) return;
+    const on = C.ok / C.n, ok = on >= 0.94 && C.err / C.n <= 0.02; t.weeks = t.weeks || []; t.weeks.push({ w: G.s.week - 1, ok, n: C.n, late: C.late + C.und, err: C.err });
+    const c = trialOf(t); if (c) custStory(c, '試單第 ' + t.weeks.length + ' 週：送咗 ' + C.n + ' 次，準時 ' + C.ok + '、遲或者冇送到 ' + (C.late + C.und) + '、錯單 ' + C.err + (ok ? '，達標' : '，唔達標'));
+    t.due = Math.max(t.due, G.day + 7 * (4 - t.weeks.length));
+    if (t.weeks.length < 4) return; const n = t.weeks.filter(x => x.ok).length;
+    if (n >= 3) { t.st = 'ok'; if (c) { delete c.trial; c.name = c.name.replace('（試單）', ''); custStory(c, '簽咗一年合約'); } G.s.cust.hotel += 1; syncCusts(G.wk); xpAdd(250, '酒店試單成功');
+      popQ('<p class="evtag">限期任務完成</p><h2>酒店試單成功</h2><p>四週入面 ' + n + ' 週達標，' + (c ? esc(c.name) : '酒店') + '簽咗一年合約。</p><div class="mbtns"><button class="pill pri" data-act="closeM">好</button></div>'); }
+    else { t.st = 'fail'; if (c) { c.closed = G.s.week; c.why = '試單唔達標'; custStory(c, '試單四週得 ' + n + ' 週達標，轉咗第二間'); } G.s.rep = Math.max(5, G.s.rep - 1);
+      popQ('<p class="evtag">限期任務失敗</p><h2>酒店試單唔成功</h2><p>四週得 ' + n + ' 週達標（' + t.weeks.map(x => x.n + ' 次送貨遲 ' + x.late + '、錯 ' + x.err).join('；') + '）。可以喺排程將佢擺頭幾站、用送貨 AI 排車，或者開收單覆核減錯單。</p><div class="mbtns"><button class="pill pri" data-act="closeM">知道</button></div>'); } });
+  })(tasksWeek);   /* 舊 tasksWeek 只處理試單，唔使再叫 */
+taskProg = (f0 => function (t) { if (t.type !== 'trial' || !t.cid) return f0(t); const w = t.weeks || [], ok = w.filter(x => x.ok).length, C = t.cur || { n: 0, ok: 0, late: 0, err: 0, und: 0 };
+  return [w.length / 4, '第 ' + Math.min(4, w.length + 1) + '／4 週 · 已達標 ' + ok + ' 週 · 只計呢間酒店：每週全部 06:30 前送到（94%）、錯單 2% 以下' + ' · 今個星期送咗 ' + C.n + ' 次，遲 ' + (C.late + C.und) + '、錯 ' + C.err + (w.length ? ' · 上週 ' + (w[w.length - 1].ok ? '達標' : '唔達標') : '')]; })(taskProg);

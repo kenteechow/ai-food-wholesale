@@ -267,7 +267,7 @@ with sync_playwright() as pw:
           const sv=JSON.stringify(P.trucks.map(t=>t.stops)), day0=P.day, t0=G.t;
           const tk=P.trucks.find(t=>t.stops.length>=3); if(!tk) return ['冇一架車有三站'];
           const a=oById(tk.stops[0]), b=oById(tk.stops[1]); const ca=G.custs.find(x=>x.id===a.cid), cb=G.custs.find(x=>x.id===b.cid);
-          if(Math.abs((b.arr-a.leave)-legMin(custNode(ca),custNode(cb)))>1.01) e.push('到達時間唔係按路程計');
+          if(Math.abs((b.arr-a.leave)-legMin(custNode(ca),custNode(cb))-(b.late&&!b.out?b.jam||0:0))>1.01) e.push('到達時間唔係按路程計');
           if(!(tk.km>0)) e.push('冇計公里');
           P.day=G.day; let oid=null, ti=-1, si=-1; P.trucks.some((t0,a)=>t0.stops.some(id=>{const k=P.trucks.findIndex((t,i)=>i!==a&&t.stops.length&&stopFits(oById(id),t)&&capFits(t,oById(id)));if(k>=0){oid=id;ti=k;si=a;return true;}return false;}));   /* v0.13.1：車種分咗五類，搵一對夾得埋嘅車試 */
           if(ti<0) console.log('v0.8.1 呢局冇兩架夾得埋嘅車，跳過改站'); else if(!moveStopTo(oid,ti,1)) e.push('未出車都改唔到站'); else if(P.trucks[ti].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[ti].stops.indexOf(oid));
@@ -368,6 +368,24 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.27.2：文員改職責（唔使牌先轉得）、酒店試單按酒店自己張單計 ----------
+        v272 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal(); const i=s.staff.findIndex(p=>p.role==='clerk'); if(i<0) return ['冇文員'];
+          const p=s.staff[i], keep=JSON.stringify(p), h=retrainHTML(i);
+          if(h.indexOf('data-v="driver"')>=0) e.push('文員可以揀做司機'); if(h.indexOf('貨車駕駛執照')<0) e.push('冇講司機要牌'); if(h.indexOf('data-v="helper"')<0||h.indexOf('data-v="picker"')<0||h.indexOf('data-v="sales"')<0) e.push('冇跟車倉務營業');
+          ACT.retrainDo('driver',{dataset:{k:i}}); if(p.role!=='clerk') e.push('冇牌都轉咗做司機');
+          ACT.retrainDo('helper',{dataset:{k:i}}); if(p.role!=='helper'||p.h!==48) e.push('轉跟車唔啱 '+p.role+' '+p.h);
+          ACT.retrainDo('sales',{dataset:{k:i}}); if(p.role!=='sales'||p.h!==44) e.push('轉返寫字樓工時唔啱 '+p.h); closeModal();
+          if(PBODY.staff('list').indexOf('改職責')<0) e.push('員工卡冇改職責掣');
+          s.staff[i]=JSON.parse(keep);
+          const nT=(G.tasks||[]).length; taskAdd({type:'trial',title:'酒店試單',due:G.day+28,btn:['openP2','睇送貨排程']}); const t=G.tasks[G.tasks.length-1], c=trialOf(t);
+          if(!c||c.win!==CT.hotel.win) e.push('試單冇酒店客'); syncCusts(G.wk); if(c&&c.closed) e.push('試單客俾 syncCusts 清走');
+          const os=genOrders(G.day); if(delivDay(G.day+1)&&!os.some(o=>o.cid===t.cid)) e.push('試單酒店冇落單');
+          t.cur={n:6,ok:6,late:0,err:0,und:0}; const lr=s.hist[s.hist.length-1].lateRate; s.hist[s.hist.length-1].lateRate=0.3; tasksWeek(); s.hist[s.hist.length-1].lateRate=lr;
+          if(!t.weeks||!t.weeks[0]||!t.weeks[0].ok) e.push('酒店準時但全公司遲到就判唔達標');
+          t.cur={n:6,ok:5,late:1,err:0,und:0}; tasksWeek(); if(t.weeks[1].ok) e.push('酒店遲咗都當達標');
+          if(taskProg(t)[1].indexOf('只計呢間酒店')<0) e.push('進度冇講點計');
+          if(c){ G.custs.splice(G.custs.indexOf(c),1); } G.tasks.length=nT; return e})()""")
+        if v272: errs.append('v0.27.2 %s' % v272)
         # ---------- v0.27.1：關咗每日自動調車唔再照租車（用戶「爲什麽系統會自動替我日租雙溫車，我在哪裏關掉」） ----------
         v271 = pg.evaluate("""(()=>{const e=[], s=G.s, keep={a:s.dayAuto,h:s.hireV,m:s.hireMan,n9:G.n9?G.n9.hireV:null}; closeModal();
           s.dayAuto=0; s.hireV=0; if(G.n9) G.n9.hireV=0; ACT.set('1',{dataset:{k:'dayAuto'}}); s.hireV=4.5; if(G.n9) G.n9.hireV=4.5;
