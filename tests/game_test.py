@@ -368,6 +368,9 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.28.1：右上現金「本週每日」有拆分 ----------
+        v281 = pg.evaluate("""(()=>{const e=[]; const h=hudTR(); if(h.indexOf('本週每日')<0) e.push('冇寫本週每日'); const tip=cashWkTip(); if(tip.indexOf('收客數')<0||tip.indexOf('唔係利潤')<0) e.push('冇拆分'); return e})()""")
+        if v281: errs.append('v0.28.1 %s' % v281)
         # ---------- v0.28.0：就快過期貨預設處理步驟（熟客七折 → 清貨商三折 → 最後一日員工福利或捐出 → 過期報廢） ----------
         v280 = pg.evaluate("""(()=>{const e=[]; closeModal(); skuInit(); const S=G.sku, keepB=JSON.stringify(S.b), keepP=JSON.stringify(S.pol||null), keepH=S.hx, oo=G.s.oneoff, rep=G.s.rep;
           const P=expPol(); P.disc=1; P.job=1; P.last='staff'; S.hx=null;

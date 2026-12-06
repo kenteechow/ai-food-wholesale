@@ -51,3 +51,13 @@ document.addEventListener('change', e => { const t = e.target; if (!t.classList 
 ACT.skuClear = (v, b) => { const x = SKU.find(y => y.id === b.dataset.k), B = G.sku && G.sku.b[b.dataset.k]; if (!x || !B) return; const bt = B.find(y => y.exp === +v); if (!bt) return; const amt = Math.round(bt.q * x.val * 0.7); B.splice(B.indexOf(bt), 1);
   oneOff(G.s, amt, '即將過期貨清貨收入'); const H = G.sku.hx = G.sku.hx || { disc: [0, 0], job: [0, 0], staff: [0, 0], donate: [0, 0], min: 0 }; H.disc[0] += bt.q; H.disc[1] += amt; H.min += 5; glog(x.n + ' ' + bt.q + ' ' + x.u + ' 七折清貨，收返 ' + fmtK(amt), 'stock', { toast: 1 }); };
 if (typeof FKW === 'object') FKW['stock.sku'] += ' 就快過期 清貨商 二手 員工福利 食物銀行 捐';
+
+/* ---------- v0.28.1：右上「今日 ±$」講清楚 ----------
+   用戶 12-06：「“今日 +”是什麽算了什麽」
+   其實係今個星期嘅現金變動（收數 − 付貨款 − 開支 − 錯單補送 + 一次性收支）÷ 7，每日 18:00 收工行一格；唔係利潤，亦唔係今日真係收咗幾多。
+   而家寫「本週每日」，滑鼠移過見拆分。 */
+function cashWkTip() { const h = G.s.hist[G.s.hist.length - 1]; if (!h || !G.cash0 && G.cash0 !== 0) return '';
+  const f = v => (v >= 0 ? '+' : '−') + fmtK(Math.abs(v)), oo = h.oneoff || 0, apPay = h.apPay || 0, coll = h.coll || 0, opex = h.opex || 0, err = Math.max(0, coll - apPay - opex - (h.cf || 0));
+  return '今個星期現金點變（引擎每星期計一次，每日 18:00 收工行七分一）：收客數 ' + f(coll) + '；付供應商貨款 ' + f(-apPay) + '；人工租金車等開支 ' + f(-opex) + (err > 1 ? '；錯單補送 ' + f(-err) : '') + (oo ? '；一次性（買賣車、部署 AI、遣散、清貨等）' + f(oo) : '') + '。合共 ' + f(G.s.cash - G.cash0) + '，即每日 ' + f(todayDelta()) + '。呢個係現金，唔係利潤：客月結 30–60 日先畀錢，貨款同人工就要即刻畀。'; }
+const _hudTR281 = hudTR; hudTR = function () { const h = _hudTR281.apply(this, arguments); if (G.visit) return h; const tip = esc(cashWkTip());
+  return h.replace('<div class="kpi', '<div title="' + tip + '" class="kpi').replace('>今日 ', '>本週每日 '); };
