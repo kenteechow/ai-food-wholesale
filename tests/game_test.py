@@ -363,6 +363,38 @@ with sync_playwright() as pw:
       const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
       s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
     if v13: errs.append('v0.13.0 %s' % v13)
+    # ---------- v0.26.0：禁區時段、食飯、下晝更、錯單補送、出事客、合約價、斷貨事件、天氣、逐件存貨 ----------
+    v260 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal();
+      const c={dist:'旺角'}; if(!inRestr(c,480)||inRestr(c,700)) e.push('禁區時段唔啱'); const o0={}; if(stopXtra(o0,c,480,{})!==RESTR_MIN||!o0.restr) e.push('禁區冇加時間');
+      if(mealGap({dep:300,stops:[1,2]},680,0)!==MEAL_MIN||mealGap({dep:300,stops:[1,2]},500,0)) e.push('食飯時間唔啱');
+      const P=G.plan; if(P&&P.trucks.length){ planEta(); const long=P.trucks.find(t=>(t.tl||[]).some(x=>x.lab==='司機食飯休息')); const any=P.trucks.find(t=>t.stops.length&&!t.hire&&(t.tl||[]).some(x=>x.k==='s'&&x.t0-t.dep>=MEAL_AFTER+40)); if(any&&!(any.tl.some(x=>x.lab==='司機食飯休息'))) e.push('長線車冇食飯'); }
+      const n0=s.staff.length; ACT.pmHire(); if(s.staff.length!==n0+1||!pmDrivers().length) e.push('請唔到下晝更'); const dF=driversFor(G.day); if(dF.pm!==1) e.push('下晝更算咗做朝早司機');
+      if(P){ resequence(P); const pm=P.trucks.find(t=>t.pmD); if(pm){ const x=drvShift(pm); if(!x.pm||x.end>(pm.ret||0)) e.push('下晝更冇幫朝早司機收工'); } } ACT.pmFire(); if(pmDrivers().length) e.push('減唔到下晝更');
+      const cu=G.custs.find(x=>!x.dis); if(cu){ const w0=churnW(cu,false); cu.pd=0.04; if(!(churnW(cu,false)<w0)) e.push('合約價冇減流失'); if(!(custDiscCalc()>0)) e.push('冇平均折扣'); const a=JSON.parse(JSON.stringify(s)); a.custDisc=0.02; shopStep(a,{d:1,r:RNG(5)}); const b=JSON.parse(JSON.stringify(s)); b.custDisc=0; shopStep(b,{d:1,r:RNG(5)}); if(!(a.hist[a.hist.length-1].rev<b.hist[b.hist.length-1].rev)) e.push('合約價冇減營業額'); cu.pd=0; }
+      if(!EVN.supShort) e.push('冇斷貨事件'); else { const m=EVN.supShort.make(); if(!m.o||m.o.length!==3) e.push('斷貨事件選項唔啱'); }
+      let rd=0; for(let d=0;d<364;d++) if(wxRain(d)) rd++; if(!(rd>35&&rd<110)) e.push('落雨日數唔合理 '+rd);
+      skuInit(); if(Object.keys(G.sku.b).length!==SKU.length) e.push('逐件存貨唔齊'); skuUse(); if(PBODY.stock('sku').indexOf('先入先出')<0) e.push('冇逐件存貨頁');
+      const er=G.orders.find(o=>o.st==='done'&&!o.err); if(er&&delivDay(G.day)){ er.err=true; const keep=G.dLog22, Pd=G.plan.day; G.plan.day=er.day; G.dLog22=-1; dayLog22(er.day+1); G.plan.day=Pd; G.dLog22=keep; if(!er.fix2) e.push('錯單冇補送'); er.err=false; }
+      return e})()""")
+    if v260: errs.append('v0.26.0 %s' % v260)
+    # ---------- v0.25.0：HOS LAB 聯絡卡、跟車派車同告票、AI 覆核、轉型路線、AI 成本測試 ----------
+    v250 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal();
+      const c=ctaHTML(); if(c.indexOf('hoslabworkshop_ken')<0||c.indexOf('HK$1,200')<0||c.indexOf('<img')<0) e.push('聯絡卡唔齊');
+      const P=G.plan; if(P&&P.trucks.length){ resequence(P); const n=s.staff.filter(p=>p.role==='helper').length, h=P.trucks.filter(t=>t.help).length; if(h!==Math.min(n,P.trucks.filter(t=>t.stops.length&&!t.hire).length)) e.push('跟車數唔啱 '+h+'/'+n);
+        if(n){ const sc=P.trucks.map(t=>t.stops.length&&!t.hire?helpScore(t):-1), top=sc.indexOf(Math.max(...sc)); if(!P.trucks[top].help) e.push('最需要嗰架冇跟車'); }
+        if(drvHTML().indexOf('跟車派去邊架車')<0) e.push('司機工時頁冇跟車'); }
+      const a=JSON.parse(JSON.stringify(s)); shopStep(a,{d:1,r:RNG(3)}); const b=JSON.parse(JSON.stringify(s)); b.tickK=2; shopStep(b,{d:1,r:RNG(3)}); if(!(b.hist[b.hist.length-1].cost.tick>a.hist[a.hist.length-1].cost.tick*1.5)) e.push('告票倍數冇效');
+      const r=JSON.parse(JSON.stringify(s)); r.ai.ord.lvl=2; r.ai.ord.prev=2; shopStep(r,{d:1,r:RNG(3)}); const r2=JSON.parse(JSON.stringify(s)); r2.ai.ord.lvl=2; r2.ai.ord.prev=2; r2.staff[0].aiRev=1; shopStep(r2,{d:1,r:RNG(3)}); if(!(r2.hist[r2.hist.length-1].errRate<r.hist[r.hist.length-1].errRate)) e.push('覆核員冇減錯單');
+      const f=JSON.parse(JSON.stringify(s)); f.ai.ord.lvl=2; shopStep(f,{d:1,r:RNG(3)}); const f2=JSON.parse(JSON.stringify(s)); f2.ai.ord.lvl=2; f2.aiFeeK=2; shopStep(f2,{d:1,r:RNG(3)}); if(!(f2.hist[f2.hist.length-1].cost.ai>f.hist[f.hist.length-1].cost.ai*1.8)) e.push('月費倍數冇效');
+      Object.keys(REVX).forEach(k=>{ const Q=revBuild(k,123); if(Q.rows.length!==5) e.push(k+' 覆核行數'); if(Q.bad>=0&&Q.rows[Q.bad][0]===Q.rows[Q.bad][1]) e.push(k+' 錯行冇分別'); });
+      revOpen('ord',null); if(document.querySelectorAll('#modal [data-act="revPick"]').length!==6) e.push('覆核掣唔夠'); const bad=G.rev.bad; ACT.revPick(bad); if(!G.rev.done||G.rev.pick!==bad) e.push('揀咗冇結果'); if(document.querySelector('#modal').innerText.indexOf('人要把關')<0) e.push('冇講人把關'); ACT.revClose();
+      const o=G.orders.find(x=>!x.err&&!x.miss); if(o){ revOpen('ord',o.id); G.rev.bad=0; ACT.revPick(-1); if(!o.err) e.push('實戰走漏冇變錯單'); o.err=false; ACT.revClose(); }
+      if(PBODY.ai('ord').indexOf('試吓做 AI 覆核員')<0) e.push('崗位頁冇覆核練習');
+      const p=s.staff.find(x=>x.role==='clerk'); if(p){ const c0=s.cash; ACT.pathGo(String(s.staff.indexOf(p)),{dataset:{k:'care'}}); if(!(p.path&&p.path.k==='care')) e.push('轉型冇開始'); const w=s.week; s.week=p.path.until; pathWeek(); s.week=w; if(p.role!=='sales') e.push('轉型完冇轉職'); p.role='clerk'; delete p.path; }
+      if(PBODY.staff('path').indexOf('轉型路線')<0) e.push('冇轉型頁');
+      if(s.ai&&!ALLD.some(d=>lvlOf(s,d.id)>=1)){ s.ai.ord=s.ai.ord||{}; } stressRun('fee2'); const R=G.stress; if(!(R&&isFinite(R.cur)&&isFinite(R.st)&&isFinite(R.none))) e.push('成本測試冇數'); if(R&&!(R.st<=R.cur+1)) e.push('月費加倍反而多錢');
+      return e})()""")
+    if v250: errs.append('v0.25.0 %s' % v250)
     # ---------- v0.24.0：ERP、AI 維護、崗位診斷、同行、單據流、試作案例、換店名 ----------
     v240 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal();
       const a=JSON.parse(JSON.stringify(s)); a.erp=0; shopStep(a,{d:1,r:RNG(7)}); const b=JSON.parse(JSON.stringify(s)); b.erp=1; shopStep(b,{d:1,r:RNG(7)}); const ha=a.hist[a.hist.length-1], hb=b.hist[b.hist.length-1];

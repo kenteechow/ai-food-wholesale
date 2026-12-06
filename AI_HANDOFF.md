@@ -118,4 +118,10 @@
 116. AI 效果衰退經 `dqLv` 乘 `1 − aiDrift`；`s.aiMaint` 冇設定（沙盒、對照店、舊存檔）就唔衰退。新開局由 `startGame` 包住設 `staff`。
 117. ERP 校正：`SCEN.mid.erpBase` 表示原本嘅數已經計咗 ERP；`erpK` 對有 `erpBase` 嘅開局，有 ERP 唔再減、冇 ERP 反而多。加新開局要諗清楚佢本身有冇 ERP。
 118. 三分鐘挑戰期間 `G.challenge.phase === 'on'`：`save` 唔存、速度掣同空白鍵、1–4 唔郁時間；挑戰局嘅車隊少咗一架（常溫車），唔好當正常局。
+119. HOS LAB 聯絡資料喺 `p_v25.js` `CTA` 同 `HOS_SVC`；改價錢或者聯絡方式改呢度。QR 係遊戲自己按 `CTA.url` 生成（`p_hosimg.js`），用戶宣傳圖上面嗰個掃唔到，唔好用返佢。
+120. 跟車：`planEta`、排車成本、`planScore` 一律經 `tkHelp(tk, i, n)`；`helperAssign` 喺 `resequence` 前派（`tk.help`）。冇派過（舊存檔）照舊頭幾架。
+121. `planEta` 每站落貨時間加 `stopXtra`（禁區），每架車一次 `mealGap`（食飯）；兩樣都喺 `p_v26.js`，改時間要跑平衡（地圖實際遲到會入錢）。
+122. 下晝更司機係 `role: 'driver'` 加 `pm: 1`：`assignDrivers` 唔會派佢揸朝早車（暫時當佢休息），`driversFor` 唔計佢；第二轉 host 有 `tk.pmD`，`drvEnd` 冇上限，`drvShift` 計到交更（`tk.pmAt`）。
+123. 逐件存貨（`G.sku`）同出事客落少單、錯單補送都係睇得見嘅版本，唔會直接改引擎嘅錢；要入錢就學 `obsLate` 咁做引擎參數。
+124. 新事件要加入 `EVENTS` 同 `EVN`（`EVN` 喺 `p_events.js` 載入時建，後加嘅要自己補），每個事件三個版本可以喺 `make` 入面揀。
 

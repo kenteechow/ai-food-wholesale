@@ -77,6 +77,8 @@ function depotXY() { return nodeXY(depotNode()); }
    貨車冇分時段收費。將軍澳隧道 2022 年起免費。每次入隧道收一次（兩個方向都收，估）。 */
 const TOLL_GV = { '海底隧道': 50, '東區海底隧道': 50, '西區海底隧道': 50, '大欖隧道': 43, '大老山隧道': 24, '獅子山隧道': 8, '城門隧道': 8, '香港仔隧道': 8, '尖山隧道': 8, '沙田嶺隧道': 8, '大圍隧道': 8 }, TOLL_VOT = 3;
 function tollE() { const O = osmInit(); if (O.te) return O.te; const te = new Float32Array(O.nE), byN = O.names.map(n => TOLL_GV[n] || 0); for (let i = 0; i < O.nE; i++) te[i] = byN[O.enm[i]] || 0; return (O.te = te); }
+/* v0.25.0：跟車由 `helperAssign` 逐架派（`tk.help`）；未派過就照舊頭幾架 */
+function tkHelp(tk, i, n) { return tk && tk.help !== undefined ? !!tk.help : i < n; }
 function routeN(a, b) {
   const O = osmInit(); if (a === b) return { min: 0, km: 0, pts: [O.nx[a], O.ny[a]] }; const key = a * 65536 + b; let r = O.rc.get(key); if (r) return r;
   const TE = tollE(), run = ++O.run, g = O.g, pe = O.pe, stp = O.stamp, F = O.F, tx = O.nx[b], ty = O.ny[b], vm = 60 / RSPD[1], hq = [], hk = [];
@@ -104,7 +106,7 @@ planEta = function () {
   if (!G.plan || !osmInit()) return; const helpers = G.s.staff.filter(p => p.role === 'helper').length, d0 = depotNode();
   G.plan.trucks.forEach((tk, i) => {
     /* tk.tl：成日嘅時間線（d 揸車、s 落貨、x 過貨、w 喺倉等），畫車位置同路線用；tk.ev：支援事件（v0.8.10） */
-    const un = 8 * (1 - (i < helpers ? 0.3 : 0)) * (tk.hire ? 1.15 : 1) * (tk.drvK || 1), ev = tk.ev || [], tl = []; let t = tk.dep + 6, p = d0, km = 0;
+    const un = 8 * (1 - (tkHelp(tk, i, helpers) ? 0.3 : 0)) * (tk.hire ? 1.15 : 1) * (tk.drvK || 1), ev = tk.ev || [], tl = []; let t = tk.dep + 6, p = d0, km = 0, ate = 0;
     const drive = (q, lab, h) => { if (q === p) { if (h) { tl.push({ k: 'w', n: p, t0: t, t1: t + h.min, lab: h.lab }); t += h.min; } if (lab !== '返倉') t += legMin(p, p); return; } const tq = typeof tunQ === 'function' ? tunQ(p, q, t) : 0, m = legMin(p, q) + tq;   /* v0.22.0：繁忙時段過海排隊 */   /* 同一個路口兩間客：唔使揸車，但照計泊車 3 分鐘 */
       const leg = { k: 'd', a: p, b: q, t0: t, t1: t + m, lab }; if (tq) { leg.tq = tq; leg.lab = (lab || '') + '（隧道排隊 ' + Math.round(tq) + ' 分鐘）'; } if (h) { leg.stall = { at: clamp(h.at, t, t + m), min: h.min, lab: h.lab }; leg.t1 += h.min; }   /* v0.19.0：路上突發（塞車、壞車）喺呢段路停低 */ tl.push(leg); km += routeN(p, q).km + (h && h.km || 0); t = leg.t1; p = q; };
     const doEv = k => ev.filter(e => e.idx === k).forEach(e => {
@@ -115,10 +117,11 @@ planEta = function () {
         drive(e.node, '去支援 ' + (e.who + 1) + ' 號車'); }
       const t0 = t; t = Math.max(t, e.meetT) + e.min; tl.push({ k: 'x', n: p, t0, t1: t, lab: e.k === 'meet' ? '幫 ' + (e.who + 1) + ' 號車過貨' : (e.who + 1) + ' 號車嚟支援，過緊貨' }); });
     tk.stops.forEach((id, k) => { doEv(k); const o = oById(id); if (!o) return; const c = custOf(o), q = c ? custNode(c) : p;
+      if (!ate && !tk.hire && typeof mealGap === 'function') { const mm = mealGap(tk, t, k); if (mm) { ate = 1; tl.push({ k: 'w', n: p, t0: t, t1: t + mm, lab: '司機食飯休息' }); t += mm; } }   /* v0.26.0 */
       drive(q, c ? c.name : '', (tk.hold || []).find(h => h.k === k));
       /* v0.19.0：未開門要等（有後巷鎖匙／收貨位就唔使）；午市同收工之後唔收 → 今日冇送到 */
       if (typeof recvOpen === 'function' && c) { const op = recvOpen(c); o.wOpen = 0; if (t < op) { tl.push({ k: 'w', n: q, t0: t, t1: op, lab: '等 ' + c.name + ' 開門' }); o.wOpen = op; t = op; } const ln = recvLunch(c, o, t); if (ln) { tl.push({ k: 'w', n: q, t0: t, t1: ln, lab: '等 ' + c.name + ' 午市完' }); t = ln; } const why = recvShut(c, t, o), wasRej = o.rej; o.rej = why || null; if (why) { o.arr = Math.round(t); o.eta = o.arr; o.leave = o.arr; o.truck = i; o.undel = 1; o.lateW = true; tl.push({ k: 's', n: q, t0: t, t1: t + 2, id, lab: c.name + '（' + why + '，冇收）' }); t += 2; return; } else if (wasRej) o.undel = 0; }
-      o.arr = Math.round(t); o.eta = o.arr; o.busy = typeof recvBusy === 'function' && c ? recvBusy(c, o, t) : false; const uT = un * stopUnK(o) + (o.late ? 20 : 0) + (o.busy ? 10 : 0); tl.push({ k: 's', n: q, t0: t, t1: t + uT, id, lab: c ? c.name + (o.busy ? '（午市忙，落貨慢）' : '') : '' }); t += uT; o.leave = Math.round(t);
+      o.arr = Math.round(t); o.eta = o.arr; o.busy = typeof recvBusy === 'function' && c ? recvBusy(c, o, t) : false; const uT = un * stopUnK(o) + (o.late ? 20 : 0) + (o.busy ? 10 : 0) + (typeof stopXtra === 'function' ? stopXtra(o, c, t, tk) : 0);   /* v0.26.0：禁區時段泊遠啲搬 */ tl.push({ k: 's', n: q, t0: t, t1: t + uT, id, lab: c ? c.name + (o.busy ? '（午市忙，落貨慢）' : '') : '' }); t += uT; o.leave = Math.round(t);
       o.truck = i; o.lateW = o.eta > winOf(o) + 15; if (G.planAuto) o.lw0 = o.lateW; });
     doEv(tk.stops.length); drive(d0, '返倉');
     tk.km = km; tk.ret = Math.round(t); tk.tl = tl; tk.over = tk.stops.some(id => { const o = oById(id); return o && o.lateW; });
@@ -135,7 +138,7 @@ planEta = function () {
    每架車入面：喺「唔會令遲到站多過最早到期先送」嘅前提下，揀最近嗰間先去；排完再做 2-opt（掉轉一段）拉直兜路，只要遲到站唔多過之前、路程短咗就接受。
    人手排同 AI 排都用呢套次序；分別係人手排按地區分車、用估算時間，AI 排會跨車調站、用真實路線核對。 */
 function seqTools(ti, dep, start, t0) {
-  const d0 = depotNode(), drv = lv(G.s, 'drv', DEPT.drv.keep), helpers = G.s.staff.filter(x => x.role === 'helper').length, u = 8 * (1 - (ti < helpers ? 0.3 : 0)) * ((G.plan && G.plan.trucks[ti] && G.plan.trucks[ti].drvK) || 1), O = osmInit();
+  const d0 = depotNode(), drv = lv(G.s, 'drv', DEPT.drv.keep), helpers = G.s.staff.filter(x => x.role === 'helper').length, u = 8 * (1 - (tkHelp(G.plan && G.plan.trucks[ti], ti, helpers) ? 0.3 : 0)) * ((G.plan && G.plan.trucks[ti] && G.plan.trucks[ti].drvK) || 1), O = osmInit();
   const nd = o => custNode(custOf(o)), dl = o => winOf(o) + 15, opn = o => typeof opnOf === 'function' ? opnOf(o) : 0, tt = (a, b) => (3 + ttEst(a, b)) * drv, km = (a, b) => { const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; };
   /* 由 (t, cur) 出發照 L 次序送，幾多站遲 */
   const lateOf = (L, t, cur) => { let n = 0; for (const o of L) { const q = nd(o); t = Math.max(t + tt(cur, q), o._op ?? opn(o)); if (t > dl(o)) n++; t += u * stopUnK(o) + (o.late ? 20 : 0); cur = q; } return n; };
@@ -211,7 +214,7 @@ function aiPlan(p) {
   const node = {}, dl = {}, un = o => (o.late ? 20 : 0); all.forEach(o => { node[o.id] = custNode(custOf(o)); dl[o.id] = winOf(o) + 15; });
   const O = osmInit(), tt = (a, b) => (3 + ttEst(a, b)) * drv, km = (a, b) => { const r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.4; };
   /* 成本：每個遲到站 40 ＋ 遲幾多分鐘 × 6，加車用時（分鐘），加公里 × KMW（油錢、路費、司機），13:00 後加班再加 */
-  const cost = (L, ti) => { let t = p.trucks[ti].dep + 6, q = d0, late = 0, dist = 0; const u = 8 * (1 - (ti < helpers ? 0.3 : 0)) * (p.trucks[ti].drvK || 1);
+  const cost = (L, ti) => { let t = p.trucks[ti].dep + 6, q = d0, late = 0, dist = 0; const u = 8 * (1 - (tkHelp(p.trucks[ti], ti, helpers) ? 0.3 : 0)) * (p.trucks[ti].drvK || 1);
     for (let k = 0; k < L.length; k++) { const o = L[k], n = node[o.id]; t = Math.max(t + tt(q, n), o._op ?? (typeof opnOf === 'function' ? opnOf(o) : 0)); dist += km(q, n); if (t > dl[o.id]) late += 40 + (t - dl[o.id]) * 6; t += u * stopUnK(o) + un(o); q = n; }
     const ret = t + tt(q, d0); dist += km(q, d0); return late + (ret - p.trucks[ti].dep) + dist * KMW + Math.max(0, ret - 780); };
   const distOf = L => { let q = d0, d = 0; L.forEach(o => { d += km(q, node[o.id]); q = node[o.id]; }); return d + km(q, d0); };
@@ -244,7 +247,7 @@ function aiPlan(p) {
 }
 /* 用真實路線計一份排法會遲幾多站、行幾多公里（唔改訂單） */
 function planScore(trucks) { const d0 = depotNode(), drv = lv(G.s, 'drv', DEPT.drv.keep), helpers = G.s.staff.filter(x => x.role === 'helper').length; let late = 0, km = 0, end = 0;
-  trucks.forEach((tk, i) => { let t = tk.dep + 6, q = d0; const u = 8 * (1 - (i < helpers ? 0.3 : 0)) * (tk.drvK || 1) * (tk.hire ? 1.15 : 1);
+  trucks.forEach((tk, i) => { let t = tk.dep + 6, q = d0; const u = 8 * (1 - (tkHelp(tk, i, helpers) ? 0.3 : 0)) * (tk.drvK || 1) * (tk.hire ? 1.15 : 1);
     tk.stops.forEach(id => { const o = oById(id), c = custOf(o); if (!c) return; const n = custNode(c), r = routeN(q, n); t += (3 + r.min) * drv; km += r.km; if (t > winOf(o) + 15) late++; t += u * stopUnK(o) + (o.late ? 20 : 0); q = n; });
     const r = routeN(q, d0); km += r.km; end = Math.max(end, t + (3 + r.min) * drv); });
   return { late, km, end }; }

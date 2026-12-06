@@ -811,3 +811,22 @@ body.m-film #hud-tl,body.m-film #hud-tr,body.m-film #hud-bl,body.m-film #hud-vis
 #tsvc .pill{min-width:0;white-space:normal}
 #tsvc .pill b,#tsvc .pill small{white-space:normal;overflow-wrap:anywhere}
 .mcf span{white-space:nowrap}.mcf input:not([type]){flex:1 1 auto;width:auto}
+/* v0.25.0：HOS LAB 聯絡卡、跟車、覆核、轉型 */
+.hosc{gap:10px}.hosh{display:flex;align-items:center;gap:10px}.hosh img{width:48px;height:48px;border-radius:10px}.hosh span{display:flex;flex-direction:column}
+.hossvc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.hossvc div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08)}
+.hossvc em{font-style:normal;font-weight:700;color:#f5b82e;font-size:16px}.hossvc small{opacity:.8}
+.hosq{display:flex;gap:12px;align-items:center}.hosq img{width:110px;height:110px;border-radius:8px;background:#fff;padding:4px}
+.hosq span{display:flex;flex-direction:column;gap:3px}.hosq a{color:var(--s1);word-break:break-all}
+.hlpl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.hlpl span{display:flex;flex-direction:column;font-size:12px;padding:5px 10px;border-radius:10px;background:rgba(127,127,127,.1)}
+.hlpl span.on{background:rgba(46,160,90,.22)}.hlpl small{opacity:.75}
+.revg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.revg>div{display:flex;flex-direction:column;gap:6px}
+.revg span,.revg button{padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.1);font:inherit;color:inherit;text-align:left;border:1px solid transparent;min-height:38px}
+.revg span{font-family:"Comic Sans MS","Kaiti TC","STKaiti",cursive;opacity:.9}
+.revg button{cursor:pointer;border-color:rgba(127,127,127,.3)}.revg button:hover{border-color:var(--s1)}
+.revask{border:1px solid #e0a92e}
+.pathk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:8px 0}
+.pathk div{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.08);font-size:13px}.pathk small{opacity:.75}
+/* v0.26.0：逐件存貨、下晝更 */
+.sksoon{display:flex;flex-direction:column;gap:6px;margin:8px 0}.sksoon span{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:6px 10px;border-radius:8px;background:rgba(250,178,25,.14);font-size:13px}
+.dn{color:#e66767}.mbtnsx{display:flex;gap:6px;margin-top:6px}

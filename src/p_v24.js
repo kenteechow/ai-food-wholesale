@@ -51,13 +51,13 @@ const _titleRender24 = titleRender; titleRender = function () { _titleRender24()
   t.insertAdjacentHTML('afterend', '<div id="tsvc"><button class="pill" data-act="myCo"><b>用你間公司開局</b><small>入人數、車、客，玩完出崗位診斷</small></button><button class="pill" data-act="chGo"><b>三分鐘挑戰</b><small>今晚排車，同 AI 比</small></button></div>'); };
 
 /* ---------- AI 持續維護 ---------- */
-const AIM = { none: ['冇人理', '唔使錢；但菜單、貨名、客人寫法轉咗冇人更新，部署 8 週後效果每週跌 1.5%'], staff: ['員工兼顧', '文員每個 L2 以上崗位每週用 1 個鐘睇錯誤、更新貨品表；效果每週跌 0.6%'], pro: ['外判維護', '每個 L2 以上崗位每月 $1,200，定期更新同測試，效果唔跌'] };
+const AIM = { none: ['冇人理', '唔使錢；但菜單、貨名、客人寫法轉咗冇人更新，部署 8 週後效果每週跌 1.5%'], staff: ['員工兼顧', '文員每個 L2 以上崗位每週用 1 個鐘睇錯誤、更新貨品表；效果每週跌 0.6%'], pro: ['外判維護', '每月 $800 起（第一個 L2 以上崗位），之後每個 $400；定期更新同測試，效果唔跌'] };
 function aiMaint() { return (G && G.s && G.s.aiMaint) || 'none'; }
 function driftRows() { return ALLD.filter(d => lvlOf(G.s, d.id) >= 1).map(d => ({ d, k: aiDrift(G.s, d.id) })); }
 function maintHTML() { const m = aiMaint(), R = driftRows(), n = aiOnN(G.s);
   return '<div class="stcard maintc"><b>AI 持續維護</b> ' + seg2('aiMaint', m, Object.keys(AIM).map(k => [k, AIM[k][0]])) + '<p class="hint">' + AIM[m][1] + '。AI 唔係裝完就一世：貨名、價錢、客人寫法、供應商模型都會變，冇人跟效果會慢慢跌（數字估）。</p>' +
     (R.length ? '<div class="mtl">' + R.map(x => '<span class="' + (x.k > 0.15 ? 'bad' : x.k > 0.02 ? 'warn' : '') + '">' + x.d.name + ' L' + lvlOf(G.s, x.d.id) + '：效果剩 ' + Math.round((1 - x.k) * 100) + '%</span>').join('') + '</div>' : '<small>未有部署 AI。</small>') +
-    (m !== 'pro' && R.some(x => x.k > 0) ? '<button class="mini" data-act="aiFix">做一次大檢查（$3,000，效果回復）</button>' : '') + (m === 'pro' ? '<small>而家每月 ' + fmt$(n * AIM_FEE) + '（' + n + ' 個崗位）</small>' : '') + '</div>'; }
+    (m !== 'pro' && R.some(x => x.k > 0) ? '<button class="mini" data-act="aiFix">做一次大檢查（$3,000，效果回復）</button>' : '') + (m === 'pro' ? '<small>而家每月 ' + fmt$(aimFee(G.s)) + '（' + n + ' 個崗位）</small>' : '') + '</div>'; }
 Object.assign(ACT, { aiFix: () => { oneOff(G.s, -3000, 'AI 大檢查同更新（估）'); G.s.aiFix = G.s.week; glog('做咗一次 AI 大檢查：更新貨品表、睇返錯誤，效果回復', 'ai', { toast: 1 }); } });
 const _set24 = ACT.set; ACT.set = (v, b) => { const k = b && b.dataset.k;
   if (k === 'aiMaint') { G.s.aiMaint = v; glog('AI 維護改做「' + AIM[v][0] + '」', 'ai', { toast: 1 }); return; }
@@ -153,7 +153,8 @@ function scoreCard() { const W = 1080, H = 1350, cv = document.createElement('ca
   box(72, 540, '客人體驗分', Math.round(h.exp) + ' / 100', pp('客人體驗分')); box(560, 540, '每月利潤（近 4 週）', fmtK(s.hist.slice(-4).reduce((a, r) => a + r.profit + r.oneoff, 0) / Math.max(1, Math.min(4, s.hist.length)) * WPM), pp('每月利潤'));
   t(72, 870, 'AI 接手咗', 34, '#ffffff', 700); t(72, 920, ai.length ? ai.slice(0, 4).join('、') + (ai.length > 4 ? ' 等' : '') : '未部署', 30, '#c3c2b7');
   t(72, 1010, '一定要人做', 34, '#ffffff', 700); t(72, 1060, '揸車、搬貨、驗溫、傾價傾數、處理投訴、覆核 AI', 30, '#c3c2b7');
-  c.fillStyle = col; c.fillRect(72, 1170, 936, 3); t(72, 1240, CTA.name + (CTA.contact ? ' · ' + CTA.contact : ''), 30, '#ffffff', 700); t(72, 1290, '模擬遊戲，數字係估算 · 店名人名虛構', 24, '#8a8a86');
+  c.fillStyle = col; c.fillRect(72, 1160, 936, 3); const Li = typeof hosImg === 'function' ? hosImg('logo') : null, Qi = typeof hosImg === 'function' && CTA.contact ? hosImg('qr') : null, tx = Li ? 210 : 72;
+  if (Li) c.drawImage(Li, 72, 1190, 116, 116); t(tx, 1228, CTA.name, 32, '#ffffff', 700); if (CTA.contact) t(tx, 1272, CTA.contact, 26, col); t(tx, 1310, '模擬遊戲，數字係估算 · 店名人名虛構', 22, '#8a8a86'); if (Qi) c.drawImage(Qi, W - 72 - 140, 1180, 140, 140);
   return new Promise(r => cv.toBlob(b => r(b), 'image/png')); }
 
 /* ---------- 三分鐘挑戰：今晚排車 ---------- */

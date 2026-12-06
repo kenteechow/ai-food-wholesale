@@ -86,7 +86,8 @@ function dqLv(s, id, arr) { return lerp(arr[0], lv(s, id, arr), (0.4 + 0.6 * s.d
 function aiDrift(s, id) { const m = s.aiMaint; if (!m || m === 'pro') return 0; const a = s.ai[id]; if (!a || !a.lvl) return 0; const w = s.week - Math.max(a.since, s.aiFix === undefined ? -99 : s.aiFix); return clamp((w - 8) * (m === 'none' ? 0.015 : 0.006), 0, 0.5); }
 /* v0.24.0：ERP（對存貨開送貨單、開發票自動）。中型分銷商本身有舊 ERP（`erpBase`），校正已經計咗 */
 const ERP_K = { buy: 0.75, ar: 0.65 }, ERP_USER = 250;
-const AIM_FEE = 1200, AIM_STAFF_H = 1;   /* 外判維護每個 L2 以上崗位每月 $1,200；員工兼顧每個崗位每週 1 個鐘（估） */
+const AIM_FEE = 800, AIM_FEE2 = 400, AIM_STAFF_H = 1;   /* v0.25.0：外判維護跟 HOS LAB 收費：每月 $800 起（第一個崗位），之後每個 $400（估）；員工兼顧每個崗位每週 1 個鐘（估） */
+function aimFee(s) { const n = aiOnN(s); return n ? AIM_FEE + AIM_FEE2 * (n - 1) : 0; }
 function aiOnN(s) { return ALLD.filter(d => lvlOf(s, d.id) >= 2).length; }
 function erpK(s, k) { const base = SCEN[s.sc] && SCEN[s.sc].erpBase; return s.erp ? (base ? 1 : ERP_K[k]) : (base ? 1 / ERP_K[k] : 1); }
 function effH(p) { return Math.max(0, p.h - (p.absH || 0)) * (p.spd || 1) * (p.train > 0 ? 0.5 : 1) * (p.ramp > 0 ? 0.7 : 1); }   /* absH 病假遲到（v0.7）、spd 特質同士氣 */
@@ -114,7 +115,7 @@ function aiFeeOf(s, id, lvl, orders) {
   if (!lvl) return 0; const d = DEPT[id], usage = 0.6 + 0.4 * orders / 500;
   return d.levels[lvl - 1].fee * usage + (d.perVeh ? d.perVeh[lvl] * vehCount(s) : 0);
 }
-function aiFee(s, orders) { let f = 0; ALLD.forEach(d => { if (s.ai[d.id]) f += aiFeeOf(s, d.id, s.ai[d.id].lvl, orders); }); return f * s.mod.aifee; }
+function aiFee(s, orders) { let f = 0; ALLD.forEach(d => { if (s.ai[d.id]) f += aiFeeOf(s, d.id, s.ai[d.id].lvl, orders); }); return f * s.mod.aifee * (s.aiFeeK || 1) + (s.aiPerOrd ? orders * WPM * s.aiPerOrd * aiOnN(s) : 0); }   /* v0.25.0：AI 成本測試（月費倍數、按單收費） */
 /* 附加崗位每週額外工時（按規模） */
 function xH(s, id) { return lvx(s, id, DEPT[id].hrs) * clamp(custTotal(s) / 120, 0.35, 2.5); }
 function custTotal(s) { let n = 0; CTYPE.forEach(c => n += s.cust[c.id]); return n; }
@@ -236,7 +237,7 @@ function shopStep(s, nz) {
   /* 4 結果：漏單、錯單、缺貨、送唔到、遲到 */
   const missRate = clamp(lv(s, 'ord', DEPT.ord.miss) + (1 - f.ord) * 0.25, 0, 0.6);
   const captured = orders * (1 - missRate);
-  const errE = dqLv(s, 'ord', s.review ? DEPT.ord.err : DEPT.ord.errN) * (1 + (1 - f.ord) * 2) * tmpF(s, 'err');
+  const errE = dqLv(s, 'ord', s.review ? DEPT.ord.err : DEPT.ord.errN) * (1 + (1 - f.ord) * 2) * tmpF(s, 'err') * (s.staff.some(p => p.aiRev) && lvlOf(s, 'ord') >= 1 ? 0.75 : 1);   /* v0.25.0：有受訓 AI 覆核員，AI 出錯少四分一（估） */
   const newPk = s.staff.filter(p => p.role === 'picker' && p.ramp > 0).length, misp = dqLv(s, 'wh', DEPT.wh.mispick) * (1 + (1 - f.wh) * 2) * (1 + ((s.fatigue || 0) + (s.fatX || 0)) * 3) * (newPk ? lvx(s, 'train', DEPT.train.misp) : 1);
   const fill = clamp((dqLv(s, 'buy', DEPT.buy.fill) - (1 - f.buy) * 0.06 + fxOf(s, 'fill', 0)) * (s.fillK || 1), 0.5, 0.99);   /* fillK：遊戲存貨計劃（v0.7） */
   /* v0.22.0：遊戲地圖上星期實際冇送到（客唔要咗）嘅比例，同引擎估算撈埋（OBS_W），用完清走 */
@@ -267,7 +268,7 @@ function shopStep(s, nz) {
   const gmUp = dqLv(s, 'buy', DEPT.buy.gmUp);
   const gmPx = lvx(s, 'price', DEPT.price.gm) * f.buy, retK = lvx(s, 'returns', DEPT.returns.cogs);
   const cogs = rev / (pm * M.price * inflP) * inflC * (1 - GM0 - sc.gm - gmUp - mGM - fxOf(s, 'gm', 0) - gmPx) * M.cogs * tmpF(s, 'cogs') * (1 - (1 - retK) * f.ar) * (s.supCogs || 1) * (1 - (s.bhCogs || 0));   /* v0.21.0：回程自己去供應商提貨，攞自提價 */
-  const tierCut = rev * tst.disc; rev -= tierCut;   /* 慢送嘅折扣喺計完入貨成本之後先扣，唔會令入貨平咗 */
+  const tierCut = rev * (tst.disc + (s.custDisc || 0)); rev -= tierCut;   /* v0.26.0：加埋逐間客合約價折扣（`custDisc`，按營業額加權） */   /* 慢送嘅折扣喺計完入貨成本之後先扣，唔會令入貨平咗 */
   const spoil = cogs * PERISH * 0.06 * dqLv(s, 'buy', DEPT.buy.spoil) * (1 + (1 - f.buy)) * M.spoil * (s.invSpK || 1) + cogs * (s.supDef || 0) * 0.3;
   let coldLoss = 0;
   if (nz.r() < (sc.coldRoom ? 0.02 : 0.012)) {
@@ -323,7 +324,7 @@ function shopStep(s, nz) {
     wage: st.wage / WPM, mpf: st.mpf / WPM, owner: OWNER_PAY / WPM,
     rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay + (s.xOT || 0),
     veh: vc.fix, vsvc: vc.svc, vrep: vc.rep, fuel: km * lpk * DIESEL * M.fuel * (1 + (nVeh ? s.veh.reduce((a, v) => a + (VEH[v] && VEH[v].rf ? VEH[v].rf.fuel : 0), 0) / nVeh : 0)),
-    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET, toll: stops * (1 - outF) * (s.tollPer || 0), vx: s.xVeh || 0, erp: s.erp ? s.staff.filter(p => ROLES[p.role] && ROLES[p.role].pool === 'office').length * ERP_USER / WPM + ERP_USER / WPM : 0, aim: s.aiMaint === 'pro' ? aiOnN(s) * AIM_FEE / WPM : 0,   /* v0.22.0：隧道費（按遊戲路線每站平均）、第二轉同回程提貨油錢 */
+    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET * (s.tickK || 1), toll: stops * (1 - outF) * (s.tollPer || 0), vx: s.xVeh || 0, erp: s.erp ? s.staff.filter(p => ROLES[p.role] && ROLES[p.role].pool === 'office').length * ERP_USER / WPM + ERP_USER / WPM : 0, aim: s.aiMaint === 'pro' ? aimFee(s) / WPM : 0,   /* v0.22.0：隧道費（按遊戲路線每站平均）、第二轉同回程提貨油錢 */
     ride: earlyE && rideE === 'taxi' ? nEarly * dd * TAXI_NIGHT : 0,   /* 凌晨返工報銷的士（放工有車坐） */
     out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,
     comm: model === 'platform' ? rev * 0.04 : 0, rec: s.recover ? compl * REC_COST : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0
