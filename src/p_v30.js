@@ -53,6 +53,7 @@ const _yearHTML30 = yearHTML; yearHTML = function () {
 
 /* ===== 3. 經營提示卡：而家點、之後會點（唔彈窗，可以收埋，設定開關） ===== */
 const HINT_K = 'aiws_wholesale_hint';
+const BUF_D = 14;   /* v0.30.1：唔易壞嘅貨建議留大約兩星期，頂到貨櫃遲到（估） */
 function hintPref() { if (!G.hintP) { let p = null; try { p = JSON.parse(localStorage.getItem(HINT_K) || 'null'); } catch (e) { } G.hintP = p || { off: 0, min: innerWidth <= 860 ? 1 : 0 }; } return G.hintP; }   /* 手機畫面細，第一次預設收埋 */
 function hintSave() { try { localStorage.setItem(HINT_K, JSON.stringify(G.hintP)); } catch (e) { } }
 const DNAME = { ord: '收單', cs: '營業', buy: '採購', wh: '倉務', drv: '送貨', ar: '會計' };
@@ -68,10 +69,10 @@ function hintItems() {
       wk <= 0 ? '透支已經用晒，再落就會現金斷流結業。' : '照咁落去大約 ' + Math.max(1, Math.round(wk)) + ' 週後透支（' + fmtK(s.od || 0) + '）用晒，會結業（估）。', ['money', 'cash', '睇現金流']); }
   else if (dC > 1000) add(0, 'cash', '現金', '近 ' + n + ' 週平均每週 +' + fmtK(dC) + '，而家 ' + fmtK(s.cash) + '。', '有位買車、部署 AI 或者擴張；擴張會令應收帳同存貨再多，記住留現金。', ['money', 'cash', '睇現金流']);
   /* 存貨：唔易壞嘅貨存太多日 → 壓住現金；直接入口要預付 */
-  if (G.inv && typeof invByCat === 'function') { const R = invByCat(), over = R.filter(r => !r.c.perish && G.inv.days[r.c.id] > Math.ceil(r.need * 2) + 1);
-    if (over.length) { const tie = over.reduce((a, r) => a + r.have * (1 - Math.ceil(r.need * 2) / G.inv.days[r.c.id]), 0);
-      if (tie > 20000) add(tie > s.cash * 0.5 || dC < 0 ? 2 : 1, 'stock', '存貨', over.slice(0, 3).map(r => r.c.name + ' ' + G.inv.days[r.c.id] + ' 日').join('、') + '；照而家入貨渠道大約 ' + Math.ceil(over[0].need) + ' 日已經夠。',
-        '減到大約 ' + over.slice(0, 3).map(r => Math.ceil(r.need * 2)).join('／') + ' 日可以放返約 ' + fmtK(tie) + ' 現金，齊貨率唔會跌；減得太少會缺貨（估）。', ['stock', 'plan', '改存貨日數']); }
+  if (G.inv && typeof invByCat === 'function') { const R = invByCat(), tgt = r => Math.max(Math.ceil(r.need * 2), BUF_D), over = R.filter(r => !r.c.perish && G.inv.days[r.c.id] > tgt(r) + 2);
+    if (over.length) { const tie = over.reduce((a, r) => a + r.have * (1 - tgt(r) / G.inv.days[r.c.id]), 0);
+      if (tie > 20000) add(tie > s.cash * 0.5 || dC < 0 ? 2 : 1, 'stock', '存貨', over.slice(0, 3).map(r => r.c.name + ' ' + G.inv.days[r.c.id] + ' 日').join('、') + '；平時大約 ' + Math.ceil(over[0].need) + ' 日已經夠，留兩星期可以頂貨櫃遲到、扣關。',
+        '減到大約 ' + over.slice(0, 3).map(tgt).join('／') + ' 日可以放返約 ' + fmtK(tie) + ' 現金；再減就頂唔到斷貨，要高價搵貨，減到少過 ' + Math.ceil(over[0].need) + ' 日會缺貨（估）。', ['stock', 'plan', '改存貨日數']); }
     const im = CAT.filter(c => G.inv.sup[c.id] === 'import'); if (im.length) { const cw = s.cogsAvg || h.cogs || 0, sh = im.reduce((a, c) => a + c.share, 0), save = cw * sh * 0.04, tied = cw * sh * (30 + 14) / 7;
       add(dC < 0 ? 2 : 1, 'imp', '直接入口', im.map(c => c.name).join('、') + ' 用直接入口：每週平約 ' + fmtK(save) + '，但要預付、14 日先到。', '比本地代理月結多壓大約 ' + fmtK(tied) + ' 現金（估）；現金緊就轉返本地代理。', ['stock', 'sup', '睇入貨渠道']); } }
   /* 遲到同運力 */
@@ -121,3 +122,25 @@ function hintFit() { const el = document.querySelector('#hud-tl .hintbar'); if (
   const mh = Math.max(110, Math.floor(lim - top)) + 'px', R = document.documentElement; if (R.style.getPropertyValue('--hintmax') !== mh) R.style.setProperty('--hintmax', mh); }   /* 用 CSS 變數，HUD 重砌都唔會唔見 */
 const _rgu30 = renderGameUI; renderGameUI = function () { const r = _rgu30.apply(this, arguments); try { hintFit(); fitHoursBox(); } catch (e) { } return r; };
 window.addEventListener('resize', () => { try { hintFit(); fitHoursBox(); } catch (e) { } });
+
+/* ---------- v0.30.1：存貨多啲有用 —— 斷貨、扣關、貨櫃遲到可以用倉存頂 ----------
+   用戶 12-07：「存貨鬆一點可以在貨臨時進不來的時候多一個選擇，不用找其他代理臨時高價收購，不然的話就讓那個選項空著吧，難道少一點存貨還能減少電費？（反正冷凍庫沒得改大小）」
+   答：遊戲入面凍房電費（`sc.util`）係固定，同存貨多少無關；存多貨嘅代價係壓住現金、存貨保險保費跟貨值升、凍房壞機一次損失大啲、超過凍房容量要租外判凍倉、易壞貨會變壞。
+   而家加返好處：事件要幾多日貨先頂得住，存貨日數夠就可以揀「用倉存頂」，唔夠就灰咗、寫差幾多日。 */
+const STOCK_HOLD = { '進口凍雞貨櫃遲到': { c: 'frozen', d: 14, why: '貨櫃遲兩星期' }, '澳洲牛扣關檢疫': { c: 'frozen', d: 7, why: '扣關一星期' }, '泰銖升值米價加': { c: 'dry', d: 21, part: 7, why: '貴價期三星期' } };
+function stockDays(cid) { return G.inv && G.inv.days ? G.inv.days[cid] || 0 : 0; }
+function stockOpt(H, ai2) { const have = stockDays(H.c), nm = (CAT.find(x => x.id === H.c) || {}).name || '';
+  if (H.part) { const cov = Math.min(1, have / H.d), ok = have >= H.part;
+    return { l: '用倉存頂住先', pro: ok ? (cov >= 1 ? '成段貴價期唔使買' : '頭 ' + have + ' 日唔使買貴貨') : '唔使買貴貨', con: cov >= 1 ? '倉存用完要補返（正價）' : '之後嗰段照要搵代理，貴少少', dis: ok ? '' : nm + '存貨得 ' + have + ' 日，要最少 ' + H.part + ' 日先頂得住',
+      f: () => { const k = 1 + (ai2 ? 0.006 : 0.012) * (1 - cov); if (k > 1.0001) tmpAdd('cogs', k, 3); return cov >= 1 ? '倉入面嘅' + nm + '夠用到米價回落，冇買貴貨。' : '倉存頂咗頭 ' + have + ' 日，之後先搵代理補，貴少少。'; } }; }
+  const ok = have >= H.d;
+  return { l: '用倉存頂', pro: '唔使高價搵貨，客唔會冇貨', con: '倉存用完要補返（正價）', dis: ok ? '' : nm + '存貨得 ' + have + ' 日，' + H.why + '要 ' + H.d + ' 日先頂得住',
+    f: () => '倉入面嘅' + nm + '夠用到正貨到，冇斷貨，亦唔使買貴貨。' }; }
+(() => { const e = evById('supShort'); if (!e) return; const m0 = e.make; e.make = function () { const m = m0.apply(this, arguments), H = STOCK_HOLD[m.t]; if (!H) return m;
+  const ai2 = lvlOf(G.s, 'buy') >= 2, have = stockDays(H.c);
+  if (m.t === '進口凍雞貨櫃遲到') m.b = m.b.replace('你凍房只夠用五日。', '你凍肉存貨夠用大約 ' + have + ' 日。');
+  m.o = [stockOpt(H, ai2)].concat(m.o); return m; }; })();
+/* 新年劇情 3（供應商年前加價兼要現金，兩星期）：凍肉有兩星期存貨就可以唔跟佢入貴貨 */
+(() => { const st = CNY_ST[2]; if (!st) return; const o0 = st.o;
+  Object.defineProperty(st, 'o', { configurable: true, get: () => { const have = stockDays('frozen'), ok = have >= 14;
+    return [{ l: '用倉存頂過年', pro: '唔使跟佢加價、唔使預付', con: '過年後要補返貨', dis: ok ? '' : '凍肉存貨得 ' + have + ' 日，要 14 日先頂得過年前兩星期', f: () => '倉入面嘅凍肉同海味夠用過年，冇跟代理入貴貨。' }].concat(o0); } }); })();

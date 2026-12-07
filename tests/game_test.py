@@ -368,6 +368,16 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.30.1：存貨夠就可以用倉存頂斷貨，唔夠就灰咗 ----------
+        v301 = pg.evaluate("""(()=>{const e=[], D=G.inv.days, f0=D.frozen, d0=D.dry, day0=G.day; const ev=evById('supShort'), seen={};
+          for(let d=0; d<80 && Object.keys(seen).length<3; d++){ G.day=day0+d; D.frozen=20; D.dry=25; const m=ev.make(); if(!STOCK_HOLD[m.t]||seen[m.t]) continue; seen[m.t]=1;
+            if(!/倉存/.test(m.o[0].l)) e.push('冇用倉存選項 '+m.t); if(m.o[0].dis) e.push('存貨夠都灰咗 '+m.t);
+            D.frozen=3; D.dry=3; const m2=ev.make(); if(!m2.o[0].dis) e.push('存貨唔夠都揀得 '+m.t); if(m2.o.length!==4) e.push('選項數唔啱 '+m.t); }
+          if(Object.keys(seen).length<3) e.push('三個版本未試晒 '+Object.keys(seen));
+          D.frozen=20; if(CNY_ST[2].o[0].dis) e.push('新年凍肉夠都唔畀用倉存'); D.frozen=5; if(!CNY_ST[2].o[0].dis) e.push('新年凍肉唔夠都揀得'); if(CNY_ST[2].o.length!==4) e.push('新年選項數唔啱');
+          const keepC=G.s.mod; const t0=JSON.stringify(G.s.tmp||[]); D.dry=25; G.day=day0; for(let d=0; d<80; d++){ G.day=day0+d; const m=ev.make(); if(m.t==='泰銖升值米價加'){ m.o[0].f(); break; } } if(JSON.stringify(G.s.tmp||[])!==t0) e.push('米價：倉存夠都加咗成本');
+          D.frozen=f0; D.dry=d0; G.day=day0; G.s.tmp=JSON.parse(t0); return e})()""")
+        if v301: errs.append('v0.30.1 %s' % v301)
         # ---------- v0.30.0：經營提示卡、事件字眼跟返公司實況、安全存量、買車當資產 ----------
         v300 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal();
           const L=hintItems(); if(!Array.isArray(L)) e.push('hintItems 唔係陣列'); L.forEach(x=>{ if(!x.now||!x.fut) e.push('提示冇而家或者之後 '+x.t); if(/NaN|undefined|Infinity/.test(x.now+x.fut)) e.push('提示有怪字 '+x.t); });
@@ -476,7 +486,7 @@ with sync_playwright() as pw:
           const n0=s.staff.length; ACT.pmHire(); if(s.staff.length!==n0+1||!pmDrivers().length) e.push('請唔到下晝更'); const dF=driversFor(G.day); if(dF.pm!==1) e.push('下晝更算咗做朝早司機');
           if(P){ resequence(P); const pm=P.trucks.find(t=>t.pmD); if(pm){ const x=drvShift(pm); if(!x.pm||x.end>(pm.ret||0)) e.push('下晝更冇幫朝早司機收工'); } } ACT.pmFire(); if(pmDrivers().length) e.push('減唔到下晝更');
           const cu=G.custs.find(x=>!x.dis); if(cu){ const w0=churnW(cu,false); cu.pd=0.04; if(!(churnW(cu,false)<w0)) e.push('合約價冇減流失'); if(!(custDiscCalc()>0)) e.push('冇平均折扣'); const a=JSON.parse(JSON.stringify(s)); a.custDisc=0.02; shopStep(a,{d:1,r:RNG(5)}); const b=JSON.parse(JSON.stringify(s)); b.custDisc=0; shopStep(b,{d:1,r:RNG(5)}); if(!(a.hist[a.hist.length-1].rev<b.hist[b.hist.length-1].rev)) e.push('合約價冇減營業額'); cu.pd=0; }
-          if(!EVN.supShort) e.push('冇斷貨事件'); else { const m=EVN.supShort.make(); if(!m.o||m.o.length!==3) e.push('斷貨事件選項唔啱'); }
+          if(!EVN.supShort) e.push('冇斷貨事件'); else { const m=EVN.supShort.make(); if(!m.o||m.o.length!==(STOCK_HOLD[m.t]?4:3)) e.push('斷貨事件選項唔啱');   /* v0.30.1：加咗用倉存頂 */ }
           let rd=0; for(let d=0;d<364;d++) if(wxRain(d)) rd++; if(!(rd>35&&rd<110)) e.push('落雨日數唔合理 '+rd);
           skuInit(); if(Object.keys(G.sku.b).length!==SKU.length) e.push('逐件存貨唔齊'); skuUse(); if(PBODY.stock('sku').indexOf('先入先出')<0) e.push('冇逐件存貨頁');
           const er=G.orders.find(o=>o.st==='done'&&!o.err); if(er&&delivDay(G.day)){ er.err=true; const keep=G.dLog22, Pd=G.plan.day; G.plan.day=er.day; G.dLog22=-1; dayLog22(er.day+1); G.plan.day=Pd; G.dLog22=keep; if(!er.fix2) e.push('錯單冇補送'); er.err=false; }

@@ -83,8 +83,8 @@ const CNY_ST = [
 function cnyTick() { if (!G || G.title || G.demo || G.challenge || G.visit) return; const s = G.s, y = Math.floor((s.week - 1) / 52), w0 = cnyWeek(y) - 2; G.cny = G.cny || {};
   if (s.week === w0 && !G.cny[y]) G.cny[y] = { d0: G.day, step: 0 }; const C = G.cny[y]; if (!C || C.step >= CNY_ST.length || G.modal || G.mq && G.mq.length) return;
   const st = CNY_ST[C.step]; if (G.day - C.d0 < st.d || G.t < 600) return; C.step++; const k = clamp(custTotal(s) / 120, 0.3, 3.5);
-  G.cnyCur = { st, k }; popQ('<p class="evtag">新年劇情 ' + C.step + '／3</p><h2>' + st.t + '</h2><p>' + st.b + '</p>' + (st.ai ? '<div class="evai"><b>如果有 AI</b><p>' + st.ai + '</p></div>' : '') + '<div class="evopts">' + st.o.map((o, i) => '<button class="evopt" data-act="cnyPick" data-v="' + i + '"><b>' + o.l + '</b><span class="pro">＋ ' + o.pro + '</span><span class="con">－ ' + o.con + '</span></button>').join('') + '</div>'); }   /* v0.28.0：同事件彈窗用同一套樣式 */
-Object.assign(ACT, { cnyPick: v => { const X = G.cnyCur; if (!X) return; const r = X.st.o[+v].f(X.k); G.cnyCur = null; closeModal(); glog('新年劇情：' + X.st.t + ' → ' + X.st.o[+v].l + '：' + r, 'event', { toast: 1 }); } });
+  G.cnyCur = { st, k }; popQ('<p class="evtag">新年劇情 ' + C.step + '／3</p><h2>' + st.t + '</h2><p>' + st.b + '</p>' + (st.ai ? '<div class="evai"><b>如果有 AI</b><p>' + st.ai + '</p></div>' : '') + '<div class="evopts">' + st.o.map((o, i) => '<button class="evopt" data-act="cnyPick" data-v="' + i + '"' + (o.dis ? ' disabled' : '') + '><b>' + o.l + '</b><span class="pro">＋ ' + o.pro + '</span><span class="con">－ ' + o.con + '</span>' + (o.dis ? '<em>' + o.dis + '</em>' : '') + '</button>').join('') + '</div>'); }   /* v0.28.0：同事件彈窗用同一套樣式 */
+Object.assign(ACT, { cnyPick: v => { const X = G.cnyCur; if (!X || !X.st.o[+v] || X.st.o[+v].dis) return; const r = X.st.o[+v].f(X.k); G.cnyCur = null; closeModal(); glog('新年劇情：' + X.st.t + ' → ' + X.st.o[+v].l + '：' + r, 'event', { toast: 1 }); } });
 const _hudTL27 = hudTL; hudTL = function () { try { cnyTick(); } catch (e) { } return _hudTL27(); };
 
 /* ---------- 背景預計路線 ----------

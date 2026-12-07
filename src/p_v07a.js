@@ -112,7 +112,7 @@ PBODY.stock = sub => {
       '<div class="ivd"><button class="mini" data-act="invD" data-k="' + c.id + '" data-v="-1" aria-label="少一日">−</button><b class="num">' + d + ' 日</b><button class="mini" data-act="invD" data-k="' + c.id + '" data-v="1" aria-label="多一日">＋</button><small>要 ' + x.need.toFixed(1) + ' 日</small></div>' +
       '<div class="ivs">' + seg2('sup_' + c.id, G.inv.sup[c.id], SUP_OK[c.id].map(k => [k, SUPS[k].n.replace('（貨櫃）', '')])) + '</div>' +
       '<div class="ivv"><span>而家 <b>' + fmtK(x.have) + '</b></span><span>在途 ' + fmtK(x.tr) + '</span><span>到貨後 ' + fmtK(x.eta) + '</span></div></div>'; }).join('');
-  return top + aiLine + '<p class="sub">每類貨想存幾多日。存少咗會缺貨（尤其農曆新年前），存多咗壓住現金、易壞嘅貨會變壞、凍房會爆。下星期一生效。</p><div class="invtab">' + rows + '</div>';
+  return top + aiLine + '<p class="sub">每類貨想存幾多日。存少咗會缺貨（尤其農曆新年前），存多咗壓住現金、保費貴啲、凍房壞機損失大啲、易壞嘅貨會變壞、凍房會爆；但存多啲遇到貨櫃遲到、扣關、斷貨可以用倉存頂（事件會多一個選擇），唔使高價搵貨。凍房電費固定，存少啲唔會慳電。下星期一生效。</p><div class="invtab">' + rows + '</div>';
 };
 Object.assign(ACT, { invD: (v, b) => { invInit(); const k = b.dataset.k; G.inv.days[k] = clamp(G.inv.days[k] + +v, 0, 45); G.inv.manual = Object.assign({}, G.inv.days); if (lvlOf(G.s, 'buy') >= 2 && G.inv.auto) { G.inv.auto = 0; glog('你自己調咗存貨，採購 AI 自動調暫停', 'order', { toast: 1 }); } } });
 const _setV7 = ACT.set; ACT.set = (v, b) => { const k = b.dataset.k;
