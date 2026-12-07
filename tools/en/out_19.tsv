@@ -1,0 +1,212 @@
+4564	hours; tired, picked the wrong goods:
+4565	needs re-delivery
+4566	truck: tired driver scraped it while parking (est.)
+4567	hours; scraped while parking, repair
+4568	didn't get the goods and went elsewhere (this order lost)
+4569	didn't get the goods; rescheduled to tomorrow (picked with tonight's cut-off)
+4570	Not delivered today
+4571	orders:
+4572	orders rescheduled to tomorrow (picked with tonight's cut-off)
+4573	customers cancelled
+4574	truck back at base with pickup:
+4575	cases (
+4576	) added to stock
+4577	%" title="limit
+4578	Driver daily hours and tunnel tolls
+4579	Counted from start of loading (
+4580	) until back at base. The Transport Department's guideline for non-franchised bus drivers is at most 14 hours on duty and 11 hours driving a day; goods-vehicle drivers have no legal limit, and the game defaults to 12 hours (est.). Past the limit no second runs or backhauls are planned; overtime at 1.5× after 8.25 hours; stops after
+4581	hours are "tired stops" with higher odds of wrong orders and scrapes (est.).
+4582	Daily limit
+4583	start → latest
+4584	finish. Changes take effect from tonight's planning.
+4585	Tired (after
+4586	hours)
+4587	Over limit
+4588	· hired truck with driver
+4589	· overtime
+4590	hours (
+4591	· tired stops
+4592	· over limit
+4593	Tunnels:
+4594	· queue
+4595	No toll tunnels
+4596	No trucks out tomorrow.
+4597	trucks' morning run already exceeds
+4598	hours: add trucks, hire another driver, or move some orders to slow delivery in "Capacity by time slot".
+4599	Tolls last week
+4600	into the engine as "Trucks: tunnel tolls"
+4601	Overtime last week
+4602	Tired stops
+4603	Scrapes
+4604	Harbour queue
+4605	Peak hours
+4606	Goods-vehicle tunnel tolls and peak-hour queues
+4607	Transport Department tolls (2025–26): goods vehicles pay a flat $50 all day at the three harbour crossings (only private cars have time-varying tolls, so trucks pay the same whenever they cross); Tai Lam Tunnel $43; Tate's Cairn light goods vehicles $24; Lion Rock, Shing Mun, Aberdeen, Eagle's Nest and Sha Tin Heights $8; Tseung Kwan O Tunnel free. Route planning counts tolls as $3 per minute (driver and truck time value, est.): small tunnels are avoided if the detour is short.
+4608	Peak hours (Monday to Saturday 07:30–10:15, 16:30–19:00) mean harbour queues (est.): Cross-Harbour 15 minutes, Eastern 10, Western 5; Lion Rock 8, Tate's Cairn 5, Shing Mun 3. Already included in the map timeline.
+4609	over hours
+4610	driver hours overtime pay tired fatigue tolls harbour crossing cross-harbour queue
+4611	Driver daily hour limit changed to
+4612	hours (from tonight's planning)
+4613	Driver hour limit changed
+4614	Does the map match the money?
+4615	Every Monday, the share of stops actually late or undelivered on the map over the last two weeks is blended into the engine (actual share
+4616	%, est.), then revenue, complaints and churn are calculated. If you plan well on the map and handle incidents well, the money follows. Orders moved to tomorrow count as late; cancelled ones count as undelivered (lost revenue).
+4617	Map actual (two weeks)
+4618	orders: late
+4619	, moved to tomorrow
+4620	, cancelled
+4621	; incidents
+4622	Engine's original estimate
+4623	Used this week
+4624	Undelivered (cancelled)
+4625	The map delivered fewer than 12 orders last week, so this week uses only the engine's estimate.
+4626	This week so far:
+4627	orders, late
+4628	, moved to tomorrow
+4629	, cancelled
+4630	Backhaul arrivals
+4631	Goods collected after deliveries count into stock when the truck gets back, and that category's "in transit" drops. Arrived this week so far:
+4632	Arrived at base
+4633	No pickups today.
+4634	Days of stock to keep for each category
+4635	The control shop follows your non-AI decisions: second runs, backhauls (arranged manually, at most two trips a day), tolls, driver overtime and tired stops are all counted. Not counted: road incidents (jams, breakdowns, urgent orders) and the map's actual-result correction; those apply only to your company.
+4636	volume"><b class="num" id="sndv-
+4637	Background music
+4638	Ambient sound
+4639	Background music: two tracks of "Sunny Afternoon Repair" (provided by the user, made with Suno). Sound effects and ambience use files from the "AI Repair Shop" sound folder. Ambience includes the street, freezer compressor, office, typhoon rain and trucks (engine, air brakes, reversing alarm), with volume by camera distance; no truck sounds at 10× and above.
+4640	No background music (no licensed music yet).
+4641	Your current settings
+4642	All manual, no AI, staff unchanged
+4643	All manual, no AI, staff adjusted to workload
+4644	Order intake L2 only
+4645	Advisor's recommended mix
+4646	All L2 with human review
+4647	All L3 with human review
+4648	All L3 without review
+4649	Customer volume
+4650	Price
+4651	Collection speed
+4652	Restaurant closure rate
+4653	Diesel price
+4654	" text-anchor="middle">Week
+4655	" fill="var(--neg)">Closed when overdraft is used up
+4656	Orders received
+4657	Delivered
+4658	On time and complete
+4659	<rect data-tip="Your company ·
+4660	orders" x="
+4661	<rect data-tip="Neighbour ·
+4662	" role="img" aria-label="Order funnel">
+4663	3% less
+4664	20% less
+4665	3% more
+4666	20% more
+4667	" role="img" aria-label="Sensitivity">
+4668	<rect data-tip="Year-end cash
+4669	to
+4670	of 150 runs
+4671	times" x="
+4672	Worst 10%
+4673	Median
+4674	Best 10%
+4675	" role="img" aria-label="Year-end cash distribution">
+4676	0–30 days
+4677	31–60 days
+4678	61–90 days
+4679	Over 90 days
+4680	Same as the neighbour
+4681	, vs the neighbour
+4682	Opening
+4683	Which AI level each role uses
+4684	None
+4685	All L1
+4686	All L2
+4687	All L3
+4688	Advisor's pick
+4689	None
+4690	The demo shop is deployed from the start, with no setup fees or ramp-up.
+4691	Ordered in week 1; wait the deployment weeks, then four weeks of ramp-up after go-live. Advisor recommends:
+4692	Operating choices
+4693	AI output reviewed by people
+4694	Unchanged
+4695	By workload
+4696	"By workload": hire when overloaded (buy trucks if short of trucks for drivers), dismiss the most junior when too idle, with pay in lieu and severance.
+4697	Price level
+4698	Raising prices lifts margin at once, but customers slowly leave; cutting does the opposite.
+4699	The neighbour has the same setting.
+4700	Weekly customer volume, closures and cold room failures are random
+4701	Re-roll
+4702	, bank overdraft
+4703	, no bank overdraft
+4704	closed in week
+4705	Neighbour in week
+4706	12-month profit
+4707	after owner base salary per month
+4708	, AI setup fees, severance and tax
+4709	Year-end receivables
+4710	Average collection
+4711	days; annual bad debts
+4712	Customer experience score
+4713	; neighbour on time
+4714	Year-end customers
+4715	; active customers = ordered in the past 4 weeks
+4716	Office hours per week
+4717	hours; AI monthly fees about
+4718	Owner hours per week
+4719	incl. management
+4720	hours;
+4721	Neighbour's owner
+4722	12-month cash
+4723	The neighbour has the same premises and customers as you, but no AI and hires when overloaded.
+4724	In week 1 you paid
+4725	in AI setup fees.
+4726	Neighbour (no AI)
+4727	12-month cash trend
+4728	Monthly figures
+4729	Month
+4730	You: revenue
+4731	You: profit
+4732	You: cash flow
+4733	You: month-end cash
+4734	Neighbour: month-end cash
+4735	Order funnel
+4736	Average of the last four weeks, orders per week.
+4737	Reply wait: you
+4738	hours, neighbour
+4739	hours. Wrong orders: you per week
+4740	, neighbour
+4741	. Year-end staff (excl. owner): you
+4742	, neighbour
+4743	.
+4744	AI ordered for deployment
+4745	AI live, four-week ramp-up begins
+4746	roles)
+4747	What happened this year
+4748	Events
+4749	plus
+4750	more.
+4751	Six roles
+4752	Each role maps to one job. Hours are the last four weeks' average: left is what the same workload would take without AI, right is now. Not all of it can be credited to AI; volume and staffing changed too.
+4753	Human check
+4754	For customers
+4755	Monthly fee
+4756	, varies with volume
+4757	per truck about
+4758	This level chosen
+4759	Switch to L
+4760	Setup fees, monthly fees and deployment weeks are demo estimates. AI can't: move goods, check goods, drive, park, go into kitchens to see chefs, or negotiate payments with owners. All levels from L2 up make mistakes; far more without human review.
+4761	Which roles are overloaded
+4762	Last four weeks' average. The bar is hours needed, the tick is hours the role itself has (the four office roles can cover each other, 15% slower; then the owner covers). Blue = done by the role; orange = over, covered by colleagues or owner; red = not done in the end.
+4763	Owner max per week
+4764	, can drive
+4765	, of which
+4766	hours are management, big customers and bank talks that can't be delegated
+4767	; currently averages
+4768	hours.
+4769	Year-end staff
+4770	No staff; the owner does everything alone.
+4771	Name
+4772	Service
+4773	If dismissed: severance
+4774	Under two years, none
+4775	Severance under the Employment Ordinance: after two years' continuous employment, (monthly pay × 2/3, pay capped at $22,500) × years of service, total capped at $390,000. Plus one month's pay in lieu of notice. The sandbox doesn't model long service payment or MPF offsetting details.

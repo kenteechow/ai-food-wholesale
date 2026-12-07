@@ -1,0 +1,236 @@
+5323	This order would not have gone wrong.
+5324	This order would go wrong; the customer finds out on delivery.
+5325	Practice: doesn't affect the game.
+5326	This is "people must check": AI reads fast but is wrong with great confidence; reviewers must know the goods and the customers.
+5327	">Try another
+5328	· left
+5329	s
+5330	Which line is wrong?
+5331	(click the wrong line)
+5332	All correct
+5333	AI misread an order, the review missed it, wrong goods sent
+5334	Caught an AI error
+5335	AI is unsure about an order
+5336	: one line of the handwritten photo is unclear
+5337	You can review it yourself (15 seconds); otherwise a clerk checks as usual.
+5338	Review
+5339	Leave it to a clerk
+5340	Try being an AI reviewer
+5341	: original on the left, AI on the right; pick the wrong line within 15 seconds. See what "people must check" means.
+5342	">Try one
+5343	You've caught
+5344	AI reviewer
+5345	Stays in role. Learns to read AI drafts, flag errors and update the item list; with a reviewer, order-intake AI makes about a quarter fewer mistakes (est.).
+5346	Customer follow-up
+5347	From typing to phoning customers, handling complaints and finding new customers; paid like sales.
+5348	Data housekeeping
+5349	Tidy the item list, customer data and privacy consents; company data quality +5% (max 95%), all AI works better.
+5350	Completed "
+5351	" training
+5352	, now doing
+5353	, pay +
+5354	Transition paths
+5355	Once AI takes over repetitive work, people can move to what AI can't do. During training they work 10 fewer hours a week in their original job; costs and effects are estimates. Not moving, cutting hours or dismissing are done from the staff list.
+5356	weeks · course
+5357	· pay +
+5358	· morale +
+5359	Reviewer
+5360	Done
+5361	Training (ends week
+5362	)
+5363	Training in something else
+5364	Not for this role
+5365	Already a reviewer
+5366	>Start
+5367	Staff training:
+5368	started "
+5369	" training (
+5370	weeks)
+5371	Training
+5372	transition training reviewer retrain customer follow-up data housekeeping
+5373	Monthly fees double
+5374	Switch to per-order pricing
+5375	$0.5 per order per AI role (est.)
+5376	One-week outage
+5377	All AI down in the first week, then back
+5378	No maintenance
+5379	No one updates it for a year
+5380	AI cost stress test
+5381	AI providers raise prices, change pricing models and go down; test your current AI mix to see how a year's cash changes in each case, and whether it still beats no AI.
+5382	No AI deployed.
+5383	Now (one year)
+5384	No AI at all
+5385	staff kept
+5386	Even if
+5387	, AI still beats no AI (one year, more by
+5388	then AI is worse than no AI
+5389	: have a fallback (e.g. price-locked contracts, manual processes).
+5390	Try one
+5391	Afternoon shift driver
+5392	The second run is taken over by an afternoon shift driver (12:00–21:00): the morning driver finishes when back at base, no 13–14 hour days, no overtime, no tired stops; but you hire one more person (per month $
+5393	, est.). Without one, the morning driver does the second run, subject to the daily limit.
+5394	Now have
+5395	afternoon shift drivers
+5396	; tomorrow takes over:
+5397	truck (
+5398	Hire an afternoon shift driver
+5399	One fewer
+5400	Afternoon driver
+5401	Hiring: afternoon shift driver (est.)
+5402	Hired afternoon shift driver
+5403	(12:00–21:00); takes over the second run from tonight's planning
+5404	Added an afternoon shift driver
+5405	Afternoon shift driver pay in lieu (one month)
+5406	left (one month's pay in lieu)
+5407	One fewer afternoon shift driver
+5408	Weather and traffic
+5409	Tomorrow (
+5410	rain; each leg about 10% slower, cha chaan tengs and small shops order less
+5411	sunny
+5412	; day after:
+5413	rain
+5414	. At peak hours (07:30–09:30, 17:00–19:00) urban driving is another 5% slower. All estimates; already in the map timeline.
+5415	Raining today: slower driving, cha chaan tengs and small shops order less
+5416	Wrong goods delivered; replacement tomorrow (free of charge)
+5417	wrong orders; replacements tomorrow (added to that customer's order or one more stop)
+5418	List price
+5419	Contract price 2% off
+5420	Contract price 4% off
+5421	Contract price: charge
+5422	% less; their chance of switching drops about
+5423	% (est.). Company-wide average discount now
+5424	%, booked next Monday.
+5425	Changed contract price (
+5426	Back to list price
+5427	Changed contract price
+5428	Back to list price
+5429	Imported frozen chicken container delayed
+5430	A container of Brazilian frozen chicken wings is stuck at Yantian port; the agent says it's two weeks late, and your freezer only has five days' worth.
+5431	Australian beef held at customs
+5432	A batch of Australian beef brisket and flank was pulled for inspection and held at customs for a week; restaurants need it next week.
+5433	Thai baht rises, rice price up
+5434	The Thai baht rose 6% in a month; the Thai fragrant rice agent says the next batch is $18 more a bag, and cash before delivery.
+5435	Purchasing AI already compared spot prices and lead times from three local agents; the cheapest is 4% dearer with stock tomorrow.
+5436	Purchasing L2 compares several agents' spot prices at once; for now the buyer phones each one.
+5437	Cover with local agent spot stock
+5438	No stock-out
+5439	This batch costs 6–8% more (three weeks, then back to normal)
+5440	Purchasing AI found the cheapest one; covered, slightly dearer.
+5441	The buyer spent a morning on the phone and found stock, but dearer.
+5442	Tell customers it's out, wait for the regular goods
+5443	No buying at high prices
+5444	Some customers will top up elsewhere (higher churn for three weeks)
+5445	Told customers to wait; several cha chaan tengs topped up elsewhere.
+5446	Suggest substitutes to customers
+5447	Keep the business, small discount
+5448	Sales must explain to each customer
+5449	Sales phoned each customer to suggest substitutes; most agreed.
+5450	Frozen chicken wings (mid-joint)
+5451	Frozen pork chops
+5452	Frozen beef brisket
+5453	Frozen prawns 31/40
+5454	box
+5455	pcs
+5456	Chilled fish fillets
+5457	Fresh milk
+5458	dozen
+5459	Eggs (360)
+5460	Choy sum
+5461	catty
+5462	Tofu
+5463	Thai fragrant rice
+5464	bag
+5465	Corn oil
+5466	tin
+5467	Light soy sauce
+5468	Luncheon meat
+5469	Evaporated milk
+5470	Takeaway boxes
+5471	Expired, written off (
+5472	: no scanning, old stock not used first
+5473	Stock by item
+5474	16 representative items with each batch's arrival and expiry dates. Stock goes out daily by order volume; without scanning (warehouse L2) only about 75% achieve "first in, first out", so old batches expire easily. This is the visible version; waste in the accounts is still counted by category (est.).
+5475	First in, first out achieved
+5476	With scanning
+5477	No scanning (needs warehouse L2)
+5478	Expired this week
+5479	Expiring soon
+5480	batches
+5481	can be cleared at a discount
+5482	Expires today
+5483	expires in days
+5484	">Clear at 30% off
+5485	Stock
+5486	Batches
+5487	Earliest expiry
+5488	Daily use
+5489	Recently written off
+5490	Cleared at 30% off, about recovered
+5491	(waste in the accounts is counted by the engine by category; not booked separately here)
+5492	batches about to expire
+5493	item code batch expiry expired first in first out write-off clearance
+5494	Clear at 30% off
+5495	The neighbour (no AI): same business, same social setting, hires when overloaded
+5496	Night picking: warehouse staff pick tomorrow's
+5497	in loading order, phone scanning checks against orders, wrong picks beep at once
+5498	, picking from paper lists
+5499	Loading: trucks take turns at the loading bays,
+5500	trucks getting ready to leave
+5501	Delivering:
+5502	stops delivered
+5503	; routes planned by AI, customers notified automatically before arrival
+5504	; clerks plan trucks by district
+5505	Office: invoicing, matching, chasing payments
+5506	(AI matches bank receipts automatically, accountant spot-checks)
+5507	(accountant matches one by one)
+5508	Order intake: restaurant WhatsApps, voice and handwritten photos; received today
+5509	; AI reads orders into drafts, clerks review
+5510	; clerks type each one into the system
+5511	">Captions
+5512	Recording…
+5513	Record 30 s
+5514	Record before/after
+5515	With AI (
+5516	roles):
+5517	You:
+5518	HOS LAB · AI Rebuilds Food Wholesale (simulation)
+5519	No 3D view; can't record
+5520	This browser doesn't support recording
+5521	Can't record (browser doesn't allow it)
+5522	AI_Food_Wholesale_
+5523	before_after
+5524	clip
+5525	.webm
+5526	Recorded; downloading
+5527	Recording: 15 s without AI, then 15 s with AI
+5528	Recording 30 s
+5529	Ambient truck broke down
+5530	Family shop, one ambient truck short
+5531	Heavy rain
+5532	Family shop, constant rain, driving 10% slower
+5533	Pre-New Year rush
+5534	Family shop, 30% more orders, same trucks
+5535	Mid-size: two drivers off sick
+5536	Mid-size distributor, two dual-temp trucks short, 300-plus stops
+5537	Pick a level
+5538	Clerks have planned tomorrow's trucks by district; you get three minutes to drag stops on the map, then compare with delivery AI. Score = how many fewer "late stops" than the clerks' plan (undelivered counts as two). Records are kept only on this device.
+5539	Best: saved
+5540	Not played
+5541	Three-minute challenge ·
+5542	. Clerks have planned tomorrow's
+5543	stops by district. Drag stops on the map for three minutes, moving late ones to trucks with room or reordering.
+5544	This device's leaderboard (
+5545	saved
+5546	· late
+5547	· undelivered
+5548	Purchasing AI estimates how many extra cases of frozen meat and dry goods to buy from last year's volumes for the same period; delivery AI trial-plans trucks with forecast volumes and tells you which days need how many extra. Without AI it's the owner's memory and gut feel.
+5549	Two weeks before New Year: orders up 30%
+5550	Cha chaan tengs and restaurants start buying for New Year: preserved meats, frozen meat, dried seafood, dry goods. Last year at this time there weren't enough trucks or goods, and several regulars had to top up at the market themselves.
+5551	Stock up on frozen meat and dry goods in advance
+5552	Extra cash needed, cold room crowded
+5553	Extra stock before New Year (est.)
+5554	Cold room full; enough for New Year.
+5555	Hire two extra trucks for two weeks
+5556	Deliveries made on time
+5557	Truck hire cost
+5558	Two hired trucks for two weeks before New Year (est.)

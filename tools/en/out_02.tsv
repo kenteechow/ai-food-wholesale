@@ -1,0 +1,381 @@
+386	Extra weekly time for purchasing
+387	One price list for all customers; prices updated late when costs rise
+388	Margin sheet flags changes in purchase price
+389	AI suggests quotes from each customer's history and rival prices; purchasing approves
+390	Price lists update and go out to customers automatically; slow-season goods go on special automatically
+391	Margin sheet
+392	Purchase price → Excel margin calc → update price list by hand
+393	Record the purchase price of each item
+394	Set target margin
+395	Check weekly
+396	AI quote suggestions
+397	Purchase price, customer history, market price → AI suggests each customer's price → purchasing and sales approve → send price list
+398	Odoo price lists
+399	Price rises over 3% need owner approval
+400	Sort customers into tiers
+401	AI makes weekly suggestions
+402	Sent only after human approval
+403	Automatic price lists and specials
+404	Purchase price changes → new price calculated → price list pushed → near-expiry goods go on special automatically
+405	Prices for big customers and contract prices are not changed automatically
+406	Set a cap on automatic price changes
+407	Special offer rules
+408	Review churn monthly
+409	Tender
+410	Institutional tenders
+411	Food supply tenders for canteens, care homes and hotels: read tender documents, prepare papers, quote.
+412	Extra weekly time for the owner
+413	Only hear about tenders by chance
+414	Subscribe to tender notices, read documents by hand
+415	AI reads tenders, lists requirements and drafts replies; owner edits before submitting
+416	Document library plus AI form filling; bid for more tenders
+417	Subscribe to tender notices
+418	Government Logistics Department, care home and school notices → read by hand → decide whether to bid
+419	Government Logistics Department tender notices
+420	Subscribe to notices
+421	Check weekly
+422	Pick tenders of the right size
+423	AI reads tenders and drafts documents
+424	Tender PDF → AI lists requirements and scoring criteria → drafts replies and price schedule → owner edits and signs
+425	Owner signs quotes and commitments
+426	Organise company documents
+427	AI produces a requirements checklist
+428	Owner confirms item by item
+429	Document library and form filling
+430	Company details, licences and past contracts in a library → AI fills tenders → owner reviews → submit
+431	Owner signs every tender
+432	Build a document library
+433	Set up templates
+434	Review before each submission
+435	Pwr
+436	Cold-room power
+437	Freezer and chiller compressors, defrosting and door-open time make up most of the utility bill.
+438	Extra weekly time for warehouse
+439	Compressors run nonstop; no one notices doors left open
+440	Read the meter and temperature daily, check strip curtains and door seals
+441	Smart meters and temperature sensors; AI finds abnormal power use and doors left open
+442	Smart compressor control, off-peak defrosting
+443	Meter and temperature logs
+444	Read meter and temperature daily → compare by hand
+445	Paper log sheet
+446	Read at the same time each day
+447	Check door seals
+448	Compare power bills monthly
+449	Sensors and power alerts
+450	Smart meter, temperature and door sensors → AI finds anomalies → notifies warehouse supervisor
+451	Shelly smart meter
+452	Temperature changes need warehouse supervisor approval
+453	Install sensors
+454	Set alert rules
+455	Read the report weekly
+456	Smart compressor control
+457	Controller adjusts compressors and defrost by load and tariff period → instant alarm if too warm
+458	Danfoss cold-room controller
+459	Temperature must not rise above −18°C; a person takes over at once if exceeded
+460	Refrigeration technician retrofit
+461	Two-week trial
+462	Regular checks
+463	Ret
+464	Invoice matching and supplier claims
+465	Match delivery receipts with invoices; claim credits from suppliers for short delivery, underweight, wrong prices and damaged goods.
+466	Extra weekly time for accountant
+467	Invoices paid as is; no one chases short deliveries
+468	Match receipts and invoices by hand
+469	AI reads invoices and receipts, flags short delivery and wrong prices automatically
+470	Automatic credit requests to suppliers with follow-up
+471	Matching sheet
+472	Delivery receipt → match invoice by hand → phone if wrong
+473	Photograph and file delivery receipts
+474	Match once a week
+475	Record differences
+476	AI reads and matches invoices
+477	Invoices, receipts, inspection records → AI matches line by line → flags differences → accountant confirms
+478	Credit requests need accountant confirmation
+479	Scan invoices
+480	Set tolerances
+481	Check differences daily
+482	Automatic claims and follow-up
+483	Differences → automatic credit request with photo evidence → follow up until supplier issues a credit note
+484	Email
+485	The owner negotiates with large and long-term suppliers
+486	Set a cap on automatic claims
+487	Evidence photos attached automatically
+488	Monthly reconciliation
+489	Train
+490	New-hire training assistant
+491	New hires learn shelf locations, temperature zones, temperature checks and routes. Only helps when you have new hires.
+492	Master teaches apprentice; new hires take four weeks to settle in
+493	Video SOPs and shelf photos
+494	AI Q&A assistant: new hires ask on WhatsApp "where does XX go", "how do I check temperature"
+495	Personalised training, quizzes and picking-error analysis
+496	Video SOPs
+497	Film picking, temperature checks and loading → new hires watch
+498	Phone
+499	Senior staff demonstrate
+500	Film ten short videos
+501	Shelf location photos
+502	New hires watch all in week one
+503	AI Q&A assistant
+504	New hire asks → AI answers from company SOPs → passes to senior staff if it can't
+505	Food safety questions must go to senior staff
+506	Write up SOP text
+507	Test common questions
+508	Fill gaps monthly
+509	Personalised training and picking-error analysis
+510	Scan-picking error records → AI finds who often gets what wrong → quizzes and key reminders
+511	Must not be used to cut pay or dismiss people
+512	Connect picking records
+513	Weekly quiz
+514	Senior staff follow up
+515	Save time
+516	Earn more
+517	Cut costs
+518	One person: first save time on order intake and chasing payments; route optimisation is cheap and effective; L1 templates are enough for the rest. No hiring.
+519	Overstaffed: L2 with human review everywhere, adjust staff to workload (accountant severance pay).
+520	Large enough: order intake and routing straight to L3, the rest L2.
+521	The demo shop is already set up.
+522	Processing: food factory licence and fit-out
+523	Deploy L
+524	live, four-week ramp-up
+525	Society:
+526	The freezer compressor broke overnight
+527	A freezer broke
+528	, wrote off
+529	of goods
+530	(temperature alarm saved most of it)
+531	Bought truck: second-hand
+532	Freezer truck
+533	Van
+534	New
+535	Recruitment:
+536	Leaving: one month's pay in lieu of notice
+537	Severance pay (service
+538	years)
+539	Annual audit
+540	Profits tax
+541	Cash ran out: overdraft used up, business closed
+542	Pharmacy
+543	Hardware
+544	Money changer
+545	Grocery
+546	Hair salon
+547	Stationery
+548	Herbal tea
+549	Cart noodles
+550	Electrical
+551	Laundry
+552	Sundries
+553	Milk tea
+554	Pineapple bun
+555	Spam & egg noodles
+556	Iced lemon tea
+557	French toast
+558	Instant noodles
+559	Set meal
+560	Currency    Buy    Sell
+561	24-herb tea  Five-flower tea
+562	Hemp seed drink  Herbal jelly
+563	Oil noodles · Fish balls · Pork skin · Radish · Curry
+564	Any three dishes $38
+565	Repair prices
+566	Screen replacement
+567	Battery replacement
+568	Water damage
+569	Dust cleaning
+570	Data recovery
+571	HOS Phone & Computer Repair
+572	Screens · Batteries · Board repair · Data recovery ·
+573	Ph
+574	one
+575	Re
+576	pair
+577	Reference prices
+578	Laptop battery replacement
+579	Laptop keyboard replacement
+580	From $800
+581	From $950
+582	Board repair
+583	From $1,100
+584	From $1,500
+585	Diagnostic fee
+586	Phone accessories · Screen protectors · Cables
+587	Look right
+588	Today's deliveries
+589	Truck 1 Tsuen Wan Kwai Chung
+590	Truck 2 Sham Shui Po Cheung Sha Wan
+591	Truck 3 Kwun Tong Kowloon Bay
+592	Order cut-off 23:00
+593	Restaurants by 07:00
+594	Frozen · Chilled · Dry goods
+595	Frozen · Chilled · Dry goods · Restaurant delivery
+596	Frozen −18°C
+597	Freezer room −18°C
+598	Chiller room 0–4°C
+599	You (owner)
+600	Can't see
+601	Mon
+602	Tue
+603	Wed
+604	Thu
+605	Fri
+606	Sat
+607	Sun
+608	Kwai Chung
+609	Tsuen Wan
+610	Tsing Yi
+611	Kwai Fong
+612	Cheung Sha Wan
+613	Sham Shui Po
+614	Lai Chi Kok
+615	Mong Kok
+616	Yau Ma Tei
+617	Mei Foo
+618	Kwun Tong
+619	Tsim Sha Tsui
+620	Kowloon Bay
+621	Wong Tai Sin
+622	Sha Tin
+623	Hing
+624	Cheung
+625	Fat
+626	Lee
+627	Fook
+628	Kam
+629	Wah
+630	Ho
+631	Hop
+632	Wing
+633	Mei
+634	On
+635	Tai
+636	Keung
+637	Tak
+638	Nga
+639	Wong
+640	Cheong
+641	Fung
+642	Lok
+643	Fu
+644	Yuen
+645	Po
+646	Kee Cha Chaan Teng
+647	Café
+648	Diner
+649	Mun Lau Restaurant
+650	Seafood Restaurant
+651	Restaurant
+652	Banquet Hall
+653	Ya Japanese Restaurant
+654	Tei Izakaya
+655	Don Rice Bowls
+656	Yakiniku
+657	Steakhouse
+658	Western Restaurant
+659	Bistro
+660	Kitchen
+661	Two-Dish Rice
+662	Roast Meats
+663	Secondary School Canteen
+664	Care Home
+665	Primary School Canteen
+666	Community Centre
+667	Hotel
+668	Club
+669	Hotel Buffet
+670	Guest House
+671	Chan
+672	Lee
+673	Cheung
+674	Wong
+675	Ho
+676	Lam
+677	Leung
+678	Ng
+679	Cheng
+680	Lau
+681	Mak
+682	Tam
+683	Law
+684	Fung
+685	Yip
+686	Choi
+687	Chicken wings: mid-joint only
+688	Luncheon meat: small cans
+689	No ice glaze
+690	Eggs in 360 packs
+691	Evaporated milk, not condensed
+692	Beef brisket cut in pieces
+693	Frozen prawns: large
+694	Must arrive by 07:00
+695	Extra order the day before banquets
+696	Red dates: sweet ones
+697	Salmon chilled, not frozen
+698	Rice: Japanese rice
+699	Soy sauce: specified brand
+700	Butter: unsalted
+701	Fries: thick cut
+702	Arrive before 10 am
+703	Pays cash
+704	Small packs
+705	Char siu pork: half fat, half lean
+706	Daily delivery during term
+707	Needs a copy of the delivery note
+708	No delivery on holidays
+709	Temperature record for every batch
+710	Needs a weighing slip
+711	Arrive at back door by 06:30
+712	/
+713	/
+714	(
+715	Sang
+716	Tai
+717	Ah
+718	Ming
+719	Fai
+720	Kwong
+721	Kei
+722	Hung
+723	Wai
+724	(head chef)
+725	Closed
+726	Customer closed:
+727	) closed, owes about
+728	most of it can't be collected
+729	closed; most of the debt can't be collected
+730	switched to another supplier
+731	Lost customer:
+732	switched to another supplier
+733	(more wrong orders and late deliveries before)
+734	switched to another supplier
+735	First order,
+736	referral from a regular
+737	sales visited in person
+738	New customer:
+739	You
+740	was already a regular at the start.
+741	starts today (
+742	); not up to speed for the first four weeks
+743	Week
+744	begins: expected per week
+745	orders, on-time rate
+746	%, experience score
+747	Order intake starts: expected tonight
+748	orders (delivered tomorrow morning)
+749	orders got no reply; customers went elsewhere
+750	Missed order:
+751	's
+752	not handled before cut-off
+753	read
+754	lines entered automatically
+755	Cut-off:
+756	orders entered into the system; night-shift picking begins
+757	Route optimisation:
+758	trucks scheduled
+759	stops, by time window
+760	didn't receive goods this morning (
+761	); moved to tomorrow
+762	not delivered this morning (trucks ran out of time)
+763	Wrong order:
+764	quantity or item wrong; needs a top-up delivery
+765	arrived late (
+766	, requested

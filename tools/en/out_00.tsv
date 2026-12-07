@@ -1,0 +1,201 @@
+0	Building shared loading area (shared with other tenants)
+1	Monthly parking space in the building
+2	Freezers (4)
+3	Dry goods racks
+4	Picking table
+5	Desk
+6	Aisles and storage
+7	Loading bay in front of shop
+8	Shopfront and building parking
+9	Freezer room
+10	Dry goods store
+11	Picking and truck sorting area
+12	Office
+13	Loading area
+14	Aisles
+15	Ground-floor loading dock
+16	Yard and building parking
+17	Chiller room (0–4°C)
+18	Loading dock
+19	WhatsApp text
+20	Voice message
+21	Photo of handwritten order
+22	Phone
+23	Fax / email
+24	Cha chaan teng
+25	by 10:30
+26	Cantonese restaurant
+27	by 07:00
+28	Japanese / Asian restaurant
+29	Western restaurant / café
+30	Small shop / takeaway
+31	by 11:00
+32	School / care home canteen
+33	by 08:30
+34	Hotel / club
+35	by 06:30
+36	Frozen meat
+37	Chilled fresh
+38	Dry goods, rice & oil
+39	Ambient
+40	Sauces & seasoning
+41	Eggs & dairy
+42	Chilled
+43	Fruit & veg
+44	Chilled / ambient
+45	Supplies
+46	Van (insulated compartments)
+47	5.5 t freezer truck (−18°C)
+48	5.5 t chiller truck (0–4°C)
+49	5.5 t dual-temp truck (frozen + chilled)
+50	5.5 t ambient truck
+51	Frozen goods
+52	Chilled goods
+53	Dry goods
+54	Ambient goods
+55	−18°C or below; freezer truck or the frozen compartment of a dual-temp truck
+56	0–4°C; chiller truck or the chilled compartment of a dual-temp truck; cannot share a compartment with frozen goods
+57	Dry and ambient, ambient truck; eggs and glass bottles are fragile, nothing heavy on top
+58	Ambient, ambient truck (seasoning powders, supplies)
+59	Clerk
+60	Sales
+61	Purchasing
+62	Accountant
+63	Warehouse
+64	Driver
+65	Driver helper
+66	One-person trading company
+67	Him Kee Frozen Foods
+68	Kwai Chung industrial unit 600 sq ft · 4 freezers · one van
+69	You worked in sales at a big wholesaler for 12 years. The company closed this year and you went solo with 25 loyal customers. No freezer room, just four freezers; you drive your own second-hand van. As a new company, regulars agree to weekly terms, but suppliers want half in cash. Taking orders, picking, delivering and chasing payments are all on you.
+70	Still have cash after a year, and the owner works no more than 60 hours a week
+71	Family wholesaler (overstaffed)
+72	Fook Cheong Lung Provisions & Frozen Meat
+73	Cheung Sha Wan industrial unit 3,000 sq ft · 800 sq ft freezer room · two dual-temp trucks, one ambient truck and a van
+74	Your father opened the shop in 1985 and now hands it to you. 120 regulars, many cha chaan tengs and restaurants that have bought here for twenty years. Three clerks copy phone and fax orders; the accountant only issues statements at month end. $600k of old debts on the books can't be collected. Plenty of staff, still losing money. Layoffs mean severance pay, and it's hard to tell old hands.
+75	Chan Jeh
+76	Ah Fun
+77	Fat Gor
+78	Ah Keung
+79	Sai Lo
+80	Uncle Bing
+81	Ah Fai
+82	Ah Tung
+83	Turn a profit within a year without mass layoffs
+84	Mid-size distributor
+85	Lee Yuen Tai Food Supply
+86	Kwai Chung ground-floor unit 9,000 sq ft · freezer and chiller rooms · loading dock · six dual-temp trucks, one chiller truck, two ambient trucks and a van
+87	400 customers, including Cantonese restaurants, Japanese chains, school canteens and several hotels. There's an old ERP, but five clerks still type every order by hand. Delivery windows keep narrowing, there aren't enough trucks, and hotels want temperature records for every batch. You want to expand, but every 50 new customers means more staff and trucks.
+88	Ah Man
+89	Miss Ho
+90	Ah Sze
+91	Ah Kei
+92	Ah Sam
+93	Ah Nam
+94	Ah Wah
+95	Ah Chung
+96	Ah B
+97	Big Guy
+98	Ah Yip
+99	Ah Kwong
+100	Ah Cheung
+101	Ah Ho
+102	Leung Gor
+103	Ah Wai
+104	Ah Wai
+105	Ah Hong
+106	Ah Kei
+107	Ah Hung
+108	Ah Ching
+109	Ah Chuen
+110	Ah Biu
+111	Ah Kit
+112	Ah Chun
+113	Ah Lung
+114	Ah Kit
+115	Reach 450 customers within a year with on-time delivery above 90%
+116	Full AI demo
+117	Lee Yuen Tai Food Supply (AI demo)
+118	Same premises and customers as the mid-size distributor
+119	Same scale as the mid-size distributor, but six AI roles already run at L2 to L3 from the start, with human review. The office shrinks from 12 to 5 people; the warehouse and trucks still need people (one fewer in the warehouse): AI can't move boxes or drive. Shows how the whole company runs once AI takes over, and what happens when AI gets it wrong.
+120	See what it looks like once AI takes over, and what happens when AI gets it wrong
+121	Delivery wholesale
+122	Current way: deliver to kitchens every morning, on credit terms.
+123	Cash and carry
+124	No trucks or drivers; customers collect themselves and pay cash or FPS on the spot. Fewer customers, and prices must be lower.
+125	Join a procurement platform
+126	Take orders through an online procurement platform: orders are formatted, so intake is fast; the platform takes a commission and price comparison in the area is fierce.
+127	Value-added processing
+128	Cut meat, marinate and repack for customers. Higher margin on 30% of goods; needs a food factory licence and more warehouse staff.
+129	2026 status quo continues
+130	Hongkongers heading north stays high and slowly rises, tourists keep increasing, local spending recovers slightly, purchase prices rise about 3% a year.
+131	Long Lunar New Year holiday; record numbers of Hongkongers head north, housing-estate cha chaan tengs quieter than past years
+132	More mainland tourists during the May Day Golden Week; western restaurants and hotels in tourist areas order more
+133	National Day Golden Week: more Hongkongers head north and more tourists come south
+134	Northbound boom intensifies
+135	More HK cars go north, new malls open in Shenzhen; weekend and holiday trade at local cha chaan tengs and restaurants falls further, old names close one after another.
+136	More northbound car quotas; record weekend traffic heading north
+137	New mall opens at a Shenzhen border crossing; housing-estate cha chaan tengs lose 20% of weekend customers
+138	Another batch of old restaurants announces closure; some wholesalers can't collect debts
+139	People go north for the Winter Solstice dinner; restaurant bookings are slow
+140	People return, local spending recovers
+141	Queues and prices in Shenzhen make some Hongkongers go north less; local mega events boost dinner trade, restaurant receipts rise for several quarters.
+142	Some Hongkongers say queues up north are too long; more stay in HK to eat at weekends
+143	Local mega events one after another; dinner trade warms up, restaurants order more
+144	C&SD figures: restaurant receipts up year on year for several months
+145	Tourist-led, local weakness
+146	More tourists, but many are same-day visitors; hotels and western restaurants in tourist areas benefit, housing-estate cha chaan tengs and fast food stay quiet.
+147	Visitor arrivals hit a post-pandemic high, mostly same-day visitors
+148	Hotel buffets in tourist areas add volume; bigger orders
+149	Housing-estate cha chaan tengs say tourists won't come; business depends on locals
+150	Economy worsens
+151	Unemployment rises, people save, more go north or cook at home; more restaurants close and payments slow down.
+152	More layoff news; office workers switch to two-dish rice for lunch
+153	Some restaurants say they can only pay last month's bill at month end
+154	Several restaurant chains close branches
+155	Banks tighten SME overdrafts
+156	Flat price
+157	Full price for everything; customers choose any time
+158	Two tiers
+159	Arrive by 10:30: full price; 10:30 to 17:00: 5% off
+160	Slow delivery by 17:00
+161	Three tiers
+162	Arrive by 10:30: full price; 10:30 to 14:00: 5% off; 14:00 to 17:00: 10% off
+163	Slow delivery by 14:00
+164	Afternoon delivery by 17:00
+165	Ord
+166	Order intake and invoicing
+167	Turn WhatsApp text, voice, handwritten order photos, phone and fax into standard orders, then issue delivery notes.
+168	3 to 6 minutes per order (by channel), plus half a minute for the delivery note
+169	Orders copied by hand; if no one replies at night, customers go elsewhere
+170	Templates and catalogue make copying a bit faster
+171	AI reads orders into drafts, clerk clicks to confirm
+172	24-hour order intake, voice orders included; only unusual orders go to a person
+173	WhatsApp catalogue and templates
+174	Customer orders → clerk copies into Google Sheets from the catalogue → issue delivery note
+175	All manual
+176	Put common items into a WhatsApp catalogue
+177	Set up ten quick replies
+178	One label per customer
+179	AI reads orders into drafts
+180	Customer orders → AI reads text and photos → drafts against the item list → clerk confirms each one → issue delivery note
+181	Units (catty, case, pack), new customers, big orders and substitutes need a person to confirm
+182	Clean up the item list: one name per item, plus a few aliases
+183	Set AI to flag yellow when unsure
+184	Spot-check twenty orders a day
+185	24-hour order assistant
+186	Order any time → AI reads text, photos and voice → compares with the customer's past orders → normal orders go straight in, unusual ones go to a clerk → suggests substitutes at once when out of stock
+187	Speech to text
+188	Modelled on Choco OrderAgent
+189	Unusual orders (quantities far off, new items, new customers) and substitutes must be approved by a person
+190	Connect WhatsApp Business Platform
+191	Set rules for auto-entering orders
+192	Cantonese voice mixed with English needs human review
+193	Review wrong-order records weekly
+194	Cs
+195	Sales and customer service
+196	Follow up regulars, handle complaints and returns, push new items, win back customers ordering less, find new customers.
+197	About 13 minutes per customer per week, plus 25 minutes per complaint
+198	Relies on sales staff's memory; you only find out once a customer has left
+199	Customers are tagged, follow-ups have reminders
+200	AI drafts complaint replies and recommendations; a person approves before sending

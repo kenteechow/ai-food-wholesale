@@ -1,0 +1,217 @@
+4880	The sandbox doesn't connect to any outside AI service; everything is simulated. All shop and people names are fictional.
+4881	Closed
+4882	AI roles
+4883	total
+4884	Staff and hours
+4885	overloaded
+4886	Enough staff
+4887	Cash and collections
+4888	Comparison and risk
+4889	closures
+4890	Stable
+4891	Data and assumptions
+4892	Main menu
+4893	AI Rebuilds Food Wholesale · Sandbox
+4894	· Hong Kong · simulated figures · hoslab
+4895	A Hong Kong food wholesaler: which jobs can go to AI, what it costs, where people are still needed, and how far apart the cash is after a year. Skip the game and test the numbers directly.
+4896	Filming mode
+4897	Now: neighbour (no AI) → back to you
+4898	Now: you (with AI) → view neighbour (no AI)
+4899	">Auto camera
+4900	Exit (Esc)
+4901	>Filming mode (hide UI, auto camera)
+4902	Open the delivery map
+4903	See which road each truck takes tomorrow and when it reaches each customer.
+4904	Each truck's stops and which will be late; drag stops to change trucks.
+4905	Can we deliver tomorrow on time?
+4906	Space › Capacity by time slot: whether the fleet makes each deadline.
+4907	Open a customer file
+4908	Click a customer: when they receive goods, what they've ordered, what they think of you.
+4909	How an order becomes cash
+4910	Business › Operations flow: from ordering, picking and delivery to collection, who does each step and how long.
+4911	Deploy your first AI role
+4912	AI panel: see the advisor's suggestion and upgrade one role (e.g. order intake).
+4913	Pick a strategy
+4914	Business › Strategies: pre-set responses to common events so you don't get a pop-up every time.
+4915	Run to next Monday
+4916	Press 3 or 4 to fast-forward and see the weekly close: how money, on-time rate and customer experience change.
+4917	Finish the tutorial
+4918	Tutorial complete
+4919	You now know how to read this company
+4920	You've seen the map, schedule, capacity, customers, operations flow, AI, strategies and weekly close. Now work towards the goal top left, or turn on "Filming mode" in settings.
+4921	Tutorial
+4922	">Show me
+4923	Continue · Save
+4924	Start a new game in
+4925	">Save
+4926	(overwrite)
+4927	(empty)
+4928	Import save
+4929	Saved automatically in this device's browser; export to change device or back up.
+4930	Save now
+4931	Export file
+4932	Import
+4933	AI_Food_Wholesale_Save
+4934	_Week
+4935	.json
+4936	Save exported
+4937	Not exported (cancelled or not allowed)
+4938	This browser doesn't allow downloads
+4939	Not a save from this game
+4940	Imported into save
+4941	Today's incidents
+4942	Filming mode (hide UI, auto camera)
+4943	Auto camera
+4944	Show me
+4945	HOS LAB · AI in practice
+4946	AI role diagnosis for small shops, small automation pilots, ongoing maintenance and optimisation
+4947	Want to try it in your real company?
+4948	Game figures are simulated estimates; for a real company, first measure how long each order takes now and how many errors there are, then pick one position to trial for two to four weeks.
+4949	Default blue
+4950	Orange
+4951	Brick red
+4952	Purple
+4953	Teal
+4954	Change shop name and colour
+4955	Demo for clients: use their shop's name and colours and it instantly becomes their own mini game.
+4956	Apply shop name
+4957	Shop name changed to "
+4958	Use original shop name
+4959	Start with your own company
+4960	Enter rough figures for your wholesaler; the game starts a run at your scale, and playing it shows which roles are best handed to AI. Data stays on your device (browser) and isn't uploaded. Figures don't need to be exact; rough is fine.
+4961	Company
+4962	Shop name
+4963	Current cash (×$10k)
+4964	Already have an ERP (orders, invoices)
+4965	The owner drives too
+4966	Customers
+4967	The game picks the closest base setup by customer count (around 25 as a one-person company, 50–220 as a family shop, more as a mid-size distributor); rent, warehouse size and districts follow that setup.
+4968	At least 5 customers needed
+4969	At least one truck needed
+4970	No drivers; the owner drives
+4971	Starting with your company:
+4972	customers,
+4973	staff,
+4974	trucks (using "
+4975	" rent and warehouse)
+4976	Enter staff, trucks and customers; get a role diagnosis after playing
+4977	Three-minute challenge
+4978	Plan tonight's trucks and compete with AI
+4979	Nobody maintains it
+4980	No cost; but menus, item names and how customers write change with no one updating, so after 8 weeks deployed the effect drops 1.5% a week
+4981	Staff maintain it
+4982	Clerks spend 1 hour a week per L2+ role checking errors and updating the item list; effect drops 0.6% a week
+4983	Outsourced maintenance
+4984	From $800 a month (first L2+ role), then $400 each; regular updates and tests, no loss of effect
+4985	Ongoing AI maintenance
+4986	. AI isn't install-and-forget: item names, prices, how customers write and supplier models all change; without follow-up the effect slowly drops (figures est.).
+4987	: effect left
+4988	No AI deployed yet.
+4989	Run a full check-up ($3,000, effect restored)
+4990	Now per month
+4991	AI check-up and update (est.)
+4992	Ran an AI check-up: updated the item list, reviewed errors, effect restored
+4993	AI maintenance changed to "
+4994	ERP go-live (setup and data import, est.)
+4995	ERP live: stock-checked orders and invoices now done by the system (hours counted from next Monday)
+4996	ERP disabled: back to manual orders and invoices
+4997	Nobody maintains AI:
+4998	(effect left
+4999	. E.g. new item names misread, old prices not updated. Run a check-up or change maintenance in AI › Overview.
+5000	ERP system
+5001	An ERP is the company's ledger and document system: delivery notes, stock checks, invoices, receivables. It does "records":
+5002	stock-checked orders and invoices are now done by the system,
+5003	but restaurants' WhatsApps, handwritten photos and phone orders still need clerks to type each one in; who's paying late and how to plan tomorrow's trucks still need people. AI fits before the ERP (reading orders), after it (turning reports into alerts) and in the decisions between (truck planning, chasing order) — no need to replace the ERP.
+5004	This company already has an old ERP (accounted for in the game's calibration).
+5005	users × $
+5006	, est.)
+5007	; one-off go-live
+5008	; order and invoice hours down about 25% and 35% (est.).
+5009	ERP automatic, person reviews
+5010	ERP checks stock and issues delivery notes; clerk takes a look
+5011	ERP issues invoices, accountant reviews; matching still needs people
+5012	ERP plus AI:
+5013	Sales order
+5014	AI reads, clerk confirms
+5015	Clerk types it
+5016	Not entered
+5017	ERP issues, person reviews
+5018	Clerk issues
+5019	Issued after cut-off
+5020	Customer signs
+5021	Not delivered
+5022	Invoice
+5023	AI issues automatically, accountant spot-checks
+5024	ERP issues, accountant reviews
+5025	Accountant issues by hand
+5026	Issued on delivery
+5027	· wrong orders need a correction note
+5028	Payment
+5029	AI matches bank receipts and issues reminders
+5030	Accountant matches
+5031	Cash on delivery
+5032	Due
+5033	Cash received
+5034	Document flow
+5035	In the system, one order is four documents: who issues each, when, and which steps AI helps with. A real ERP records each one and can trace it; the game's money is still counted weekly (est.).
+5036	Auto-entry of WhatsApp order photos
+5037	Customers send handwritten photos and voice
+5038	Clerks type each line into the system, 4–6 minutes per order
+5039	Mixing up catties, cases and packs means wrong orders
+5040	AI reads photos and voice and drafts (item, quantity, unit)
+5041	Clerk confirms against the original, about 1 minute per order
+5042	Export CSV into the existing system or ERP
+5043	2–4 weeks
+5044	About 200 old order photos (personal data masked)
+5045	Item list (code, name, unit)
+5046	One clerk trials it for two weeks
+5047	Minutes per order, wrong-order rate
+5048	Automatic matching and payment reminders
+5049	Accountant matches bank receipts one by one at month end
+5050	Finding late payers means digging through Excel
+5051	Chasing relies on memory
+5052	Bank statements and receivables matched automatically
+5053	One sheet every morning: who's overdue, how much, when last chased
+5054	Draft WhatsApp reminders; the accountant edits before sending
+5055	3–4 weeks
+5056	Three months of bank statements (PDF or CSV)
+5057	Receivables export
+5058	Reminder wording templates
+5059	Collection days, matching hours
+5060	Truck planning and arrival notices
+5061	Clerks split trucks by district from experience
+5062	Customers call asking "what time will it arrive?"
+5063	No one knows when a truck is late
+5064	Order stops by delivery time and distance (people can adjust)
+5065	Automatic ETAs after departure
+5066	Customers at stops that will be late are notified in advance
+5067	3–6 weeks
+5068	Customer addresses and delivery times
+5069	Each truck driver's phone
+5070	Trial two districts first
+5071	Late stops, "what time?" calls from customers
+5072	Restock suggestions
+5073	The buyer orders by gut feeling from the stock sheet
+5074	Not enough stock before festivals
+5075	Too much perishable stock
+5076	Estimate next week's usage from past orders and festivals
+5077	Draft purchase orders every morning; the buyer edits before sending
+5078	Suggest substitutes at once when out of stock
+5079	Six months of purchase and sales records
+5080	Supplier lead times
+5081	Minimum stock
+5082	Fill rate, waste
+5083	Customer service reply drafts
+5084	Sales and owner reply to WhatsApps themselves
+5085	Price questions, stock questions and complaints all mixed together
+5086	No one replies at night
+5087	AI sorts: price questions, stock questions, complaints, orders
+5088	Draft replies for common questions; sales click to send
+5089	Complaints go straight to a person
+5090	2–3 weeks
+5091	Common questions and answers
+5092	Price list
+5093	Complaint handling rules
+5094	Reply wait, sales hours
+5095	Pick scanning and temperature records
+5096	Paper picking lists; wrong picks only found when the customer notices

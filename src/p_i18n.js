@@ -24,7 +24,43 @@ function zhOf(t) {
   ZH_S.forEach(p => { if (s.indexOf(p[0]) >= 0) s = s.split(p[0]).join(p[1]); });
   return s.replace(/\u0001(\d+)\u0002/g, (m, i) => keep[+i]);
 }
-function enOf(t) { const k = t.trim(); if (!k) return t; if (EN_D[k]) return t.replace(k, EN_D[k]); for (const r of EN_R) if (r[0].test(k)) return t.replace(k, k.replace(r[0], r[1])); return zhOf(t); }
+/* v0.30.2：English 全部轉英文。次序：EN_D（人手精譯）→ EN_R（句式）→ EN_FR 整句 → 逐段（最長嘅原始碼片段先配）；
+   EN_FR、EN_NM 由 tools/make_en.py 生成（p_en.js）。逐段時單字名（店名字頭、姓）用 EN_NM 粵拼。 */
+const EN_C = new Map(), EN_PUN = { '，': ', ', '。': '. ', '、': ', ', '：': ': ', '；': '; ', '（': ' (', '）': ') ', '「': '"', '」': '"', '『': '"', '』': '"', '？': '? ', '！': '! ', '／': '/', '～': '~', '…': '...', '－': '-', '＋': '+', '　': ' ', '％': '%', '＄': '$', '〔': '[', '〕': ']', '【': '[', '】': ']', '《': '"', '》': '"', '〈': '"', '〉': '"', '．': '.', '＝': '=', '＞': '>', '＜': '<', '＆': '&' };
+let EN_IX = null;
+function enIndex() { if (EN_IX) return EN_IX; EN_IX = new Map(); const add = (k, v, nm) => { if (!k) return; const c = k[0]; let a = EN_IX.get(c); if (!a) EN_IX.set(c, a = []); a.push(nm ? [k, v, 1] : [k, v]); };
+  const FR = typeof EN_FR === 'object' ? EN_FR : {}, NM = typeof EN_NM === 'object' ? EN_NM : {};
+  const W = typeof EN_W === 'object' ? EN_W : {};   /* 逐段：先人手字詞（EN_W），再名組合，再整段譯文（兩個字或以上；單字整段譯文只用嚟完全對中，例如「一」喺日曆係 Mon） */
+  for (const k in W) add(k, W[k]); for (const k in NM) if (!W[k]) add(k, NM[k], 1); for (const k in FR) if (k.length > 1 && !W[k] && !NM[k] && (k.length > 3 || EN_PUN[k[0]] === undefined)) add(k, FR[k]); for (const k in EN_D) if (k.length > 1 && !FR[k] && !W[k]) add(k, EN_D[k]);
+  EN_IX.forEach(a => a.sort((x, y) => y[0].length - x[0].length)); return EN_IX; }
+const EN_CJK = /[㐀-鿿＀-￯　-〿]/;
+const EN_WD = { '一': 'Mon', '二': 'Tue', '三': 'Wed', '四': 'Thu', '五': 'Fri', '六': 'Sat', '日': 'Sun' }, EN_MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/* 數字加單位嘅常見寫法先轉（後面唔係中文字先轉，免得拆散「週平均」呢類詞） */
+const EN_PRE_D = [[/頭 ?(\d+) ?日/g, 'first $1 days '], [/(\d{4}) ?年 ?(\d{1,2}) ?月 ?(\d{1,2}) ?日（星期([一二三四五六日])）/g, (m, y, mo, d, w) => EN_WD[w] + ' ' + d + ' ' + EN_MO[+mo - 1] + ' ' + y], [/(\d{4}) ?年 ?(\d{1,2}) ?月 ?(\d{1,2}) ?日/g, (m, y, mo, d) => d + ' ' + EN_MO[+mo - 1] + ' ' + y], [/(\d{1,2}) ?月 ?(\d{1,2}) ?日（星期([一二三四五六日])）/g, (m, mo, d, w) => EN_WD[w] + ' ' + d + ' ' + EN_MO[+mo - 1]], [/(\d{1,2}) ?月 ?(\d{1,2}) ?日/g, (m, mo, d) => d + ' ' + EN_MO[+mo - 1]], [/(\d{1,2}\/\d{1,2})（([一二三四五六日])）/g, (m, d, w) => d + ' (' + EN_WD[w] + ')'], [/星期([一二三四五六日])至([一二三四五六日])/g, (m, a, b) => EN_WD[a] + '–' + EN_WD[b]], [/（星期([一二三四五六日])）/g, (m, w) => ' (' + EN_WD[w] + ')'], [/星期([一二三四五六日])/g, (m, w) => EN_WD[w]], [/週([一二三四五六日])(?![\u3400-\u9fff])/g, (m, w) => EN_WD[w]]];
+const EN_PRE = [[/\$ ?([\d.]+) ?萬/g, (m, n) => '$' + (+n * 10) + 'k'], [/([\d.]+) ?萬/g, (m, n) => (+n * 10) + 'k'], 
+  [/第 ?(\d+) ?週/g, 'week $1'], [/第 ?(\d+) ?級/g, 'level $1'], [/第 ?(\d+) ?年/g, 'year $1'], [/第 ?(\d+) ?站/g, 'stop $1'], [/(\d+) ?號車/g, 'truck $1'], [/(\d+) ?號位/g, 'bay $1'],
+  [/([\d.]+) ?(個鐘|小時)(?![\u3400-\u9fff])/g, '$1 h'], [/([\d.]+) ?分鐘(?![\u3400-\u9fff])/g, '$1 min'], [/(\d+) ?週(?![\u3400-\u9fff])/g, '$1 wk'], [/(\d+) ?日(?![\u3400-\u9fff（])/g, '$1 days'],
+  [/(\d+) ?個站(?![\u3400-\u9fff])/g, '$1 stops'], [/(\d+) ?站(?![\u3400-\u9fff])/g, '$1 stops'], [/(\d+) ?箱(?![\u3400-\u9fff])/g, '$1 cases'], [/(\d+) ?間客/g, '$1 customers'], [/(\d+) ?架車/g, '$1 trucks'], [/(\d+) ?張單/g, '$1 orders'], [/(\d+) ?次(?![\u3400-\u9fff])/g, '$1 times'], [/(\d+) ?粒星/g, '$1 stars'], [/(\d+) ?公里/g, '$1 km'], [/(\d+) ?公斤/g, '$1 kg'], [/(\d+) ?人(?![\u3400-\u9fff])/g, '$1 people']];
+/* 先用原文搵長片段（4 個字或以上，例如整句說明），中間剩低嘅先轉數字單位再逐段譯，免得「8.25 個鐘」轉咗之後對唔返整句 */
+function enSeg(t) { EN_PRE_D.forEach(r => { t = t.replace(r[0], r[1]); }); const IX = enIndex(); let out = '', gap = '', i = 0;
+  const flush = () => { if (gap) { out += (out && /[A-Za-z0-9)%$]$/.test(out) && /^[\u3400-\u9fffA-Za-z0-9]/.test(gap) ? ' ' : '') + enSeg1(gap); gap = ''; } };
+  while (i < t.length) { const a = IX.get(t[i]); let hit = null;   /* 長片段可以由英文字、數字或者符號開頭（例如「ERP 係…」「%，估）…」） */
+    if (a) for (const kv of a) { if (kv[0].length < 4) break; if (!kv[2] && t.startsWith(kv[0], i)) { hit = kv; break; } }
+    if (hit) { flush(); if (out && /[A-Za-z0-9)%$.,;:]$/.test(out) && /^[A-Za-z0-9($]/.test(hit[1])) out += ' '; out += hit[1]; i += hit[0].length; continue; }
+    gap += t[i]; i++; }
+  flush(); return out.replace(/([,;:])(?=[A-Za-z])/g, '$1 ').replace(/(\d) -day/g, '$1-day').replace(/ {2,}/g, ' ').replace(/ ([,.;:)!?%])/g, '$1').replace(/\( /g, '(').replace(/\.\s*\./g, '.'); }
+function enSeg1(t) { EN_PRE.forEach(r => { t = t.replace(r[0], r[1]); }); const IX = enIndex(); let o = '', i = 0; const push = (p, tr) => { if (tr && /[A-Za-z0-9)%$]$/.test(o) && /^[A-Za-z0-9($]/.test(p)) o += ' '; o += p; };
+  while (i < t.length) { const ch = t[i];
+    if (!EN_CJK.test(ch)) { if (/[A-Za-z0-9$]/.test(ch) && /[A-Za-z)]$/.test(o) && o.length && EN_CJK.test(t[i - 1] || '')) o += ' '; o += ch; i++; continue; }
+    const a = IX.get(ch); let hit = null; if (a) for (const kv of a) if (t.startsWith(kv[0], i)) { hit = kv; break; }
+    if (hit) { push(hit[1], 1); i += hit[0].length; continue; }
+    if (EN_PUN[ch] !== undefined) { o += EN_PUN[ch]; i++; continue; }
+    if (typeof EN_N1 === 'object' && EN_N1[ch]) { push(EN_N1[ch] + ' ', 1); i++; continue; }   /* 單字名（例如「發小學飯堂」嘅「發」）：乜都對唔到先用 */
+    o += ch; i++; }
+  return o.replace(/ {2,}/g, ' ').replace(/ ([,.;:)!?%])/g, '$1').replace(/\( /g, '(').replace(/\.\s*\./g, '.'); }
+function enOf(t) { const k = t.trim(); if (!k) return t; if (!EN_CJK.test(k)) return t; const c = EN_C.get(t); if (c !== undefined) return c; let r;
+  if (EN_D[k]) r = t.replace(k, EN_D[k]); else { const rr = EN_R.find(x => x[0].test(k)); if (rr) { let x = k.replace(rr[0], rr[1]); if (EN_CJK.test(x.replace(/[，。：；（）、]/g, ''))) x = enSeg(x); r = t.replace(k, x); } else if (typeof EN_FR === 'object' && EN_FR[k]) r = t.replace(k, EN_FR[k]); else { const lead = t.match(/^\s*/)[0], tail = t.match(/\s*$/)[0]; r = lead + enSeg(k).trim() + tail; } }
+  if (EN_C.size > 40000) EN_C.clear(); EN_C.set(t, r); return r; }
 function trOf(t) { return LANG === 'zh' ? zhOf(t) : LANG === 'en' ? enOf(t) : t; }
 const I18N_O = new WeakMap(), I18N_A = ['title', 'data-tip', 'placeholder', 'aria-label'];
 function i18nNode(n) {

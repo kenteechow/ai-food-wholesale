@@ -1,0 +1,234 @@
+3067	trucks must wait for their goods to be picked before loading: the night shift's
+3068	warehouse staff
+3069	finish picking everything at
+3070	Slow picking
+3071	; loading bays sat empty for a total of
+3072	minutes.
+3073	To shorten this: hire more warehouse staff, deploy the "Warehouse and cold chain" AI, or see who's overloaded in "Schedule › Night picking". Loading earlier doesn't help; the goods aren't picked yet.
+3074	Loading bays:
+3075	changed next Monday to
+3076	. At most
+3077	trucks can load at once; the rest wait. Loading takes about
+3078	minutes per truck plus
+3079	minutes per case (est.);
+3080	loading starts when drivers arrive and must wait until that truck's goods are picked; the cold-chain contractor's 05:00 pickup also takes a bay.
+3081	>One fewer
+3082	Rent extra
+3083	disabled title="The building has at most
+3084	bays"
+3085	>One more
+3086	each per month
+3087	, one-off fit-out
+3088	(est.); max
+3089	No room to add bays here (
+3090	); you'd need to move.
+3091	The loading timetable appears once trucks are planned after the 23:00 cut-off.
+3092	Outsourced batch
+3093	Bay idle
+3094	min: waiting for
+3095	's goods to be picked">
+3096	Waiting for picking
+3097	Bay
+3098	Outsourced pickup
+3099	· goods
+3100	all picked
+3101	· waited
+3102	min for a bay
+3103	Hired
+3104	Loading timetable
+3105	One row per loading bay; cells show which truck loads when, leaving as soon as it's loaded. Red frame = goods picked but no bay, waiting; hatched = bay idle, waiting for the next truck's goods to be picked.
+3106	trucks waited for a bay, longest
+3107	min; the last one
+3108	left.
+3109	No trucks waiting for a bay.
+3110	Current schedule
+3111	stops late.
+3112	5.5 t freezer truck
+3113	5.5 t chiller truck
+3114	5.5 t dual-temp truck
+3115	Chiller truck
+3116	Dual-temp truck
+3117	Ambient truck
+3118	stops late
+3119	km · last
+3120	out,
+3121	Own trucks
+3122	plus one you drive
+3123	Working tomorrow
+3124	parked at base
+3125	All out
+3126	Fleet upkeep per month
+3127	licence, insurance, servicing, parking; excl. fuel
+3128	Frozen compartment −18°C (frozen meat, fish, seafood) + chilled compartment 0–4°C (produce, chilled, dairy), insulated divider, two fridge units; frozen and chilled of one order go together
+3129	Frozen only −18°C
+3130	Chilled only 0–4°C: produce, chilled meat, dairy
+3131	Dry goods (rice, oil, eggs, bottled sauces; fragile, nothing heavy on top) and ambient goods (seasoning powders, supplies), received by 17:00
+3132	Small orders (
+3133	lines or fewer), separate insulated boxes for frozen, chilled and ambient, max per day
+3134	Truck types and loading rules: one compartment per temperature, no mixing
+3135	An order with frozen, chilled and dry goods: with dual-temp trucks, frozen and chilled go together and dry goes on an ambient truck; without them, frozen, chilled and dry go on three trucks (two extra stops). If there's no suitable truck it's squeezed in anyway and counted as illegal mixing (produce frozen, frozen goods thawed, dry goods damp), with more wrong orders and returns.
+3136	consignments split onto another truck
+3137	consignments illegally mixed
+3138	How many trucks to avoid lateness?
+3139	Using
+3140	delivery AI
+3141	planning,
+3142	today's orders
+3143	that batch of orders
+3144	, first try each number of "
+3145	" (other trucks as you have them now), then how many ambient trucks; loading bay waits included. Outsourced orders excluded. Daily volume varies and rises before festivals.
+3146	Calculate
+3147	Ambient trucks
+3148	Calculating…
+3149	Conclusion:
+3150	, ambient trucks
+3151	Raising to
+3152	trucks only cuts it to
+3153	The remaining late stops are mostly very early requests (hotels 06:30, restaurants 07:00) or far-off stops; more trucks won't fix them. You need earlier loading, outsourcing or changed delivery times.
+3154	extra
+3155	; you can sell or set a truck limit.
+3156	short: hire freezer trucks with drivers by the day, buy trucks and hire drivers, or outsource far districts.
+3157	extra ambient trucks:
+3158	.
+3159	short of ambient trucks:
+3160	; buy one or allow mixed loading.
+3161	">Apply the estimate:
+3162	+ hire
+3163	Recalculate
+3164	5.5 t
+3165	stops · used
+3166	/8.5 h
+3167	Parked at base
+3168	-year-old · fixed about per month
+3169	disabled title="In use today; sell after work"
+3170	>Sell (
+3171	Maximum own trucks out per day (all types). Set lower and stops are packed onto fewer trucks; idle trucks and drivers still cost money; to really save, sell trucks or cut drivers.
+3172	All (
+3173	Hire 5.5 t trucks with drivers by the day (your main truck type), per truck per delivery day
+3174	(est., incl. fuel). No upkeep or hiring; hire only when busy. The drivers don't know your customers; unloading is 15% slower. They park themselves and don't take your spaces, but loading uses your bays.
+3175	Per day
+3176	Monthly about
+3177	Per truck
+3178	Bars show hours used in a day (8.5 h is full). Selling a truck pays at once (second-hand price, est.); decide whether to keep its driver yourself (Staff › List).
+3179	Outsourced delivery by a cold-chain logistics company
+3180	Choose which districts to hand to a cold-chain logistics company. They collect from your warehouse at 05:00, share trucks with other shippers, and deliver within 1 to 5.5 hours of pickup (est.); no exact times. Charged per stop
+3181	, monthly minimum
+3182	+ No trucks or drivers to keep; no truck cost on quiet days
+3183	+ Hand off far and scattered stops; your own fleet focuses on nearby districts and big customers
+3184	− Customers needing goods before 09:00 (hotels, restaurants, canteens) will likely be late
+3185	− Drivers aren't your people: no cash collection, no selling, returns and complaints handled separately
+3186	− Monthly contract with a minimum spend; effective next Monday
+3187	Early customers (before 09:00)
+3188	Deliver ourselves
+3189	Outsource too
+3190	customers · about
+3191	% of orders
+3192	early customers delivered ourselves
+3193	">Outsourced est. late
+3194	disabled title="All customers in this district are early"
+3195	Outsourced (click to deliver ourselves)
+3196	Outsource this district
+3197	From next Monday
+3198	: about
+3199	% of orders outsourced (about per week
+3200	stops,
+3201	customers), cost about per week
+3202	; outsourced stops est. late
+3203	(now
+3204	Your own fleet has fewer stops; recalculate the trucks you need in "Fleet".
+3205	Outsourcing prices, delivery times and late rates are estimates; Hong Kong cold-chain firms usually charge per stop, per pallet or per truck; ask each for a quote.
+3206	Cancelled next Monday's fleet and outsourcing changes
+3207	Loading bays from next Monday:
+3208	(each per month
+3209	, fit-out
+3210	Truck limit from next Monday:
+3211	From next Monday, hire per delivery day
+3212	freezer trucks with drivers
+3213	Back to delivering ourselves from next Monday
+3214	Handed to the cold-chain company from next Monday
+3215	From next Monday: own trucks max
+3216	(freezer
+3217	, ambient
+3218	, daily hire
+3219	freezer trucks
+3220	, no hire
+3221	This truck is out; sell it when it's back
+3222	Sold truck: second-hand
+3223	Sold a second-hand
+3224	, received
+3225	(est.)
+3226	Dry goods may go in the front compartment of freezer trucks (from tonight's planning)
+3227	Dry goods kept off freezer trucks; orders with chilled and dry goods split (from tonight's planning)
+3228	Outsourced (cold-chain company)
+3229	pickup,
+3230	stops est. late. They plan their own routes; can't be changed.
+3231	Outsourcing settings
+3232	Also
+3233	stops outsourced to the cold-chain company (
+3234	stops est. late), not shown on the map.
+3235	Space
+3236	Just deployed
+3237	. Re-compared with the new state.
+3238	Next step (best over a year)
+3239	Up to L
+3240	, 12 weeks
+3241	, experience
+3242	Consider next
+3243	· one year
+3244	Next step
+3245	No further AI deployment beats doing nothing right now
+3246	Time-saving roles only pay once you cut staff or hours or take more customers (Staff › List); or cut trucks in "Space › Fleet".
+3247	Recently followed the advisor:
+3248	Customer
+3249	Delivery
+3250	Owed
+3251	Wrong/late
+3252	Rating
+3253	Credit
+3254	customers · total owed
+3255	customers on credit red flag
+3256	. Click a header to sort, a row to see the file. Debts shared from totals of similar customers (est.).
+3257	Own
+3258	Dry goods arrived late (
+3259	, required by 17:00)
+3260	consignments must go on another truck (marked "split"): one compartment per temperature, frozen, chilled and dry on different trucks; dry goods by 17:00.
+3261	(no truck with the right temperature).
+3262	Truck types and rules
+3263	Licence (Transport Department)
+3264	Third-party and own-damage insurance (est.)
+3265	Inspection
+3266	GPS and temperature logging
+3267	Box insulation, door seals
+3268	Insulated boxes, ice packs and dry ice
+3269	Fridge unit servicing (quarterly)
+3270	, two units
+3271	Fridge unit repair reserve (compressor, refrigerant)
+3272	Routine servicing (oil, brakes, clutch, per km)
+3273	Tyres (per km)
+3274	Breakdown repairs (expected)
+3275	(fridge unit uses
+3276	Based on truck
+3277	(
+3278	-year-old, about
+3279	thousand km a year)
+3280	Total per year
+3281	i.e. per month
+3282	Whole fleet last week: fixed
+3283	, servicing and tyres
+3284	, breakdown repairs
+3285	, fuel
+3286	What a truck costs to keep
+3287	Maintenance policy
+3288	Scheduled servicing (recommended)
+3289	Fix when broken
+3290	Fix when broken: 40% less on servicing and tyres, half the fridge servicing, but three times as many breakdowns; older trucks break more, and a roadside breakdown means towing, hiring a replacement, late deliveries, and a broken fridge unit spoils goods too.
+3291	Scheduled servicing: oil, brakes and tyres by mileage, fridge units serviced quarterly. Over 5 years old, servicing and repairs cost about 8% more each year and breakdowns are a quarter more likely.
+3292	Trucks parked at base still pay licence, insurance and inspection.
+3293	Fleet switched to "fix when broken": saves on servicing, more breakdowns
+3294	Fleet back to scheduled servicing
+3295	No.
+3296	-year-old)
+3297	You chose "fix when broken"; this truck is past its service interval.
+3298	Old truck, ageing parts.
+3299	Even with scheduled servicing, breakdowns can happen.
+3300	Delivery L3's fleet system sees at once which truck has stopped and tells others to pick up its goods; warehouse L3's temperature sensors alert immediately when the fridge warms up. AI can't fix trucks.

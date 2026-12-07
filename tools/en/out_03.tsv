@@ -1,0 +1,354 @@
+767	: traffic nearby / no parking spot, late by
+768	min
+769	End-of-day count: cash
+770	(today
+771	Auto matching: bank receipts matched to invoices; reminders drafted for overdue customers, awaiting accountant approval
+772	Restock suggestion: forecast tomorrow's usage from orders and weather; draft purchase order ready
+773	Out of stock:
+774	one item short,
+775	suggested a substitute, head chef
+776	accepted
+777	declined
+778	out of stock, suggested a substitute,
+779	head chef accepted
+780	head chef declined, one item short
+781	out of stock; found a substitute at once and asked
+782	out of stock, one item missing, not replaced
+783	Sunday
+784	Closed today
+785	No deliveries; drivers and warehouse off
+786	Order intake starts
+787	Cut-off
+788	Trucks out
+789	End-of-day count
+790	Jump to:
+791	Hard-working
+792	10% faster
+793	Careful
+794	fewer mistakes
+795	Can drive a lorry
+796	medium goods vehicle licence
+797	Wary of new things
+798	learns AI more slowly
+799	Often late
+800	late now and then
+801	Popular
+802	colleagues like them
+803	Speaks Putonghua
+804	easier to deal with mainland suppliers
+805	Bad back
+806	injured easily lifting heavy loads
+807	Siu Je
+808	Jai
+809	Jeh
+810	Gor
+811	(Ah
+812	Fun
+813	Sze
+814	Ho
+815	Yan
+816	Form 5
+817	Form 7
+818	Associate degree
+819	Form 3
+820	Hired
+821	, monthly pay
+822	), starts next Monday
+823	Reminder: more drivers than trucks; buy a truck so they can drive
+824	Leaving: pay in lieu of notice
+825	, severance pay
+826	, settled next Monday
+827	Bought a second-hand
+828	Reminder: now
+829	trucks, only
+830	people can drive; trucks without a driver stay parked, hire drivers (new hires start next Monday)
+831	No rating yet
+832	Not arrived
+833	Pending
+834	Entered
+835	Picked
+836	Out for delivery
+837	Delivered
+838	Late
+839	Not delivered
+840	Missed
+841	Medium
+842	Hard
+843	Easy
+844	AI Rebuilds Food Wholesale
+845	A Hong Kong food wholesaler: orders at night, picking after midnight, delivery to kitchens before dawn, chasing payments at month end. See which jobs AI can take over, what it costs, and where people are still needed.
+846	Continue
+847	· Week
+848
+849	Cash
+850	New game
+851	customers
+852	Social setting
+853	Sandbox
+854	Skip the game and test the numbers directly
+855	Demo
+856	See a whole day and AI deployment in twelve steps
+857	How to play
+858	Daily rhythm and controls
+859	Non-profit, entirely simulated. Shop and people names are fictional.
+860	Overdraft
+861	None
+862	Staff
+863	people
+864	Trucks
+865
+866	Goal
+867	Social setting:
+868	Start
+869	Restaurants order from 14:00 to 23:00 every day (WhatsApp, voice, handwritten order photos, phone, fax); cut-off at 23:00.
+870	Night-shift picking 23:00 to 05:00; trucks leave at 05:00, Cantonese restaurants by 07:00 and cha chaan tengs by 10:00; no deliveries on Sundays.
+871	Money is settled weekly: daily count at 18:00. Sales are only paid when restaurants settle monthly.
+872	Speed: Space to pause, 1 to 4 for 1×, 3×, 10×, 30×; "Skip to next event" runs minute by minute and never skips any settlement.
+873	Camera: left-drag to pan, right-drag to rotate, wheel to zoom, WASD, QE rotate, RF zoom. Click a staff member to see what they're doing. Esc opens settings.
+874	AI deployment: the "AI" panel below; each role maps to a job, you can jump straight from L1 to L3; there are setup fees, monthly fees, deployment weeks and a ramp-up period.
+875	Got it
+876
+877	Goal:
+878	Start work
+879	Pause
+880	Jump to
+881	Rest day
+882	: no deliveries
+883	Taking orders
+884	Night-shift picking
+885	Delivering
+886	Office: accounts, collections, purchasing
+887	Today
+888	Active customers
+889	Neighbour
+890	ordered in the past 4 weeks
+891	Reputation
+892	Experience score
+893	Staff
+894	trucks
+895	Receivables
+896	Collection
+897	Monthly P&L forecast
+898	Last
+899	-week average, excl. incidents
+900	· New
+901	· Off today
+902	Starts next Monday
+903	Hours this week
+904	Office total
+905	h
+906	Orders
+907	Schedule
+908	Customers
+909	Hands-on
+910	Experience
+911	Finance
+912	Business
+913	Growth
+914	Law
+915	Log
+916	Deploying
+917	Settings
+918	Front
+919	Hide
+920	Show
+921	Upstairs
+922	Transparent
+923	Close
+924	Tonight's orders
+925	This morning's deliveries
+926	Missed, wrong and late orders
+927	No orders yet. Order intake starts at 14:00.
+928	Ordered
+929	Channel
+930	Lines
+931	Amount
+932	Status
+933	Handled by
+934	Truck / arrival
+935	·wrong order
+936	·out of stock
+937	Outsourced
+938	Truck
+939	Expected orders this week
+940	Reply wait
+941	AI 24-hour intake
+942	Relies on clerks
+943	Wrong-order rate
+944	intake errors plus picking errors
+945	Fill rate
+946	Out of stock
+947	suggests substitutes
+948	no substitute
+949	Suggest substitutes automatically when out of stock
+950	On
+951	Off
+952	On uses a bit more clerk time; with order intake L3, AI asks customers at once.
+953	Delivery
+954	Late stops
+955	The picking schedule appears after the 23:00 cut-off.
+956	Each cell is how many orders were picked by that hour. Picking time: 2.5 minutes per order plus 0.9 minutes per line
+957	, scanning and digital scales save 20%
+958	Total
+959	Some orders finish picking after 05:00; trucks will leave late. Consider more warehouse staff or upgrading warehouse AI.
+960	The delivery schedule appears after cut-off.
+961	Tomorrow morning (
+962	This morning
+963	Showing:
+964	Auto schedule
+965	Re-run auto schedule
+966	Drag a stop to another truck = move; drag onto another stop = swap. Manual changes turn auto off.
+967	Day hire
+968	with driver
+969	out ·
+970	back
+971	stops
+972	· late
+973	">+ Drag a stop here
+974	You moved
+975	from
+976	truck to
+977	truck · expected
+978	(later than
+979	List
+980	File
+981	Story
+982	High
+983	Low
+984	No customers.
+985	· customer since week
+986
+987	Delivery time
+988	Credit terms
+989	Est. owed
+990	shared from the total of similar customers
+991	Churn risk
+992	Delivered
+993	times
+994	Wrong / late
+995	Contact:
+996	(owner),
+997	Usually orders:
+998	Requests:
+999	Rating:
+1000	Privacy consent (recorded separately)
+1001	Delivery notices
+1002	Promotions
+1003	Let AI handle their orders
+1004	Agreed
+1005	Not agreed
+1006	Customers who haven't agreed to AI handling need their orders done by clerks.
+1007	No deliveries to this customer yet; play another day or two for a story.
+1008	New customers
+1009	Accept
+1010	Pause
+1011	For a one-person company, if AI saves time and you take no new customers, you can finish earlier.
+1012	Pause new customers when short-staffed so existing ones aren't let down.
+1013	All
+1014	Days
+1015	· owes
+1016	">Risk
+1017	Showing only the first 120.
+1018	Pick a customer
+1019	" title="covered by colleagues or owner
+1020	h">
+1021	" title="not done
+1022	Hiring and trucks
+1023	waiting to start
+1024	Who's overloaded
+1025	Pick a role to see three CVs. New hires start next Monday and are not up to speed for four weeks. Recruitment cost $3,000.
+1026	· Experience
+1027	Working hours
+1028	Monthly pay
+1029	− The interview can't reveal their other traits; you'll know after a few weeks
+1030	">Hire
+1031	Now
+1032	trucks,
+1033	drivers. More drivers than trucks is useless; more trucks than drivers needs the owner or more hires to drive.
+1034	">Buy second-hand
+1035	Which goods go on which truck, and how many of each you have: "Space → Fleet".
+1036	This week by the engine: the bar is hours needed, the tick is hours the role itself has. Blue = done by the role; orange = over, covered by colleagues or owner; red = not done in the end.
+1037	Needs
+1038	· has
+1039	· colleagues cover
+1040	· owner covers
+1041	not done
+1042	No staff; you do everything yourself. Go to "Hiring and trucks".
+1043	Allow warehouse and driver overtime
+1044	Allow
+1045	Don't allow
+1046	Up to 12% extra per person, overtime at 1.2× hourly pay (est.). Lots of overtime means more picking errors, more accidents and lower morale. Hong Kong has no law capping goods-vehicle driver hours.
+1047	Work week
+1048	Six days (Sunday off)
+1049	Five days (one more rotating day off)
+1050	You chose to deliver 7 days, so days off rotate: everyone gets at least 1 rest day in 7 (Employment Ordinance)
+1051	, plus one more day on a five-day week
+1052	Everyone off on Sunday
+1053	; five-day week: each person also takes one rotating day off Monday to Saturday
+1054	; everyone works Monday to Saturday except sick leave and special matters
+1055	. A five-day week keeps total hours the same (longer days), morale +4; but fewer people each day, maybe fewer trucks out.
+1056	Pick each person's rest day below.
+1057	Six-day week now, no rotating rest day (everyone off on Sunday).
+1058	Only the owner may work 7 days. Dismissal requires one month's pay in lieu of notice; severance after two years.
+1059	· Service
+1060	· New
+1061	Seen at interview:
+1062	; found on the job:
+1063	About this week
+1064	, not done
+1065	Rest day
+1066	">Dismiss (pay in lieu
+1067	+ severance
+1068	This week
+1069	Monthly
+1070	Cash flow
+1071	Annual summary
+1072	ERP monthly fee (est.)
+1073	Ongoing AI maintenance (outsourced, est.)
+1074	Trucks: tunnel tolls
+1075	Trucks: fuel for second runs and backhaul pickups
+1076	Public holiday work compensation (est.)
+1077	Overtime pay
+1078	Staff wages
+1079	MPF
+1080	Owner base salary
+1081	Rent
+1082	Utilities (cold rooms)
+1083	Insurance
+1084	Marketing
+1085	Trucks: licence, insurance, inspection, fridge unit servicing
+1086	Trucks: servicing and tyres (per km)
+1087	Trucks: breakdown repairs (est.)
+1088	Outsourced delivery and truck hire
+1089	Parking and loading bays
+1090	Early-morning transport (taxi reimbursement)
+1091	Diesel
+1092	Parking tickets
+1093	AI monthly fees
+1094	Platform commission
+1095	Miscellaneous
+1096	Overdraft interest
+1097	Revenue
+1098	Profit
+1099	Month-end cash
+1100	Months not yet finished count only the weeks settled.
+1101	, average
+1102	days to get paid.
+1103	of which old debts
+1104	(over 90 days).
+1105	Your company
+1106	Owes the most
+1107	Type
+1108	Est. owed
+1109	Risk
+1110	Chase
+1111	Each customer's debt is the total receivables of similar customers shared by payment habits (est.). Phone: about 45% chance they pay part at once; stop supply: 60% pay most, but they may switch suppliers; Small Claims Tribunal: up to $75,000, hearing in about six weeks, and winning doesn't guarantee payment. Each customer can be chased once every four weeks.
+1112	Chart appears after two more weeks.
+1113	Cumulative profit (dashed)
+1114	Cumulative profit
+1115	Cash and cumulative profit
+1116	Profit counts when goods are sold; cash waits for restaurants to pay. The gap between the two lines is mainly receivables.
+1117	Cost of goods
+1118	Gross profit
+1119	Received
+1120	, paid suppliers

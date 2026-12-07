@@ -1,0 +1,204 @@
+3900	Decline
+3901	Miss out on business
+3902	You declined; they went to someone else.
+3903	| monthly fee about
+3904	" title="Up to L
+3905	| setup fee
+3906	| about
+3907	weeks to go live">
+3908	" title="Down to L
+3909	| monthly fee drops at once, setup fee not refunded">
+3910	cur" disabled title="Now
+3911	Deploying
+3912	In use
+3913	" title="See
+3914	's workflow (L1 to L3: process, tools, human checks)">
+3915	Next level
+3916	Next level: no setup fee
+3917	Already at max
+3918	Click 1, 2 or 3 to pick the level directly (you can skip levels; hover to see setup and monthly fees); click below the current level to downgrade. Click the name or icon to see the workflow.
+3919	Not enough trucks: need
+3920	, only
+3921	going out
+3922	By delivery deadline, the tightest batch needs
+3923	trucks to make it (est.), short by
+3924	. Day-hire freezer trucks with drivers cost per truck per day
+3925	Turn on daily auto truck hire
+3926	Hire or buy trucks in Fleet
+3927	Outsource some orders
+3928	Waiting to load:
+3929	stops late because trucks leave late
+3930	trucks average
+3931	departure (earliest possible
+3932	), i.e. starting late by
+3933	minutes. Usually because night picking isn't finished or there aren't enough loading bays.
+3934	See loading bays and early loading
+3935	Upgrade warehouse AI to L2 (
+3936	Morning crush: due before 07:30
+3937	earliest
+3938	departure, leaving only
+3939	minutes until 07:30. You can:
+3940	hire helpers (trucks with a helper unload about 30% faster per stop; now
+3941	trucks have only
+3942	helpers);
+3943	load earlier so the first trucks leave sooner; ask these customers to receive half an hour later.
+3944	Hire helpers
+3945	Load earlier
+3946	See customer delivery times
+3947	Some trucks have too many stops:
+3948	late stops on the busiest few trucks
+3949	average per truck
+3950	stops, the busiest
+3951	stops. Re-planning tries to move some to idler trucks
+3952	; AI delivery routing L2 plans with real distances and delivery times, usually with less lateness
+3953	Re-plan trucks
+3954	Upgrade AI delivery routing to L2 (
+3955	Distance and timing clash:
+3956	these trucks don't have many stops and leave on time; lateness comes from scattered districts or several customers on one truck with close delivery times.
+3957	Upgrading AI delivery routing allows re-planning with live traffic;
+3958	consider outsourcing far districts.
+3959	Upgrade AI delivery routing to L
+3960	Outsource far districts
+3961	Trucks idle in the afternoon: 11:00 to 14:00 only
+3962	on the road on average (of
+3963	trucks)
+3964	Packed mornings and empty afternoons mean the same trucks are used only half a day. Tiered pricing lets customers who aren't in a hurry pick slow delivery: two tiers move about
+3965	% of orders to the afternoon, revenue down about
+3966	%; three tiers move
+3967	%, down about
+3968	% (est.).
+3969	Turn on two-tier pricing
+3970	Turn on three-tier pricing
+3971	Still idle trucks in the afternoon
+3972	Two-tier pricing is on; only
+3973	trucks on the road in the afternoon on average. Three tiers (10% off after 14:00) can push more orders to the afternoon.
+3974	Switch to three tiers
+3975	More trucks than needed: need
+3976	, sent out
+3977	No stops expected late tomorrow; spare capacity of
+3978	trucks.
+3979	You can hire fewer day trucks;
+3980	consider fewer drivers or selling old trucks (keep one spare).
+3981	Go to Fleet
+3982	Little lateness
+3983	No stops expected late tomorrow
+3984	Only
+3985	stops late, no single clear cause.
+3986	Trucks, departure times and stops are all fine. Keep an eye on idle afternoon trucks and costs.
+3987	Suggestions
+3988	Checks tomorrow's schedule stop by stop: trucks leaving late (waiting to load), stops due before 07:30, trucks with more than 1.25× the average stops, and the rest counted as distance/timing clashes. Figures are estimates; after clicking, the effect shows once tonight's planning re-runs.
+3989	Now at
+3990	Next stop at
+3991	At base (
+3992	" title="Click again to collapse">
+3993	stops in this district,
+3994	stops elsewhere
+3995	This district only
+3996	See all stops
+3997	Safe
+3998	Tight
+3999	before: must deliver
+4000	stops; safe
+4001	, max
+4002	" role="img" aria-label="Cumulative stops due vs fleet capacity">
+4003	Cumulative stops due (must arrive by that time)
+4004	Max capacity
+4005	Safe capacity
+4006	This batch
+4007	Must deliver (cumulative)
+4008	Can we make it?
+4009	Sales can still accept
+4010	Late per schedule
+4011	stops (about
+4012	customers)
+4013	Accept no more
+4014	Can't make it:
+4015	before, short by
+4016	Even if everything goes right, tomorrow's
+4017	trucks can't deliver it all. Add trucks, leave earlier, or ask some customers to receive later.
+4018	Can make it, but tight:
+4019	Only delivered in full if everything goes right; one truck down or a traffic jam means lateness. Only within safe capacity is it secure.
+4020	Every deadline tomorrow can be met (within safe capacity)
+4021	Even with 10% of trucks down and every stop 20% slower, it can all be delivered.
+4022	The schedule still has late stops; that's a routing issue, not a shortage of trucks.
+4023	Calculated after tonight's 23:00 cut-off and planning.
+4024	Max capacity: tomorrow's
+4025	trucks run from departure to the deadline (plus 15 minutes' grace), averaging per stop
+4026	minutes (driving plus unloading): the most stops possible if all goes well. Safe capacity: assumes
+4027	trucks can't go out, the rest leave 15 minutes late, and each stop is 20% slower. Truck types, loads and distances not included (est.). Sales should check "safe capacity", not the maximum, before promising customers.
+4028	Tomorrow by time slot
+4029	Can tomorrow's fleet make it (
+4030	trucks on the road each half hour, trucks needed for each deadline
+4031	Sales only promise safe capacity
+4032	On: if a new customer's requested delivery time is already full (beyond safe capacity), sales suggest a later slot (e.g. before 10:30). Those who agree become customers (about 20–40% by type); those who don't are turned away. Fewer new customers, but promises are kept. Off: sales accept anyway; without enough trucks they're late, and more lateness means more churn and lower reputation.
+4033	Last week, of the slots new customers wanted,
+4034	were already beyond safe capacity
+4035	; new customers expected down
+4036	Sales promises: what the company can deliver
+4037	Before sales tell a customer "delivered by X tomorrow", they need to know whether the fleet can do it. Below is based on tomorrow's schedule: for each deadline, safe capacity (reliably achievable), max capacity (only if all goes well), and how many stops are already promised. "Can still accept" accounts for later deadlines (early customers eat into later truck time).
+4038	Full
+4039	Sales promises
+4040	Per safe capacity, sales negotiated moving from
+4041	before to
+4042	delivery
+4043	High churn risk
+4044	As usual
+4045	Weekly call
+4046	Visit
+4047	Medium churn risk
+4048	Low churn risk
+4049	Less follow-up
+4050	Credit amber flag
+4051	Low rating (under 3.5 stars)
+4052	Manager call to recover
+4053	High rating (4.5 stars or above)
+4054	Ask for referrals
+4055	Customer tier strategy: visit travel, compensation, referral rewards
+4056	Tier strategy:
+4057	credit-amber customers auto
+4058	customers · share of revenue
+4059	(recommended)
+4060	Based on wrong orders, lateness, stars and closure rates by customer type ("Churn risk" column in the customer list).
+4061	Sales phone once a week: how are things, any problems. Per week
+4062	hours; these customers are about 25% less likely to leave (est.).
+4063	Sales visit weekly: meet the chef, check the goods, handle complaints on the spot. Per week
+4064	hours, travel about
+4065	; about 45% less likely to leave (est.). Most worthwhile: they're five times as likely to leave as low-risk customers.
+4066	No special follow-up. These customers leave most easily, usually from lateness, many wrong orders, or being prone to closure.
+4067	Weekly call,
+4068	hours, 20% less likely to leave (est.).
+4069	Usual follow-up.
+4070	6 minutes less per customer per week saves
+4071	hours for finding new customers; but these customers are 15% more likely to leave (est.).
+4072	Usual follow-up; they're your core customers.
+4073	Red: very likely trouble (paying late, fewer orders, asking for longer terms); amber: some signs; green: normal.
+4074	Shorten terms (recommended)
+4075	Same setting as "auto action on red flags" in the Credit risk tab. Shorter terms slowly halve the debt; cash only is safest, but 35% of healthy customers leave.
+4076	Supply stops at the limit; only 5% of healthy customers get upset (est.). Many amber flags are false alarms, so a limit is the gentlest.
+4077	Terms cut to 7 days halve the debt; but 12% of healthy customers switch (est.).
+4078	As usual; act when it turns red.
+4079	Credit green flag
+4080	Normal terms. Don't lengthen terms to win customers: with restaurant closures, long debts carry high bad-debt risk.
+4081	Average stars customers give after each delivery; unrated ones excluded.
+4082	A manager phones monthly to apologise and understand the problem, and sends a $100 voucher (about per week
+4083	hours,
+4084	). 30% less likely to leave (est.); works better with "Service recovery" on.
+4085	No special handling; they'll remember the worst time (peak-end rule).
+4086	Ask happy customers to refer peers: about a 1.2% chance per customer per week of a referral (est.), $300 reward each. Expected per week
+4087	new customers.
+4088	As usual. Happy customers are the best advertising; consider asking them for referrals.
+4089	Sales extra per week
+4090	Last week sales had
+4091	hours spare
+4092	Weekly cost
+4093	travel, compensation, referral rewards
+4094	Churn rate
+4095	unchanged
+4096	lower
+4097	higher
+4098	vs everything as usual (est.)
+4099	Referred new customers
+4100	per week (est.)
+4101	Not enough sales time: needs
+4102	more hours, but last week only
+4103	hours were spare. The shortfall is covered by the owner or not done, reducing the effect. Hire sales, deploy "Sales and customer service" AI, or switch high-risk to calls.

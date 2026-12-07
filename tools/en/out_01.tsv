@@ -1,0 +1,185 @@
+201	AI watches each customer's ordering frequency and flags those at risk of leaving early
+202	Customer tags and follow-up reminders
+203	Group customers → sales check in regularly as prompted
+204	Note each customer's owner, head chef and buyer
+205	Visit big customers once a month
+206	Reply to complaints the same day
+207	AI customer-service drafts and CRM
+208	Customer enquiry or complaint → AI drafts a reply and compensation suggestion → sales edits before sending → logged in CRM
+209	HubSpot free CRM
+210	A person decides compensation, price promises and final complaint replies
+211	Put common questions into a knowledge base
+212	Set topics the AI may not answer (prices, compensation)
+213	Review complaint categories weekly
+214	Churn alerts and retention plans
+215	Daily analysis of order frequency and size → flag customers ordering less → AI drafts a retention plan → sales follows up in person
+216	AI only prompts; meeting customers and relationships are for sales
+217	At least six months of order history
+218	Define "churn risk"
+219	Review the list at a weekly meeting
+220	Buy
+221	Purchasing and restocking
+222	Count stock, forecast usage, compare supplier prices, place purchase orders, chase deliveries.
+223	3 hours a week, plus about 36 minutes per $10k of purchases
+224	About 6% of goods have to be reported "out of stock"
+225	Alerts below minimum stock; fewer stock-outs
+226	AI forecasts restocking from orders and holidays, compares supplier price lists
+227	Auto purchase orders within budget; less waste on chilled goods and produce
+228	Minimum stock sheet
+229	Goods in and out → update Excel by hand → order when below minimum
+230	One row per item
+231	Set minimum stock
+232	Stock count once a week
+233	Forecast restocking and compare prices
+234	Order history, holidays, weather → AI forecasts next week's usage → reads supplier price lists and AFCD daily wholesale prices → restock suggestion → buyer approves
+235	Odoo Inventory
+236	AFCD daily wholesale prices of fresh food
+237	Owner approves large purchases, new suppliers and stockpiling before typhoons
+238	At least six months of shipment records
+239	Update each supplier's price list weekly
+240	Compare forecast with actual weekly
+241	Auto purchase orders
+242	Forecast → auto purchase order to supplier (within budget) → over budget goes to owner → match against delivery
+243	Supplier email or WhatsApp
+244	Weekly budget cap, a person approves anything above it; AI can't predict shocks (bird flu, typhoons)
+245	Agree an order format with main suppliers
+246	Set a budget per category
+247	Review slow-moving stock monthly
+248	Pick
+249	Warehouse and cold chain
+250	Night-shift picking, weighing, icing and packing, labelling, receiving and checking goods, freezer temperature and food traceability records.
+251	2.5 minutes per order plus 0.9 minutes per line; receiving and records counted separately each week
+252	Paper picking lists, about 1% picked wrong
+253	Picking lists sorted by temperature zone and shelf location
+254	Phone scanning and digital scales check against orders; half the picking errors
+255	Camera counting and freezer temperature alarms; food safety incidents traced to customers within an hour
+256	Sort picking lists by temperature zone
+257	Orders → picking list sorted by freezer, chiller, dry area and shelf → pick → manual check
+258	Label printer
+259	Number every shelf
+260	Sort picking lists by route
+261	Someone else checks after picking
+262	Scanning and digital scales
+263	Pick → scan barcode on phone → scale reads weight → system compares with order → beeps at once if wrong
+264	Odoo barcode
+265	Zebra label printer
+266	Bluetooth digital scale
+267	A person must judge goods quality and enough ice
+268	Barcode every item
+269	Two evenings of warehouse training
+270	Enter batch numbers and expiry dates into the system
+271	Camera counting and temperature alarms
+272	Camera count before loading → Wi-Fi temperature loggers monitor the freezer 24/7 → instant WhatsApp alarm when too warm → batches and recipients recorded automatically
+273	Odoo batch traceability
+274	Warehouse cameras
+275	Someone has to get up at night for alarms; the owner decides on recalls
+276	Two loggers each in the freezer and chiller rooms
+277	Set alarm temperatures
+278	Run a food safety recall drill monthly
+279	Drv
+280	Delivery routing
+281	Plan each truck's stop order and time windows, parking, unloading, signatures.
+282	8 minutes driving and 8 minutes unloading per stop (30% faster with a helper), plus 45 minutes per truck per day for loading and refuelling
+283	About 7% of stops late
+284	Drivers plan their own routes with Google Maps
+285	Route optimisation with time windows; fewer late stops and parking tickets
+286	Live rerouting, automatic ETA notices to customers, e-signatures
+287	Manual routing with Google Maps
+288	Clerk splits orders by area → drivers set their own stop order
+289	Google Maps
+290	One customer address sheet per area
+291	Note each customer's unloading spot and time window
+292	Route optimisation
+293	Order cut-off → system orders stops by time window and truck capacity → driver sees route on phone
+294	Drivers may change new routes during the first two weeks
+295	Enter each customer's time window and unloading spot
+296	Set capacity for each truck
+297	Compare planned and actual times weekly
+298	Live rerouting and arrival notices
+299	Trucks out → reroute at once for traffic jams or breakdowns → auto WhatsApp ETA to customers → photo e-signature
+300	AI can't drive, park or carry goods into kitchens
+301	Install the app on drivers' phones
+302	Customers agree to receive arrival notices
+303	Keep signature photos for 90 days
+304	AR
+305	Collections and accounts
+306	Issue invoices and monthly statements, match FPS and cheques, chase payments, bookkeeping, payroll and MPF.
+307	2.4 minutes per order (invoice and matching), 18 minutes per customer per month for statements, overdue customers extra
+308	Statements done by hand at month end, chasing by phone
+309	Statements from a template, sent on time
+310	Accounting software issues invoices and matches payments automatically; AI drafts payment reminders
+311	Credit risk score: tighten risky customers early, lose less before they close
+312	Statement template
+313	Month end → statements by hand → phone each customer to chase
+314	One account card per customer
+315	Statements out on the 1st of each month
+316	Phone after 7 days overdue
+317	Accounting software plus AI chasing
+318	Delivery note → auto invoice → bank receipts matched automatically → AI drafts reminders for overdue → accountant approves before sending
+319	FPS
+320	A person decides the tone of reminders and whether to stop supply
+321	Move old customer accounts into Xero
+322	Connect the bank account
+323	Set reminder message templates
+324	Credit risk score
+325	Late payments, fewer orders, closure news in the same area → weekly risk score → high risk suggests cash on delivery → owner decides
+326	Google News alerts
+327	Risk scores can wrongly flag good customers; stopping supply or suing must be the owner's decision
+328	Set risk score criteria
+329	Review the high-risk list weekly
+330	Review how many were wrongly flagged each quarter
+331	Mgmt
+332	Owner admin and reports
+333	Owner
+334	Each week the owner reconciles accounts, reads reports, plans rosters, writes supplier and bank documents.
+335	Owner's weekly management time (none for a one-person company)
+336	Owner reads every order and every sheet personally
+337	Standard templates, less copying
+338	AI writes a weekly operations summary and roster suggestion; the owner edits before use
+339	Automatic dashboard with exception alerts; the owner only sees what needs a decision
+340	Weekly report and roster templates
+341	Weekly → fill in templates by hand → owner reads
+342	Set the weekly report format
+343	Roster template
+344	Fill in every Monday
+345	AI operations summary
+346	Sales, delivery and collection data → AI writes a one-page summary and roster suggestion → owner edits → sent to supervisors
+347	The owner decides rosters, pay rises and dismissals
+348	Export weekly data
+349	Write summaries from a fixed prompt
+350	Owner confirms point by point
+351	Dashboard and exception alerts
+352	System pulls data automatically → dashboard → instant alert on anomalies (margin falls, a customer stops ordering) → owner decides
+353	AI only alerts; it does not make decisions automatically
+354	Connect data from each system
+355	Set exception rules
+356	Check alerts once a day
+357	Lead
+358	New customer development
+359	Find newly opened restaurants and canteens; introduce, quote, trial orders, follow up.
+360	Extra weekly follow-up time for sales
+361	Relies on referrals from regulars
+362	Call down the FEHD licensed food premises list one by one
+363	AI picks out newly opened restaurants, drafts introductions and quotes; sales visit in person
+364	CRM scores and follows up automatically; sales focus on likely customers
+365	Licensed restaurant list
+366	Government open data list → filter new licences by hand → call each one
+367	DATA.GOV.HK (FEHD licensed food premises)
+368	Download the list monthly
+369	Mark new licences
+370	Sales call each one
+371	AI filters the list and drafts messages
+372	List → AI scores by area, cuisine and size → drafts WhatsApp intro and sample quote → sales edits before sending → visit for trial order
+373	Sales set prices and credit terms
+374	Set target customer types
+375	AI produces a weekly list
+376	Sales send messages and book visits
+377	CRM scoring and automatic follow-up
+378	Each prospect goes into CRM → AI scores by replies and orders → automatic follow-up when due → sales meet high-score prospects
+379	Trial orders and formal quotes need sales and owner approval
+380	Set scoring rules
+381	Automatic follow-ups approved by sales
+382	Review conversion weekly
+383	Price
+384	Quotes and pricing
+385	Set each customer's price list from purchase cost, customer history and rival prices; push specials when the market is slow.

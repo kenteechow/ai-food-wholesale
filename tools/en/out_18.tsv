@@ -1,0 +1,197 @@
+4367	Hong Kong map: where each truck is, where it's going, how many customers each district has. Click a district to zoom, a truck number to follow it; WASD moves the map.
+4368	Routes planned by delivery AI mean less backtracking and fewer late stops.
+4369	How many days of each category to keep, where to buy, and whether the cold room has space.
+4370	The "Purchasing and stock" AI forecasts usage from orders and festivals and restocks automatically.
+4371	Warehouse size, loading bays, fleet, outsourcing, capacity by time slot (can we make it tomorrow).
+4372	AI works out how many trucks you need and which time slot is overloaded.
+4373	Each customer's details, credit risk, tier strategy, customer psychology.
+4374	The "Sales and customer service" AI flags customers ordering less or with worsening credit early.
+4375	What business you're in, why customers choose you, what sales can promise, operations flow, strategies.
+4376	The operations flow shows on one page who does each step and which parts AI does.
+4377	How the customer experience score is calculated and where points are lost.
+4378	Faster AI replies and fewer wrong orders raise the experience score; wrong AI answers cost points.
+4379	Staff list, hiring, morale, who's overloaded, management psychology.
+4380	Time saved by AI doesn't turn into money by itself: decide whether to retrain, cut hours or hire fewer.
+4381	Weekly and monthly accounts, break-even, receivables, cash flow, annual summary.
+4382	The "Collections and accounts" AI invoices automatically, matches bank receipts and flags overdue customers.
+4383	AI deployment: what each role does at L1–L3, what it costs, how long to go live, where people must check.
+4384	"Same-day comparison" compares the same batch of orders with and without AI.
+4385	All logs: orders, deliveries, customers, staff, money, events, AI.
+4386	Click a filter button to see one type only.
+4387	What's this
+4388	How AI helps
+4389	">Got it
+4390	Monday
+4391	Rented extra
+4392	bays
+4393	, effective next Monday (
+4394	)
+4395	The loading dock must be fitted out first; like other fleet settings it's counted with the engine on Monday; tonight and tomorrow still have
+4396	bays.
+4397	Trial plan with tomorrow's orders (est.): total waiting
+4398	minutes, longest wait
+4399	minutes, last truck
+4400	departs, late or undelivered
+4401	Waiting is mostly for picking; more bays won't help much. Consider hiring more night warehouse staff.
+4402	This bay is available from next Monday
+4403	Traffic jam
+4404	Tunnel or main road jam during delivery
+4405	Carry on
+4406	late by the whole jam time
+4407	about half the delay, 6 km more fuel
+4408	about a third of the delay, notified customers don't dock stars; needs delivery AI L3
+4409	Stalled, overheated radiator, dead battery
+4410	Dispatcher sends the nearest truck to take the goods
+4411	AI tries everything and picks the least lateness
+4412	Stopped 90–130 minutes; everything after is late
+4413	Meet 30 minutes later; the helping truck's own stops will be late
+4414	Arranged in 10 minutes, trying repair, one or two trucks taking the goods; needs delivery AI L3
+4415	Customer's last-minute order
+4416	A customer calls for extra goods today, needed within 3 hours
+4417	customer unhappy (2 stars)
+4418	safe but may not make it in time
+4419	tries every truck going back now or after its run; needs delivery AI L3
+4420	Same as last time
+4421	Per strategy
+4422	Always do this (change back in "Business › Strategies")
+4423	">Same as last time
+4424	(last time:
+4425	Same as last time: next time use "
+4426	" (expected:
+4427	Same as last time: not chosen yet; will ask the first time
+4428	Road incidents
+4429	Default actions for incidents during delivery. Once chosen, no pop-up; done automatically. "Same as last time" uses your previous choice. AI options need delivery AI L3; without it the manual option is used.
+4430	You don't have delivery AI L3 yet.
+4431	title="No delivery AI L3: the manual option will be used"
+4432	Pop up and ask every time, showing expected lateness for each option
+4433	Next time use "
+4434	Not chosen yet; will ask the first time
+4435	(manual option will be used for now)
+4436	, later stops average late
+4437	→ same as last time
+4438	Kwai Chung frozen meat agent cold store
+4439	Frozen meat agent's collection price; near the warehouse, on the way
+4440	Tuen Mun import frozen meat store
+4441	Importer's cold store; cheaper but far
+4442	Tsuen Wan egg and dairy agent
+4443	Eggs and dairy; needs the chilled compartment
+4444	Sai Wan dried seafood and dry goods store
+4445	Rice, oil, dry goods, sauces; narrow street, slow parking
+4446	Yuen Long rice and oil agent store
+4447	Bulk rice and oil; far but easy parking
+4448	Kwun Tong supplies wholesaler
+4449	Takeaway boxes, cleaning supplies
+4450	Backhaul pickup:
+4451	trucks pick up from suppliers after deliveries (
+4452	), collection price saves about
+4453	Backhaul pickup: collect from suppliers on the way back after deliveries
+4454	Supplier delivery prices include freight; collecting with your own truck usually gets a "collection price" (est. 2–3.5%). Trucks sit idle after morning deliveries (capacity by time slot shows empty afternoons), so picking up from supplier warehouses on the way back uses trucks fully and buys cheaper. Cost: fuel, driver overtime for longer days, someone to arrange times. Produce and chilled goods need pre-dawn trips to the wholesale markets, clashing with deliveries, so not done.
+4455	Backhaul pickup
+4456	"Purchasing and restocking" AI L
+4457	: automatically matches which truck goes where, no limit, 5 minutes of buyer review per trip.
+4458	No purchasing AI L2: the buyer phones each supplier to arrange, at most about two trips a day, 15 minutes each. Deploying "Purchasing and restocking" L2 matches them automatically.
+4459	Effective from tonight's planning.
+4460	Off
+4461	· collection price
+4462	% cheaper (est.)
+4463	; needs a freezer or dual-temp truck
+4464	; needs a chilled compartment
+4465	Daily purchases about
+4466	(about
+4467	cases)
+4468	; tomorrow
+4469	truck collects
+4470	; no truck going tomorrow
+4471	Tomorrow's plan
+4472	go to collect
+4473	cases, share of the chosen suppliers' daily purchases
+4474	No truck finishes before the supplier closes, or it isn't worth it
+4475	Collection price saves
+4476	per day (est.)
+4477	Fuel + driver overtime
+4478	Extra distance
+4479	How fully trucks are used
+4480	Time on the road or collecting from departure to 18:00
+4481	Where
+4482	Goods value
+4483	Overtime
+4484	Net saving
+4485	Last week:
+4486	trips, collection savings
+4487	, fuel and overtime
+4488	; purchase cost down about
+4489	How it picks: the truck that finishes earliest goes first, and from its last stop each supplier is tried: arrive 30 minutes before closing, back by 18:00, and go only if the collection saving minus fuel and overtime is over $50; pick the best one. One trip per truck per day, loaded up to capacity. The map shows trucks going to collect.
+4490	backhaul pickup supplier collection idle capacity purchase cost backhaul
+4491	No fixed hours
+4492	Meet big customers, negotiate prices and terms
+4493	Watch the numbers: cash, receivables, break-even
+4494	Cover when short: driving, picking, chasing payments
+4495	Decide on hiring, trucks, AI
+4496	Relationships with customers and suppliers, final decisions
+4497	Cash flow, profit, whether customers stay
+4498	Receive WhatsApp, voice, handwritten photo and phone orders
+4499	Copy into the system; check item names, quantities and times
+4500	After the 23:00 cut-off, issue delivery notes and plan trucks (without delivery AI)
+4501	Reply to customers: arrival time, stock, order changes
+4502	Clarify unclear orders, handle special requests
+4503	Missed orders, wrong entries, reply speed
+4504	Follow up regulars: visits, trying new goods, complaints
+4505	Chase customers ordering less
+4506	Find new customers (newly opened restaurants)
+4507	Answer "can you do it tomorrow?" (check safe capacity)
+4508	Face-to-face trust, price talks, complaints
+4509	New customers, how many left, whether promises are kept
+4510	Check stock, place orders with suppliers
+4511	Choose suppliers and sourcing (agent, import, market)
+4512	Stock up before festivals, find substitutes when out
+4513	Arrange backhaul pickups with suppliers
+4514	Negotiate with suppliers, vet new suppliers
+4515	Fill rate, purchase cost, waste
+4516	Invoices, monthly statements
+4517	Match bank receipts and cash
+4518	Chase overdue debts, warn about stopping supply
+4519	Payroll, MPF, tax
+4520	Calls to chase debts, deciding whether to stop supply
+4521	Collection days, bad debts
+4522	22:00–05:00 (night shift)
+4523	Pick by order: first in, first out, weigh
+4524	Freezer and chiller temperatures, cold chain records
+4525	Check goods delivered by suppliers (or collected on backhauls)
+4526	Help load trucks, count
+4527	Moving goods, checking goods, working in the freezer
+4528	Wrong orders, picking speed, waste
+4529	04:15–13:00 (longer with second runs and pickups)
+4530	Check goods onto the truck, fridge unit temperature
+4531	Deliver by schedule, unload, wait for opening
+4532	Collect cash, signatures, returns
+4533	Afternoon second run, backhaul pickups from suppliers
+4534	Driving, unloading, meeting customers
+4535	Punctuality, wrong orders, accidents
+4536	Unload with the driver (each stop about 30% faster)
+4537	Count goods, carry upstairs, into the freezer
+4538	Help the driver watch for space, collect cash
+4539	Carrying goods
+4540	Unloading speed, damaged goods
+4541	1 person
+4542	· monthly pay about
+4543	Hours:
+4544	" data-p="ai" title="See workflow">
+4545	AI does now:
+4546	AI can take over:
+4547	Must be done by people:
+4548	How to judge their work:
+4549	Job roles
+4550	What each role at the wholesaler does, working hours, how far AI takes over, and what must be done by people. Click an AI role name to see its workflow on the AI page.
+4551	roles intro responsibilities clerk accountant sales purchasing warehouse driver helper what they do
+4552	px" fill="#7a4b00">P
+4553	truck pickup)
+4554	, waiting until
+4555	· pickup
+4556	· picked up
+4557	truck backhaul pickup:
+4558	, waiting for
+4559	back at base
+4560	waiting until
+4561	opens ·
+4562	loading at base, then continues delivering
+4563	truck driver has worked

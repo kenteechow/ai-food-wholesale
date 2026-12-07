@@ -1,0 +1,104 @@
+4776	Profit isn't the same as cash
+4777	Profit counts once goods are sold; cash only arrives when restaurants pay. Wholesalers usually give restaurants 30 to 60 days, but often pay cash or within 7 days for purchases. The bigger the business, the more money is tied up in receivables.
+4778	Cumulative cash change
+4779	Cash change
+4780	Cumulative profit and cash change
+4781	The gap between the two lines is mainly changes in receivables (week 1
+4782	, year end
+4783	), stock and payables.
+4784	Receivables ageing (year end)
+4785	The older, the harder to collect. Most debts over 90 days end up as bad debts.
+4786	At the start there's
+4787	of old debt (over 90 days), with very little collected each week; faster from collections L2.
+4788	Collections and bad debts
+4789	Average collection days
+4790	Annual bad debts
+4791	Year-end payables to suppliers
+4792	% of purchases paid in cash
+4793	Year-end stock
+4794	weeks of usage
+4795	Lowest cash
+4796	No overdraft
+4797	Annual waste
+4798	mostly chilled goods and produce
+4799	Bad debts come mainly from restaurant closures: you usually recover only 15% of what they owe. Collections L3's credit risk score lets you tighten terms early, but wrongly flags good customers.
+4800	Comparing approaches
+4801	Same opening, same customer volume; only AI use and staffing change. Other operating choices follow the left side.
+4802	Approach
+4803	Orders per week
+4804	Office hours
+4805	No review saves more hours, but AI makes more wrong orders: reading "10 catties" as "10 cases", mishearing Cantonese voice; each one means a return and re-delivery and lower experience scores.
+4806	Which numbers affect year-end cash most
+4807	Each item moved up or down on its own to see the change in year-end cash. Price and purchase cost move only 3%, because wholesale margins are thin and a small move has a big effect.
+4808	More cash
+4809	Less cash
+4810	150 runs: where year-end cash lands
+4811	Each run randomly draws customer volume, closure rate, collection speed, diesel price and waste; cold room failures are random too.
+4812	Out of 150 runs,
+4813	ran out of cash and closed
+4814	None of the 150 runs closed.
+4815	These are simulated scenarios to see "what if" for a wholesaler, not forecasts.
+4816	Hongkongers going north
+4817	Visitors to Hong Kong
+4818	Local dining spending in HK
+4819	Northbound
+4820	Visitors
+4821	Local spending
+4822	Social setting index, % change vs the start
+4823	The vertical axis is % change vs the start (equivalent to end of 2026). In long-holiday weeks (Lunar New Year, Easter, summer, National Day, Christmas) the northbound effect doubles. Also, purchase prices rise
+4824	% a year and reach customers about two months later; restaurant closure rate ×
+4825	; payment speed ×
+4826	Change in purchases by customer type in Q4
+4827	Social setting only, excluding seasons and your service.
+4828	Cha chaan tengs and Cantonese restaurants rely on locals and are hit hardest by northbound trips; hotels and western restaurants in tourist areas rely on visitors; canteens are barely affected. Sensitivities are estimates.
+4829	Same approach, five social settings
+4830	AI and staffing settings follow the left side.
+4831	Simulated news (appears in the game that week)
+4832	Real-world reference (2026)
+4833	In the first half of 2026 about 45.715 million trips north by land by Hongkongers, about 253,000 a day, twice the number of mainland visitors in the same period: C&SD figures compiled by HK01.
+4834	In 2025 residents' domestic consumption (inflation-adjusted) fell 1% vs 2018, while spending abroad rose 10%: Legislative Council information, reported August 2026.
+4835	Q2 2026 restaurant receipts up 0.4% year on year, down 0.4% after price changes; fast food fell in both value and volume for three quarters: C&SD.
+4836	Q3 2026 restaurant receipts up 3.1% year on year, September up 6.9%; restaurant purchases up 5.4%: C&SD, November 2026.
+4837	First half of 2026 about 26.71 million visitor arrivals, up 13% year on year, mainland visitors up 16%: Hong Kong Tourism Board.
+4838	Chinese restaurant receipts more than 20% below pre-pandemic 2018: HK01 analysis of C&SD figures.
+4839	Four business models
+4840	Same opening, same people (cash and carry has no drivers or trucks), AI settings follow the left side. All demo estimates to compare direction, not forecasts.
+4841	· per week
+4842	orders · year end
+4843	customers · collection
+4844	Cash and carry: no credit terms means no bad debts, but customer volume falls to about 45% and prices must be 3 points lower (est.).
+4845	Procurement platform: order intake hours fall to about 35%; platform takes 4% commission, prices 1 point lower, platform pays weekly (all estimates; platform terms vary).
+4846	Value-added processing: 12 points more margin on 30% of goods; warehouse hours up 25%; $60k up front for licence and fit-out (est.). Cutting and marinating need a food factory licence.
+4847	Data sources
+4848	About 17,580 restaurants in Hong Kong (2025): Legislative Council study of food premises, reported by HK01, 2026.
+4849	2025 total restaurant receipts about $109.6 billion, purchases about $35 billion: C&SD, published February 2026.
+4850	At least 28 Chinese restaurants closed by August 2026: Sing Tao Daily, August 2026.
+4851	Food and grocery distributors' gross margin 21.7% to 23.5%, receivable turnover 44 to 50 days, over 1,100 customers, outsourced delivery: GEM-listed company prospectus, 2015–2016 figures (old, reference only).
+4852	Median monthly employment earnings in import/export trade and wholesale $25,000: C&SD, Q3 2026.
+4853	Statutory minimum wage per hour $
+4854	: Labour Department, from 1 May 2026.
+4855	MPF employer contribution 5%, minimum income $7,100, cap $1,500 a month: MPFA.
+4856	Food distributor registration $195 for 3 years; up to $50,000 fine and 6 months' prison without it: Centre for Food Safety. Warehouses storing chilled/frozen food need a cold store licence: FEHD.
+4857	Fixed penalty for illegal parking $
+4858	: from 1 January 2026.
+4859	Diesel rose from $25.75 to $31.45 per litre: Consumer Council data, reported by Sing Tao, April 2026. The game uses $
+4860	Two-tier profits tax: corporations 8.25% on the first $2M, 16.5% after; unincorporated 7.5%, 15%: Inland Revenue Department.
+4861	Severance calculation: Employment Ordinance.
+4862	AI order intake tool approach: Choco OrderAgent (vendor claims about 50% less manual entry and 24-hour intake); no Hong Kong service yet, reference only.
+4863	Demo estimates without reliable sources
+4864	How much each restaurant type buys from one wholesaler per week, order frequency, lines per order, channel mix, closure rates.
+4865	Manual handling minutes per order (text 3, voice 5, handwritten photo 5, phone 6, fax 4), picking 0.9 minutes per line, 8 minutes each for driving and unloading per stop.
+4866	Wrong orders 1.5%, picking errors 1%, stock-outs 6%, late 7%, chilled and produce waste 6%, cost per wrong order $
+4867	Industrial rents, cold room power, truck prices, licence and insurance, fuel use, ticket odds.
+4868	Monthly pay by role (clerk $16,000, sales $19,000, buyer $21,000, accountant $20,000, warehouse $17,000, driver $22,000, helper $15,500).
+4869	All AI setup fees, monthly fees, deployment weeks, share of hours saved, error rates, effects on customers.
+4870	Experience score formula, relationship between churn and new customers.
+4871	How the model works
+4872	One step per week: orders → received → delivered → on time → on time and complete; each step can't exceed the one before.
+4873	Each role maps to one job; the four office roles can cover each other (15% slower); then the owner covers; drivers need trucks to drive.
+4874	Profit and cash counted separately: sales go into receivables and part is collected each week after due; purchases are paid by supplier terms; stock follows usage.
+4875	Restaurant closures: only 15% of their debt is recovered. Cold room failures: random; much smaller losses with a temperature alarm.
+4876	In the first four weeks after AI goes live, efficiency rises from half to full; in the first two weeks staff are slower learning the new process; poor data reduces the effect; for customers who haven't agreed to AI handling, half the orders need manual work.
+4877	Owner base salary per month $
+4878	is included in expenses. The neighbour uses the same basis, with staff wages and MPF counted.
+4879	Cash falling more than $30,000 below the overdraft counts as closure. Audit fees and profits tax are deducted at year end.

@@ -1,0 +1,195 @@
+5559	Hired two trucks with drivers; trucks leave earlier.
+5560	Carry on as usual, do our best
+5561	No extra cost
+5562	Late deliveries and stock-outs
+5563	Carried on as usual; for several days deliveries didn't finish until 11.
+5564	Rostering and delivery AI can trial-plan without him for three days and show which days are short of trucks and how many to hire; but whether to approve leave and how to treat colleagues is always the owner's call.
+5565	Driver wants to go home early for the holiday
+5566	Ah Fai wants leave from the 28th of the last lunar month to go home; the trip takes a day, and he asks to leave three days early. He's the fastest driver.
+5567	Approve and cover yourself
+5568	Good morale; he'll still be here next year
+5569	One driver short for three days
+5570	Ah Fai is grateful; the owner drove for three days.
+5571	Pay double to keep him
+5572	Trucks still go out
+5573	Costs more
+5574	Double pay before New Year (est.)
+5575	Ah Fai stayed until the 28th before leaving.
+5576	Refuse
+5577	No cost
+5578	He's unhappy and may not come back after New Year
+5579	Ah Fai sulked until the 28th.
+5580	Purchasing AI already compared three agents' spot prices and lead times; the cheapest is only 3% dearer. Collections AI flags which customers to chase before New Year so there's cash to pay agents.
+5581	Supplier raises prices before New Year and wants cash
+5582	The dried seafood and frozen meat agents say goods are tight before New Year: 5% more on everything, and cash before delivery.
+5583	Accept and absorb it
+5584	Customers won't leave
+5585	Kept buying; margin thinner for two weeks.
+5586	Raise prices to customers
+5587	Margin protected
+5588	Some customers will be unhappy
+5589	Told customers New Year goods cost more; several cha chaan tengs say they'll think about it.
+5590	Find another agent
+5591	Cheaper
+5592	New agent not yet reliable
+5593	Switched agents; twice the specs were different and goods had to be swapped.
+5594	New Year story
+5595	New Year story:
+5596	" target="_blank" rel="noopener">AI Rebuilds series: tutoring centre, pet grooming, repair shop, cha chaan teng, food wholesale
+5597	Captions
+5598	with driver: daily auto truck hire
+5599	Currently on
+5600	; each night after cut-off it decides how many to hire from tomorrow's volume
+5601	(needs about
+5602	trucks; own frozen/chilled trucks
+5603	; the +/− here has no effect.
+5604	No hire needed tomorrow.
+5605	Day-hire trucks follow your main truck type: dual-temp if you have dual-temp trucks. Don't want hires? Turn it off in Capacity by time slot, then set the daily number here yourself (default 0).
+5606	Turn off in Capacity by time slot
+5607	Turn off now, no more hiring
+5608	because
+5609	is on and your own trucks can't deliver everything.
+5610	because Fleet is set to hire daily
+5611	">Where to change
+5612	Auto truck hire off
+5613	No more automatic truck hire
+5614	(trucks already planned still go; no hire from the next night's planning)
+5615	; Fleet is still set to hire daily
+5616	. If your own trucks can't cover tomorrow, some stops will be late; see the suggestions in Capacity by time slot.
+5617	Daily auto truck hire is on, so the Fleet hire number has no effect; to set it yourself, first turn it off in Space › Capacity by time slot
+5618	13:00–23:00 (order intake)
+5619	22:00–05:00 (night picking)
+5620	04:15–12:30 (out with the truck)
+5621	Needs a goods vehicle driving licence (light goods vehicle, class 2)
+5622	Needs accounting experience (bookkeeping or an accounting certificate)
+5623	Change role
+5624	). For the first two weeks after a role change they learn at half efficiency; pay unchanged (
+5625	); working hours follow the new role, and 3D and the hours panel update. Only helps if moved to a role that's really short.
+5626	+ Short now
+5627	− Not short now
+5628	− Market rate
+5629	; may need a raise later
+5630	Office roles (clerk, sales, buyer, accountant) already cover each other; warehouse and helper work different hours, so moving someone there really helps night picking and deliveries.
+5631	Don't change
+5632	Role changed
+5633	data-act="retrain" data-v="$1">Change role
+5634	(trial)
+5635	30 days
+5636	Four-week trial starts: delivered by 06:30 every day, no mistakes
+5637	: now counted on the hotel's own orders (by 06:30, no wrong orders); four weeks restart this week
+5638	Trial week
+5639	: delivered
+5640	times, on time
+5641	, late or undelivered
+5642	, wrong orders
+5643	, met
+5644	, not met
+5645	signed a one-year contract
+5646	weeks met,
+5647	signed a one-year contract.
+5648	Trial not met
+5649	Four-week trial: only
+5650	weeks met; they went elsewhere
+5651	weeks met (
+5652	deliveries late
+5653	, wrong
+5654	). In the schedule, put them in the first few stops, plan with delivery AI, or turn on intake review to cut wrong orders.
+5655	weeks · this hotel only: every delivery by 06:30 each week (94%), wrong orders under 2%
+5656	· this week delivered
+5657	times, late
+5658	30% off for regulars
+5659	Starts 1–14 days before expiry (1 day for short-life goods, 3 days for goods within a month, 14 days for long-life goods); sales WhatsApp regulars and sell about 40% of the surplus each day (60% with customer service AI L2). Each batch takes 5 minutes of sales time.
+5660	Clearance buyer at 30%
+5661	If still unsold 3 days before expiry, the whole batch goes to a clearance buyer the same day for 30% of value. Frozen goods, dry goods, sauces and long-life dairy only; clearance buyers don't take chilled goods, tofu, vegetables or fresh milk.
+5662	Last day
+5663	Still left the day before expiry:
+5664	Staff perk
+5665	Shared with colleagues to take home, free; morale up a little (max +3 a week)
+5666	Donate to a food bank
+5667	Needs a day's notice; free; reputation up a little (max +1 a week); donations in kind generally aren't tax-deductible
+5668	Do nothing
+5669	Leave it to expire and be written off
+5670	Clearance income from near-expiry goods
+5671	The company gave near-expiry goods to colleagues
+5672	Near-expiry goods:
+5673	, total recovered
+5674	: this week
+5675	items
+5676	Near-expiry handling (automatic every night at 21:00)
+5677	Only handles the amount before expiry
+5678	that won't sell
+5679	(stock minus expected use before expiry), in order. Expired goods are always written off, never sold or given away.
+5680	Expired
+5681	Written off (accounting waste)
+5682	Clearance buyer
+5683	Donated
+5684	Note: clearance income is booked on top; waste in the accounts is still counted by the engine by category, so this shows "how much you recover", not how much less is written off (est.). Food banks usually want goods with a day or two left.
+5685	Near expiry: last day changed to "
+5686	Near expiry:
+5687	30% off clearance, recovered
+5688	near expiry clearance buyer second-hand staff perk food bank donate
+5689	Why it differs from profit: this week's profit
+5690	; receivables
+5691	down (old debts collected, more cash)
+5692	up (customers haven't paid, less cash)
+5693	; owed to suppliers
+5694	up (paying later, more cash)
+5695	down (paid suppliers)
+5696	; stock
+5697	down (bought less)
+5698	up (bought more)
+5699	Note: cash is rising while profit is negative, i.e. it's held up by collecting old debts, running down stock or paying suppliers late; once those run out, cash will fall again.
+5700	How cash changes this week (the engine calculates weekly, one seventh each day at 18:00): collected from customers
+5701	; paid suppliers
+5702	; wages, rent, trucks and other expenses
+5703	; wrong-order re-deliveries
+5704	; one-offs (buying/selling trucks, AI deployment, severance, clearance, etc.)
+5705	. Total
+5706	, i.e. per day
+5707	. This is cash, not profit: customers pay 30–60 days after the monthly statement, but suppliers and wages must be paid now.
+5708	>Today
+5709	>Per day this week
+5710	(loss-making)
+5711	04:30 (recommended)
+5712	Night warehouse staff load trucks directly
+5713	Load when drivers arrive (old way)
+5714	Load as soon as picked
+5715	Now: once each truck's goods are picked, the night warehouse staff load it straight away (loading bays used from midnight); drivers arrive at
+5716	and leave after counting the goods.
+5717	Now: drivers start loading when they arrive at
+5718	, 10 minutes per truck plus 0.3 minutes per case, and wait for loading bays, so trucks leave one by one.
+5719	Driver start time
+5720	+ Drivers leave as soon as they arrive; the first and last trucks both leave much earlier
+5721	+ No need to call drivers in before dawn for early departures (no transport costs, no morale cost)
+5722	− Warehouse staff also load: paid as overtime at 1.5× (est.)
+5723	− Loaded freezer, chiller and dual-temp trucks keep the fridge running while waiting for the driver: about $ per hour
+5724	of diesel (est.)
+5725	− If picking is slow or loading bays are short, some trucks still wait
+5726	: first truck
+5727	out, last truck
+5728	out
+5729	trucks' drivers still waited for loading after arriving
+5730	(picking not finished or waiting for a bay)
+5731	(this batch was planned the old way; night loading applies from the next night's cut-off)
+5732	; warehouse loading total
+5733	minutes, fridge units waiting
+5734	nights: warehouse overtime
+5735	, fridge fuel
+5736	Night warehouse loading: drivers now start at
+5737	start
+5738	Driver start time changed
+5739	Night warehouse loading on: drivers arrive at
+5740	, count the goods and leave
+5741	Back to drivers loading on arrival
+5742	Loading method changed
+5743	night loading warehouse loading driver start time fridge unit
+5744	Cover
+5745	Management and customer meetings
+5746	h
+5747	The AI model service you use goes down for two hours from 19:00 tonight; the "
+5748	" part has to switch back to manual work.
+5749	That's the risk of relying on an outside service: every role using AI needs a fallback so colleagues know how to switch back to manual at once.
+5750	Colleagues switch back to manual at once
+5751	Stop for two hours, catch up tomorrow morning
+5752	Some work done late; customers unhappy
+5753	The AI model service you use released a new version; the old one will be retired in three months. This morning colleagues said the results of the "

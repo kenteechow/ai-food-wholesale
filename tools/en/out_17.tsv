@@ -1,0 +1,263 @@
+4104	Customer tier strategy
+4105	Different approaches for different tiers, applied automatically every Monday (effective next Monday). Figures are estimates; the engine discounts each tier's churn odds, and sales time is added to the sales workload.
+4106	Tier strategy
+4107	items
+4108	Sales only promise safe capacity:
+4109	On (new customers offered another time when a slot is full)
+4110	Customer tier strategy:
+4111	Risk and strategy
+4112	tiers strategy churn risk credit rating visit call referral recovery
+4113	sales promises safe capacity max capacity can we make it how many to accept
+4114	safe capacity max capacity can we make it
+4115	closed for the day
+4116	has keys / back-lane receiving
+4117	no deliveries at lunch
+4118	no deliveries after
+4119	(waiting for
+4120	opening)
+4121	back to base to load a second run
+4122	Afternoon second run:
+4123	trucks returned after morning deliveries to reload and took
+4124	afternoon stops (late or undelivered down from
+4125	to
+4126	Second run
+4127	Frozen and chilled (frozen meat, chilled, produce, dairy)
+4128	Dry and ambient (rice, oil, sauces, eggs, supplies)
+4129	(plus up to
+4130	frozen/chilled trucks on a second run)
+4131	/ safe
+4132	/ max
+4133	>Truck space:
+4134	cases / one run holds
+4135	; won't all fit, needs a second run, more trucks or outsourcing
+4136	Counted separately by goods type
+4137	Frozen and chilled goods can only go on freezer, chiller, dual-temp trucks and vans; ambient trucks can't help, so counting separately is stricter than above. With second runs on, dry goods can be carried by frozen/chilled trucks that finished in the morning.
+4138	Afternoon second run
+4139	Trucks finished by 13:00 return to reload for stops due by 14:00 and 17:00 (split dry orders, slow-delivery orders). Frozen/chilled trucks can carry dry goods on the second run (separate from the morning, not counted as mixing). About $140 fuel and tolls per truck per run (est.); drivers work until 17:00–18:00.
+4140	trucks run a second trip, taking
+4141	stops; late or undelivered down by
+4142	.
+4143	No second run needed tomorrow (tried
+4144	stops; moving them doesn't help).
+4145	Sick today
+4146	is sick today, but loading has started; nobody drives that truck today
+4147	minutes late to work;
+4148	leaves at
+4149	(from tonight's planning)
+4150	Second run changed
+4151	Broken truck waiting for repair (other trucks can't take its goods)
+4152	Back to base for an urgent order
+4153	On the road
+4154	Cross-Harbour Tunnel
+4155	Tolo Highway
+4156	Carry on and wait for traffic to clear
+4157	truck stopped for
+4158	traffic jam (
+4159	Driver reroutes himself
+4160	The driver takes another road from experience: about half the delay, but 6 km more
+4161	Rerouted around traffic
+4162	AI reroutes live and notifies customers
+4163	Picks a road by live traffic, only about a third of the delay; automatically WhatsApps customers further down who'll be late, so they don't dock stars
+4164	AI rerouted around traffic
+4165	truck stuck in
+4166	traffic
+4167	truck heading to
+4168	next stop
+4169	has an accident; estimated delay
+4170	minutes. Still
+4171	stops to go.
+4172	Wait for repair
+4173	Call a mechanic; the truck stops for
+4174	minutes (est.), then carries on
+4175	Broken truck waiting for repair
+4176	Dispatcher sends the nearest truck to take the goods
+4177	Phone the nearest one (
+4178	truck); meet in about
+4179	minutes, transfer for
+4180	minutes, taking all
+4181	AI re-splits the stops live
+4182	Tried waiting for repair, each truck taking the goods, and "two trucks split it", picking the least lateness:
+4183	takes the goods;
+4184	minutes to arrange
+4185	Checked: all other trucks are full; waiting for repair actually means least lateness
+4186	truck broke down
+4187	stalled nearby (
+4188	radiator overheated
+4189	dead battery
+4190	); still carrying goods for
+4191	stops; the fridge unit runs on battery for a while.
+4192	Tell the customer we can't do it today, deliver tomorrow; customer unhappy (2 stars this time)
+4193	We couldn't take their last-minute order; they're unhappy
+4194	Send with the first truck back at base
+4195	already back at base (
+4196	); deliver as soon as it's picked
+4197	about
+4198	back at base, then load and deliver
+4199	AI picks the best truck and time
+4200	Tried each truck "back now to load" and "back after its run":
+4201	back to load after finishing its run
+4202	back to load right after this stop
+4203	Last-minute order
+4204	) called: an extra banquet table today, needs extra
+4205	a batch of dry goods
+4206	a few cases of chilled goods and vegetables
+4207	before. Warehouse needs 30 minutes to pick.
+4208	Needs delivery AI L3 (live rerouting)
+4209	">Expected later stops late
+4210	stops (
+4211	, undelivered
+4212	; urgent order
+4213	arrives (
+4214	in time
+4215	(calculated for you anyway)
+4216	Road incident ·
+4217	Before it happened: of all trucks' remaining
+4218	stops, expected late
+4219	. Each option was simulated on real routes.
+4220	Check the map before choosing
+4221	Road incident:
+4222	(auto)
+4223	. Later
+4224	(AI option expected late
+4225	stops)
+4226	(manual option expected late
+4227	Road incident (
+4228	, later stops late
+4229	(manual option expected
+4230	AI WhatsApped early: traffic jam, about
+4231	arrival
+4232	When done, click "Back to incident" top right to choose
+4233	Urgent order
+4234	Back to incident to choose
+4235	: later stops late
+4236	(manual
+4237	Customer orders
+4238	Restaurant
+4239	WhatsApp, voice, handwritten photos, phone, online platform
+4240	Order entered into the system
+4241	Copied into the system, checking item names and quantities
+4242	23:00 cut-off
+4243	Clerk / buyer
+4244	Check stock, find substitutes when out
+4245	Truck planning
+4246	Assign trucks, set order, estimate arrival times
+4247	Pick by order, weigh, cold chain
+4248	Warehouse, drivers
+4249	Queue for loading bays, temperature checks, counting
+4250	Drivers, helpers
+4251	Drive, wait for opening, unload, collect cash
+4252	After closing
+4253	Invoicing, matching bank receipts
+4254	Chasing payments
+4255	Monthly terms 30–60 days
+4256	Overdue reminders, stopping supply, suing
+4257	orders
+4258	Done by clerks
+4259	hours/week
+4260	Done by buyer
+4261	trucks out
+4262	Not planned
+4263	Expected late tomorrow
+4264	Done by warehouse
+4265	loading bays
+4266	total waiting
+4267	km/week
+4268	Done by accountant
+4269	Receivable
+4270	Per order
+4271	saved
+4272	" data-p="ai" title="See AI role">
+4273	">Go see
+4274	Operations flow: one order from placement to payment
+4275	Based on last week and
+4276	's batch
+4277	the latest batch of orders
+4278	. Blue is AI with human review; green is person + AI; grey is person. Click a role to go to its AI page; click "Go see" for the related panel.
+4279	This batch total
+4280	Without AI → now (intake, stock check, picking, checking, delivery, invoicing)
+4281	No AI deployed
+4282	Must be done by people
+4283	Moving goods, driving, checking goods
+4284	AI only helps plan and record
+4285	Ordered:
+4286	lines,
+4287	immediately
+4288	Entered into system:
+4289	minutes (without AI
+4290	Cut-off and planning:
+4291	planned by delivery AI
+4292	Night shift
+4293	Picking:
+4294	Delivered:
+4295	Invoicing and matching:
+4296	days later paid; chase if overdue
+4297	Cash on delivery
+4298	Follow a real order:
+4299	Operations flow
+4300	operations flow one order ordering payment whole process each step minutes
+4301	Manager recovery
+4302	Follow-up results (per customer)
+4303	Each customer remembers what follow-up they got; when the week's leavers are picked, follow-up discounts the odds by its effect (closures unaffected).
+4304	Medium/high-risk customers followed up for two weeks or more
+4305	: still here
+4306	, left
+4307	.
+4308	No follow-up records yet (starts next Monday).
+4309	flag
+4310	Average
+4311	Follow-up:
+4312	(since week
+4313	)
+4314	Yes, delivered tomorrow before
+4315	.
+4316	The batch before
+4317	is full; is before OK? (discount for slow delivery)
+4318	Tomorrow is full; first thing the day after OK?
+4319	AI answered wrong (no human review)
+4320	AI answers by safe capacity
+4321	, sales review
+4322	Checked the trucks;
+4323	is before OK?
+4324	Tomorrow's full; the day after OK?
+4325	Sales check the table first (5 minutes)
+4326	Sure, no problem!
+4327	Sales answer on gut feeling
+4328	Promised but can't deliver (safe capacity full)
+4329	Can you deliver tomorrow before
+4330	? We have a group booking today
+4331	Can we add 5 cases of frozen chicken wings tomorrow? Usual
+4332	delivery
+4333	Kai Kee Kitchen
+4334	Wong Fook Cha Chaan Teng
+4335	Wafu Izakaya
+4336	Kam Fung Restaurant
+4337	New shop; wants daily delivery before
+4338	— can you do it?
+4339	Today's customer enquiries (examples)
+4340	"Sales and customer service" AI L
+4341	replies at once based on safe capacity.
+4342	Sales spend 5 minutes checking the table for each enquiry.
+4343	Sales answer on gut feeling and say yes even when full. Deploying "Sales and customer service" AI L2 answers at once by safe capacity.
+4344	Compare again with tomorrow's orders
+4345	Compare with tomorrow's orders
+4346	Same day: no AI vs now
+4347	Plans tomorrow's same batch of orders twice in the game: left without delivery AI (clerks plan by district), right with your current AI (L2 shown as a demo if you have no delivery AI). Doesn't change your schedule. Takes a few seconds for the mid-size distributor.
+4348	Can compare after tonight's 23:00 cut-off and planning.
+4349	Now (delivery AI L
+4350	With delivery AI L2 (demo)
+4351	Same day: no AI vs
+4352	stops, same trucks and drivers.
+4353	Not delivered
+4354	Last truck back
+4355	Office and warehouse hours (all orders)
+4356	One row per truck: blue bar = out to back; green dot on time, orange late, red undelivered. Hours come from the per-order breakdown (intake, stock check, picking, checking, delivery, invoicing),
+4357	right side uses your current AI levels
+4358	you have no other AI deployed, so both sides are the same
+4359	. Good for screenshots in videos.
+4360	Can't compare:
+4361	Same-day comparison
+4362	compare with without AI same day before after side by side filming
+4363	Tonight's orders, this morning's deliveries, and problems (missed, wrong, late).
+4364	"Order intake and invoicing" AI reads WhatsApp, voice and photos to create orders automatically; clerks only review.
+4365	Which customers each truck serves tomorrow and when; when the night shift finishes picking. Drag stops to change trucks.
+4366	"Delivery routing" AI plans trucks with real distances and delivery times, and reroutes live when something happens (L3).

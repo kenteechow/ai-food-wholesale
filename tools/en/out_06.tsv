@@ -1,0 +1,219 @@
+1633	Bad debt recovered: debt collector recovered it (after commission)
+1634	Debt collector recovered
+1635	(30–40% commission deducted)
+1636	Debt collector says they can't find anyone responsible; nothing recovered
+1637	On-time rate
+1638	Weekly challenge done:
+1639	Challenge done
+1640	Weekly challenge missed:
+1641	(target
+1642	First AI deployment
+1643	First role reaches L3
+1644	On-time rate above 95% for a week
+1645	Collection days within 45
+1646	Experience score above 80
+1647	Office saves 100 hours a week
+1648	Survive a quarter (13 weeks)
+1649	Survive a year
+1650	Cash 50% above the start
+1651	Milestone:
+1652	Food trade fair booth
+1653	Rent a booth at a food trade fair to meet restaurant owners: $25,000, 60% more new customers for six weeks (est.).
+1654	Booth rented; more new-customer enquiries for six weeks.
+1655	Meat cutting service
+1656	Buy a meat slicer and vacuum packer ($60,000) and cut and portion for restaurants: margin +0.6 percentage points, warehouse hours +8% (est.).
+1657	Started meat cutting.
+1658	Build a second chiller room
+1659	$180,000 for an extra 0–4°C chiller room to hold more chilled goods: fill rate +1 percentage point (est.).
+1660	Second chiller room completed.
+1661	Joint purchasing with peers
+1662	Place big orders with overseas suppliers together with three small wholesalers: purchase cost −0.4 percentage points, but you share some customer data (est.).
+1663	Joined joint purchasing.
+1664	Reached level
+1665	, unlocked:
+1666	Level up · Level
+1667	Unlocked:
+1668	Start any time from "Unlocks" in the Growth panel on the dock. Buttons show "New" until clicked.
+1669	Later
+1670	Take a look
+1671	Not enough cash
+1672	Weekly challenge
+1673	In progress
+1674	Milestones
+1675	Unlocks
+1676	Level
+1677	XP
+1678	Staff morale
+1679	Low: slower work, more likely to quit
+1680	Good: slightly faster
+1681	Average
+1682	weeks achieved
+1683	Not achieved
+1684	Each milestone +200 XP. Rewards are XP and morale, not money.
+1685	week start
+1686	Start (
+1687	unlocks at level
+1688	This week's challenge (set in week
+1689	, settled next Monday)
+1690	Last week was
+1691	. Completion: +100 XP, morale +3.
+1692	Challenges start next Monday.
+1693	Challenge
+1694	Result
+1695	Targets are set from your company's actual numbers last week; roughly a 40% chance of hitting them.
+1696	Public liability insurance
+1697	Delivery damages a customer's property, someone falls in your warehouse. Excess $2,000.
+1698	Stock (frozen goods) insurance
+1699	Goods written off from cold room failure or fire; pays 70%, excess $10,000.
+1700	Based on monthly revenue of about
+1701	trucks
+1702	Based on stock value of about
+1703	, with a cold room
+1704
+1705	Business registration
+1706	Business Registration Ordinance (Cap. 310)
+1707	Done
+1708	Renewed yearly, about $2,200 (incl. levy).
+1709	Food distributor registration
+1710	Food Safety Ordinance (Cap. 612)
+1711	Wholesale food suppliers must register with FEHD: $195 for three years. Up to $50,000 fine and 6 months' prison without it. Records of food in and out must be kept so incidents can be traced.
+1712	Cold store licence
+1713	FEHD food business licence (cold store)
+1714	Held by the family shop and mid-size company
+1715	Large cold stores need a licence; inspections check temperature records. The one-person company uses freezers (est.: not needed).
+1716	Employees' compensation insurance
+1717	Employees' Compensation Ordinance (Cap. 282)
+1718	Compulsory, bought
+1719	Required once you hire; injuries from lifting or driving are covered. Included in monthly insurance cost.
+1720	Third-party motor insurance
+1721	Motor Vehicles Insurance (Third Party Risks) Ordinance
+1722	Required for every truck; included in truck licence and insurance.
+1723	Mandatory Provident Fund Schemes Ordinance
+1724	Contributing
+1725	Employer pays 5%, capped at $1,500 per person per month.
+1726	Personal data privacy
+1727	Personal Data (Privacy) Ordinance (Cap. 486)
+1728	Take care
+1729	Using customer data for promotion needs separate consent; AI handling must be explained too. Customer files record the three consents separately.
+1730	Driver hours
+1731	No legal limit
+1732	Owner decides
+1733	Hong Kong has no law limiting goods-vehicle driver hours; the Transport Department only has guidelines for green minibuses (no more than 11 hours' driving a day). Turning on "Allow overtime" in the Staff panel means more accidents and resignations.
+1734	Small Claims Tribunal
+1735	Small Claims Tribunal Ordinance (Cap. 338)
+1736	For chasing debts
+1737	Debts up to $75,000; no lawyers allowed; filing fees from tens to a couple of hundred dollars. Above that, go to the District Court.
+1738	Insurance and law
+1739	/month
+1740	Fees and penalties follow the government's latest announcements; items marked "est." are demo estimates.
+1741	Compulsory insurance (already in expenses, varies with size)
+1742	Employees' compensation
+1743	By each person's pay and job type:
+1744	drivers and helpers 2.2%,
+1745	warehouse 1.5%,
+1746	office 0.25% (est.). Rises with more staff or higher pay.
+1747	Property and fire
+1748	Based on a
+1749	sq ft
+1750	(est.).
+1751	Motor insurance (third party)
+1752	Included in truck costs
+1753	trucks; licence plus insurance about
+1754	a year; changes when you buy or sell trucks.
+1755	Premiums follow your size: more staff, trucks, revenue and stock mean higher premiums. The two below are optional; amounts follow current size and are recalculated every Monday.
+1756	Now: insured
+1757	Now: not insured
+1758	+ You don't pay everything yourself when something happens
+1759	− per month
+1760	(est.,
+1761	Cancel
+1762	Buy
+1763	Claims
+1764	Item
+1765	Payout
+1766	Bought
+1767	Cancelled
+1768	Stock insurance payout (cold room failure)
+1769	Stock insurance paid
+1770	New month: last month's results are in Finance
+1771	Intake: reading handwritten and voice orders
+1772	Checking temperature on receipt
+1773	09:00–14:00 (supplier deliveries)
+1774	Delivery and unloading
+1775	Driver and helper
+1776	A window is still open
+1777	No deliveries today
+1778	Only available
+1779
+1780	WhatsApp voice
+1781	's order says "chicken mid-wings 10" with no unit. How do you enter it?
+1782	Customer file: last time "chicken mid-wings 10" meant 10 kg
+1783	Customer file: first time ordering mid-wings
+1784	Follow last time: 10 kg
+1785	The file has a record; last time the same wording meant kg, so follow it and spell it out on the delivery note.
+1786	Don't guess without a record; ten packs and ten kilos are very different.
+1787	Enter it as ten packs
+1788	Pack sizes vary; a wrong guess ruins the whole order and needs a re-delivery next morning.
+1789	Call the head chef first
+1790	With a record you can follow it; asking the chef again may annoy them, but it isn't wrong.
+1791	Without a record you must ask. Order intake L3's AI WhatsApps the head chef automatically and waits for the reply.
+1792	In the photo, the number on the "beef brisket" line is smudged; looks like 6 or 8.
+1793	Handwritten: beef brisket ? cases
+1794	Past eight weeks: 8 cases every week
+1795	Past eight weeks: varies from 4 to 9 cases
+1796	Guess six and send
+1797	Too few and the kitchen runs short; too many and they return it.
+1798	Follow the usual eight a week
+1799	Eight weeks the same, so following the pattern is reasonable; mark "usual quantity" on the delivery note.
+1800	Their weekly amount varies, so following a pattern is still a guess.
+1801	Send a photo and ask the head chef
+1802	Asking is fine too, but it's always eight a week, so you could follow that.
+1803	When the quantity varies you must ask. Order intake L2's AI flags unclear writing with a low confidence score for you to check.
+1804	The voice message says: "Need an extra bottle of syrup tomorrow, for iced lemon tea."
+1805	Speech to text: "extra sweet soup"
+1806	Customer file: when they say "sugar water" they always mean 1 litre of syrup
+1807	Customer file: no related record
+1808	Enter one bottle of syrup
+1809	The file records how they say it; enter it.
+1810	No record; a wrong guess means a wrong delivery.
+1811	Send a case of dessert soup
+1812	"Sugar water" for iced lemon tea usually means syrup, not dessert soup.
+1813	Ask what they need first
+1814	With a record you don't need to ask.
+1815	AI also mishears colloquial Cantonese; without a record, ask.
+1816	"Canadian pork chops 2 cases", but only 1 case is in stock.
+1817	In stock: Canadian pork chops 1 case
+1818	Same price range: Brazilian pork chops 6 cases
+1819	Ask the head chef about Brazilian
+1820	Say so at once when out of stock and let the chef pick a substitute; they can change the menu early.
+1821	Enter two cases and sort it out tomorrow
+1822	Finding one case short tomorrow morning leaves the chef no time to adjust.
+1823	Just send one case
+1824	Sending less without a word makes the chef think you're dishonest.
+1825	An order arrives at 23:20, after the cut-off.
+1826	: "Sorry, only remembered to order after closing"
+1827	Night-shift picking load:
+1828	already very full
+1829	still has room
+1830	Accept, but say it may be late
+1831	With room, accept and say it may be late; the customer will remember you helped.
+1832	The night shift is already full; forcing it in will delay other customers.
+1833	Accept as if nothing happened
+1834	Without saying so, the customer will blame you if it's late.
+1835	Ask them to order again tomorrow
+1836	Picking is full; decline politely so other customers aren't late.
+1837	Turning them away when there's room makes you look rigid.
+1838	Two orders:
+1839	hotel needs it by 06:30
+1840	restaurant needs it by 07:00
+1841	, cha chaan teng by 10:00. Which do you pick first?
+1842	Truck 1 leaves at 05:00 and delivers the early one first
+1843	Pick the earliest delivery first
+1844	Pick the earliest time windows first so trucks don't wait.
+1845	Pick the big order first
+1846	Big orders aren't necessarily delivered early; they'd still wait after picking.
+1847	Pick in order received
+1848	Order of receipt has nothing to do with delivery order.
+1849	's order has frozen meat, chilled chicken and dry goods. How do you pick?
+1850	Freezer −18°C · Chiller 0–4°C · Dry area ambient
+1851	Dry first, frozen last

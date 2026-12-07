@@ -368,6 +368,16 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.30.2：English 版全部轉英文（片段字典＋逐段譯、名、日期單位） ----------
+        v302 = pg.evaluate("""(()=>{const e=[], L0=LANG; closeModal(); langSet('en'); const cjk=t=>(t.match(/[\u3400-\u9fff]/g)||[]).length;
+          const T={'八號風球':'Typhoon Signal No. 8','熟客執笠':'Regular customer closed','人手審核':'Human review','成果報告':'Results report','油麻地':'Yau Ma Tei'}; for(const k in T) if(enOf(k)!==T[k]) e.push('譯錯 '+k+' → '+enOf(k));
+          [['2027 年 1 月 14 日 06:58','14 Jan 2027'],['按上星期同 1 月 13 日（星期三） 嗰批','Wed 13 Jan'],['長沙灣、旺角、油麻地','Yau Ma Tei'],['發小學飯堂','Fat '],['頭 10 日唔使買貴貨','first 10 days']].forEach(x=>{ const r=enOf(x[0]); if(r.indexOf(x[1])<0||cjk(r)) e.push('句子 '+x[0]+' → '+r); });
+          let n=0, z=0; DOCK.forEach(d=>{ ACT.openP(d[0]); renderPanel(); i18nNode(document.getElementById('panel')); const t=document.getElementById('panel').innerText;   /* MutationObserver 喺下一個 microtask 先轉，測試同步讀就自己轉 */ n+=t.length; z+=cjk(t); });
+          ['hud-tl','hud-tr','hud-bl'].forEach(id=>{ const el=document.getElementById(id); if(el){ i18nNode(el); n+=el.innerText.length; z+=cjk(el.innerText); } });
+          if(z>3) e.push('面板仲有中文字 '+z+'/'+n);
+          const d0=G.day; EVENTS.forEach(ev=>{ for(let d=0; d<6; d++){ G.day=d0+d*5; try{ const m=ev.make(); if(!m) continue; [m.t,m.b].concat((m.o||[]).map(o=>o.l)).forEach(p=>{ if(typeof p==='string'&&cjk(enOf(p.replace(/<[^>]+>/g,'')))) e.push('事件 '+ev.id+' '+p.slice(0,20)); }); }catch(x){} } }); G.day=d0;
+          G.panel=null; renderPanel(); langSet(L0); return e.slice(0,12)})()""")
+        if v302: errs.append('v0.30.2 %s' % v302)
         # ---------- v0.30.1：存貨夠就可以用倉存頂斷貨，唔夠就灰咗 ----------
         v301 = pg.evaluate("""(()=>{const e=[], D=G.inv.days, f0=D.frozen, d0=D.dry, day0=G.day; const ev=evById('supShort'), seen={};
           for(let d=0; d<80 && Object.keys(seen).length<3; d++){ G.day=day0+d; D.frozen=20; D.dry=25; const m=ev.make(); if(!STOCK_HOLD[m.t]||seen[m.t]) continue; seen[m.t]=1;

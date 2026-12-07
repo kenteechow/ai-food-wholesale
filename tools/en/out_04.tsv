@@ -1,0 +1,281 @@
+1121	Bad debts
+1122	Waste
+1123	Expenses (this week)
+1124	Re-delivery for wrong orders
+1125	One-off items (AI deployment, hiring, severance, truck purchases) are deducted at next Monday's settlement.
+1126	Money
+1127	Society
+1128	Weekly close
+1129	None yet.
+1130	Continue
+1131	>Visit the neighbour (
+1132	, no AI)
+1133	Sound effects
+1134	Volume
+1135	Low
+1136	High
+1137	No background music (no licensed music yet). Graphics card:
+1138	No 3D
+1139	. On Windows with integrated graphics, set the browser to "High performance" in Settings › System › Display › Graphics.
+1140	Reset view
+1141	Save
+1142	Main menu (auto-save)
+1143	Visiting the neighbour; time paused
+1144	Hands-on in progress; time paused
+1145	Time paused
+1146	Saved
+1147	Warehouse and driver overtime
+1148	Accepting new customers again
+1149	Paused new customers
+1150	Switched to a five-day week: everyone gets one more rotating day off Monday to Saturday
+1151	Back to a six-day week: Sunday off
+1152	(effective today)
+1153	Auto schedule back on; deliveries re-planned
+1154	Deliveries re-planned automatically
+1155	Privacy setting:
+1156	changed to agreed
+1157	changed to not agreed
+1158	Dismiss
+1159	, service
+1160	years. Requires one month's pay in lieu of notice
+1161	, plus severance pay
+1162	. Colleagues' morale will drop.
+1163	No
+1164	">Confirm dismissal
+1165	Picking
+1166	orders,
+1167	Finishing current orders, waiting for the next batch
+1168	Getting ready to go out; this morning
+1169	still
+1170	orders not handled
+1171	, AI drafted, waiting for my confirmation
+1172	, copying one by one
+1173	Waiting for orders
+1174	Checking delivery notes
+1175	Matching FPS receipts; overdue customers
+1176	Phoning regulars about next week's needs
+1177	Negotiating prices with suppliers; frozen meat up again
+1178	Working
+1179	AI deployment
+1180	Overview
+1181	Advisor
+1182	Bill
+1183	Flow
+1184	Bottleneck
+1185	A day of AI
+1186	Ramp-up
+1187	Live
+1188	Disabled, effect fading
+1189	Unused
+1191	+colleagues cover
+1192	+you
+1193	">Use L
+1194	Max
+1195	Down to L
+1196	Cancel deployment
+1197	Disable
+1198	Saves about
+1199	hours a week (worth
+1200	in wages, not cash)
+1201	Earns about
+1202	more a week (gross profit)
+1203	Weekly
+1204	Owner management
+1205	Extra hours
+1206	hours (
+1207	">Workflow
+1208	Next level:
+1209	Now:
+1210	Human review
+1211	On (recommended)
+1212	Without review you save more staff time, but wrong orders and wrong AI answers increase.
+1213	Total AI monthly fees
+1214	Time saved doesn't turn into money by itself: reassign people, take more customers, or hire fewer (the Staff panel has "Retrain", "Cut hours", "Dismiss").
+1215	Revenue roles use sales, purchasing or owner time; if they can't keep up, the effect is reduced.
+1216	Cost-cutting only works if conditions apply: e.g. the training assistant needs new hires, cold-room power needs a cold room.
+1217	(last four weeks average, est.)
+1218	">Details
+1219	">Up to L
+1220	Each group's benefit is an estimate: time saved is converted at the role's hourly wage, not cash; extra revenue counts gross profit; cost cuts count lower spending. Details in "Bill". Monthly fees
+1221	Weekly net cash benefit (est.)
+1222	= extra revenue
+1223	+ cost cuts
+1224	− monthly fees
+1225	− setup fee spread
+1226	− AI errors
+1227	; plus time saved worth
+1228	Warehouse picking
+1229	Owner admin
+1230	Customer retention and upsell
+1231	Institutional contracts
+1232	Purchase pricing and waste
+1233	Supplier claims
+1234	Fewer picking errors by new hires
+1235	Bill appears after one more week.
+1236	-week average, per week. All estimates, from the same numbers the engine uses.
+1237	hours ·
+1238	hourly wage about
+1239	Hours saved are not cash; they turn into money only by reassigning people or taking more business.
+1240	Counts gross profit, not revenue. New customers and institutional contracts accumulate and slowly shrink with churn.
+1241	Although delivery routing and collections save time, their savings on fuel, tickets and bad debts are counted here.
+1242	Less
+1243	Setup fee spread
+1244	Total setup fees ÷ 52 weeks
+1245	Losses from AI errors
+1246	Cost of re-delivering misread orders without review
+1247	Workload:
+1248	Done by
+1249	Weekly hours
+1250	Without AI
+1251	Burden
+1252	Yes
+1253	Tool
+1254	Human check
+1255	Cost
+1256	Setup
+1257	· monthly
+1258	about
+1259	and up (by volume)
+1260	+ per truck
+1261	">Deploy L
+1262	, skipping levels
+1263	Limits: in the first four weeks efficiency rises from half to full; more errors without review; data quality
+1264	% reduces the effect; customers who haven't agreed to AI handling need manual work; supplier model updates may change results, raise prices or cause outages. Downgrading or disabling: monthly fee drops at once, setup fee not refunded, effect fades within four weeks.
+1265	Missed-order rate
+1266	Reply wait (hours)
+1267	Customers lost per week
+1268	New customers per week
+1269	Waste per week
+1270	Cold-room losses
+1271	Late rate
+1272	On-time stops per week
+1273	Collection days
+1274	Bad debts per week
+1275	Owner management hours
+1276	Owner total hours
+1277	Customers
+1278	Revenue per week
+1279	New institutional customers per week (est.)
+1280	Utilities per week
+1281	Purchase cost per week
+1282	Effect
+1283	Metric
+1284	4 weeks before deployment
+1285	Last 4 weeks (actual)
+1286	Last 4 weeks
+1287	Before/after can't all be credited to AI: seasons, social setting and staffing changes also matter.
+1288	Before/after comparison shows once L1 or above has been live for four weeks.
+1289	Using this week's state, each level of each role is trialled for 12 and 52 weeks (fixed random numbers, same social setting) and compared on cash with "do nothing". Doesn't include hiring or dismissing later.
+1290	Start comparison
+1291	All roles are already L3.
+1292	">Deploy ·
+1293	No level beats doing nothing
+1294	Best short term
+1295	Best long term
+1296	">Deploy
+1297	Best:
+1298	, one year
+1299	Nothing beats doing nothing right now
+1300	Now L
+1301	Level
+1302	12 weeks
+1303	52 weeks
+1304	Trial from week
+1305	; figures are cash differences vs "do nothing" (green is better), experience is the score difference.
+1306	Best short term (12 weeks)
+1307	Best long term (52 weeks)
+1308	One year
+1309	Why are some roles negative?
+1310	Setup fees are paid up front, so 12-week cash can be worse than doing nothing.
+1311	Time-saving roles: if staffing doesn't change, saved time isn't money yet; you only see it after dismissing, cutting hours or taking more customers.
+1312	Revenue roles need staff to follow up new customers; no effect if they can't keep up.
+1313	Recalculate
+1314	Bottleneck: can't finish
+1315	Slow: used
+1316	Smooth
+1317	The roles an order passes through each week, from order to payment. Red = can't finish (missed, late, wrong orders); yellow = nearly overloaded.
+1318	Restaurant orders
+1319	orders/week · 14:00–23:00
+1320	Intake
+1321	% · wait
+1322	Picking
+1323	23:00–05:00 · errors
+1324	days · owed
+1325	Purchasing
+1326	Fill rate
+1327	Customer service
+1328	Churn
+1329	/week
+1330	AI hasn't done anything today. It starts after order intake opens at 14:00.
+1331	No AI at L2 or above. L1 is templates and sheets; it doesn't do work by itself.
+1332	L2 drafts take effect only after a person confirms; L3 handles normal orders automatically and passes unusual ones to people.
+1333	: needs "
+1334	(already have)
+1335	(deploying)
+1336	Customer experience
+1337	Trend
+1338	Reputation (dashed)
+1339	Experience score and reputation
+1340	Reputation moves 5% towards the experience score each week, so it takes several weeks to catch up.
+1341	Wrong orders (incl. AI misreads)
+1342	Customer service overloaded
+1343	Arrival notices
+1344	Out of 100, base 94
+1345	Lost per week
+1346	Where points are lost
+1347	Experience score affects next week's churn and new customers. AI misreads cost points too, so no review isn't always worth it.
+1348	Can't deploy: needs
+1349	, cash plus overdraft only
+1350	Started deploying L
+1351	, setup fee
+1352	weeks to go live
+1353	Down to L
+1354	: monthly fee drops at once, setup fee not refunded, effect fades within four weeks
+1355	feels less worried about being replaced
+1356	Human review:
+1357	(effective next week)
+1358	Ming Kee Foods
+1359	Wing Hing Lung Frozen Meat
+1360	Tai Cheong Yuen Foods
+1361	Morale
+1362	Experience +
+1363	Receivables into cash
+1364	Typhoon Signal No. 8
+1365	The Observatory says Signal No. 8 goes up tonight and may not come down before 08:00 tomorrow. Trucks were due out at 05:00.
+1366	Routing AI WhatsApps every customer the new delivery time; drivers don't have to call each one.
+1367	With delivery L2, the system notifies each customer of the new time automatically; for now clerks call each one.
+1368	Stop deliveries, go after the signal is lowered
+1369	Drivers stay safe
+1370	Restaurants may lack goods for morning service
+1371	No deliveries tomorrow morning; trucks go after the signal is lowered. Some restaurants had no goods for morning service.
+1372	Deliver with overtime once the signal is lowered
+1373	Most customers get goods in time
+1374	Overtime pay for drivers
+1375	Post-typhoon overtime allowance
+1376	Trucks left as soon as the signal was lowered; overtime paid, most customers made it for lunch.
+1377	Go out regardless of the signal
+1378	On-time rate holds
+1379	Risk of accidents to people and trucks
+1380	Typhoon delivery crash repair
+1381	Trucks went out despite the typhoon
+1382	A truck was blown into a barrier on a flyover; $22,000 repair and a very angry driver.
+1383	Nothing happened, but staff feel the company doesn't care about their safety.
+1384	Regular customer closed
+1385	) didn't open this morning; a closure notice is on the shutter. They still owe you about
+1386	(the engine has already booked most of it as bad debt based on closure rates).
+1387	Collections L3's credit risk score flagged them "paying slower and slower" two months ago; tightening terms then would have cut the debt a lot.
+1388	Collections L3 gives a credit risk score from payment speed and falling orders, so you can tighten early.
+1389	File at the Small Claims Tribunal
+1390	Low cost, no lawyer needed
+1391	Takes owner time; may get nothing once they've closed
+1392	Debt over $75,000 must go to the District Court
+1393	Small Claims Tribunal filing fee (est.)
+1394	closed; you filed at the Small Claims Tribunal
+1395	Filed; hearing in about six weeks.
+1396	Pass to a debt collection agency
+1397	No need to follow up yourself
+1398	30–40% commission, risky methods
+1399	closed; passed to a debt collection agency
+1400	Passed to the agency; result in four weeks.
+1401	Write it off, stop chasing
+1402	No more time spent

@@ -1,0 +1,292 @@
+2775	· terms
+2776	Late payment
+2777	Order volume
+2778	down
+2779	Asked for longer terms
+2780	weeks old data)
+2781	Owes
+2782	>Restore
+2783	Flags, incident odds and false-alarm rates are estimates. "Bad debt avoided" counts the debt you reduced before the incident (the 85% that couldn't be collected).
+2784	Credit red flag auto:
+2785	Bad debt avoided by catching early:
+2786	The neighbour does no credit management: 0 · healthy customers lost from tightening:
+2787	Weekly credit check: flagged
+2788	customers amber or red, listing late payments and order changes for the accountant
+2789	Someone selling cheap frozen meat
+2790	Someone calling themselves "cold-chain direct" WhatsApps you offering mainland frozen pork chops and beef short ribs at 40% below market, no paperwork, cash only.
+2791	Regular asks why you're so expensive
+2792	A cha chaan teng owner says someone at the market sells him "half-price frozen meat" and asks if you'll match it, or he'll switch.
+2793	Peer says they buy cheap goods
+2794	A small wholesaler nearby says he found cheap goods online and asks you to buy together and split the shipping.
+2795	(In 2025 Customs busted cheap frozen meat smuggled through Sha Tau Kok without refrigeration; buyers and market butchers were arrested)
+2796	Purchasing AI has the source and temperature records for every batch and can produce a "cold chain and traceability" report for customers at once.
+2797	Purchasing L2 records each batch's source, arrival temperature and FEHD certificate, so you have evidence when negotiating prices.
+2798	Buy it and sell at market price
+2799	Much higher margin
+2800	Illegal; if caught, licence suspended and reputation collapses
+2801	Frozen meat of unknown origin: confiscation and fines (est.)
+2802	Company investigated by Customs
+2803	Customs and FEHD raided you; goods confiscated, fines to pay, and it made the papers.
+2804	Nothing yet, but every delivery is nerve-racking.
+2805	Don't buy; show customers traceability records
+2806	Protect reputation and licence
+2807	A few customers will switch
+2808	Purchasing AI produced traceability records; most customers understood and stayed.
+2809	You phoned each customer to explain; a few still switched.
+2810	Don't buy; small discount for regulars
+2811	Margin one point lower
+2812	Cut by one point; restored after six weeks.
+2813	AI read a handwritten order: "chicken wings 20", 96% confidence. The character in the photo is very scrawled.
+2814	Intake AI: chicken wings 20 kg (96% confidence)
+2815	Customer file: they usually order "chicken chops 20"
+2816	Enter wings as the AI says
+2817	High AI confidence doesn't mean correct. When scrawl differs from what they usually order, a person should check the original photo.
+2818	Check the photo against their history
+2819	"Chop" and "wing" look alike when scrawled. They usually order chicken chops; send a photo to the head chef to confirm.
+2820	Send half of each
+2821	The wrong half still needs re-delivery, and it's wasteful.
+2822	The voice message says: "Ribeye three kg, the US one, not Australian."
+2823	Speech to text: "Ribeye three kg, the US one"
+2824	In stock: US ribeye 2 kg, Australian ribeye 8 kg
+2825	Make up with three kilos of Australian ribeye
+2826	They said clearly no Australian. Ask before substituting.
+2827	Send two kilos first, then ask
+2828	Send what you have and ask at once what to do about the missing kilo, or when to top up.
+2829	Enter three kilos of US
+2830	Only two kilos in stock; entering three means picking will come up short.
+2831	The photo has glare; the number on the "frozen shrimp" line can't be read.
+2832	Intake AI: frozen shrimp ? packs (41% confidence, flagged yellow)
+2833	Last two weeks: 6 packs a week
+2834	Enter six like the last two weeks
+2835	Two weeks isn't a pattern; a wrong guess means too much or too little.
+2836	Ask them to retake the photo now
+2837	A low-confidence flag from AI means a person must follow up. Asking on WhatsApp for another photo is fastest.
+2838	Leave the line out until they ask
+2839	If you don't say anything and don't send, the kitchen has no shrimp tomorrow morning.
+2840	Cross-Harbour Tunnel
+2841	Eastern Harbour Crossing
+2842	Western Harbour Crossing
+2843	Tai Lam Tunnel
+2844	Tate's Cairn Tunnel
+2845	Lion Rock Tunnel
+2846	Shing Mun Tunnels
+2847	Aberdeen Tunnel
+2848	Eagle's Nest Tunnel
+2849	Sha Tin Heights Tunnel
+2850	Tai Wai Tunnel
+2851	Back to base
+2852	(tunnel queue
+2853	min)
+2854	to
+2855	pickup
+2856	Opens
+2857	at
+2858	waiting at base
+2859	back to base to load
+2860	going to help
+2861	helping
+2862	truck transfer
+2863	truck arrived to help; transferring goods
+2864	Driver meal break
+2865	traffic nearby / no parking spot (
+2866	after lunch service
+2867	, not received)
+2868	(lunch rush, slow unloading)
+2869	Truck limit
+2870	trucks,
+2871	tomorrow only
+2872	people can drive,
+2873	trucks stay parked at base
+2874	off)
+2875	Delivery AI planned the routes: manual planning would have
+2876	late stops,
+2877	km; AI plan
+2878	stops,
+2879	km
+2880	: there are
+2881	trucks, but tomorrow only
+2882	drivers are working
+2883	(plus one you drive yourself)
+2884	Newly hired
+2885	drivers start next Monday,
+2886	extra trucks have no driver and stay parked (licence, insurance, servicing still paid).
+2887	AI route optimisation
+2888	(delivery AI L
+2889	): no lateness first, then shortest distance; moves stops between trucks, checked against real driving times.
+2890	(you edited it; the numbers below are from the auto plan)
+2891	Manual method:
+2892	stops late,
+2893	km → AI:
+2894	(AI didn't beat manual planning today; using the manual plan)
+2895	Manual planning
+2896	: clerks split trucks by area; each truck goes to the nearest customer first as long as it doesn't add lateness, then straightens the loop. Uses estimated driving times, no moving stops between trucks.
+2897	Today:
+2898	km.
+2899	Auto plan by real distances and delivery times
+2900	truck has already left; can't change. Re-plan after tonight's cut-off
+2901	Orders with chilled goods
+2902	can't go on
+2903	this truck
+2904	(Fleet › loading rules)
+2905	truck can't fit it: now
+2906	cases,
+2907	kg
+2908	changed to
+2909	truck, stop
+2910	· expected
+2911	truck has already left; can't change
+2912	Drag a stop to another truck = move; drag onto a stop = insert before it (same truck = reorder). Manual changes turn auto off. Can't change once the truck has left.
+2913	See map
+2914	" title="Already left; can't change">
+2915	stops ·
+2916	Central and Western
+2917	Wan Chai
+2918	Eastern
+2919	Southern
+2920	Yau Tsim Mong
+2921	Sham Shui Po
+2922	Kowloon City
+2923	Wong Tai Sin
+2924	Kwun Tong
+2925	Kwai Tsing
+2926	Tsuen Wan
+2927	Tuen Mun
+2928	Yuen Long
+2929	North
+2930	Tai Po
+2931	Sha Tin
+2932	Sai Kung
+2933	Islands
+2934	Out of range
+2935	before
+2936	Tomorrow
+2937	At base
+2938	Back at base
+2939	Loading, getting ready to go
+2940	then go)
+2941	Heading to
+2942	(ETA
+2943	Returning to base (
+2944	arrival)
+2945	Unloading:
+2946	(arrived
+2947	, no orders this run)
+2948	· ETA
+2949	· delivered
+2950	stops:
+2951	ETA
+2952	, needed
+2953	(late)
+2954	Status:
+2955	px">Base
+2956	Your base (
+2957	Routes
+2958	Districts
+2959	Delivery map
+2960	Back to 3D
+2961	The delivery schedule appears after the 23:00 cut-off.
+2962	Delivering this morning
+2963	This morning's deliveries are done
+2964	· auto schedule
+2965	Finished trucks go to help
+2966	AI adjusts live
+2967	Manual dispatch
+2968	Show all routes
+2969	Hide all
+2970	Click "Show route" to draw a truck's route and stops; click a number to see the stop order; drag a stop (map or list) onto another line to insert it there. Trucks follow real streets and one-way roads (driving times are estimates). Can't change once the truck has left.
+2971	truck ·
+2972	stops ·
+2973	km ·
+2974	stops late
+2975	Hide route
+2976	Show route
+2977	· moved from
+2978	truck
+2979	">+ Drag a stop here (adds to the end)
+2980	See everything
+2981	This morning
+2982	The 18 districts are coloured by
+2983	this run's
+2984	ordering customers (darker = more). Click a district on the map (works on both Routes and Districts tabs) or a row below to zoom in; click a truck number to go to the district it's in now.
+2985	See all of Hong Kong
+2986	customers ·
+2987	ordering
+2988	late
+2989	No customers (not served)
+2990	‹ Back to all Hong Kong
+2991	You have no customers in this district yet. Wholesalers usually serve a few districts near the warehouse; far districts cost too much in fuel and time.
+2992	Trucks serving this district
+2993	stops in this district
+2994	in this district now
+2995	Show all routes in this district
+2996	Customers in this district (
+2997	no orders
+2998	trucks delivering here
+2999	trucks responsible
+3000	Delivery AI rerouted live:
+3001	Dispatcher phoned:
+3002	truck finished its own stops, went to
+3003	truck to transfer goods and help deliver
+3004	); late stops reduced from about
+3005	to
+3006	Live rerouting:
+3007	truck helped
+3008	truck, taking over
+3009	© OpenStreetMap contributors
+3010	truck:
+3011	Move to
+3012	Drop on a route
+3013	Finished trucks help:
+3014	Map
+3015	Fit-out: add a loading bay
+3016	You set a truck limit of
+3017	trucks (Space › Fleet).
+3018	Trucks parked at base still pay licence, insurance, servicing and parking.
+3019	See fleet and outsourcing
+3020	No orders yet; calculated after intake
+3021	The plan holds
+3022	days of chilled/frozen goods, max
+3023	; overflow needs outsourced cold storage (about per week
+3024	days of dry goods, rice, oil and sauces, max about
+3025	days (est.)
+3026	people picking at night, picking and sorting spots
+3027	: not enough room; people get in each other's way and slow down (est.)
+3028	people (incl. you) using
+3029	office desks
+3030	: not enough seats; take turns or rent another unit
+3031	loading bays (
+3032	loading,
+3033	longest wait
+3034	minutes for a bay
+3035	No trucks waiting for a bay
+3036	own parking spaces (
+3037	; extra
+3038	trucks need a nearby car park, per month
+3039	(est.); parked there after work, not seen at the warehouse
+3040	Picking and sorting
+3041	Loading bays
+3042	Parking
+3043	Space and fleet
+3044	items short
+3045	waiting
+3046	min
+3047	Fleet
+3048	idle
+3049	Outsourced delivery
+3050	districts
+3051	Next week
+3052	Effective next Monday
+3053	: changes to outsourcing, truck hire, truck limit or loading bays start next Monday; the schedule and engine follow then.
+3054	Restore
+3055	· used
+3056	Warehouse area
+3057	Monthly rent
+3058	about $ per sq ft
+3059	at most at once
+3060	trucks loading
+3061	Need to rent
+3062	Enough
+3063	See loading timetable
+3064	See fleet
+3065	Adjust stock
+3066	Warehouse floor plan to scale (each cell's width follows area, colour height shows how much is used). Areas and capacities are estimated from the opening setup.

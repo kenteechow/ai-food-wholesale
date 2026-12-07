@@ -1,0 +1,144 @@
+3756	Capacity by time slot
+3757	Pricing
+3758	Daily auto truck hire on: each night decides how many trucks to hire from tomorrow's orders
+3759	Daily auto truck hire off; back to the weekly hire number
+3760	Auto truck hire changed
+3761	Delivery pricing changed to "
+3762	(from tomorrow's orders)
+3763	Time slots
+3764	time slot capacity trucks needed auto hire day hire tiered pricing 5% off 10% off slow delivery peak
+3765	Service recovery after mistakes (apology, re-delivery, small gift)
+3766	How restaurant owners choose a wholesaler: not just numbers
+3767	Behavioural economics and service management research keep finding that people are more sensitive to losses than gains, remember the worst and the last time, get used to things and can't be bothered to switch, and want to return favours. Each card below shows your current situation and how the game counts it.
+3768	The principles come from research; how much each one matters in the game is an estimate.
+3769	Loss aversion (price rises)
+3770	You're dearer than customers' reference price
+3771	You're cheaper than customers' reference price
+3772	About the same as customers' reference price
+3773	More churn
+3774	Customers remember earlier prices (a reference price that slowly follows your new price each week). A 1% rise hurts more than a 1% cut helps: in the game, +1% temporarily adds 12% to churn; −1% only cuts it 3%. So raise prices in small steps and explain why.
+3775	Set the price level in "Business › Why customers choose us"
+3776	Habit and switching costs (relationship depth)
+3777	Customers are used to you and don't leave easily
+3778	Shallow relationship; they leave at the first problem
+3779	Once a restaurant uses a wholesaler, switching means renegotiating, trialling goods and opening accounts, so they rarely switch. Punctuality, full orders and few mistakes slowly deepen the relationship; frequent problems make it shallow. Game: relationship 100 means 25% less churn, 0 means 25% more.
+3780	Peak-end rule
+3781	customers have a poor impression
+3782	average of the worst and the latest is under 3.5 stars
+3783	No customers with a particularly poor impression
+3784	People remember an experience mainly by its worst moment and its last moment, not the average. One big wrong order isn't erased by nine on-time deliveries; but doing the latest one well lifts the impression back up.
+3785	Worst impression:
+3786	Service recovery
+3787	On: fix mistakes at once
+3788	Off
+3789	Apologise, re-deliver and give a small gift right after a mistake, and customers sometimes rate you higher than if nothing had gone wrong (the "service recovery paradox"; it doesn't always hold). Game: wrong orders hurt the experience score 40% less and the relationship deepens a little; each complaint costs about
+3790	Reciprocity (festive gifts)
+3791	Can send
+3792	weeks until you can send again
+3793	People who receive a gift want to return the favour. Sending big customers a festive gift (e.g. mooncakes, fruit baskets) cuts churn 10% for the next six weeks and deepens relationships. Too often and it stops working, so wait
+3794	weeks before sending again.
+3795	disabled title="Just sent"
+3796	>Send to the biggest
+3797	customers (about
+3798	Social proof (reputation)
+3799	Restaurant owners ask peers who they use; good reputation brings more new customers (game: new customers rise and fall with reputation). It spreads fastest within the same district and customer type.
+3800	Framing effect (how you state the price)
+3801	The same price is far easier to accept as "5% off for delivery after 10:30" than "5% extra for delivery before 10:30". Tiered pricing always uses "discount for slow delivery", never "pay more for rush delivery".
+3802	Tiered pricing is in "Space › Capacity by time slot"
+3803	Status quo bias
+3804	After
+3805	weeks you still haven't tried any AI role.
+3806	People tend to stick with the status quo even when change pays. The AI advisor uses numbers to compare what a 12-week trial of each role would do; try the cheapest first.
+3807	Sunk cost
+3808	trucks are 12 years or older; breakdown repairs and servicing cost much more each year than for a new truck.
+3809	"We've had it so long and fixed it so many times, I can't bear to replace it" is the sunk cost trap: money already spent shouldn't affect today's decision; only compare which is cheaper over the next few years. Space › Fleet shows what each truck costs a year.
+3810	Overconfidence / planning fallacy
+3811	Tomorrow needs about
+3812	trucks; you have only
+3813	going out.
+3814	People routinely underestimate how long things take (planning fallacy) and think "we'll push through". Use the numbers: Space › Capacity by time slot.
+3815	Confirmation bias
+3816	4 weeks of losses in a row.
+3817	People pick numbers that support what they already think (e.g. "it's just the slow season"). Check Finance › Break-even: how far from break-even, and whether revenue is too low or costs too high.
+3818	What staff think
+3819	Morale isn't just pay: overwork, feeling it's unfair, no recognition, fear of being replaced by AI, and clashing colleagues all make people slower, take sick leave and quit.
+3820	Biggest company-wide morale drag:
+3821	; biggest boost:
+3822	. See "People and morale" person by person.
+3823	No staff; you do everything yourself.
+3824	Common management psychology: explain why you're using AI and which roles move to what (security); judge performance by numbers and keep pay for the same role close (fairness); praise good work at once (recognition); retraining costs less morale than cutting hours or dismissing.
+3825	The owner's own biases
+3826	Owners are human too. Below are biases the game found in your current numbers that may affect your decisions:
+3827	No obvious biases right now.
+3828	AI's role here: not making the call for you, but laying out the numbers so you don't rely only on gut feeling.
+3829	Customer psychology
+3830	Management psychology
+3831	biases
+3832	Risk and psychology
+3833	psychology loss aversion reference price price rise peak-end impression recovery gift reciprocity reputation framing
+3834	psychology management bias sunk cost status quo overconfidence fairness recognition security
+3835	Festive gifts for regulars
+3836	Sent gifts to the biggest
+3837	customers (
+3838	): less churn for six weeks
+3839	Service recovery on: apology, re-delivery, small gift right after mistakes
+3840	Service recovery off
+3841	Old freezer truck broke again
+3842	The 14-year-old freezer truck's gearbox broke again; the mechanic quotes $38,000, a second-hand freezer truck of the same type is $280,000. You've already fixed it twice last year.
+3843	Freezer compressor failed again
+3844	The freezer compressor broke for the fourth time in three years; repair quote $26,000, a new set about $120,000.
+3845	Old computer system crashed again
+3846	The ten-year-old order system crashed again; the IT guy says a patch is $15,000; a cloud system costs about $36,000 a year including setup.
+3847	Ah Man wants to switch to order forms
+3848	Clerk Ah Man says: "Typing WhatsApp orders line by line causes mistakes; why not ask customers to use an order form?" Others say "We've always done it this way; customers won't use it."
+3849	Accountant wants to try automatic reconciliation
+3850	The accountant says: "Month-end reconciliation takes a whole week; there are tools that match bank and invoices automatically." You think "we manage fine now".
+3851	Driver suggests changing the delivery order
+3852	A veteran driver says: "Those Sha Tin customers need goods by 07:00; why not deliver them first?" You think it's worked fine for years.
+3853	Big customer wants 30% more at once
+3854	A hotel group asks if you can deliver 30% more every day from next month on a one-year contract. You think "we'll push through".
+3855	New mall, ten shops at once
+3856	Ten restaurants in a new mall want to use you together, starting next week.
+3857	Retiring peer wants you to take all their customers
+3858	A wholesaler in the next district is retiring and wants to hand thirty customers to you, starting next month.
+3859	You think to yourself: "We've fixed it so many times; not fixing it wastes what we've spent."
+3860	The AI advisor compares the next three years' costs of "repair" and "replace" side by side; money already spent (sunk cost) doesn't count.
+3861	Repair again; we've spent so much
+3862	Cheaper this time
+3863	Breaks again soon; the sunk cost trap
+3864	: repaired again (est.)
+3865	Repaired, but the mechanic says "it'll break again".
+3866	Work out the next three years, then decide
+3867	Not swayed by past spending
+3868	Takes time to work out
+3869	You spent three hours on it: replacing is cheaper than three more repairs in three years. Decided to replace next month.
+3870	Replace now
+3871	Fixed for good
+3872	Big one-off cash outlay
+3873	: replaced (est.)
+3874	Replaced; fewer breakdowns since.
+3875	Trying something for a short time with data (e.g. two weeks) and comparing before and after beats "we've always done it this way".
+3876	Keep it as is, don't overcomplicate things
+3877	Nothing new to learn
+3878	Status quo bias; colleagues feel unheard
+3879	Suggestion ignored
+3880	Colleagues stopped speaking up, a bit disappointed.
+3881	Try it for two weeks and compare the numbers
+3882	Colleagues feel valued
+3883	A bit slower for the first two weeks
+3884	The owner is willing to try staff suggestions
+3885	Tried for two weeks; slightly fewer wrong orders, and colleagues are pleased.
+3886	Change everything now
+3887	Fast
+3888	Changing everything without a trial is risky
+3889	A bit chaotic for two weeks, then smooth.
+3890	Your first reaction is "no problem, take them all".
+3891	Space › Capacity by time slot shows how many trucks and people you need; the AI advisor can simulate 12 weeks to see whether you'd be late or lose money.
+3892	Take them all and push through
+3893	Revenue up at once
+3894	Overconfidence: not enough trucks and people, more lateness and wrong orders
+3895	Took them all; often late for the first few weeks and old customers complained.
+3896	Work out trucks and staff first, take them in stages
+3897	Won't drag down existing customers
+3898	Slower to earn
+3899	You took half first, then the rest once trucks and staff were sorted.

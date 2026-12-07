@@ -1,0 +1,230 @@
+1403	That money is gone
+1404	closed; debt written off
+1405	Written off; focusing on other customers.
+1406	Supplier price rise
+1407	The main suppliers of Brazilian frozen chicken wings and Australian beef say prices rise 6% next month, citing freight and exchange rates.
+1408	Purchasing AI already compared quotes from two others; one is 2% cheaper but delivers a day later.
+1409	Purchasing L2 automatically compares three quotes with past prices; for now the buyer calls each one.
+1410	Accept, raise prices to customers now
+1411	Margin protected
+1412	Some customers will switch suppliers
+1413	Passed the rise on; margin protected, but a few cha chaan tengs say they'll consider switching.
+1414	Accept, raise prices in two months
+1415	Customers won't leave right away
+1416	Two months of margin eaten
+1417	Absorbing it for two months, then raising prices gradually.
+1418	Switch to another supplier
+1419	Lower purchase price
+1420	New supplier's deliveries not yet reliable
+1421	Switched suppliers; several late deliveries and wrong specs in the first month.
+1422	Big customer complains about a wrong order
+1423	Head chef calls: wanted 20 kg of boneless chicken legs, got bone-in, and lunch service starts soon.
+1424	Order-intake AI sends low-confidence reads to a clerk; this order's handwritten "boneless / bone-in" was hard to tell apart, but sadly wasn't flagged.
+1425	Order intake L2 flags unclear words with low confidence for a person to check.
+1426	Send a truck with the replacement now
+1427	In time for lunch
+1428	One more truck run and staff time
+1429	Wrong order, replaced at once; head chef accepted
+1430	Replaced within an hour; the head chef said nothing more.
+1431	Replace with tomorrow's delivery
+1432	No special trip needed
+1433	Big customer may switch suppliers
+1434	Wrong order not replaced at once; switched suppliers
+1435	Switched to another supplier.
+1436	Wrong order replaced the next day; head chef very unhappy
+1437	Replaced, but the head chef is very unhappy.
+1438	Tell them to buy it themselves
+1439	Saves time and a truck
+1440	Reputation will suffer
+1441	Wrong order; told them to buy it themselves
+1442	Reputation dropped.
+1443	AI model update
+1444	The AI provider released a new model version; the old one will be retired in three months. This morning a clerk said accuracy on handwritten orders and Cantonese voice seems different.
+1445	That's a limit of AI: the model belongs to someone else, and when they update it you have to test again. In practice, pin the version, test with old orders, then switch.
+1446	Two weeks of full manual review
+1447	Wrong orders won't rise
+1448	More clerk hours
+1449	Two weeks of full manual review; wrong orders didn't rise.
+1450	Use the new version as is
+1451	No extra staff
+1452	Wrong orders may rise a lot
+1453	Clearly more wrong orders in the first two weeks.
+1454	Pin the old version, test, then switch
+1455	Safest
+1456	Pay a consultant to test
+1457	AI version testing (consultant)
+1458	Tested with 200 old orders; switched only after confirming accuracy didn't drop.
+1459	Cold room failure
+1460	The freezer compressor stopped overnight and wasn't noticed until morning; about
+1461	of goods written off.
+1462	You have stock insurance and can claim (excess $10,000).
+1463	You have no stock insurance.
+1464	Warehouse L3's remote temperature alarm WhatsApped the owner overnight and saved most of it.
+1465	Warehouse L3 remote temperature monitoring: alerts someone at night as soon as temperature rises.
+1466	Install a remote temperature alarm
+1467	Know at night next time
+1468	One-off $4,500
+1469	Remote temperature alarm
+1470	Temperature alarm installed; future losses from breakdowns roughly halved.
+1471	Sign a cold room maintenance contract
+1472	Fewer breakdowns
+1473	$1,800 a month
+1474	Maintenance contract signed; quarterly checks.
+1475	Just repair it
+1476	No extra cost
+1477	May break again
+1478	Compressor repaired; carry on as before.
+1479	FEHD inspection
+1480	A health inspector makes a surprise visit to the cold room and asks for temperature and food traceability records (required of distributors under the Food Safety Ordinance).
+1481	Warehouse L1 has daily temperature log sheets and L3 has automatic logs; the inspector found no problem.
+1482	Warehouse L1 already has a temperature log template; records are incomplete for now.
+1483	Explain to the inspector and submit records later
+1484	Good attitude
+1485	Owner loses half a day
+1486	Records complete; no problem with the inspector.
+1487	Verbal warning; records must be completed within two weeks.
+1488	Let the warehouse supervisor handle it
+1489	Owner keeps working
+1490	A warning if not explained clearly
+1491	Records complete; no problem.
+1492	Written warning; a repeat may lead to prosecution (est.).
+1493	Hire a consultant for a food safety system
+1494	No worries in future
+1495	Consultant fee $15,000
+1496	Food safety management consultant
+1497	The consultant set up food safety records and procedures for you.
+1498	wants to quit
+1499	) says they've worked overtime every day lately and their back hurts from lifting; wants to leave at month end.
+1500	AI can't move goods or drive. Warehouse L2 scanning and digital scales cut picking rework, indirectly reducing overtime.
+1501	Raise pay 8% to keep them
+1502	No need to hire
+1503	Higher wage bill
+1504	Willing to raise pay
+1505	Pay raised; they stay.
+1506	Cut their overtime and talk again
+1507	Keeps them
+1508	Others must cover
+1509	Overtime stopped
+1510	Overtime stopped; they stay, but picking may not finish in time.
+1511	Let them go, hire someone new
+1512	No pay rise
+1513	New hire needs four weeks to settle in
+1514	A colleague left
+1515	They left at month end (no severance when staff resign); hire someone in the Staff panel.
+1516	Hotel group enquiry
+1517	A Kwun Tong hotel's purchasing department asks if you can supply their breakfast buffet: about $14k of goods a week, delivered by 06:30, 60-day terms.
+1518	Sales AI has drafted a quote to their requirements; sales can send it after tweaking a few lines.
+1519	Sales L2 can draft quotes to customer requirements automatically.
+1520	Accept on their terms
+1521	Stable big customer
+1522	Trucks leave earlier; paid after 60 days
+1523	New hotel customer accepted; watch the 06:30 window.
+1524	Accept, but on 30-day terms
+1525	Better cash flow
+1526	They may refuse
+1527	They agreed to 30 days; accepted.
+1528	They refused and went elsewhere.
+1529	Decline, not enough staff
+1530	Won't let down existing customers
+1531	Less business
+1532	Politely declined.
+1533	Restaurant asks for longer credit terms
+1534	The owner says business is bad and wants to go from 60-day to 90-day terms, or will consider switching suppliers.
+1535	Collections AI's risk score shows their payments getting slower over the past three months.
+1536	Collections L3's credit risk score can help you decide whether to agree.
+1537	Agree to 90 days
+1538	Keep a big customer
+1539	Paid a month later
+1540	Agreed; their payments now arrive a month later.
+1541	Agree if they clear old debts first
+1542	Lower risk
+1543	They may not agree
+1544	Clear old debts
+1545	They cleared half the old debt, then moved to 90 days.
+1546	Refused longer terms; switched suppliers
+1547	They refused and switched suppliers.
+1548	Decline
+1549	Cash flow unaffected
+1550	May lose this customer
+1551	Switched suppliers.
+1552	They stayed on 60 days.
+1553	Truck accident
+1554	A freezer truck reversed into a lamp post in a loading area this morning; the driver says he's exhausted from days of overtime. Truck repair and lamp post about $18,000.
+1555	Public liability insurance doesn't cover vehicle damage; motor insurance has an excess.
+1556	Delivery L3's fleet system shows how long each driver drives daily and warns about overtime; actually cutting hours means the owner hiring or taking fewer orders.
+1557	Stop overtime, hire a relief driver
+1558	Safe
+1559	Relief driver $1,200 a day
+1560	Truck accident repair and compensation
+1561	Relief driver for three days
+1562	Overtime stopped; relief driver hired for three days.
+1563	Other drivers cover for now
+1564	Saves relief cost
+1565	More fatigue, more accidents
+1566	Drivers cover shifts
+1567	Other drivers covered; more late deliveries.
+1568	Dock the driver's pay
+1569	Deterrent
+1570	May be illegal, and morale plunges
+1571	Owner docked pay
+1572	The Employment Ordinance doesn't allow arbitrary pay deductions; the driver complained to the Labour Department and morale plunged.
+1573	Delivery broke a customer's glass door
+1574	The helper's trolley smashed
+1575	's glass door during delivery; repair quote $12,000.
+1576	You have public liability insurance, excess $2,000.
+1577	You have no public liability insurance.
+1578	AI can't move goods; accidents like this rely on insurance and training.
+1579	Pay in full
+1580	Customer relationship kept
+1581	Pay the $2,000 excess
+1582	Pay $12,000
+1583	Public liability insurance excess
+1584	Compensation for customer's glass door
+1585	Broke a glass door during delivery; paid in full
+1586	Paid; the customer doesn't blame you.
+1587	Offer to split it
+1588	Saves some money
+1589	Customer may be unhappy
+1590	Compensation for customer's glass door (half)
+1591	Broke a glass door; would only pay half
+1592	Split it; the customer isn't happy.
+1593	Say the door was already cracked
+1594	No payment
+1595	Lose both reputation and the customer
+1596	Broke a glass door and refused to pay; switched suppliers
+1597	The customer switched suppliers and badmouthed you in the trade.
+1598	Event:
+1599	(auto-picked).
+1600	Event ·
+1601	If you had AI
+1602	You chose:
+1603	already chased in week
+1604	">Phone
+1605	">Stop supply
+1606	disabled title="Over $75,000 must go to the District Court"
+1607	>Sue
+1608	Chasing:
+1609	paid part
+1610	Phone
+1611	: paid the same day
+1612	, booked next Monday
+1613	Owner phoned to chase; paid part
+1614	: says they'll pay at month end
+1615	Owner phoned to chase; they say month end
+1616	Stopped supply to chase:
+1617	Stopped
+1618	's supply: they paid
+1619	, deliveries resumed
+1620	Supply stopped; paid most of the debt
+1621	Supply stopped; switched suppliers (debt unpaid)
+1622	Switched suppliers after supply stopped; debt unpaid
+1623	Sued for the debt; no longer a customer
+1624	Filed at the Small Claims Tribunal to chase
+1625	, hearing in about six weeks
+1626	Tribunal ruled in your favour,
+1627	paid
+1628	Bad debt recovered: Tribunal ruled in your favour,
+1629	Small Claims Tribunal: ruled in your favour,
+1630	paid
+1631	Small Claims Tribunal: ruled in your favour, but they have no assets; nothing collected
+1632	Small Claims Tribunal: they raised a goods-quality defence; the adjudicator adjourned

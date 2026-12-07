@@ -1,0 +1,228 @@
+3528	On time
+3529	Every 10% of orders late: experience −10. Restaurants need goods by 07:00, cha chaan tengs by 10:30.
+3530	Drivers, delivery schedule; "Delivery routing" AI
+3531	In stock
+3532	Every 10% of goods short: experience −12; the chef has to go out and buy it.
+3533	Purchasing, stock; "Purchasing" AI
+3534	Right goods, no wrong orders
+3535	Every 1% wrong orders: experience −1.8, plus returns and compensation.
+3536	Warehouse picking, clerks entering orders; "Warehouse and cold chain" and "Order intake" AI
+3537	Easy ordering, quick replies
+3538	Reply wait about
+3539	hours; missed orders
+3540	Each hour of reply wait: experience −2 (max −12); every 10% missed orders: −10.
+3541	Clerks; "Order intake" AI
+3542	Monthly terms are the trade norm; customers like longer terms, but you front the money. Tighter terms mean less bad debt, but some customers leave (Customers › Credit risk).
+3543	Accountant, owner
+3544	Someone follows up
+3545	Customer follow-up done
+3546	Sales can't keep up: experience up to −12, churn up to 1.5×; spare time goes to finding new customers (see below).
+3547	salespeople
+3548	The owner follows up personally
+3549	; "Sales and customer service" AI
+3550	(not used)
+3551	Reputation moves 5% towards the experience score each week; new customers rise and fall with reputation (60 is normal).
+3552	All of the above combined
+3553	Your strengths (last week)
+3554	Result: experience score
+3555	, last week lost
+3556	customers, closures
+3557	, new customers
+3558	. The game assumes you carry all nine categories (one-stop), so range isn't scored separately.
+3559	hours">
+3560	hours
+3561	salespeople, total
+3562	hours (after admin and chores)
+3563	No salespeople; the owner has to follow up customers
+3564	; owner covered
+3565	; other colleagues covered
+3566	What sales do
+3567	Sales are the wholesaler's face to restaurants:
+3568	winning and keeping business
+3569	. Daily: reply to customers' WhatsApps in the morning, handle complaints and returns; visit customers in the afternoon, bring new goods for chefs to try, negotiate prices and terms; remember what each owner, chef and buyer wants; phone whoever is ordering less; visit newly opened restaurants with a quote.
+3570	They don't pick or drive, but restaurants feeling "someone at this wholesaler cares" often comes down to them. Small companies without sales staff rely on the owner.
+3571	AI helps: drafting replies and complaint handling, recording each customer's preferences, flagging customers ordering less early ("Sales and customer service" L2–L3). AI can't: visit chefs, taste dishes, talk business over dim sum, or decide on prices and compensation.
+3572	Follow up regulars
+3573	customers, about 13 minutes each per week
+3574	(AI saved
+3575	Handle complaints
+3576	cases, about 25 minutes each
+3577	Can't keep up
+3578	Regulars with no follow-up leave more and reputation drops; hire more sales, cut other owner work, or save time with AI
+3579	Spare time for new customers
+3580	Visit new restaurants, offer trials, quote; the more spare time sales and the owner have, the more new customers (up to 60% more)
+3581	Finding new customers
+3582	Last week
+3583	Why customers choose us
+3584	Price level changed to
+3585	% (from next Monday)
+3586	: you edited the schedule manually (auto off), so it wasn't re-planned; click "Re-run auto schedule" to use it
+3587	: tomorrow's trucks haven't started loading; deliveries re-planned (
+3588	trucks out)
+3589	Bought a new truck
+3590	left
+3591	Sold a truck
+3592	New colleague starts today
+3593	New week's settings in effect
+3594	Break-even
+3595	No data yet
+3596	Break-even needs monthly revenue of
+3597	Purchases and variable costs exceed revenue
+3598	; fixed costs
+3599	; each $100 of revenue leaves $ after variable costs
+3600	(last
+3601	-week average)
+3602	Projected net profit
+3603	Monthly,
+3604	after profits tax
+3605	no tax on losses
+3606	; excl. incidents
+3607	Break-even (last
+3608	-week average, monthly)
+3609	Break-even revenue
+3610	Not reachable
+3611	Minimum per month
+3612	Current revenue
+3613	Total costs
+3614	Fixed
+3615	+ variable
+3616	Before tax
+3617	, after profits tax
+3618	" title="Break-even line
+3619	Break-even line
+3620	Fixed costs: wages, MPF, owner salary, rent, utilities, insurance, marketing, truck licences and insurance and fridge servicing, parking, AI fees, etc., paid even when business drops. Variable costs: purchases (about
+3621	% of revenue, incl. waste, wrong orders, bad debts, diesel, outsourcing). Each extra $100 of business leaves $
+3622	to cover fixed costs.
+3623	Variable costs (purchases, waste, bad debts, etc.) have exceeded revenue in recent weeks; more business won't break even. Raise margin or cut waste and bad debts first.
+3624	To break even: do
+3625	more business, or cut fixed costs by
+3626	, or raise margin.
+3627	Already past break-even
+3628	Profits tax estimated with the two-tier rate for limited companies (8.25% on the first $2M, 16.5% after).
+3629	Total costs = purchases, waste, bad debts, wrong-order re-deliveries and all expenses, plus one-off costs (hiring, trucks, severance, AI setup, profits tax); profit = revenue − total costs. Months not finished count only settled weeks.
+3630	+ expenses
+3631	+ other
+3632	One-off items
+3633	Total expenses
+3634	Daily operations
+3635	Customers and business
+3636	People and money
+3637	AI and hands-on
+3638	Find
+3639	Deploy (three groups)
+3640	Know the business
+3641	Your decisions
+3642	Outside
+3643	Get paid
+3644	Warehouse
+3645	Search customer, district, truck…
+3646	Search name…
+3647	Role
+3648	New
+3649	Serving notice
+3650	Search name, traits…
+3651	Low morale (under 40)
+3652	High morale (over 70)
+3653	Search customer, district…
+3654	Owes money
+3655	Credit red flag
+3656	Search text…
+3657	Time
+3658	Last 7 days
+3659	Search truck…
+3660	" aria-label="Search">
+3661	">Clear filters
+3662	total costs break-even expenses profit margin waste bad debt
+3663	break-even total costs monthly profit
+3664	debt collection chasing receivables
+3665	cash flow cash
+3666	outsourcing cold chain logistics
+3667	trucks buy sell upkeep servicing fridge estimate count
+3668	loading bays loading wait picking early loading taxi early morning
+3669	warehouse area cold room
+3670	hiring drivers CV buy trucks
+3671	staff rest day work week overtime dismiss
+3672	overloaded hours
+3673	morale traits relationships
+3674	sales strengths price pricing why chosen
+3675	goods frozen meat vegetables dry goods eggs temperature
+3676	strategy auto price rise complaints
+3677	holidays Sunday business days Lunar New Year
+3678	business model platform processing
+3679	rival chain
+3680	delivery routes late drag stops trucks split filter
+3681	picking night shift warehouse
+3682	missed orders wrong orders late complaints
+3683	order intake ordering substitutes
+3684	delivery arrival
+3685	credit closure skipped debt terms red flag
+3686	customers restaurants list
+3687	advisor suggestion best value
+3688	bill monthly fee net benefit
+3689	save time intake picking delivery collections
+3690	earn more lead generation pricing
+3691	cut costs power returns
+3692	stock out of stock purchasing
+3693	suppliers sourcing
+3694	insurance premiums
+3695	law licences MPF
+3696	experience score reputation deductions
+3697	unlocks trade fair
+3698	map routes delivery districts
+3699	Find a feature
+3700	<input class="fqf" type="search" placeholder="Type to search, e.g. break-even, outsourcing, driver, late" value="
+3701	" aria-label="Find a feature">
+3702	Found:
+3703	Nothing found.
+3704	Slow delivery
+3705	before (
+3706	% of price)
+3707	Daily auto truck hire: tomorrow needs about
+3708	trucks (
+3709	stops), you have
+3710	, day-hire
+3711	with drivers (
+3712	, no hire needed
+3713	Daily auto truck hire
+3714	On: every night before planning, works out how many trucks tomorrow's orders and delivery deadlines need; if your own aren't enough, hires freezer trucks with drivers by the day (each per day
+3715	, est.), none on quiet days. Off: uses the weekly hire number set in "Fleet".
+3716	Tonight: needs about
+3717	trucks, you have
+3718	, hiring
+3719	Tiered delivery pricing
+3720	. Effective from tomorrow's orders; customers choose, and those in a hurry (restaurants and hotels needing goods early) rarely switch.
+3721	Expected: about per week
+3722	orders move to slow delivery; revenue down
+3723	(about per month
+3724	); peak-time lateness estimated down
+3725	. How willing each customer type is to switch is an estimate.
+3726	Try "Two tiers" or "Three tiers": not enough trucks at peak, idle trucks after 10:30.
+3727	The time-slot chart appears after tonight's 23:00 cut-off and planning.
+3728	trucks on the road;
+3729	stops delivered;
+3730	stops due before this slot">
+3731	%)" title="needs
+3732	trucks to make it">
+3733	Trucks on the road
+3734	Stops delivered
+3735	Stops due before this slot
+3736	Trucks needed (dashed)
+3737	Trucks needed
+3738	The tightest is the batch due
+3739	before
+3740	Trucks out tomorrow
+3741	incl. day hire
+3742	10:30 to 15:00 average
+3743	on the road; the rest idle
+3744	Average per stop
+3745	driving plus unloading
+3746	Tomorrow by time slot (
+3747	Trucks needed per delivery deadline
+3748	Deadline
+3749	Stops
+3750	Cumulative
+3751	Trucks available for this batch
+3752	"Trucks needed" = stops due by this deadline × average per stop
+3753	minutes ÷ (deadline − about
+3754	departure). The largest is how many trucks tomorrow needs to avoid lateness (est.); routes, truck types and loading bays not included.
+3755	Not enough trucks: turn on "Daily auto truck hire", outsource, load earlier, or use tiered pricing to move orders after 10:30.

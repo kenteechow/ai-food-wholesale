@@ -1,0 +1,226 @@
+2070	05:00 trucks out
+2071	Four trucks go out; drivers and helpers unload together. This is people's work; AI can only help plan routes and notify customers.
+2072	Month-end collections
+2073	Restaurants pay 30 to 60 days after the monthly statement. Profit on paper, cash not in hand yet; some customers close and skip their debts.
+2074	Drivers and warehouse staff are swamped while office clerks have time to spare. Overstaffing and understaffing at the same time.
+2075	Deploy order-intake AI and collections AI
+2076	Intake L2: the AI model service you use reads WhatsApp and handwritten photos and drafts orders for clerks to confirm. Collections L2: automatic matching and drafted reminders. With setup fees, monthly fees and deployment weeks.
+2077	Demo: deploy intake L2 and collections L2
+2078	Fast-forward five weeks
+2079	Deployment takes weeks; the first four weeks after go-live are a ramp-up, efficiency rising from half to full.
+2080	See what AI did today, item by item: reading orders, entering them, matching payments, drafting reminders. A person confirms each one.
+2081	Effect: before and after
+2082	Order intake: four weeks before deployment vs the last four weeks. Not all of it can be credited to AI.
+2083	Hours saved, how much faster replies are, AI monthly fees, what AI can't do. Saved time only becomes money when the owner decides how to use it.
+2084	Demo
+2085	>Previous
+2086	End demo
+2087	Demo over. You can keep playing
+2088	New Year's Day
+2089	Lunar New Year's Day
+2090	Third day of Lunar New Year
+2091	Fourth day of Lunar New Year (in lieu)
+2092	Good Friday
+2093	Day after Good Friday
+2094	Easter Monday
+2095	Ching Ming Festival
+2096	Labour Day
+2097	Buddha's Birthday
+2098	Tuen Ng Festival
+2099	HKSAR Establishment Day
+2100	Day after Mid-Autumn Festival
+2101	National Day
+2102	Chung Yeung Festival
+2103	Christmas Day
+2104	First weekday after Christmas
+2105	(non-statutory)
+2106	New Year break
+2107	Still have cash after a year; owner works no more than 60 hours a week
+2108	hours/week (target 60)
+2109	Turn a profit within a year without mass layoffs (keep at least 8 people)
+2110	Monthly over the last 8 weeks
+2111	/450 · on time
+2112	Already experienced an AI incident
+2113	Waiting for an AI incident
+2114	/26 weeks
+2115	Opening goal achieved
+2116	Goal achieved · Week
+2117	Done! Keep playing to see how far ahead of the neighbour you are after a year.
+2118	Goal not achieved
+2119	Cash ran out.
+2120	Deadline passed.
+2121	Keep playing, or go back to the main menu and try again.
+2122	Try the AI advisor to see which role pays off best, or adjust staffing.
+2123	Goal · remaining
+2124	Orders +
+2125	Black Rainstorm Warning
+2126	Black rain at 4 am; many roads flooded, broken-down vehicles in the middle of Kwun Tong Road and Nathan Road.
+2127	Typhoon with astronomical high tide
+2128	A typhoon combined with an astronomical high tide floods Lei Yue Mun and Tai O; several cha chaan tengs say they may not open today.
+2129	Regular's owner has fled
+2130	The owner's phone is dead; staff say he's gone back to the mainland and the shop shutter is down.
+2131	Regular evicted by landlord
+2132	The landlord is taking the shop back for redevelopment; they can't find a new place and will close at month end.
+2133	Refrigerated container freight and fuel surcharges both rise; the frozen meat supplier says prices go up 6% next month.
+2134	Pork exports from the source country tighten and the exchange rate moves; pork chop and spare rib suppliers say prices go up 6% next month.
+2135	wanted 20 kg of boneless chicken legs, got bone-in
+2136	wanted beef brisket, got beef tendon
+2137	wanted chilled chicken, got frozen; the hotel refused it
+2138	The freezer compressor stopped overnight
+2139	The building lost power for three hours overnight
+2140	The freezer door seal broke and cold leaked out; the temperature rose slowly
+2141	A customer reported food poisoning; FEHD is tracing the source and wants your food traceability records and delivery recipients (Food Safety Ordinance).
+2142	FEHD spot-checks prepackaged food labels and expiry dates, and looks at cold room temperature records.
+2143	says they've worked overtime every day lately and their back hurts from lifting
+2144	says the neighbour offered $2,000 more to poach them
+2145	says elderly family members need care and they can't do night shifts
+2146	Care home enquiry
+2147	A private care home asks if you can deliver breakfast and lunch ingredients by 07:00 daily: about $9,000 of goods a week, 60-day terms.
+2148	Cha chaan teng chain trial
+2149	A cha chaan teng group with six branches wants a one-month trial: about $16k of goods a week, delivered to each branch separately, one monthly statement.
+2150	the owner says business is bad
+2151	a new owner took over and says it's group policy
+2152	the owner says spending up north has cut their business by 30%
+2153	reversed into a lamp post
+2154	rear-ended a private car on the Island Eastern Corridor
+2155	truck repair and paying for the lamp post
+2156	truck repair and compensating the other party
+2157	scraped a car parked by the road while turning
+2158	truck repair and compensation
+2159	smashed
+2160	knocked over
+2161	's glass door; repair quote
+2162	's fridge; repair quote
+2163	scratched
+2164	's marble lobby floor; repair quote
+2165	AI service outage
+2166	The AI model service you use goes down for two hours from 19:00 tonight; orders can't come in at peak time.
+2167	That's the risk of relying on an outside service: have a fallback, e.g. clerks switch straight back to manual intake.
+2168	Clerks switch to manual intake at once
+2169	Orders still come in
+2170	Clerks work overtime
+2171	Overtime during outage
+2172	Clerks covered for two hours; no missed orders.
+2173	Ask customers to order tomorrow morning
+2174	No overtime
+2175	Missed orders and unhappy customers
+2176	Some customers were unhappy and ordered elsewhere.
+2177	Turn on a backup AI service
+2178	Quick switch
+2179	Extra monthly fee
+2180	Backup service added: $600 more a month.
+2181	AI provider changes pricing
+2182	The AI provider says it will switch from a monthly fee to usage-based pricing next month; at your volume it's 20% more.
+2183	Usage-based pricing gets expensive in peak months; set a budget cap and monitor usage.
+2184	Accept and set a budget cap
+2185	Service continues
+2186	AI fees 20% higher
+2187	AI fees went up 20%.
+2188	Switch to another provider
+2189	Price back to normal
+2190	Two weeks of retesting
+2191	AI provider switch testing
+2192	Switched providers; slightly more errors in the first two weeks.
+2193	Reduce usage, partly manual
+2194	Saves money
+2195	Clerks do more
+2196	Some orders back to manual.
+2197	The AI model service you use released a new version; the old one will be retired in three months. This morning a clerk said accuracy on handwritten orders and Cantonese voice seems different.
+2198	The model belongs to someone else; when they update it you have to test again. In practice, pin the version, test with old orders, then switch.
+2199	Tested with 200 old orders; switched only after confirming no drop.
+2200	Warehouse L3's remote temperature alarm alerted the owner overnight and saved most of it.
+2201	Chain wholesaler cuts prices
+2202	A big chain food wholesaler cuts prices 10% in your area to win cha chaan tengs; regulars ask if you'll match.
+2203	The pricing role (earn more) can suggest, from each customer's history, which ones are worth matching.
+2204	Cut by three percentage points
+2205	Most customers stay
+2206	Margin falls
+2207	Cut by three points; review in eight weeks.
+2208	Don't cut; sell on service and punctuality
+2209	Margin holds
+2210	Some customers will leave
+2211	Your on-time rate is high; most customers stayed.
+2212	A few cha chaan tengs switched to them.
+2213	Lock prices for a year with big customers
+2214	No price rises for a year
+2215	Signed with several big customers.
+2216	Rival launches a 24-hour ordering app
+2217	A rival launched a 24-hour AI ordering app; restaurants ordering at midnight get instant confirmation, and several customers ask if you have one.
+2218	Order intake L3 can confirm automatically 24 hours a day; but someone must handle unusual orders.
+2219	Look at order intake in the AI panel
+2220	Keep up
+2221	Setup fee needed
+2222	Opened the order intake role page.
+2223	Sales visit each customer
+2224	Stronger relationships
+2225	More sales hours
+2226	Sales visit travel and time
+2227	Sales visited each customer; most stayed.
+2228	Ignore it
+2229	No cost
+2230	More churn
+2231	Some customers switched to try it.
+2232	Rival poaches a driver
+2233	A rival offers $3,000 more to poach
+2234	(driver).
+2235	AI can't drive; delivery L3's routing system can cut each driver's hours so the job is less exhausting.
+2236	Raise pay 5% to keep them
+2237	Higher wages
+2238	Stayed.
+2239	Give a retention bonus
+2240	One-off
+2241	Driver retention bonus
+2242	The company tries to keep people
+2243	They took the bonus and stay another year.
+2244	New hires need time to learn routes
+2245	A colleague was poached
+2246	They left; hire someone in the Staff panel.
+2247	What to do when purchase prices rise
+2248	Raise prices to customers now
+2249	Absorb for two months, then raise
+2250	Margin protected, more churn
+2251	Two months of lower margin
+2252	Lower purchase price, unreliable deliveries in month one
+2253	How to fix wrong orders
+2254	Extra truck run, customer satisfied
+2255	Saves a truck, may lose customer
+2256	Reputation falls
+2257	Customer asks for longer terms
+2258	How to answer a restaurant wanting 90-day terms
+2259	Agree
+2260	Must clear half the old debt first
+2261	Keep customer, slower payment
+2262	May recover old debt, may lose customer
+2263	Stable cash flow, may lose customer
+2264	Regular closes owing money
+2265	How to chase the debt
+2266	Debt collector
+2267	Write off
+2268	Low cost, takes owner time
+2269	No need to follow up, 30–40% commission
+2270	No time spent, money lost
+2271	Delivery damages customer property
+2272	How to compensate
+2273	Relationship kept
+2274	Saves half, customer unhappy
+2275	Auto-chase overdue customers
+2276	No auto-chase
+2277	Monthly automatic calls
+2278	Auto stop supply over 90 days
+2279	All up to you
+2280	Accountant chases monthly; 45% pay part at once
+2281	60% pay most; may lose customer
+2282	→ per strategy "
+2283	Always do this (change back in the Business panel)
+2284	Strategy:
+2285	Always "
+2286	Strategy: auto
+2287	Stop supply to chase
+2288	overdue customers
+2289	Strategies
+2290	Days and holidays
+2291	7 days
+2292	6 days
+2293	Rivals
+2294	Delivery days
+2295	Monday to Saturday (6 days)

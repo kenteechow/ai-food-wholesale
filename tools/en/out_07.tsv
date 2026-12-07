@@ -1,0 +1,218 @@
+1852	Take frozen goods last; they spend the least time at room temperature and the cold chain stays unbroken.
+1853	Take frozen goods out first
+1854	Frozen goods left out while you pick dry goods will warm up.
+1855	Take whatever is nearest first
+1856	Saves steps but breaks the cold chain; food safety matters more than speed.
+1857	There are two batches of chilled chicken wings on the shelf;
+1858	the front batch expires the day after tomorrow
+1859	both batches expire the same day, but the back batch's packaging is damaged
+1860	Front: expires in two days · Back: expires next week
+1861	Front: packaging intact · Back: vacuum bag leaking
+1862	Take the batch that expires first
+1863	First in, first out; old stock won't expire and get written off.
+1864	Both expire the same day; check the packaging.
+1865	Take the batch that just arrived
+1866	New stock out first means old stock piles up until it expires.
+1867	Take the batch with good packaging
+1868	The leaking bag must be pulled and written off; it can't go to a customer.
+1869	Packaging is fine on both; go first in, first out.
+1870	The scanner beeps: "wrong item code". You took thick sausages; the order says thin.
+1871	Warehouse L2: scanning + digital scale
+1872	Put it back and take the right one
+1873	That's exactly what scanning catches; fix it.
+1874	Override and let it through
+1875	Skipping manually makes scanning useless; a wrong order next morning.
+1876	Ask the supervisor what to do
+1877	The answer is clear; no need to wait for the supervisor.
+1878	Weighing: wait for the reading to settle before recording.
+1879	Need 5.00 kg ± 0.1
+1880	Onto the trolley. How do you stack it?
+1881	Three cases of frozen meat (heavy) · two cases of vegetables (light) · one case of eggs
+1882	Heavy items at the bottom
+1883	Heavy at the bottom, eggs and vegetables on top, nothing crushed.
+1884	Frozen goods on top
+1885	Frozen meat is the heaviest; on top it crushes what's below.
+1886	Just put them on any old way
+1887	Anything dropped or crushed must be paid for.
+1888	Push the probe into the middle of the case and wait for a steady reading before recording.
+1889	Supplier truck: Brazilian frozen chicken wings, 40 cases
+1890	Core temperature of frozen chicken wings
+1891	Frozen meat receiving standard: −18°C or below
+1892	Accept and put straight into the freezer
+1893	Meets the standard; straight into the freezer and log the temperature.
+1894	°C means it has warmed up; if you accept it, you're responsible for any problem.
+1895	Reject and ask for a replacement
+1896	Don't accept frozen meat that has warmed up; photograph it and ask the supplier to replace it.
+1897	The temperature meets the standard; no reason to reject.
+1898	Accept now and negotiate later
+1899	Once accepted it's your responsibility; negotiating won't help.
+1900	Chilled chicken
+1901	Chilled goods receiving standard: 0–4°C
+1902	Accept and put straight into the chiller
+1903	Meets the standard; into the chiller.
+1904	Above 4°C bacteria grow fast; don't accept.
+1905	Above 4°C: photograph, record and reject.
+1906	Accept and put it in the freezer to save it
+1907	You can't freeze chilled chicken yourself and sell it as frozen.
+1908	Several cases have thick frost on the outside and the ice inside has fused into one lump.
+1909	Cases clean, packaging intact.
+1910	May have been thawed and refrozen (freezer burn)
+1911	Supplier delivery note: 40 cases
+1912	Open a case and check before deciding
+1913	Frost and clumped ice may mean thawed and refrozen; open and check properly.
+1914	Packaging is intact; opening every case wastes time.
+1915	Check the count and accept
+1916	Nothing unusual; count and accept.
+1917	Accepting with freezer burn makes you responsible for any problem.
+1918	Reject the whole lot at once
+1919	Rejecting everything without checking will damage the supplier relationship.
+1920	Two cases have no expiry date and labels only in a foreign language.
+1921	Labels show Chinese and English names, expiry date and origin.
+1922	Prepackaged food must be labelled (Food and Drugs (Composition and Labelling) Regulations)
+1923	Reject and ask for proper labels
+1924	Prepackaged food with no expiry date shouldn't be accepted.
+1925	Labels are complete; no reason to reject.
+1926	Check expiry dates and put into stock
+1927	Check expiry dates before storing so first in, first out works.
+1928	How can you check without an expiry date?
+1929	Accept and relabel them yourself
+1930	Labelling yourself is a risk; you're responsible if anything goes wrong.
+1931	The door has double yellow lines; 07:00–10:00 is a loading restriction zone.
+1932	Hotel back-door receiving area
+1933	Street shop
+1934	Park in the loading bay at the street corner
+1935	A bit further is fine; no ticket and no blocking buses.
+1936	Stop briefly on the double yellow lines
+1937	Stopping on double yellow lines gets you a ticket and blocks other vehicles.
+1938	Park at the bus stop for now
+1939	No stopping at bus stops; the fine is even heavier.
+1940	The hotel receiving department wants you to queue for a temperature check.
+1941	Two supplier trucks ahead of you
+1942	Queue for the temperature check
+1943	The hotel's temperature check is the rule; skip it and they'll reject the goods.
+1944	Drop the goods and leave
+1945	No signature means any shortage later can't be settled.
+1946	Ask the head chef to come out and sign
+1947	The head chef doesn't handle receiving; the hotel has a receiving department.
+1948	Unloading: two cases each of frozen meat, chilled goods and dry goods.
+1949	The customer's freezer is at the very back of the kitchen
+1950	Frozen goods into their freezer first
+1951	Move frozen goods into the freezer first; dry goods can wait.
+1952	Carry all the dry goods in first
+1953	Frozen goods sitting at the door will warm up.
+1954	Leave everything at the door
+1955	Left at the door with no one receiving it, warming or loss is your responsibility.
+1956	The head chef says a case of onions is missing.
+1957	Delivery note: onions 3 cases · no onions left on the truck
+1958	Delivery note: onions 3 cases · one case of onions still on the truck
+1959	Check against the note, count, then sign
+1960	Count it together;
+1961	if it really is short, note it on the delivery note and top up tomorrow.
+1962	There's still a case on the truck; bring it in now.
+1963	Bring them another case now
+1964	No onions on the truck; can't top up.
+1965	Count first; they may have miscounted.
+1966	Tell them they miscounted
+1967	Blaming them without counting will hurt the relationship.
+1968	The head chef says last time's chilled chicken wasn't fresh and wants to return it.
+1969	3 birds still in the fridge
+1970	Photograph, record and take it back
+1971	Photograph, note the batch, take it back to investigate, then decide on compensation.
+1972	Tell them it's fine to use
+1973	You can't tell a customer to use it when food safety is in question.
+1974	Refund them on the spot
+1975	Refund before investigating and everyone will say the same.
+1976	This is a cash customer; the head chef hands you a stack of cash.
+1977	Delivery note
+1978	Count it, write a receipt, take a photo
+1979	Count it in front of them, write a receipt, photograph it, hand it to the accountant back at base.
+1980	No need to count, I trust them
+1981	If it's short back at base, no one can say why, and the driver pays.
+1982	Ask them to transfer instead
+1983	Refuse their cash and they may never transfer.
+1984	Hands-on:
+1985	steps · time paused
+1986	Stop
+1987	These judgement calls happen every day. AI can help read orders, log temperatures and give prompts, but moving goods, checking goods and talking to head chefs still need people.
+1988	Back to being the owner
+1989	Right timing, accurate record.
+1990	Too early or too late, the reading is off; redo it to pass.
+1991	Next step
+1992	Click
+1993	Done
+1994	Hands-on stopped midway
+1995	The owner in person
+1996	did it very carefully
+1997	mostly fine
+1998	made a few mistakes
+1999	Hands-on:
+2000	correct
+2001	gave
+2002	stars
+2003	The head chef says you're better than the last supplier and will order more next week.
+2004	Done very carefully; staff learned something too.
+2005	Mostly fine; one or two steps to watch.
+2006	A few steps wrong; if it's done like this every day, wrong orders and returns will be much higher.
+2007	Needs fixing
+2008	Scene
+2009	Record
+2010	Date
+2011	Stars
+2012	Not done yet.
+2013	The owner personally makes the judgement calls staff make every day. Time is paused while doing it; no fast-forward. Do well and customers give more stars and reputation rises.
+2014	Usually done by
+2015	·
+2016	Visiting the neighbour:
+2017	Monthly profit (last 4 weeks)
+2018	Monthly revenue
+2019	Monthly wages (incl. MPF, overtime, owner base salary)
+2020	Office hours per week
+2021	You vs neighbour
+2022	: no AI, hires when overloaded
+2023	Neighbour
+2024	Both companies share the same social setting and random numbers; wages and owner salary are counted the same way. The neighbour hires and buys trucks when overloaded, so its size may differ.
+2025	Back to your own company (time paused)
+2026	A summary appears after a few more weeks.
+2027	Profit (incl. one-off costs)
+2028	Wages (incl. MPF, overtime, owner base salary)
+2029	Wrong orders
+2030	Average on-time rate
+2031	Average experience score
+2032	Year-end cash
+2033	Year-end staff
+2034	Year-end customers
+2035	Last
+2036	weeks, you vs the neighbour (
+2037	). Counted the same way: wages, MPF and owner salary all included.
+2038	Diff
+2039	pts
+2040	A green "Diff" isn't always good: e.g. a negative wage difference means you spend less on wages than the neighbour. The neighbour hires when overloaded, so its size may differ.
+2041	Annual summary · Year
+2042	A year has passed
+2043	Keep going
+2044	Results report
+2045	No AI live yet. The report appears after deployment.
+2046	when the first AI went live; 
+2047	weeks. Figures add up the engine's weekly results; "est." is inferred from hours.
+2048	Orders handled by AI (est.)
+2049	Order intake role
+2050	Hours saved
+2051	All six roles combined
+2052	Before go-live
+2053	Human check
+2054	AI drafts take effect only after a person confirms
+2055	More wrong orders and wrong answers
+2056	Per customer per month
+2057	What AI can't do
+2058	Moving goods, picking, driving, unloading: needs people; AI can only schedule and prompt.
+2059	Checking goods: temperature can be logged automatically, but freezer burn, packaging and smell need a person.
+2060	Building trust with head chefs and owners, negotiating terms, handling complaints.
+2061	The last step of chasing debts: stopping supply or suing is the owner's decision.
+2062	Model updates, misread handwriting and colloquial Cantonese: need human review.
+2063	Before/after can't all be credited to AI; seasons, social background and staffing changes all play a part.
+2064	A family food wholesaler in Sham Shui Po, thirty years in business, supplying 120 cha chaan tengs, restaurants and canteens. 12 staff and 4 trucks, but losing money every month. See how a day runs.
+2065	Order intake 14:00 to 23:00
+2066	Before closing, restaurants order by WhatsApp, voice, handwritten photos, phone and fax. Three clerks copy each one into the system; at peak times they can't keep up and orders get missed.
+2067	23:00 cut-off, truck planning
+2068	After cut-off, trucks are planned by area and time window. Restaurants by 07:00, cha chaan tengs by 10:00. Flashing yellow stops will be late.
+2069	Warehouse staff pick in the freezer, chiller and dry areas after midnight. Frozen goods last; the cold chain must not break.

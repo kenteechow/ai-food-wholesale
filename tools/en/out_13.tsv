@@ -1,0 +1,227 @@
+3301	Fridge unit stopped
+3302	Halfway through deliveries the fridge compressor stopped; the box rose from −18°C to −8°C.
+3303	There's frozen meat for a dozen more stops on board.
+3304	Send another freezer truck to transfer the goods
+3305	Goods saved
+3306	repair
+3307	, later stops late
+3308	Fridge unit repair
+3309	Another truck took the goods; the last few stops were late.
+3310	Deliver anyway and tell customers
+3311	No stopping
+3312	Goods out of temperature; customers may return and complain
+3313	Frozen goods returned
+3314	Two customers rejected the goods on temperature checks; returns and more complaints.
+3315	Go back to base and swap the goods
+3316	No food safety problem
+3317	about of goods written off
+3318	, whole truck late
+3319	Frozen goods written off (fridge unit failure)
+3320	Some goods written off; swapped and went out again, the whole truck's stops were late.
+3321	Truck broke down on the road
+3322	Lai Chi Kok Road
+3323	Kwun Tong Road
+3324	Tuen Mun Road
+3325	Tai Po Road
+3326	Nathan Road
+3327	burned out its clutch and is stuck by the roadside.
+3328	Towing and repair about
+3329	, three days to fix.
+3330	Call a tow truck, hire a replacement for three days
+3331	Deliveries continue
+3332	Truck hire per day
+3333	Truck repair and towing
+3334	Replacement truck for three days
+3335	Hired a replacement; customers barely noticed.
+3336	Other trucks share the load
+3337	Saves hire cost
+3338	More lateness for three days
+3339	Drivers share the broken truck's stops
+3340	Other trucks shared the stops; more lateness this week.
+3341	Sell it and buy another
+3342	No more fixing the old truck
+3343	Buy a second-hand truck
+3344	Towing
+3345	Broken truck sold for scrap
+3346	Replacement second-hand truck
+3347	Replaced it with a
+3348	-year-old truck.
+3349	Flat tyre
+3350	blew a rear tyre.
+3351	Tyre service takes an hour to arrive.
+3352	Call tyre service
+3353	Fast, safe
+3354	Tyre repair and replacement
+3355	Set off again an hour later.
+3356	Driver fits the spare himself
+3357	Slow, tiring for the driver
+3358	Tyre change
+3359	Driver changed the tyre at the roadside
+3360	The driver changed it himself; a bit late.
+3361	New tyres for the whole fleet
+3362	Fewer flats afterwards
+3363	Whole-fleet tyre change
+3364	New tyres fitted to the whole fleet.
+3365	Hired driver
+3366	Cash (on delivery)
+3367	Monthly terms
+3368	cases
+3369	cases (shouldn't be on this truck)
+3370	Frozen
+3371	Chilled
+3372	Dry / ambient
+3373	Fragile
+3374	Overloaded
+3375	Cash customers
+3376	:
+3377	collected
+3378	to collect
+3379	No cash customers
+3380	· goods on account
+3381	Illegal mixed load
+3382	(collected with the main order)
+3383	1 case ≈ one standard carton (frozen about
+3384	, chilled
+3385	, dry
+3386	, ambient
+3387	kg, est.)
+3388	Transport standards and how the game counts
+3389	Temperature
+3390	: the Centre for Food Safety says perishable food should be kept chilled at 4°C or below and frozen at −18°C or below; 4°C to 60°C is the danger zone where bacteria multiply fast. In the game: frozen −18°C, chilled 0–4°C, and the two can't share a compartment: freezer trucks carry only frozen, chiller trucks only chilled; dual-temp trucks have two compartments (fixed insulated divider, two fridge units), frozen
+3391	cases, chilled
+3392	cases.
+3393	Kept apart
+3394	: dry and ambient goods don't go on freezer trucks (frost when doors open, soggy cartons, takes freezer space); eggs and bottled sauces are fragile, nothing heavy on top, each case counts as 1.5 (est.); vans use separate insulated boxes for frozen, chilled and ambient (frozen
+3395	, chilled
+3396	cases).
+3397	Payload and space (est.)
+3398	: a 5.5 t truck's gross weight is 5.5 t; minus body, insulated box and fridge unit: freezer truck about
+3399	kg /
+3400	cases, chiller truck
+3401	, dual-temp truck
+3402	. Planning avoids overloading; only marked "overloaded" when every truck is full.
+3403	Loading and unloading time (est.)
+3404	: loading per case
+3405	minutes plus per truck
+3406	minutes; unloading about 3 minutes per stop plus 1.25 minutes per case. Freezer trucks must be pre-cooled; night-shift staff start the fridge units early (fuel included in fridge fuel).
+3407	Licence
+3408	: 5.5 t or below is a light goods vehicle (class 2 licence); above 5.5 t is a medium goods vehicle needing a separate class 18 licence. The game only has trucks of 5.5 t or below for now.
+3409	Pay and experience
+3410	: job ads for 5.5 t truck drivers pay about $19,000 to $24,000 a month, mostly needing 2+ years' experience; game drivers earn $22,000. New hires (first four weeks) unload 20% slower, those with 5+ years 10% faster; senior drivers get the freezer trucks.
+3411	Frozen meat, frozen fish, frozen seafood
+3412	Frozen pork chops, chicken wings, beef brisket, pig trotters, fish fillets, frozen shrimp, squid, frozen dim sum
+3413	Freezer room (−18°C)
+3414	Chilled meat, chilled fish
+3415	Chilled chicken, chilled pork, salmon, fresh fish fillets
+3416	Perishable: use within two or three days
+3417	Vegetables, fruit
+3418	Choy sum, lettuce, tomatoes, potatoes, onions, lemons, oranges
+3419	Chiller room (0–4°C); potatoes and onions can be ambient
+3420	Perishable; leafy greens can't be frozen or they rot
+3421	Dairy
+3422	Fresh milk, cream, cheese, butter
+3423	Eggs
+3424	Eggs (boxed)
+3425	Dry store, cool and shaded
+3426	Fragile: nothing heavy on top, loaded last, on top
+3427	Rice, noodles, oil, canned goods
+3428	Jasmine rice, instant noodles, macaroni, cooking oil (plastic drums), canned luncheon meat, evaporated milk (cans)
+3429	Dry store, off the floor and dry
+3430	Heavy: rice and oil at the bottom of the truck
+3431	Sauces (glass bottles)
+3432	Soy sauce, oyster sauce, sesame oil, Worcestershire sauce
+3433	Fragile: glass bottles stay in original cases, nothing heavy on top
+3434	Seasoning powders
+3435	Chicken powder, MSG, cornstarch, pepper, sugar, salt
+3436	Dry store, kept dry
+3437	Restaurant supplies
+3438	Takeaway boxes, plastic bags, gloves, detergent, kitchen paper
+3439	Detergent can't share a compartment with food (est.)
+3440	Freezer truck or the frozen compartment of a dual-temp truck
+3441	Chiller truck or the chilled compartment of a dual-temp truck
+3442	: Hong Kong food wholesale
+3443	. Buys from importers, agents and local farms, stores in its own freezer, chiller and dry stores; takes restaurant orders 14:00 to 23:00 daily, picks overnight, and delivers by temperature-separated trucks in the morning. Earns mainly the margin between buying and selling (average gross margin about
+3444	%); most customers pay monthly, so collections need great care.
+3445	Not offered: cooked food, live seafood (needs tanks and a live fish licence), alcohol (needs a liquor licence), retail. Figures (share of business, margin) are game settings, estimated.
+3446	−18°C or below
+3447	0–4°C; can't share a compartment with frozen goods
+3448	Ambient; can't go on freezer trucks
+3449	Main goods and transport standards
+3450	Goods
+3451	Category
+3452	Temperature and truck
+3453	Storage
+3454	Share of business
+3455	Notes
+3456	Temperatures follow the Centre for Food Safety: perishables chilled at 4°C or below, frozen at −18°C or below; 4°C to 60°C is the danger zone. One compartment per temperature, no mixing: a dual-temp truck has two separately cooled compartments (insulated divider), not one shared space.
+3457	Customers
+3458	order about
+3459	times a week, each time
+3460	lines;
+3461	must receive by;
+3462	What we sell
+3463	Reimburse taxis
+3464	Owner drives them in
+3465	Staff sort it out themselves
+3466	Early morning
+3467	starts need their own transport
+3468	The owner's one car can't pick up the whole early shift
+3469	Owner drives staff to work
+3470	04:15 (default)
+3471	When loading starts
+3472	Load earlier and leave earlier to make the early deliveries to hotels (06:30) and restaurants (07:00); most restaurants give suppliers keys or have a back-lane receiving spot. Drivers and helpers start earlier too (still 8.25 hours). But a truck can only load once its goods are picked: the night shift starts at 23:00 and picks in loading order
+3473	Tonight
+3474	Last night
+3475	picked by
+3476	finishes at
+3477	trucks wait for picking
+3478	(hire more warehouse staff or use warehouse AI)
+3479	Early-morning transport (
+3480	drivers and helpers)
+3481	No MTR or buses before 04:00: staff take overnight minibuses or taxis at their own expense; morale −4 a week, occasional lateness, that truck loads 25 minutes late (est.).
+3482	Taxi reimbursement per person per trip about
+3483	(est.): about per week
+3484	. No lateness, morale unaffected.
+3485	(your opening owner doesn't drive; counts as hiring a driver, est.)
+3486	The owner drives round picking people up, using per day
+3487	hours (less owner time for other work); one car holds a few people, so with more than 12 some miss out (morale −1); with fewer, morale +1.
+3488	Starting after 04:00, staff have overnight minibuses or drive themselves; nothing else needed.
+3489	Truck type
+3490	Show only
+3491	Split orders
+3492	Cash customers
+3493	Out now
+3494	District
+3495	trucks. Click "See stops" to open the stop list.
+3496	Open all
+3497	First stop
+3498	Last stop
+3499	Collapse
+3500	See stops (
+3501	Loading changed to
+3502	start (drivers and helpers
+3503	in)
+3504	; early-morning transport:
+3505	Early-morning transport changed to:
+3506	disabled title="Lowest 94%"
+3507	>1% cheaper
+3508	disabled title="Highest 106%"
+3509	>1% dearer
+3510	Same as market
+3511	Below market
+3512	Above market
+3513	; event's temporary discount
+3514	weeks until restored
+3515	What restaurants look for in a wholesaler
+3516	The trade and research mention five things most:
+3517	price
+3518	consistent quality
+3519	on-time delivery
+3520	(how many days of monthly credit), and
+3521	someone who follows up
+3522	(how problems are handled, remembering what the chef wants).
+3523	A restaurant usually has one or two main suppliers and shops around only for individual items; it won't switch without a big problem, because switching means renegotiating, trialling goods and opening accounts. So a wholesaler's edge isn't one thing: it's "competitive price, punctual delivery, decent goods and someone to fix problems".
+3524	Below is how each one affects churn and new customers in the game; the numbers are game settings (est.), not survey results.
+3525	No data in the first week; check again next Monday.
+3526	Each 1% dearer: 8% more customers lost and 4% fewer new ones per week; 1% cheaper: 1% less per order, so margin gets thinner.
+3527	The owner sets it; the "Pricing" AI (earn more) helps see which items can go up
