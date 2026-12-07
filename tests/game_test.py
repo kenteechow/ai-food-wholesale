@@ -368,6 +368,16 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.29.0：夜更倉務直接裝車（用戶「倉務不是晚上直接把貨裝上車的嗎，4點多司機就可以直接開走送了」） ----------
+        v290 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P0=G.plan; if(!P0) return e; const keep=G.s.nightLoad, D0=P0.day;
+          G.s.nightLoad=0; buildPlan(D0); const a=G.plan.trucks.filter(t=>t.stops.length).map(t=>t.dep);
+          G.s.nightLoad=1; buildPlan(D0); const P=G.plan, T=P.trucks.filter(t=>t.stops.length), D=nlDrvT();
+          if(!P.nl) e.push('冇記低夜更裝車'); if(drvStart()!==D) e.push('司機返工時間唔跟設定');
+          T.forEach(t=>{ if(t.dep<D+5) e.push('司機未到車已經開'); if(t.load&&t.load.t1>t.dep) e.push('未裝完就開'); });
+          if(Math.max(...T.map(t=>t.dep))>Math.max(...a)+1) e.push('夜更裝車反而遲過舊做法');
+          if(loadHTML().indexOf('夜更倉務直接裝車')<0) e.push('上落貨位頁冇夜更裝車卡');
+          G.s.nightLoad=keep; buildPlan(D0); return e})()""")
+        if v290: errs.append('v0.29.0 %s' % v290)
         # ---------- v0.28.4：街道環境聲拎走 ----------
         v284 = pg.evaluate("""(()=>{const e=[]; if(!AMB_OFF.street) e.push('街道聲冇關'); const o=window.W3&&W3.ok; if(o){ const T=ambTarget(); if(T.street) e.push('街道聲仲有音量 '+T.street); } return e})()""")
         if v284: errs.append('v0.28.4 %s' % v284)
