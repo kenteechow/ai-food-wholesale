@@ -62,3 +62,9 @@ function cashWkTip() { const h = G.s.hist[G.s.hist.length - 1]; if (!h || !G.cas
   return '今個星期現金點變（引擎每星期計一次，每日 18:00 收工行七分一）：收客數 ' + f(coll) + '；付供應商貨款 ' + f(-apPay) + '；人工租金車等開支 ' + f(-opex) + (err > 1 ? '；錯單補送 ' + f(-err) : '') + (oo ? '；一次性（買賣車、部署 AI、遣散、清貨等）' + f(oo) : '') + '。合共 ' + f(G.s.cash - G.cash0) + '，即每日 ' + f(todayDelta()) + '。呢個係現金，唔係利潤：客月結 30–60 日先畀錢，貨款同人工就要即刻畀。' + bridge; }
 const _hudTR281 = hudTR; hudTR = function () { const h = _hudTR281.apply(this, arguments); if (G.visit) return h; const tip = esc(cashWkTip());
   return h.replace('<div class="kpi', '<div title="' + tip + '" class="kpi').replace('>今日 ', '>本週每日 ').replace(/(本週每日 \+[^<]*)<\/i>/, (m, x) => { const l = G.s.hist[G.s.hist.length - 1]; return x + (l && l.profit < 0 ? '<em class="cashwarn">（利潤負）</em>' : '') + '</i>'; }); };
+
+/* ---------- v0.28.4：拎走街道環境聲 ----------
+   用戶 12-07：「把這個音效給拿掉或者大幅減少出現的頻率」（amb_street.mp3，28 秒循環，日間 0.9、夜晚 0.35 音量一直播）
+   而家唔再播；落雨、凍房壓縮機、寫字樓、倒車聲照舊。要攞返就喺 AMB_OFF 刪走 street。 */
+const AMB_OFF = { street: 1 };
+const _ambTarget284 = ambTarget; ambTarget = function () { const T = _ambTarget284.apply(this, arguments); Object.keys(AMB_OFF).forEach(k => { if (AMB_OFF[k]) T[k] = 0; }); return T; };

@@ -31,7 +31,7 @@
 
 | 遊戲名 | 原檔（我按頻譜估計係咩） | 處理 | 幾時響 |
 |---|---|---|---|
-| amb_street | A_realistic_daytime__…（日間街道，好細聲） | +10 dB，30 秒無縫循環 | 長開；07:00–20:00 大聲，夜晚三成半 |
+| amb_street | A_realistic_daytime__…（日間街道，好細聲） | +10 dB，30 秒無縫循環 | **v0.28.4 起唔播**（用戶 12-07 叫拎走）；以前長開，07:00–20:00 大聲，夜晚三成半 |
 | amb_rain | 30_seconds_of_contin_…（連續闊頻聲，似大雨或者風雨） | −4 dB，30 秒循環 | 八號風球事件嗰日同第二日 |
 | amb_comp | Steady_low-frequency_…677923（低頻嗡嗡） | +6 dB，9.6 秒循環 | 鏡頭近倉時；一人公司細聲（得凍櫃）；凍房壞機嗰日停 |
 | amb_office | Ambient_Shop_01 | +4 dB，循環 | 09:00–23:00 寫字樓有人，鏡頭近先聽到 |
@@ -48,7 +48,7 @@
 | 優先 | 檔名 | 用喺邊度 | 循環 | 長度 | 英文提示（參考） |
 |---|---|---|---|---|---|
 | 高 | bgm_night | 夜更背景音樂（19:00–07:00，執貨同出車） | 係 | 2–3 分鐘 | calm late-night lo-fi instrumental, soft electric piano and light beat, 80 bpm, no vocals |
-| 高 | amb_street_night | 夜晚街道（而家用日間街道細聲代替） | 係 | 30 秒 | quiet Hong Kong industrial street at night, distant traffic hum, occasional truck passing, no voices |
+| 低（街道聲已拎走） | amb_street_night | 夜晚街道（而家用日間街道細聲代替） | 係 | 30 秒 | quiet Hong Kong industrial street at night, distant traffic hum, occasional truck passing, no voices |
 | 高 | wh_cart | 夜更執貨推板車（倉入面） | 係 | 5–10 秒 | warehouse hand trolley with hard rubber wheels rolling on concrete floor, steady |
 | 高 | cold_alarm | 凍房壞機事件、溫度警報 | 係 | 2 秒 | industrial freezer temperature alarm, repeating electronic beeping |
 | 高 | ord_phone | 電話落單 | 否 | 1.5 秒 | old office desk telephone ringing once |
