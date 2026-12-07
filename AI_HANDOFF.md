@@ -127,7 +127,7 @@
 125. 錄影（`recStart`）係包住 `update3D` 每幀抄 3D 畫布；冇 3D（`W3.ok` false）唔錄。錄前後對比會自動「參觀隔籬」再切返，改參觀隔籬要試埋錄影。
 126. `OSMD` 而家開遊戲先由 `OSMD_Z` 解壓（非同步）；任何用地圖嘅嘢要喺啟動解壓之後先行，唔好喺載入 script 時讀 `OSMD`。
 127. `game_test.py` 分 `part=a|b|c`（3D／四個開局同主選單／其餘）；新測試段放 c，用 `tests/run_all.py` 同時跑；`quick_test.py` 照用版本標記抽段。
-128. 系列入口頁原始檔 `hub/series.html`，發佈時抄去 gh-pages `series/index.html`，同時更新 Artifact（slug f4d27ec9-1777-4c42-a068-1279a5648b5d）。
+128. 系列入口頁原始檔 `hub/series.html`。用戶 12-07 叫暫停：主選單唔顯示（`SERIES_URL` 空）、gh-pages 冇 `series/`。用戶再要先放返，唔好自己加返。
 129. 每日自動調車開住時 `G.s.hireV` 係引擎用嘅「上星期平均」（有小數），唔係玩家設定；玩家自己定嘅數記喺 `s.hireMan`。改租車相關嘢要經 `ACT.set('dayAuto')`，唔好直接改 `s.dayAuto`，否則 `hireV` 會留低繼續租。
 130. 酒店試單嘅酒店客有 `c.trial`，`syncCusts` 會暫時當佢唔存在（唔計入引擎客數）；試單成功先刪 `trial` 兼 `G.s.cust.hotel += 1`。改 `syncCusts` 要保留呢個包裝。
 131. `o.late`（排程以外嘅遲）而家喺 `planEta` 令到達時間遲 `o.jam` 分鐘；遲唔遲只睇 `o.lateW`。唔好再喺 tick 用 `o.late` 直接當遲到。

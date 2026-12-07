@@ -147,7 +147,7 @@ with sync_playwright() as pw:
         r = pg.evaluate("[G.sc, shopName(), G.s.staff.filter(p=>p.role==='driver').length, G.s.veh.length, G.s.erp, SCEN.mid.shop, SCEN.mid.staff.length, G.s.aiMaint]")
         if r[0] != 'mid' or r[1] != '陳記凍肉' or r[2] != 5 or r[4] != 1 or r[5] != '利源泰食品供應' or r[7] != 'staff': errs.append('v0.24.0 自訂開局 %s' % r)
         pg.evaluate("closeModal(); ACT.toTitle()"); pg.wait_for_selector('.trow')
-        if 'series' not in (pg.get_attribute('#tseries a', 'href') or ''): errs.append('v0.27.0 主選單冇系列連結')
+        if pg.query_selector('#tseries'): errs.append('v0.28.3 主選單仲有系列連結（用戶叫咗去掉）')
         pg.click('[data-act="chGo"]'); pg.click('#modal [data-act="chLv"][data-v="van"]'); pg.wait_for_timeout(300)
         r = pg.evaluate("[G.challenge&&G.challenge.phase, !!G.mapOn, G.plan&&G.plan.day===G.day, G.paused]")
         if r != ['on', True, True, True]: errs.append('v0.24.0 挑戰開唔到 %s' % r)

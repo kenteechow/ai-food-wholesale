@@ -97,7 +97,7 @@ function rwStep(deadline) { try { if (!G || G.title || G.hands || REC.mr) return
 (function rwLoop() { const go = d => { rwStep(d); schedule(); }, schedule = () => { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(() => go(null), 300); }; schedule(); })();
 
 /* ---------- 系列入口 ---------- */
-const SERIES_URL = 'https://kenteechow.github.io/ai-food-wholesale/series/';   /* 系列入口頁（gh-pages 公開版；Artifact 版 https://claude.ai/artifact/XESRSKxFTtqyqYYt9NXe9S 要用戶分享先睇到） */
+const SERIES_URL = '';   /* v0.28.3：用戶 12-07「先把開始頁面的這個給我去掉」「先不要弄一個網站專門負責這個」；系列入口頁暫停，原始檔留喺 hub/series.html，要用先填返網址 */
 const _st27 = showTitle;
 showTitle = function () { const r = _st27.apply(this, arguments);
   const f = document.querySelector('#title .tnote'); if (f && SERIES_URL && !document.getElementById('tseries')) f.insertAdjacentHTML('beforebegin', '<p id="tseries" class="tseries"><a href="' + SERIES_URL + '" target="_blank" rel="noopener">AI 重構系列：補習社、寵物美容、維修店、茶餐廳、食材批發</a></p>');
