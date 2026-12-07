@@ -42,9 +42,9 @@ function invInit() {
 }
 /* 未來兩週需求高幾多（農曆新年、聖誕） */
 function peakAhead(w) { const L = Object.keys(CT); let m = 0; [w + 1, w + 2].forEach(x => { m = Math.max(m, L.reduce((a, t) => a + seasonOf(x, t), 0) / L.length); }); return m; }
-/* 要存幾多日先唔會缺貨：本地代理隔日到，存一日夠；直接入口兩星期到，要多存兩日安全量；節日按需求放大 */
-function needOf(sup, pk) { return (sup.lead <= 1 ? 1 : sup.lead + 2) * pk; }
-function needDays(cid, w) { return needOf(SUPS[G.inv.sup[cid]], Math.max(1, peakAhead(w))); }
+/* 要存幾多日先唔會缺貨：本地代理隔日到，但代理都會缺貨、送錯，唔易壞嘅貨要多約 3 日安全量（v0.30.0）；直接入口兩星期到，要多存兩日安全量；節日按需求放大 */
+function needOf(sup, pk, c) { const sf = c ? 1 + 3 * (1 - (c.perish || 0)) : 1; return (sup.lead < 1 ? 1 : sup.lead <= 1 ? sf : sup.lead + 2) * pk; }   /* v0.30.0：本地代理都要安全存量（唔易壞嘅貨約 3 日，估），唔係存 1 日已經齊貨 */
+function needDays(cid, w) { return needOf(SUPS[G.inv.sup[cid]], Math.max(1, peakAhead(w)), CAT.find(c => c.id === cid)); }
 /* AI 採購 L2：節日前自動加存貨；L3：每類貨按需要日數加安全量，減少壓貨 */
 function invAutoPlan() {
   const l = lvlOf(G.s, 'buy'); if (l < 2 || !G.inv.auto) return null; const w = G.s.week + 1, ch = [];
@@ -60,7 +60,7 @@ function invCalc(s, inv, w) {
   const days = c => inv.days[c.id], sp = c => SUPS[inv.sup[c.id]];
   const invW = CAT.reduce((a, c) => a + sh(c) * days(c), 0) / 7;
   const pk = Math.max(1, peakAhead(w));
-  const fillK = CAT.reduce((a, c) => a + sh(c) * clamp(days(c) / needOf(sp(c), pk), 0.55, 1), 0);
+  const fillK = CAT.reduce((a, c) => a + sh(c) * clamp(days(c) / needOf(sp(c), pk, c), 0.55, 1), 0);
   const pw = CAT.reduce((a, c) => a + sh(c) * c.perish * INV_D0[c.id], 0), invSpK = pw ? CAT.reduce((a, c) => a + sh(c) * c.perish * days(c), 0) / pw / (sc.invWk / 2.16) : 1;
   const supCogs = CAT.reduce((a, c) => a + sh(c) * sp(c).cogs, 0), supDef = CAT.reduce((a, c) => a + sh(c) * sp(c).def, 0) - 0.008;
   const supCOD = CAT.reduce((a, c) => a + sh(c) * (sp(c).cod !== undefined ? sp(c).cod : sc.supCOD), 0);

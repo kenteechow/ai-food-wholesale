@@ -1,0 +1,123 @@
+/* ---------- v0.30.0：修正玩「利源泰」一年見到嘅問題，加「經營提示」卡 ----------
+   用戶 12-07：「你看到的問題都改一下，而且在玩家玩的時候開個ui提示當下和如何影響未來（不要彈出式ui）玩家可以收起來/在設定打開，降低難度」 */
+
+/* ===== 1. 事件字眼跟返間公司嘅實際情況 ===== */
+const evById = id => EVENTS.find(e => e.id === id);
+/* AI 停機、模型更新：冇收單 AI（L2 或以上）就唔好寫「收單入唔到單、讀唔到手寫單」，改講真係用緊嗰個 AI 崗位 */
+function aiTopDept() { const L = ALLD.filter(d => lvlOf(G.s, d.id) >= 2); if (!L.length) return null; return L.sort((a, b) => lvlOf(G.s, b.id) - lvlOf(G.s, a.id))[0]; }
+(() => { const e = evById('aiUpdate'); if (!e) return; const m0 = e.make; e.make = function () { const m = m0.apply(this, arguments); if (lvlOf(G.s, 'ord') >= 2) return m; const d = aiTopDept(); if (!d) return m; const nm = d.name;
+  if (m.t === 'AI 服務停機') { m.b = '你用緊嘅 AI 模型服務今晚 19:00 起停機兩個鐘，「' + nm + '」嗰部分要轉返人手做。'; m.ai = '呢個係依賴外面服務嘅風險：每個用 AI 嘅崗位都要有後備流程，同事知道點樣即刻轉返人手。';
+    m.o = m.o.map((o, i) => i === 0 ? Object.assign({}, o, { l: '同事即刻轉返人手做' }) : i === 1 ? Object.assign({}, o, { l: '停兩個鐘，聽朝先補做', pro: '唔使加班', con: '有啲嘢做遲咗，客唔滿' }) : o); }
+  else if (m.t === 'AI 模型更新') m.b = '你用緊嘅 AI 模型服務推出新版本，舊版會喺三個月後停用。今朝同事話「' + nm + '」嘅 AI 結果好似唔同咗，要再核對。';
+  return m; }; })();
+/* 新年劇情：想早放假嘅司機用間公司真係有嘅司機 */
+function cnyDrvName() { const D = (G.s.staff || []).filter(p => p.role === 'driver'); if (!D.length) return null; return D.slice().sort((a, b) => (b.yrs || 0) - (a.yrs || 0))[0].name; }
+(() => { const st = CNY_ST[1]; if (!st) return; const b0 = st.b, nm = () => cnyDrvName() || '阿輝';
+  Object.defineProperty(st, 'b', { get: () => b0.replace('阿輝', nm()), configurable: true });
+  st.o = st.o.map(o => Object.assign({}, o, { f: (f0 => function () { return String(f0.apply(this, arguments)).replace(/阿輝/g, nm()); })(o.f) })); })();
+/* 「阿雯想改用表單收單」：用而家真係做緊文員嘅人；冇文員就搵寫字樓同事 */
+(() => { const e = evById('psySq'); if (!e) return; const m0 = e.make; e.make = function () { const m = m0.apply(this, arguments); if (m.t.indexOf('阿雯') < 0) return m;
+  const S = G.s.staff || [], c = S.find(p => p.role === 'clerk') || S.find(p => ROLES[p.role] && ROLES[p.role].pool === 'office'), nm = c ? c.name : '同事', role = c ? ROLES[c.role].name : '同事';
+  m.t = m.t.replace('阿雯', nm); m.b = m.b.replace('文員阿雯', (c ? role : '') + nm); return m; }; })();
+/* 招標：「中咗有乜」跟返標書類型 */
+(() => { const e = evById('tenderInv'); if (!e) return; const m0 = e.make; e.make = function () { const m = m0.apply(this, arguments); const w = /學校/.test(m.t) ? '兩間學校' : /醫院/.test(m.t) ? '醫院飯堂' : '兩間院舍'; if (m.o && m.o[0]) m.o[0] = Object.assign({}, m.o[0], { pro: '中咗有' + w + '一年合約' }); return m; }; })();
+/* 颱風加天文大潮：寫你有客嘅地區，唔好寫你唔送嘅鯉魚門、大澳 */
+(() => { const e = evById('typhoon'); if (!e) return; const m0 = e.make; e.make = function () { const m = m0.apply(this, arguments); if (!/鯉魚門同大澳/.test(m.b)) return m;
+  const n = {}; liveCusts().forEach(c => { n[c.dist] = (n[c.dist] || 0) + 1; }); const D = Object.keys(n).sort((a, b) => n[b] - n[a]).slice(0, 2);
+  m.b = m.b.replace('鯉魚門同大澳一帶', D.length >= 2 ? D[0] + '同' + D[1] + '近海邊嘅街' : D.length ? D[0] + '近海邊嘅街' : '低窪地區'); return m; }; })();
+/* 凍房壞機：已經裝咗警報、簽咗保養就唔好再叫你揀 */
+(() => { const e = evById('coldFail'); if (!e) return; const m0 = e.make; e.make = function () { const m = m0.apply(this, arguments), s = G.s;
+  if (s.coldAlarm === undefined && fxGet('coldK', 1) <= 0.5) s.coldAlarm = 1;   /* 舊存檔：損失已經減一半即係裝咗 */
+  m.o = m.o.map((o, i) => { if (i === 0) return s.coldAlarm ? Object.assign({}, o, { dis: '已經裝咗' }) : Object.assign({}, o, { f: (f0 => () => { s.coldAlarm = 1; return f0(); })(o.f) });
+    if (i === 1) return s.coldCt ? Object.assign({}, o, { dis: '已經簽咗' }) : Object.assign({}, o, { f: (f0 => () => { s.coldCt = 1; return f0(); })(o.f) }); return o; });
+  if (s.coldAlarm && s.coldCt) m.o[2] = Object.assign({}, m.o[2], { l: '維修好就算（警報同保養已經有）', con: '貨照樣有損失，但細咗' });
+  return m; }; })();
+/* 熟客執笠：收數 L3 啱啱上線就唔好寫「兩個月前已經標咗」 */
+(() => { const e = evById('closure'); if (!e) return; const m0 = e.make; e.make = function () { const m = m0.apply(this, arguments), a = G.s.ai.ar;
+  if (lvlOf(G.s, 'ar') >= 3 && a && a.since > -90 && G.s.week - a.since < 8) m.ai = '收數 L3 上線咗 ' + Math.max(1, G.s.week - a.since) + ' 週，未夠數據睇出佢找數愈嚟愈慢；用多一兩個月，類似情況會早啲亮燈。';
+  return m; }; })();
+
+/* ===== 2. 年度總結：買車當資產，唔當一次性開支 ===== */
+function capexOf(s, n) { const H = s.hist.slice(-n); if (!H.length) return 0; const w0 = H[0].w, w1 = H[H.length - 1].w;
+  return (s.log || []).reduce((a, l) => a + (l.amt && l.w >= w0 && l.w <= w1 && /^(買車|賣車)：/.test(l.t) ? l.amt : 0), 0); }   /* 負數＝淨買車 */
+const _yearHTML30 = yearHTML; yearHTML = function () {
+  const me = G.visit ? G.vSave.s : G.s, sh = G.sh, n = Math.min(52, me.hist.length); let h = _yearHTML30(); if (n < 4 || !sh) return h;
+  const sl = (s, f) => s.hist.slice(-n).reduce((a, r) => a + f(r), 0), cxA = capexOf(me, n), cxB = capexOf(sh, n), pA = sl(me, r => r.profit + r.oneoff) - cxA, pB = sl(sh, r => r.profit + r.oneoff) - cxB;
+  const card = '<div class="kc"><span>利潤（連一次性，買車另計）</span><b>' + fmtK(pA) + '</b><i>隔籬 ' + fmtK(pB) + '</i></div>';
+  h = h.replace(/<div class="kc"><span>利潤（連一次性）<\/span><b>[^<]*<\/b><i>[^<]*<\/i><\/div>/, card);
+  h = h.replace('<div class="charts2">', '<p class="hint capx">買車（資本開支）：你 ' + fmtK(-cxA) + '、隔籬 ' + fmtK(-cxB) + '。架車仲喺度、賣得返錢，所以唔當成本扣喺利潤；現金就照扣（見「現金流」同「年尾現金」）。</p><div class="charts2">');
+  const row = (l, a, b) => '<tr><td class="lft">' + l + '</td><td>' + fmt$(Math.round(a)) + '</td><td>' + fmt$(Math.round(b)) + '</td><td class="' + (a - b >= 0 ? 'up' : 'down') + '">' + (a - b >= 0 ? '+' : '') + fmt$(Math.round(a - b)) + '</td></tr>';
+  h = h.replace(/<tr><td class="lft">利潤（連一次性支出）<\/td>.*?<\/tr>/, row('利潤（連一次性，買車另計）', pA, pB) + row('買車（資本開支）', -cxA, -cxB));
+  return h.replace('利潤連一次性支出（部署 AI、請人、遣散費、買車、事件）', '利潤連一次性支出（部署 AI、請人、遣散費、事件）；買車、賣車當資產另外列，唔扣喺利潤，但現金照扣');
+};
+
+/* ===== 3. 經營提示卡：而家點、之後會點（唔彈窗，可以收埋，設定開關） ===== */
+const HINT_K = 'aiws_wholesale_hint';
+function hintPref() { if (!G.hintP) { let p = null; try { p = JSON.parse(localStorage.getItem(HINT_K) || 'null'); } catch (e) { } G.hintP = p || { off: 0, min: innerWidth <= 860 ? 1 : 0 }; } return G.hintP; }   /* 手機畫面細，第一次預設收埋 */
+function hintSave() { try { localStorage.setItem(HINT_K, JSON.stringify(G.hintP)); } catch (e) { } }
+const DNAME = { ord: '收單', cs: '營業', buy: '採購', wh: '倉務', drv: '送貨', ar: '會計' };
+function hintItems() {
+  const s = G.s, H = s.hist, h = H[H.length - 1], out = []; if (!h || H.length < 2) return out;
+  const add = (lv, k, t, now, fut, go) => out.push({ lv, k, t, now, fut, go });
+  /* 現金：近 4 週平均每週變幾多、主要原因、幾耐用晒透支 */
+  const n = Math.min(4, H.length - 1), A = H[H.length - 1 - n], dC = (h.cash - A.cash) / n, room = s.cash + (s.od || 0) + 30000;
+  if (dC < -1000) { const L = H.slice(-n), dAR = h.ar - A.ar, dInv = h.inv - A.inv, dAP = h.ap - A.ap, pr = L.reduce((a, r) => a + r.profit, 0), oo = L.reduce((a, r) => a + r.oneoff, 0);
+    const why = [['應收帳多咗 ' + fmtK(dAR) + '（客多咗或者收數慢）', dAR], ['存貨多咗 ' + fmtK(dInv), dInv], ['欠供應商少咗 ' + fmtK(-dAP) + '（例如要預付）', -dAP], ['生意蝕咗 ' + fmtK(-pr), -pr], ['一次性支出 ' + fmtK(-oo) + '（買車、部署 AI 等）', -oo]].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
+    const wk = room > 0 ? room / -dC : 0, lv = wk < 8 ? 3 : wk < 20 ? 2 : 1;
+    add(lv, 'cash', '現金', '現金 ' + fmtK(s.cash) + '，近 ' + n + ' 週平均每週 ' + fmtK(dC) + (why ? '；主要係' + why[0] : '') + '。',
+      wk <= 0 ? '透支已經用晒，再落就會現金斷流結業。' : '照咁落去大約 ' + Math.max(1, Math.round(wk)) + ' 週後透支（' + fmtK(s.od || 0) + '）用晒，會結業（估）。', ['money', 'cash', '睇現金流']); }
+  else if (dC > 1000) add(0, 'cash', '現金', '近 ' + n + ' 週平均每週 +' + fmtK(dC) + '，而家 ' + fmtK(s.cash) + '。', '有位買車、部署 AI 或者擴張；擴張會令應收帳同存貨再多，記住留現金。', ['money', 'cash', '睇現金流']);
+  /* 存貨：唔易壞嘅貨存太多日 → 壓住現金；直接入口要預付 */
+  if (G.inv && typeof invByCat === 'function') { const R = invByCat(), over = R.filter(r => !r.c.perish && G.inv.days[r.c.id] > Math.ceil(r.need * 2) + 1);
+    if (over.length) { const tie = over.reduce((a, r) => a + r.have * (1 - Math.ceil(r.need * 2) / G.inv.days[r.c.id]), 0);
+      if (tie > 20000) add(tie > s.cash * 0.5 || dC < 0 ? 2 : 1, 'stock', '存貨', over.slice(0, 3).map(r => r.c.name + ' ' + G.inv.days[r.c.id] + ' 日').join('、') + '；照而家入貨渠道大約 ' + Math.ceil(over[0].need) + ' 日已經夠。',
+        '減到大約 ' + over.slice(0, 3).map(r => Math.ceil(r.need * 2)).join('／') + ' 日可以放返約 ' + fmtK(tie) + ' 現金，齊貨率唔會跌；減得太少會缺貨（估）。', ['stock', 'plan', '改存貨日數']); }
+    const im = CAT.filter(c => G.inv.sup[c.id] === 'import'); if (im.length) { const cw = s.cogsAvg || h.cogs || 0, sh = im.reduce((a, c) => a + c.share, 0), save = cw * sh * 0.04, tied = cw * sh * (30 + 14) / 7;
+      add(dC < 0 ? 2 : 1, 'imp', '直接入口', im.map(c => c.name).join('、') + ' 用直接入口：每週平約 ' + fmtK(save) + '，但要預付、14 日先到。', '比本地代理月結多壓大約 ' + fmtK(tied) + ' 現金（估）；現金緊就轉返本地代理。', ['stock', 'sup', '睇入貨渠道']); } }
+  /* 遲到同運力 */
+  const late = h.lateRate || 0, C = typeof capPlan === 'function' ? (() => { try { return capPlan(); } catch (e) { return null; } })() : null, bad = C && C.rows ? C.rows.filter(r => r.v === 'no') : [];
+  if (late > 0.07 || bad.length) { const r0 = bad.length ? bad.slice().sort((a, b) => (b.D - b.max) - (a.D - a.max))[0] : null, gap = r0 ? r0.D - r0.max : 0;
+    add(late > 0.10 || gap > 20 ? 3 : 2, 'late', '送貨準時', '上週遲到 ' + Math.round(late * 100) + '%' + (r0 ? '；聽朝 ' + hm(r0.w) + ' 前就算一切順利都差 ' + gap + ' 站' : '') + '。',
+      '遲到多，下星期走嘅客多、新客少、口碑跌（上週走咗 ' + (h.lostC + h.closedC).toFixed(1) + ' 間、新客 ' + h.newC.toFixed(1) + ' 間）。要加車、日租、提早裝車或者外判遠區。', ['space', 'fleet', '睇車隊']); }
+  /* 邊個崗位做唔切 */
+  const over = Object.keys(DNAME).filter(k => h.need && h.cap && h.cap[k] > 0 && h.need[k] / h.cap[k] > 1.02);
+  if (over.length) add(2, 'staff', '人手', over.map(k => DNAME[k] + ' ' + Math.round(h.need[k]) + '／' + Math.round(h.cap[k]) + ' 鐘').join('、') + '：做唔切。',
+    (over.includes('ord') ? '漏單、錯單會多；' : '') + (over.includes('wh') ? '執貨慢會拖遲出車；' : '') + (over.includes('ar') ? '收數慢，應收帳會變多；' : '') + '寫字樓會互相頂，但慢啲。可以請人、改職責或者部署相關 AI。', ['staff', 'hours', '邊個做唔切']);
+  /* 蝕錢：近 4 週對保本 */
+  const L4 = H.slice(-4); if (L4.length >= 2 && typeof beOf === 'function') { const b = beOf(L4); if (b.profit < 0) add(2, 'be', '保本', '近 ' + L4.length + ' 週平均每月蝕 ' + fmtK(-b.profit) + '；每月營業額 ' + fmtK(b.rev) + (isFinite(b.be) ? '，保本要 ' + fmtK(b.be) : '') + '。',
+    '每做 $100 生意扣變動成本剩 $' + Math.round(b.cm * 100) + '。要加價、慳固定成本（人手、車、租）或者做多啲生意先返到正數。', ['money', 'week', '睇今週帳目']); }
+  /* 收數 */
+  if (h.dso > 55) add(h.dso > 70 ? 2 : 1, 'ar', '收數', '應收帳 ' + fmtK(h.ar) + '，平均 ' + Math.round(h.dso) + ' 日先收到錢。', '收數再慢，賺緊錢都可能冇現金找供應商。可以追數、紅燈客縮數期或者部署收數 AI。', ['money', 'ar', '睇應收帳']);
+  /* 保險 */
+  if (G.ins && !G.ins.stock && s.inv > 300000) add(1, 'ins', '保險', '冇買存貨（凍貨）保險，倉入面有 ' + fmtK(s.inv) + ' 貨。', '凍房壞機一次可以報廢幾萬至幾十萬貨，冇保險就成筆自己食（估）。', ['law', 'ins', '睇保險']);
+  return out.sort((a, b) => b.lv - a.lv);
+}
+function hintKey() { const s = G.s; return s.week + '|' + G.day + '|' + Math.floor(G.t / 60) + '|' + JSON.stringify(G.inv ? G.inv.days : 0) + JSON.stringify(G.inv ? G.inv.sup : 0) + '|' + s.veh.length + '|' + s.staff.length + '|' + JSON.stringify(G.ins || 0) + '|' + Math.round(s.cash / 1000); }
+function hintHTML() {
+  if (!G || G.title || G.visit || G.demo || G.film || G.hands || !G.s) return ''; const P = hintPref(); if (P.off) return '';
+  const k = hintKey(); if (!G.hintC || G.hintC.k !== k) { let L = []; try { L = hintItems(); } catch (e) { L = []; } G.hintC = { k, L }; }
+  const L = G.hintC.L, warn = L.filter(x => x.lv >= 2).length;
+  if (P.min) return '<button class="hintpill glass' + (warn ? ' warn' : '') + '" data-act="hintMin" data-v="0" title="打開經營提示">經營提示' + (warn ? ' · ' + warn + ' 樣要留意' : ' · 暫時冇大問題') + '<span aria-hidden="true">▸</span></button>';
+  const max = G.tut && !G.tut.done && !G.tut.hide ? 2 : 3, show = L.slice(0, max), lvc = ['ok', 'info', 'amb', 'red'];
+  return '<div class="hintbar glass"><div class="hinth"><b>經營提示</b><small>而家點、之後會點（每個鐘更新，估）</small><button class="mini ghost" data-act="hintMin" data-v="1" title="收埋（設定入面可以完全關）">收埋</button></div>' +
+    (show.length ? show.map(x => '<div class="hint1 ' + lvc[x.lv] + '"><b>' + x.t + '</b><p><small>而家</small>' + x.now + '</p><p><small>之後</small>' + x.fut + '</p>' + (x.go ? '<button class="mini" data-act="hintGo" data-v="' + x.go[0] + '" data-k="' + x.go[1] + '">' + x.go[2] + '</button>' : '') + '</div>').join('') : '<p class="hint">暫時冇大問題：現金、送貨、人手都穩定。</p>') +
+    (L.length > show.length ? '<small class="hintmore">仲有 ' + (L.length - show.length) + ' 樣（' + L.slice(show.length).map(x => x.t).join('、') + '）</small>' : '') + '</div>';
+}
+const _hudTL30 = hudTL; hudTL = function () { return _hudTL30() + hintHTML(); };
+Object.assign(ACT, {
+  hintMin: v => { hintPref().min = +v ? 1 : 0; hintSave(); },
+  hintSet: v => { const P = hintPref(); P.off = +v ? 0 : 1; if (!P.off) P.min = 0; hintSave(); if (G && !G.title) { const m = document.getElementById('modal'); if (m && m.classList.contains('show')) modal(settingsHTML()); } },
+  hintGo: (v, b) => { openP(v, b.dataset.k); }
+});
+const _settings30 = settingsHTML; settingsHTML = function () { const h = _settings30(); if (!G || G.title) return h; const on = !hintPref().off;
+  const row = '<div class="prow hintset"><span>經營提示<small>左上角講而家點、之後會點，唔會彈出嚟</small></span><span class="seg"><button data-act="hintSet" data-v="1" aria-pressed="' + on + '">顯示</button><button data-act="hintSet" data-v="0" aria-pressed="' + !on + '">唔顯示</button></span></div>';
+  const i = h.indexOf('<div class="savebox">'); return i >= 0 ? h.slice(0, i) + row + h.slice(i) : h + row; };
+Object.assign(EN_D, { '經營提示': 'Business tips', '而家': 'Now', '之後': 'Next', '收埋': 'Hide', '顯示': 'Show', '唔顯示': 'Hide', '睇現金流': 'Cash flow', '改存貨日數': 'Stock days', '睇車隊': 'Fleet', '邊個做唔切': 'Who is overloaded', '睇今週帳目': 'This week', '睇應收帳': 'Receivables', '睇保險': 'Insurance', '睇入貨渠道': 'Suppliers' });
+/* 提示卡同左下工時表分位：工時表最少留返大約三分一個畫面（最多 280px），提示卡自己捲；手機（工時表收埋）就唔好遮住底下嘅 KPI */
+function hintFit() { const el = document.querySelector('#hud-tl .hintbar'); if (!el) return; const top = el.getBoundingClientRect().top, H = innerHeight, bl = document.getElementById('hud-bl'), tr = document.getElementById('hud-tr');
+  let lim = H - 12; const vis = e => e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().height > 0;   /* position:fixed 冇 offsetParent，唔用嚟睇顯唔顯示 */
+  if (vis(bl)) { const bb = bl.getBoundingClientRect().bottom; lim = Math.min(lim, bb - Math.min(H * 0.32, 280) - 12); }
+  if (vis(tr)) { const r = tr.getBoundingClientRect(); if (r.top > top + 40) lim = Math.min(lim, r.top - 8); }
+  const mh = Math.max(110, Math.floor(lim - top)) + 'px', R = document.documentElement; if (R.style.getPropertyValue('--hintmax') !== mh) R.style.setProperty('--hintmax', mh); }   /* 用 CSS 變數，HUD 重砌都唔會唔見 */
+const _rgu30 = renderGameUI; renderGameUI = function () { const r = _rgu30.apply(this, arguments); try { hintFit(); fitHoursBox(); } catch (e) { } return r; };
+window.addEventListener('resize', () => { try { hintFit(); fitHoursBox(); } catch (e) { } });

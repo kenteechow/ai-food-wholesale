@@ -135,3 +135,6 @@
 133. 逐件存貨每晚次序：`_skuUseOnly28`（用貨）→ `expRun`（就快過期處理）→ `_skuDead28`（報廢）。改 `skuUse` 要保留呢個次序；過期貨（`exp <= G.day`）唔可以畀處理步驟賣或者送。
 134. 夜更裝車（`G.s.nightLoad`）時，`loadSched` 暫時將 `G.s.loadT` 設 1 令上落貨位由午夜起用，排完還原；司機返工改用 `nlDrvT()`（`drvStart` 包住）。`loadStart()` 唔變，3D 司機出現時間仍然跟 `loadStart`。
 135. 左下工時分段（`hourSegs`）用引擎週結果 `h.cap`、`h.need`、`h.cov`、`h.ownerBy` 推算邊個頂邊個；改引擎第 3 段（人手同頂替）要同步改呢度。顏色喺 `ROLE_COL`，唔好用灰做主色。
+136. 經營提示卡（`p_v30.js`）每個鐘先重計（`hintKey`），加提示就喺 `hintItems` 加一項 `add(嚴重度 0–3, key, 標題, 而家, 之後, [面板, 子頁, 掣字])`；唔好彈窗。高度由 `hintFit` 設 CSS 變數 `--hintmax`，要喺 `fitHoursBox` 之前行。
+137. `needOf(sup, pk, c)` 第三個參數係貨類（`CAT` 項目），冇傳就當冇安全量；新加嘅呼叫要傳。
+138. 事件字眼要跟返公司實況：提到員工名就喺而家 `G.s.staff` 揀；提到某個 AI 就先睇 `lvlOf`；提到地區就用 `liveCusts()` 嘅 `dist`。

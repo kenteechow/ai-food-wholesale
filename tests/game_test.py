@@ -368,6 +368,26 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.30.0：經營提示卡、事件字眼跟返公司實況、安全存量、買車當資產 ----------
+        v300 = pg.evaluate("""(()=>{const e=[], s=G.s; closeModal();
+          const L=hintItems(); if(!Array.isArray(L)) e.push('hintItems 唔係陣列'); L.forEach(x=>{ if(!x.now||!x.fut) e.push('提示冇而家或者之後 '+x.t); if(/NaN|undefined|Infinity/.test(x.now+x.fut)) e.push('提示有怪字 '+x.t); });
+          const P=hintPref(), k0=P.min, o0=P.off; P.off=0; P.min=0; G.hintC=null; if(hintHTML().indexOf('hintbar')<0) e.push('冇提示卡'); ACT.hintMin('1'); if(hintHTML().indexOf('hintpill')<0) e.push('收埋之後冇細掣');
+          ACT.hintSet('0'); if(hintHTML()!=='') e.push('設定關咗仲顯示'); ACT.hintSet('1'); if(hintHTML().indexOf('hintbar')<0) e.push('設定開返冇顯示'); if(settingsHTML().indexOf('hintSet')<0) e.push('設定冇提示開關'); P.min=k0; P.off=o0;
+          const fz=CAT.find(c=>c.id==='frozen'), ch=CAT.find(c=>c.id==='chill'); if(Math.abs(needOf(SUPS.agent,1,fz)-4)>1e-9) e.push('凍肉本地代理安全存量唔係 4 日'); if(Math.abs(needOf(SUPS.agent,1,ch)-1)>1e-9) e.push('冰鮮唔應該要安全量'); if(needOf(SUPS.import,1,fz)!==16) e.push('入口要 16 日');
+          const ai0=JSON.stringify(s.ai), d0=G.day; s.ai.ord.lvl=0; s.ai.ar.lvl=3; s.ai.ar.since=s.week-2; const ev=evById('aiUpdate');
+          for(let d=0; d<30; d++){ G.day=d0+d; const m=ev.make(); if(/收單高峰|手寫單/.test(m.b)) { e.push('冇收單 AI 都講收單 '+m.t); break; } }
+          s.ai.ord.lvl=2; let seen=0; for(let d=0; d<30; d++){ G.day=d0+d; const m=ev.make(); if(/收單高峰|手寫單/.test(m.b)) seen=1; } if(!seen) e.push('有收單 AI 反而唔講收單');
+          G.evCtx={cid:(liveCusts()[0]||{}).id, x:9000}; const ce=evById('closure').make(); if(/兩個月前/.test(ce.ai)) e.push('收數 L3 啱啱上線都寫兩個月前');
+          s.ai.ar.since=s.week-12; const ce2=evById('closure').make(); if(!/兩個月前/.test(ce2.ai)) e.push('收數 L3 用咗耐冇寫早察覺');
+          s.ai=JSON.parse(ai0);
+          const dn=CNY_ST[1].b, drv=s.staff.filter(p=>p.role==='driver').map(p=>p.name); if(drv.length && !drv.some(n=>dn.indexOf(n)>=0)) e.push('新年劇情司機唔係自己公司 '+dn.slice(0,12)); if(drv.length && /阿輝/.test(CNY_ST[1].o[0].f()) && !drv.includes('阿輝')) e.push('新年劇情結果仲寫阿輝');
+          for(let d=0; d<60; d++){ G.day=d0+d; const m=evById('psySq').make(); if(/表單收單/.test(m.t)) { if(/阿雯/.test(m.t) && !s.staff.some(p=>p.name==='阿雯'&&p.role==='clerk')) e.push('表單事件仲寫阿雯'); break; } }
+          for(let d=0; d<60; d++){ G.day=d0+d; const m=evById('tenderInv').make(); if(/醫院/.test(m.t) && /院舍/.test(m.o[0].pro)) { e.push('醫院招標寫院舍'); break; } if(/學校/.test(m.t) && /院舍/.test(m.o[0].pro)) { e.push('學校招標寫院舍'); break; } }
+          for(let d=0; d<60; d++){ G.day=d0+d; const m=evById('typhoon').make(); if(/鯉魚門|大澳/.test(m.b)) { e.push('颱風仲寫鯉魚門大澳'); break; } }
+          G.day=d0; const a0=s.coldAlarm, c0=s.coldCt; s.coldAlarm=1; s.coldCt=1; G.evCtx={x:20000}; const cf=evById('coldFail').make(); if(!cf.o[0].dis||!cf.o[1].dis) e.push('凍房已經有警報同保養仲叫你揀'); s.coldAlarm=a0; s.coldCt=c0;
+          const fake={hist:[{w:1},{w:2},{w:3}], log:[{w:2,t:'買車：二手凍車',amt:-280000},{w:3,t:'賣車：二手 van',amt:60000},{w:2,t:'部署 L2',amt:-5000}]}; if(capexOf(fake,3)!==-220000) e.push('買車資本開支計錯 '+capexOf(fake,3));
+          G.hintC=null; return e})()""")
+        if v300: errs.append('v0.30.0 %s' % v300)
         # ---------- v0.29.1：左下工時按職位分色、頂替用被頂職位顏色 ----------
         v291 = pg.evaluate("""(()=>{const e=[]; const S=hourSegs(); if(!S.owner) e.push('冇老闆分段');
           G.s.staff.forEach((p,i)=>{ const x=S['s'+i]; if(!x||!x.length) { e.push('冇分段 '+p.name); return; } if(x[0][0]!==p.role) e.push('第一段唔係自己職位 '+p.name); const t=x.reduce((a,y)=>a+y[1],0); if(t>p.h*1.13+0.5) e.push('分段加埋超過工時 '+p.name+' '+Math.round(t)); });

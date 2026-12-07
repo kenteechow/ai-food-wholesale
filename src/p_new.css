@@ -854,3 +854,17 @@ body:not(.m-film) #filmsub{display:none}
 .pb.hseg { display: flex; } .pb.hseg i { display: block; height: 100%; border-radius: 0; flex: none; } .pb.hseg i:first-child { border-radius: 99px 0 0 99px; } .pb.hseg i + i { box-shadow: inset 1px 0 0 rgba(0,0,0,.45); }
 .hrow > i.num.full { color: var(--crit); font-weight: 700; }
 .hleg { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11px; color: var(--mute); margin: 0 0 6px; } .hleg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+/* v0.30.0 經營提示卡 */
+.hintbar{margin-top:8px;padding:9px 11px;border-radius:14px;display:flex;flex-direction:column;gap:6px;max-width:340px;pointer-events:auto;max-height:var(--hintmax,46vh);overflow-y:auto;scrollbar-gutter:stable}
+.hinth{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.hinth b{font-size:13.5px}.hinth small{color:var(--mute);font-size:11px;flex:1}.hinth .mini{margin-left:auto}
+.hint1{border-left:3px solid var(--line);padding:3px 0 3px 8px;display:grid;gap:2px}
+.hint1.red{border-left-color:#e5534b}.hint1.amb{border-left-color:#e0a33a}.hint1.info{border-left-color:#4f8ff7}.hint1.ok{border-left-color:#3fb68b}
+.hint1>b{font-size:12.5px}.hint1 p{margin:0;font-size:11.5px;line-height:1.35}.hint1 p small{display:inline-block;min-width:30px;margin-right:4px;color:var(--mute);font-size:10.5px}
+.hint1 .mini{justify-self:start;margin-top:2px;font-size:11px;padding:2px 8px}
+.hintmore{color:var(--mute);font-size:11px}
+.hintpill{margin-top:8px;display:inline-flex;gap:6px;align-items:center;padding:6px 11px;border-radius:999px;font-size:12px;pointer-events:auto;cursor:pointer;color:inherit;border:1px solid var(--line)}
+.hintpill.warn{border-color:#e0a33a}
+.prow.hintset span small{display:block;color:var(--mute);font-size:11px;font-weight:normal}
+.hint.capx{margin:4px 0 8px}
+@media (max-height:760px){.hint1 p{font-size:11px}}
+@media (max-width:860px){.hintbar{max-width:none}}
