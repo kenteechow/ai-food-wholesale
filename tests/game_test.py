@@ -368,6 +368,12 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.29.1：左下工時按職位分色、頂替用被頂職位顏色 ----------
+        v291 = pg.evaluate("""(()=>{const e=[]; const S=hourSegs(); if(!S.owner) e.push('冇老闆分段');
+          G.s.staff.forEach((p,i)=>{ const x=S['s'+i]; if(!x||!x.length) { e.push('冇分段 '+p.name); return; } if(x[0][0]!==p.role) e.push('第一段唔係自己職位 '+p.name); const t=x.reduce((a,y)=>a+y[1],0); if(t>p.h*1.13+0.5) e.push('分段加埋超過工時 '+p.name+' '+Math.round(t)); });
+          const h=G.wk, cv=h&&h.cov?Object.values(h.cov).reduce((a,b)=>a+b,0):0; if(cv>3 && !Object.values(S).some(x=>x.some(y=>/^頂/.test(y[2])))) e.push('有頂替但冇顯示');
+          const H=hudBL(); if(H.indexOf('hseg')<0||H.indexOf('hleg')<0) e.push('左下冇分色或者冇圖例'); return e})()""")
+        if v291: errs.append('v0.29.1 %s' % v291)
         # ---------- v0.29.0：夜更倉務直接裝車（用戶「倉務不是晚上直接把貨裝上車的嗎，4點多司機就可以直接開走送了」） ----------
         v290 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P0=G.plan; if(!P0) return e; const keep=G.s.nightLoad, D0=P0.day;
           G.s.nightLoad=0; buildPlan(D0); const a=G.plan.trucks.filter(t=>t.stops.length).map(t=>t.dep);

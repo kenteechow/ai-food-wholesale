@@ -39,3 +39,30 @@ const _set29 = ACT.set; ACT.set = (v, b) => { const k = b && b.dataset && b.data
     G.s.nightLoad = on; glog(on ? '改咗夜更倉務直接裝車：司機 ' + hm(nlDrvT()) + ' 返工點完貨就開' : '改返司機返工先裝車', 'order', { toast: 1 });
     if (typeof replanIf === 'function') replanIf('裝車做法改咗'); else if (G.plan) { loadSched(G.plan); planEta(); } return; } return _set29(v, b); };
 if (typeof FKW === 'object') FKW['space.load'] = (FKW['space.load'] || '') + ' 夜更裝車 倉務裝車 司機幾點返工 凍櫃機';
+
+/* ---------- v0.29.1：左下工時按職位分色，頂替嘅時間用被頂職位嘅顏色 ----------
+   用戶 12-07：「你看左下角的那個工時表能不能按不同職位劃分不同顔色，然後如果有頂替的話把顔色範圍修改到不同頂替的人上」
+   引擎（shopStep 第 3 段）：寫字樓四個崗位（收單、客服營業、採購、收數會計）先做自己嘅，有空就頂其他寫字樓崗位（慢一成半，h.cov）；
+   再唔夠老闆頂（h.ownerBy）。以前左下每人只係一條（按忙唔忙紅黃藍），睇唔到邊個幫緊邊個。
+   而家每人一條分段：自己職位嘅顏色 + 頂其他崗位嗰段用嗰個崗位嘅顏色；滑鼠移過寫幾多鐘。 */
+const ROLE_COL = { clerk: '#4c9be8', sales: '#3fbf7f', buyer: '#a77be0', acct: '#2fb5b5', picker: '#f0a14a', driver: '#e8c547', helper: '#c98a5a', owner: '#ec7fb0' };
+const DEPT_ROLE = { ord: 'clerk', cs: 'sales', buy: 'buyer', ar: 'acct', wh: 'picker', drv: 'driver' };
+const OFFICE_D = ['ord', 'cs', 'buy', 'ar'];
+function hourSegs() { const h = G.wk, out = {}; if (!h || !h.need || !h.cap) return out;
+  const cov = h.cov || {}, covT = OFFICE_D.reduce((a, k) => a + (cov[k] || 0), 0), spare = {}; let slack = 0;
+  OFFICE_D.forEach(k => { spare[k] = Math.max(0, h.cap[k] - h.need[k]); slack += spare[k]; });
+  const spent = covT / 0.85;   /* 頂人慢一成半：做咗幾多鐘 */
+  G.s.staff.forEach((p, i) => { const d = ROLES[p.role].dept, cap = h.cap[d] || 0, segs = [];
+    if (OFFICE_D.includes(d) && cap > 0) { const own = Math.min(h.need[d], cap) / cap * p.h; segs.push([p.role, own, ROLES[p.role].name]);
+      if (slack > 0 && covT > 0) { const help = spare[d] / cap * p.h * Math.min(1, spent / slack); OFFICE_D.forEach(k => { if (k === d || !cov[k]) return; const x = help * cov[k] / covT; if (x >= 0.3) segs.push([DEPT_ROLE[k], x, '頂' + ROLES[DEPT_ROLE[k]].name]); }); } }
+    else { const L = staffLoad(p); segs.push([p.role, L.use, ROLES[p.role].name]); }
+    out['s' + i] = segs; });
+  const ob = h.ownerBy || {}, obT = Object.keys(ob).reduce((a, k) => a + ob[k], 0), oseg = [['owner', Math.max(0, (h.ownerH || 0) - obT), '管理同見客']];
+  Object.keys(ob).forEach(k => { if (ob[k] >= 0.3) oseg.push([DEPT_ROLE[k] || 'owner', ob[k], '頂' + (ROLES[DEPT_ROLE[k]] ? ROLES[DEPT_ROLE[k]].name : k)]); }); out.owner = oseg; return out; }
+const _hrow291 = hrow; hrow = function (n, sub, use, cap, id) { let html = _hrow291.apply(this, arguments); const S = G._hseg && G._hseg[id]; if (!S || !cap) return html;
+  const tot = S.reduce((a, x) => a + x[1], 0), mx = Math.max(cap, tot), pct = v => (v / mx * 100).toFixed(1) + '%', full = tot / cap >= 0.95;
+  const bar = '<span class="pb hseg" title="' + esc(S.map(x => x[2] + ' ' + Math.round(x[1]) + ' 鐘').join('；')) + '">' + S.map(x => '<i style="width:' + pct(x[1]) + ';background:' + ROLE_COL[x[0]] + '"></i>').join('') + '</span>';
+  html = html.replace(/<span class="pb">[\s\S]*?<\/span>/, bar); if (full) html = html.replace('<i class="num">', '<i class="num full">'); return html.replace(/<i class="num( full)?">[^<]*<\/i>/, m => m.replace(/>\d+\//, '>' + Math.round(tot) + '/')); };
+const _hudBL291 = hudBL; hudBL = function () { if (G.visit) return _hudBL291.apply(this, arguments); G._hseg = hourSegs(); const html = _hudBL291.apply(this, arguments); G._hseg = null;
+  const used = new Set(['owner'].concat(G.s.staff.map(p => p.role))), lg = Object.keys(ROLE_COL).filter(r => used.has(r)).map(r => '<span><i style="background:' + ROLE_COL[r] + '"></i>' + (r === 'owner' ? '老闆' : ROLES[r].name) + '</span>').join('');
+  return html.replace('<div class="hlist">', '<div class="hleg">' + lg + '</div><div class="hlist">'); };

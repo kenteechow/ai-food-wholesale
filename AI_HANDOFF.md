@@ -134,3 +134,4 @@
 132. 改職責要經 `roleOK`：揸車要牌（`p.role`、`p.had`、`p.lic`），會計要資歷。
 133. 逐件存貨每晚次序：`_skuUseOnly28`（用貨）→ `expRun`（就快過期處理）→ `_skuDead28`（報廢）。改 `skuUse` 要保留呢個次序；過期貨（`exp <= G.day`）唔可以畀處理步驟賣或者送。
 134. 夜更裝車（`G.s.nightLoad`）時，`loadSched` 暫時將 `G.s.loadT` 設 1 令上落貨位由午夜起用，排完還原；司機返工改用 `nlDrvT()`（`drvStart` 包住）。`loadStart()` 唔變，3D 司機出現時間仍然跟 `loadStart`。
+135. 左下工時分段（`hourSegs`）用引擎週結果 `h.cap`、`h.need`、`h.cov`、`h.ownerBy` 推算邊個頂邊個；改引擎第 3 段（人手同頂替）要同步改呢度。顏色喺 `ROLE_COL`，唔好用灰做主色。
