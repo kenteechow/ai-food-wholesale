@@ -142,3 +142,5 @@
 
 140. English：加或者改中文字串之後跑 `python3 tools/make_en.py extract`，將 `tools/en/todo.txt` 譯好寫入 `tools/en/out_new_*.tsv`（`編號\t英文`），再跑 `python3 tools/make_en.py` 生成 `src/p_en.js`；唔好直接改 `p_en.js`。插名或者數字嘅句拆開之後寫入 `extra.tsv`（`中文\t英文`）；常用字詞入 `words.tsv`。批量譯完要檢查有冇錯位（例如數字、英文字對唔對得上），v0.30.2 試過成批向後移一格。
 141. 路線點（`routeN(...).pts`）係 Float32Array：用 `concat`、`slice` 拼普通陣列之前要 `Array.from`，唔係會變成一個元素，畫線出錯而地圖停咗更新（v0.30.6 試過）。
+142. 新加「揀做法」嘅選項一律用 `segCardHTML`（經營策略款式：一行分段掣、揀咗藍底寫「（而家）」、下面列好處同代價），唔好用 `.evopt` 三格大卡（用戶 v0.32.2 要求）。
+143. three.js r128 嘅 `MeshLambertMaterial` 冇 `flatShading`，加咗會每個物件出警告；game_test 起頁有 THREE 警告就當錯。

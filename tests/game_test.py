@@ -16,6 +16,7 @@ def page(br, w=1440, h=900, gl=False):
     pg = br.new_page(viewport={'width': w, 'height': h}, color_scheme='dark'); pg.set_default_timeout(15000)
     pg.on('pageerror', lambda e: errs.append('pageerror ' + str(e)))
     pg.on('console', lambda m: errs.append('console ' + m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+    pg.on('console', lambda m: errs.append('three warning ' + m.text[:120]) if m.type == 'warning' and 'THREE.' in m.text and not any(e.startswith('three warning') for e in errs) else None)   # v0.32.2：用戶截圖 flatShading 警告
     pg.route('https://fonts.googleapis.com/**', lambda r: r.abort())
     if gl: pg.route('https://cdnjs.cloudflare.com/**', lambda r: r.fulfill(path=THREE, content_type='application/javascript'))
     else: pg.route('https://cdnjs.cloudflare.com/**', lambda r: r.abort())

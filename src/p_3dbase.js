@@ -153,7 +153,7 @@ function makeFig(shirt, apron, o) {
   f.larm = armPivot(g, -0.255, shirt, skin, o.tie ? '#1c181b' : null); f.rarm = armPivot(g, 0.255, shirt, skin, o.tie ? '#1c181b' : null);
   /* 頭：大頭、正面貼圖 */
   box(g, 0.1, 0.05, 0.1, skin, 0, 0.72, 0);
-  const fm = new THREE.MeshLambertMaterial({ map: faceTex(o.eye || pick2(r, ['#6a3e2c', '#3a2a22', '#4a5a7a', '#5a4a3a']), o.glasses, skin, o.male), flatShading: true }), sm = HEADM[skin] || (HEADM[skin] = new THREE.MeshLambertMaterial({ color: skin, flatShading: true }));
+  const fm = new THREE.MeshLambertMaterial({ map: faceTex(o.eye || pick2(r, ['#6a3e2c', '#3a2a22', '#4a5a7a', '#5a4a3a']), o.glasses, skin, o.male) }), sm = HEADM[skin] || (HEADM[skin] = new THREE.MeshLambertMaterial({ color: skin }));
   const head = new THREE.Mesh(GEOs('rhead'), [sm, sm, sm, sm, fm, sm]); head.scale.set(0.66, 0.6, 0.56); head.position.set(0, 1.04, 0); g.add(head);
   [-1, 1].forEach(sd => box(g, 0.05, 0.1, 0.08, skin, sd * 0.33, 0.92, -0.02));
   if (o.earring) [-1, 1].forEach(sd => { poly(g, GEOs('tor'), o.earring, sd * 0.35, 0.82, 0, 0.032, 0.032, 0.032, 0, Math.PI / 2, 0); box(g, 0.01, 0.04, 0.01, o.earring, sd * 0.35, 0.85, 0); });

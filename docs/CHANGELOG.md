@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v0.32.2（2026-12-08）新選項改分段掣款式、修 three.js 警告
+
+用戶原話：（截圖：控制台 THREE.MeshLambertMaterial: 'flatShading' is not a property of this material）「also」；「把你新增的選項改成那種藍色底色的那種」（截圖：經營策略「供應商加價」藍底分段掣）
+
+- **控制台警告**：人物頭部臉貼圖材質（`p_3dbase.js` `makeFig`）用 `MeshLambertMaterial` 加咗 `flatShading`，three.js r128 嘅 Lambert 材質冇呢個屬性，每整一個人就警告一次。拎走咗（Lambert 本身逐頂點打光，冇視覺分別）。用本地 three.js 玩三個開局各 8 秒，冇 THREE 警告；game_test 起頁面嗰陣有 THREE 警告就當錯。
+- **新選項改用經營策略款式**（`p_v32.js` `segCardHTML`）：隔日貨下晝送、鎖匙收貨、替更司機、AI 模型用邊種，由兩三格大卡改做一行分段掣（揀咗藍底、寫「（而家）」），下面只列而家揀咗嗰個嘅好處（綠 ＋）同代價（紅 －），再加一行統計。AI 模型掣上直接寫月費；`aiSrcHTML` 由 `p_v31.js` 搬去 `p_v32.js`。
+- 英文：新字串 11 段（`tools/en/out_32.tsv`）。
+
 ## v0.32.1（2026-12-08）隔日貨下晝送
 
 用戶原話：「而且送貨的也不一定是凌晨才送吧，有些可以安排送隔天的貨，這樣貨車遲到和利用率也比較好，替我看看網上怎麽說的。畢竟你叫別人凌晨4點上班也沒車到吧」

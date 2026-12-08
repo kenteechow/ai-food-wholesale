@@ -36,13 +36,6 @@ const _dayLog32 = dayLog22; dayLog22 = function (day) { const P = G.plan, fresh 
       glog('替更司機 ' + n + ' 個頂咗今日嘅車，日薪 ' + fmt$(c) + '（下星期一入帳）', 'staff'); } }
   return r; };
 function reliefStats() { const L = (G.relLog || []).filter(x => x.w >= G.s.week - 4); return { days: L.length, n: L.reduce((a, x) => a + x.n, 0), c: L.reduce((a, x) => a + x.c, 0) }; }
-function reliefCardHTML() { const on = reliefOn(), st = reliefStats(), P = G.plan, dv = driversFor(P ? P.day : G.day), ai = lvlOf(G.s, 'drv') >= 2;
-  const now = !P ? '' : dv.relief ? '聽朝叫到 ' + dv.relief + ' 個替更司機' + (dv.reliefMiss ? '，另外 ' + dv.reliefMiss + ' 個叫唔到人' : '') + '。' : dv.reliefMiss ? '聽朝想叫 ' + dv.reliefMiss + ' 個，但叫唔到人，車照停喺倉。' : on ? '聽朝冇人放假或者車唔使頂，唔使叫。' : '';
-  return '<div class="stcard relief"><b>替更司機（散工）</b>' +
-    '<div class="prow"><span>自己司機放假、病假</span>' + '<span class="seg">' + [[0, '唔叫，車停喺倉'], [1, '叫散工頂']].map(o => '<button data-act="relief" data-v="' + o[0] + '" aria-pressed="' + ((on ? 1 : 0) === o[0]) + '">' + o[1] + '</button>').join('') + '</span>' + '</div>' +
-    '<ul class="pc2"><li class="pro">＋ 只喺有車停喺倉嗰日先畀錢：日薪約 ' + fmt$(RELIEF.pay) + '（估）</li><li class="pro">＋ 唔使為咗頂假多請一個全職（全職月薪約 $19,000 至 $19,500，折日薪約 $750）</li>' +
-    '<li class="con">－ 唔熟路同客：落貨慢 ' + Math.round((reliefK() - 1) * 100) + '%' + (ai ? '（有送貨 AI 導航同客人備註）' : '（送貨 AI L2 或以上可以減到 10%）') + '</li><li class="con">－ 叫唔叫到人：預早知嘅放假約九成；即日病假約六成（估）</li></ul>' +
-    (now ? '<p class="hint">' + now + '</p>' : '') + '<p class="hint">近 4 週：' + (st.days ? '用咗 ' + st.days + ' 日、' + st.n + ' 人次，合共 ' + fmt$(st.c) : '未用過') + '。只會頂「車多過返工司機」嘅車，唔會多過放假同病假嘅人數。</p></div>'; }
 ACT.relief = v => { G.s.relief = +v ? 1 : 0; glog(G.s.relief ? '開咗替更司機：司機放假或者病假會叫散工頂' : '唔再叫替更司機', 'staff', { toast: 1 });
   if (typeof replanIf === 'function') replanIf(G.s.relief ? '叫替更司機' : '唔叫替更司機'); renderPanel(); };
 const _staffBody32 = PBODY.staff; PBODY.staff = sub => { const h = _staffBody32(sub); return sub === 'hire' ? reliefCardHTML() + h : h; };
@@ -79,12 +72,6 @@ const _dayLog32b = dayLog22; dayLog22 = function (day) { const P = G.plan, fresh
     if (nd || lost) glog('鎖匙收貨：' + L.length + ' 站' + (nd ? '，' + nd + ' 單爭拗退 ' + fmt$(cost) : '') + (lost ? '，' + lost + ' 間唔見鎖匙要換鎖' : ''), 'cust'); }
   return r; };
 function kdStats() { const L = (G.kdLog || []).filter(x => x.w >= G.s.week - 4); return { n: L.reduce((a, x) => a + x.n, 0), nd: L.reduce((a, x) => a + x.nd, 0), cost: L.reduce((a, x) => a + x.cost, 0), lost: L.reduce((a, x) => a + x.lost, 0) }; }
-function kdCardHTML() { const pol = kdPol(), ai = kdAI(), st = kdStats(), cs = liveCusts(), nk = cs.filter(c => { recvOf(c); return c.key && (RECV[c.t] || {}).open > 0; }).length, nx = kdStops(G.plan).length;
-  const opt = (k, t, pro, con) => '<button class="evopt' + (pol === k ? ' now' : '') + '" data-act="kdPol" data-v="' + k + '"><b>' + t + (pol === k ? '（而家）' : '') + '</b><ul class="pc2">' + pro.map(x => '<li class="pro">＋ ' + x + '</li>').join('') + con.map(x => '<li class="con">－ ' + x + '</li>').join('') + '</ul></button>';
-  return '<div class="stcard kd"><b>鎖匙收貨（未開門放入雪櫃）</b><p class="hint">' + nk + ' 間客畀咗鎖匙或者有後巷收貨位' + (G.plan ? '；聽朝 ' + nx + ' 站會喺開門前到，司機自己開門，凍貨入凍櫃、冷貨入雪櫃、乾貨放廚房，留低送貨單' : '') + '。酒店有收貨區、有人收，唔計。</p>' +
-    '<div class="evopts">' + opt('basic', '放低就走', ['每站只多 ' + KD.put + ' 分鐘（放入雪櫃）'], ['冇人簽收：每 100 站約 ' + (KD.dis * (ai ? KD.disAI : 1) * 100).toFixed(1) + ' 單「少咗貨」「貨溶咗」爭拗，每單退 $150 至 $600', '冇溫度記錄，出事講唔清責任；鎖匙冇登記，唔見要賠換鎖'])
-    + opt('photo', '影相、探溫、通知客', ['放好貨影相、探溫寫落送貨單、WhatsApp 通知客；鎖匙用鎖匙箱登記', '爭拗少到每 100 站約 ' + (KD.disPhoto * (ai ? KD.disAI : 1) * 100).toFixed(1) + ' 單，唔見鎖匙少七成'], ['每站再多 ' + (ai ? KD.photoAI : KD.photo) + ' 分鐘' + (ai ? '（送貨 AI L3 自動影相同通知）' : '（送貨 AI L3 可以減到 1 分鐘）')]) + '</div>' +
-    '<p class="hint">近 4 週：' + (st.n ? st.n + ' 站鎖匙收貨，' + st.nd + ' 單爭拗（退 ' + fmt$(st.cost) + '）' + (st.lost ? '，' + st.lost + ' 間唔見鎖匙' : '') : '未有記錄') + '。數字全部係估。' + (ai ? '' : '送貨 AI L3 會自動影相、記溫度、發到達通知，爭拗再少一半。') + '</p></div>'; }
 ACT.kdPol = v => { if (v !== 'basic' && v !== 'photo') return; G.s.kdPol = v; glog('鎖匙收貨改做「' + (v === 'photo' ? '影相、探溫、通知客' : '放低就走') + '」，聽朝排車起計', 'biz', { toast: 1 }); if (G.plan) planEta(); renderPanel(); };
 const _bizBody32 = PBODY.biz; PBODY.biz = sub => { const h = _bizBody32(sub); return sub === 'strat' ? kdCardHTML() + h : h; };
 
@@ -127,14 +114,38 @@ const _dayLog32c = dayLog22; dayLog22 = function (day) { const P = G.plan, fresh
     if (cost) oneOff(G.s, -cost, '隔日貨唔夠新鮮賠償（' + nf + ' 單）'); (G.preLog = G.preLog || []).push({ day, w: G.s.week, n, nf, cost }); G.preLog = G.preLog.slice(-60); }
   return r; };
 function preStats() { const L = (G.preLog || []).filter(x => x.w >= G.s.week - 4); return { n: L.reduce((a, x) => a + x.n, 0), nf: L.reduce((a, x) => a + x.nf, 0), cost: L.reduce((a, x) => a + x.cost, 0) }; }
-function preCardHTML() { const on = preOn(), cs = liveCusts(), ok = cs.filter(preCust), st = preStats(), P = G.plan, pp = P && P.pre;
-  const byT = CTYPE.filter(t => PRE.acc[t.id] > 0).map(t => t.name + ' ' + Math.round(PRE.acc[t.id] * 100) + '%').join('、');
-  const opt = (k, t, pro, con) => '<button class="evopt' + ((on ? 1 : 0) === k ? ' now' : '') + '" data-act="preDel" data-v="' + k + '"><b>' + t + ((on ? 1 : 0) === k ? '（而家）' : '') + '</b><ul class="pc2">' + pro.map(x => '<li class="pro">＋ ' + x + '</li>').join('') + con.map(x => '<li class="con">－ ' + x + '</li>').join('') + '</ul></button>';
-  return '<div class="stcard pre"><b>隔日貨下晝送（前一日送，第二日用）</b><p class="hint">肯早一日落單嘅客，張單喺前一日開咗門之後、晚市之前送（17:30 前，避開午市），有人收、即場簽，第二日先用。由朝早送完返倉嘅車行下晝轉。' + ok.length + ' / ' + cs.length + ' 間客肯（估：' + byT + '；酒店有收貨區唔使）。' + (on && pp ? '聽朝：' + pp.moved + ' 站改咗下晝送' + (pp.stay ? '，' + pp.stay + ' 站冇車接照朝早送' : '') + '。' : '') + '</p>' +
-    '<div class="evopts">' + opt(0, '全部朝早送', ['冰鮮蔬果最新鮮', '客唔使早一日落單'], ['全部擠喺 04:00–11:00，朝早要多車、多人凌晨返工；車下晝閒住']) +
-    opt(1, '肯嘅客改前一日下晝送', ['朝早少咗站，遲到少；車下晝都有嘢做（同一架車兩轉）', '下晝有人收貨，唔使鎖匙收貨，少爭拗'], ['冰鮮、菜、蛋奶過一晚：每 100 張有冷貨嘅單約 1.5 張話唔夠新鮮（退 $80–200）', '每架車多一轉油錢 $100；司機工時長咗可能要補水']) + '</div>' +
-    '<p class="hint">近 4 週：' + (st.n ? st.n + ' 站下晝送，' + st.nf + ' 單話唔夠新鮮（退 ' + fmt$(st.cost) + '）' : '未有記錄') + '。數字全部係估；要開「下晝第二轉」先有車接（空間 › 時段運力）。</p></div>'; }
 ACT.preDel = v => { G.s.preDel = +v ? 1 : 0; glog(G.s.preDel ? '開咗隔日貨下晝送：肯嘅客改前一日下晝送' : '隔日貨改返全部朝早送', 'biz', { toast: 1 });
   if (!G.s.preDel && G.plan) G.plan.trucks.forEach(tk => tk.stops.forEach(id => { const o = oById(id); if (o && o.pre) { delete o.pre; delete o.winT; } }));
   if (typeof replanIf === 'function') replanIf('改隔日貨下晝送'); renderPanel(); };
 const _bizBody32b = PBODY.biz; PBODY.biz = sub => { const h = _bizBody32b(sub); return sub === 'strat' ? preCardHTML() + h : h; };
+
+/* v0.32.2：用戶「把你新增的選項改成那種藍色底色的那種」（截圖：經營策略「供應商加價」嘅分段掣）
+   新加嘅選擇（隔日貨下晝送、鎖匙收貨、替更司機、AI 模型種類）統一用經營策略卡款式：一行分段掣，揀咗嘅藍底寫「（而家）」，下面列而家揀咗嗰個嘅好處同代價。 */
+function segCardHTML(o) { const cur = String(o.cur), sel = o.opts.find(x => String(x.v) === cur) || o.opts[0];
+  return '<div class="stcard ' + (o.cls || '') + '"><b>' + o.t + '</b>' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '<div class="seg wrap">' + o.opts.map(x => { const on = String(x.v) === cur;
+    return '<button data-act="' + o.act + '" data-v="' + x.v + '" aria-pressed="' + on + '"' + (x.tip ? ' data-tip="' + x.tip + '"' : '') + '>' + x.l + (on ? '（而家）' : '') + '</button>'; }).join('') + '</div>' +
+    '<ul class="pc">' + (sel.pro || []).map(x => '<li class="pro">＋ ' + x + '</li>').join('') + (sel.con || []).map(x => '<li class="con">－ ' + x + '</li>').join('') + '</ul>' + (o.hint ? '<p class="hint">' + o.hint + '</p>' : '') + '</div>'; }
+function preCardHTML() { const on = preOn(), cs = liveCusts(), ok = cs.filter(preCust), st = preStats(), P = G.plan, pp = P && P.pre;
+  const byT = CTYPE.filter(t => PRE.acc[t.id] > 0).map(t => t.name + ' ' + Math.round(PRE.acc[t.id] * 100) + '%').join('、');
+  return segCardHTML({ cls: 'pre', t: '隔日貨下晝送（前一日送，第二日用）', sub: '肯早一日落單嘅客，張單喺前一日開咗門之後、晚市之前送（17:30 前，避開午市），有人收、即場簽，第二日先用；由朝早送完返倉嘅車行下晝轉。' + ok.length + ' / ' + cs.length + ' 間客肯（估：' + byT + '；酒店有收貨區唔使）。', act: 'preDel', cur: on ? 1 : 0,
+    opts: [{ v: 0, l: '全部朝早送', pro: ['冰鮮蔬果最新鮮', '客唔使早一日落單'], con: ['全部擠喺 04:00–11:00，朝早要多車、多人凌晨返工；車下晝閒住'] },
+      { v: 1, l: '肯嘅客改前一日下晝送', pro: ['朝早少咗站，遲到少；車下晝都有嘢做（同一架車兩轉）', '下晝有人收貨，唔使鎖匙收貨，少爭拗'], con: ['冰鮮、菜、蛋奶過一晚：每 100 張有冷貨嘅單約 1.5 張話唔夠新鮮（退 $80–200）', '每架車多一轉油錢 $100；司機工時長咗可能要補水'] }],
+    hint: (on && pp ? '聽朝：' + pp.moved + ' 站改咗下晝送' + (pp.stay ? '，' + pp.stay + ' 站冇車接照朝早送' : '') + '。' : '') + '近 4 週：' + (st.n ? st.n + ' 站下晝送，' + st.nf + ' 單話唔夠新鮮（退 ' + fmt$(st.cost) + '）' : '未有記錄') + '。數字全部係估；要開「下晝第二轉」先有車接（空間 › 時段運力）。' }); };
+function kdCardHTML() { const pol = kdPol(), ai = kdAI(), st = kdStats(), cs = liveCusts(), nk = cs.filter(c => { recvOf(c); return c.key && (RECV[c.t] || {}).open > 0; }).length, nx = kdStops(G.plan).length;
+  return segCardHTML({ cls: 'kd', t: '鎖匙收貨（未開門放入雪櫃）', sub: nk + ' 間客畀咗鎖匙或者有後巷收貨位' + (G.plan ? '；聽朝 ' + nx + ' 站會喺開門前到，司機自己開門，凍貨入凍櫃、冷貨入雪櫃、乾貨放廚房，留低送貨單' : '') + '。酒店有收貨區、有人收，唔計。', act: 'kdPol', cur: pol,
+    opts: [{ v: 'basic', l: '放低就走', pro: ['每站只多 ' + KD.put + ' 分鐘（放入雪櫃）'], con: ['冇人簽收：每 100 站約 ' + (KD.dis * (ai ? KD.disAI : 1) * 100).toFixed(1) + ' 單「少咗貨」「貨溶咗」爭拗，每單退 $150 至 $600', '冇溫度記錄，出事講唔清責任；鎖匙冇登記，唔見要賠換鎖'] },
+      { v: 'photo', l: '影相、探溫、通知客', pro: ['放好貨影相、探溫寫落送貨單、WhatsApp 通知客；鎖匙用鎖匙箱登記', '爭拗少到每 100 站約 ' + (KD.disPhoto * (ai ? KD.disAI : 1) * 100).toFixed(1) + ' 單，唔見鎖匙少七成'], con: ['每站再多 ' + (ai ? KD.photoAI : KD.photo) + ' 分鐘' + (ai ? '（送貨 AI L3 自動影相同通知）' : '（送貨 AI L3 可以減到 1 分鐘）')] }],
+    hint: '近 4 週：' + (st.n ? st.n + ' 站鎖匙收貨，' + st.nd + ' 單爭拗（退 ' + fmt$(st.cost) + '）' + (st.lost ? '，' + st.lost + ' 間唔見鎖匙' : '') : '未有記錄') + '。數字全部係估。' + (ai ? '' : '送貨 AI L3 會自動影相、記溫度、發到達通知，爭拗再少一半。') }); };
+function reliefCardHTML() { const on = reliefOn(), st = reliefStats(), P = G.plan, dv = driversFor(P ? P.day : G.day), ai = lvlOf(G.s, 'drv') >= 2;
+  const now = !P ? '' : dv.relief ? '聽朝叫到 ' + dv.relief + ' 個替更司機' + (dv.reliefMiss ? '，另外 ' + dv.reliefMiss + ' 個叫唔到人' : '') + '。' : dv.reliefMiss ? '聽朝想叫 ' + dv.reliefMiss + ' 個，但叫唔到人，車照停喺倉。' : on ? '聽朝冇人放假或者車唔使頂，唔使叫。' : '';
+  return segCardHTML({ cls: 'relief', t: '替更司機（散工）', sub: '自己司機放假、病假，車停喺倉嗰陣點做', act: 'relief', cur: on ? 1 : 0,
+    opts: [{ v: 0, l: '唔叫，車停喺倉', pro: ['唔使額外畀錢'], con: ['停喺倉嘅車牌費、保險、保養、車位照計；其他車要分擔佢啲站，遲到多'] },
+      { v: 1, l: '叫散工頂', pro: ['只喺有車停喺倉嗰日先畀錢：日薪約 ' + fmt$(RELIEF.pay) + '（估）', '唔使為咗頂假多請一個全職（全職月薪約 $19,000 至 $19,500，折日薪約 $750）'], con: ['唔熟路同客：落貨慢 ' + Math.round((reliefK() - 1) * 100) + '%' + (ai ? '（有送貨 AI 導航同客人備註）' : '（送貨 AI L2 或以上可以減到 10%）'), '叫唔叫到人：預早知嘅放假約九成；即日病假約六成（估）'] }],
+    hint: now + '近 4 週：' + (st.days ? '用咗 ' + st.days + ' 日、' + st.n + ' 人次，合共 ' + fmt$(st.c) : '未用過') + '。只會頂「車多過返工司機」嘅車，唔會多過放假同病假嘅人數。' }); };
+const _aiSrcD32 = { pro: { pro: ['最準：手寫單、相片、廣東話語音、夾雜英文貨名都讀得最好', '有供應商保養同更新'], con: ['模型按用量收費，單多就貴', '資料要傳去海外伺服器（要客同意，《私隱條例》）'] },
+  cheap: { pro: ['模型部分大約一成價錢（估）', '中文文字、簡單對單、擬訊息夠用'], con: ['手寫相片同廣東話語音差少少：收單錯單多約一成（估）', '資料傳去供應商伺服器（例如 DeepSeek 伺服器喺內地），酒店、機構客可能唔接受，要睇合約'] },
+  local: { pro: ['冇用量費；連埋自己裝 n8n、Odoo 社群版，軟件訂閱少約四分一（估）', '資料唔出公司，私隱最穩陣'], con: ['一次過買機約 ' + fmt$(AI_SRC.local.hw) + '（一部有大顯示卡嘅電腦，估），每月電費約 ' + fmt$(AI_SRC.local.elec), '要人睇住：每星期約 ' + AI_SRC.local.maint + ' 個鐘（計入文員）；壞機要自己搞', '開源模型細啲：讀手寫同語音最弱，收單錯單多約兩成半（估）'] } };
+function aiSrcHTML() { const s = G.s, cur = s.aiSrc || 'pro', on = aiOnN(s), fee = k => fmt$(Math.round(aiSrcFee(k))) + (k === 'local' && !s.aiHW ? ' ＋ 買機 ' + fmt$(AI_SRC.local.hw) : '');
+  return segCardHTML({ cls: 'aisrc', t: 'AI 模型用邊種', sub: '月費入面有兩部分：模型用量（讀單、擬訊息、分析）同軟件訂閱（WhatsApp 平台、CRM、庫存、路線軟件）。換模型只改到模型嗰部分；收單錯單會跟模型準唔準變。' + (on ? '' : '而家未有 L2 或以上嘅 AI 崗位，揀咗之後部署先生效。'), act: 'aiSrc', cur,
+    opts: ['pro', 'cheap', 'local'].map(k => ({ v: k, l: AI_SRC[k].n + ' · ' + fee(k), tip: AI_SRC[k].eg, pro: [AI_SRC[k].eg + '：AI 月費約 ' + fee(k)].concat(_aiSrcD32[k].pro), con: _aiSrcD32[k].con })),
+    hint: '月費約：' + ['pro', 'cheap', 'local'].map(k => AI_SRC[k].n + ' ' + fee(k)).join('、') + '（下星期一起計；買機費只收一次）。' }); };
