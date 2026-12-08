@@ -875,3 +875,7 @@ body:not(.m-film) #filmsub{display:none}
 .tload .ttoll { flex-basis: 100%; min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 11px; color: var(--mute); } .tload .ttoll:not(.none) { color: var(--ink); }
 /* v0.31.0 AI 模型選擇 */
 .aisrc .evopts { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } .aisrc .evopt.now { outline: 2px solid var(--s1); } .aisrc .evopt .num { display: block; margin: 4px 0; font-weight: 700; }
+/* v0.31.1 財務預測 */
+.fcchart { width: 100%; height: auto; font-size: 11px; fill: var(--mute); margin: 6px 0 2px; } .fcchart text { fill: var(--mute); }
+.fctr { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; margin: 6px 0 10px; } .fctr > div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; display: grid; }
+.fctr span { font-size: 11px; color: var(--mute); } .fctr b { font-size: 15px; } .fctr i { font-style: normal; font-size: 11px; color: var(--mute); } .fctr i.up { color: var(--pos); } .fctr i.down { color: var(--neg); }

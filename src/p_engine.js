@@ -60,8 +60,8 @@ function buildCost(id, from, to) { let c = 0; for (let l = from + 1; l <= to; l+
 function deployAI(s, id, lvl) {
   const a = s.ai[id]; const cur = a.p ? a.p.lvl : a.lvl;
   if (lvl <= cur) return false;
-  const d = DEPT[id], wk = d.levels[lvl - 1].wk + (lvl - cur - 1);
-  const bc = buildCost(id, cur, lvl); oneOff(s, -bc, d.name + ' 部署 L' + lvl); s.buildTot = (s.buildTot || 0) + bc;
+  const adv = s.aiMaint === 'adv', d = DEPT[id], wk = Math.max(1, d.levels[lvl - 1].wk + (lvl - cur - 1) - (adv ? ADV.wk : 0));
+  const bc = Math.round(buildCost(id, cur, lvl) * (adv ? ADV.buildK : 1)); oneOff(s, -bc, d.name + ' 部署 L' + lvl); s.buildTot = (s.buildTot || 0) + bc;
   a.p = { lvl: lvl, ready: s.week + wk };
   return true;
 }
@@ -73,7 +73,7 @@ function downAI(s, id, lvl) {
   if (a.p) { if (lvl > a.lvl) { a.p.lvl = lvl; return true; } a.p = null; if (lvl >= a.lvl) return true; }
   if (lvl >= a.lvl) return false; a.prev = a.lvl; a.lvl = lvl; a.since = s.week; return true;
 }
-function aiRamp(s, id) { const a = s.ai[id]; return clamp(0.5 + 0.125 * (s.week - a.since), 0.5, 1); }
+function aiRamp(s, id) { const a = s.ai[id]; return clamp(0.5 + (s.aiMaint === 'adv' ? ADV.ramp : 0.125) * (s.week - a.since), 0.5, 1); }   /* v0.31.1：兼職 AI 顧問陪住上線，磨合由 4 週縮到 2 週（估） */
 function lv(s, id, arr) { const a = s.ai[id]; return lerp(arr[a.prev], arr[a.lvl], aiRamp(s, id)); }
 function lvx(s, id, arr) { return s.ai[id] ? lv(s, id, arr) : arr[0]; }
 function lvlOf(s, id) { return s.ai[id] ? s.ai[id].lvl : 0; }
@@ -83,11 +83,15 @@ function keepOf(s, id) { const d = DEPT[id]; return lv(s, id, s.review ? d.keep 
 /* 資料質素：AI 嘅改善只有一部分做得到（舊資料差就打折） */
 function dqLv(s, id, arr) { return lerp(arr[0], lv(s, id, arr), (0.4 + 0.6 * s.dataQ) * (1 - aiDrift(s, id))); }
 /* v0.24.0：AI 冇人維護會慢慢變差（菜單、貨名、客人寫法轉咗，供應商更新模型）。部署或者大檢查後 8 週開始，冇人理每週跌 1.5%、員工兼顧 0.6%，最多一半（估）；沙盒同對照店冇設定就唔跌 */
-function aiDrift(s, id) { const m = s.aiMaint; if (!m || m === 'pro') return 0; const a = s.ai[id]; if (!a || !a.lvl) return 0; const w = s.week - Math.max(a.since, s.aiFix === undefined ? -99 : s.aiFix); return clamp((w - 8) * (m === 'none' ? 0.015 : 0.006), 0, 0.5); }
+function aiDrift(s, id) { const m = s.aiMaint; if (!m || m === 'pro' || m === 'adv') return 0; const a = s.ai[id]; if (!a || !a.lvl) return 0; const w = s.week - Math.max(a.since, s.aiFix === undefined ? -99 : s.aiFix); return clamp((w - 8) * (m === 'none' ? 0.015 : 0.006), 0, 0.5); }
 /* v0.24.0：ERP（對存貨開送貨單、開發票自動）。中型分銷商本身有舊 ERP（`erpBase`），校正已經計咗 */
 const ERP_K = { buy: 0.75, ar: 0.65 }, ERP_USER = 250;
 const AIM_FEE = 800, AIM_FEE2 = 400, AIM_STAFF_H = 1;   /* v0.25.0：外判維護跟 HOS LAB 收費：每月 $800 起（第一個崗位），之後每個 $400（估）；員工兼顧每個崗位每週 1 個鐘（估） */
-function aimFee(s) { const n = aiOnN(s); return n ? AIM_FEE + AIM_FEE2 * (n - 1) : 0; }
+function aimFee(s) { const n = aiOnN(s); if (s.aiMaint === 'adv') return ADV.fee + ADV.per * n; return n ? AIM_FEE + AIM_FEE2 * (n - 1) : 0; }
+/* v0.31.1 兼職 AI 顧問（例如 HOS LAB 呢類小型 AI 實作服務）：每月 $3,000 底（估：大約每月兩至三個半日）＋ 每個 L2 以上崗位 $300。
+   做嘅嘢：簡單工作分流去平價模型、加提示快取同批量處理、刪走用唔著嘅軟件座位（AI 月費 ×0.8）；用現成範本部署（建置費 ×0.85、部署少一週）；
+   陪住上線教同事（磨合 4 週 → 2 週）；定期更新貨品表同測試（效果唔跌）。全部估 */
+const ADV = { fee: 3000, per: 300, feeK: 0.8, buildK: 0.85, wk: 1, ramp: 0.25 };
 function aiOnN(s) { return ALLD.filter(d => lvlOf(s, d.id) >= 2).length; }
 function erpK(s, k) { const base = SCEN[s.sc] && SCEN[s.sc].erpBase; return s.erp ? (base ? 1 : ERP_K[k]) : (base ? 1 / ERP_K[k] : 1); }
 function effH(p) { return Math.max(0, p.h - (p.absH || 0)) * (p.spd || 1) * (p.train > 0 ? 0.5 : 1) * (p.ramp > 0 ? 0.7 : 1); }   /* absH 病假遲到（v0.7）、spd 特質同士氣 */
@@ -116,7 +120,7 @@ function aiFeeOf(s, id, lvl, orders) {
   const src = AI_SRC[s.aiSrc] || AI_SRC.pro, sh = LLM_SHARE[id] === undefined ? 0.3 : LLM_SHARE[id];   /* v0.31.0：模型部分跟模型種類打折 */
   return d.levels[lvl - 1].fee * usage * (sh * src.k + (1 - sh) * (src.saas || 1)) + (d.perVeh ? d.perVeh[lvl] * vehCount(s) : 0);
 }
-function aiFee(s, orders) { let f = 0; ALLD.forEach(d => { if (s.ai[d.id]) f += aiFeeOf(s, d.id, s.ai[d.id].lvl, orders); }); return f * s.mod.aifee * (s.aiFeeK || 1) + (s.aiPerOrd ? orders * WPM * s.aiPerOrd * aiOnN(s) : 0) + (s.aiSrc === 'local' && aiOnN(s) ? AI_SRC.local.elec : 0); }   /* v0.31.0：自建模型每月電費 */   /* v0.25.0：AI 成本測試（月費倍數、按單收費） */
+function aiFee(s, orders) { let f = 0; ALLD.forEach(d => { if (s.ai[d.id]) f += aiFeeOf(s, d.id, s.ai[d.id].lvl, orders); }); return f * s.mod.aifee * (s.aiFeeK || 1) * (s.aiMaint === 'adv' ? ADV.feeK : 1) + (s.aiPerOrd ? orders * WPM * s.aiPerOrd * aiOnN(s) : 0) + (s.aiSrc === 'local' && aiOnN(s) ? AI_SRC.local.elec : 0); }   /* v0.31.0：自建模型每月電費 */   /* v0.25.0：AI 成本測試（月費倍數、按單收費） */
 /* 附加崗位每週額外工時（按規模） */
 function xH(s, id) { return lvx(s, id, DEPT[id].hrs) * clamp(custTotal(s) / 120, 0.35, 2.5); }
 function custTotal(s) { let n = 0; CTYPE.forEach(c => n += s.cust[c.id]); return n; }
@@ -326,7 +330,7 @@ function shopStep(s, nz) {
     wage: st.wage / WPM, mpf: st.mpf / WPM, owner: OWNER_PAY / WPM,
     rent: sc.rent * M.rent / WPM, util: sc.util / WPM * (1 - (1 - lvx(s, 'energy', DEPT.energy.util)) * (sc.coldRoom ? 1 : 0.5)), ins: (insBase(s).tot + (s.insAdd || 0)) / WPM, mk: sc.mk / WPM, ot: otPay + (s.xOT || 0),
     veh: vc.fix, vsvc: vc.svc, vrep: vc.rep, fuel: km * lpk * DIESEL * M.fuel * (1 + (nVeh ? s.veh.reduce((a, v) => a + (VEH[v] && VEH[v].rf ? VEH[v].rf.fuel : 0), 0) / nVeh : 0)),
-    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET * (s.tickK || 1), toll: stops * (1 - outF) * (s.tollPer || 0), vx: s.xVeh || 0, erp: s.erp ? s.staff.filter(p => ROLES[p.role] && ROLES[p.role].pool === 'office').length * ERP_USER / WPM + ERP_USER / WPM : 0, aim: s.aiMaint === 'pro' ? aimFee(s) / WPM : 0,   /* v0.22.0：隧道費（按遊戲路線每站平均）、第二轉同回程提貨油錢 */
+    tick: stops * (1 - outF) * lv(s, 'drv', DEPT.drv.tick) * TICKET * (s.tickK || 1), toll: stops * (1 - outF) * (s.tollPer || 0), vx: s.xVeh || 0, erp: s.erp ? s.staff.filter(p => ROLES[p.role] && ROLES[p.role].pool === 'office').length * ERP_USER / WPM + ERP_USER / WPM : 0, aim: s.aiMaint === 'pro' || s.aiMaint === 'adv' ? aimFee(s) / WPM : 0,   /* v0.22.0：隧道費（按遊戲路線每站平均）、第二轉同回程提貨油錢 */
     ride: earlyE && rideE === 'taxi' ? nEarly * dd * TAXI_NIGHT : 0,   /* 凌晨返工報銷的士（放工有車坐） */
     out: (outF > 0 ? Math.max(OUT_MIN / WPM, orders * outF * OUT_DROP) : 0) + hireV * dd * HIRE_DAY, park: Math.max(0, nVeh - spaceOf(s).park) * PARK_M / WPM + (s.baysAdd || 0) * BAY_M / WPM, ai: aiFee(s, orders) / WPM,
     comm: model === 'platform' ? rev * 0.04 : 0, rec: s.recover ? compl * REC_COST : 0, hol: (s.holOpen || 0) * st.wage / 26, cold: s.extCold || 0, staffx: s.staffX || 0, misc: rev * 0.005, int: s.cash < 0 ? -s.cash * OD_RATE / 52 : 0

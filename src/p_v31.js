@@ -22,3 +22,66 @@ ACT.aiSrc = v => { const s = G.s; if (!AI_SRC[v] || (s.aiSrc || 'pro') === v) re
   if (m.o && m.o[0]) { m.o[0].l = '嗰幾類貨跟減兩個百分點'; m.o[0].pro = '大部分客留低，三個月後還原'; m.o[0].con = '毛利跌'; const f0 = m.o[0].f; m.o[0].f = () => { G.s.pmBack = { v: G.s.pm, w: G.s.week + 13 }; G.s.pm *= 0.99; tmpAdd('churn', 0.96, 13); return '嗰幾類貨跟減兩個百分點（成間公司平均約一個百分點），三個月後還原。'; }; }
   if (m.o && m.o[1]) m.o[1].l = '唔減，講服務、準時同數期';
   return m; }; }
+
+/* ---------- v0.31.1：兼職 AI 顧問（見引擎 `ADV`）：維護卡寫佢慳咗幾多 ---------- */
+function advSaveHTML() { const s = G.s, o = (s.hist[s.hist.length - 1] || {}).orders || 0, m0 = s.aiMaint; s.aiMaint = 'pro'; const f0 = aiFee(s, o); s.aiMaint = m0; const f1 = aiFee(s, o), fee = aimFee(s);
+  return '<small>AI 月費由 ' + fmt$(Math.round(f0)) + ' 壓到 ' + fmt$(Math.round(f1)) + '（慳 ' + fmt$(Math.round(f0 - f1)) + '），顧問費 ' + fmt$(fee) + '；' + (f0 - f1 >= fee ? '單計月費已經抵' : '單計月費未抵，要計埋磨合快、部署快同建置費平') + '（估）</small>'; }
+
+/* ---------- v0.31.1：財務 › 預測同建議：未來 26 週現金同收入、近 8 週收支趨勢、務實建議 ----------
+   用戶：「加個ui ，加入對未來收入和現金流的預測，評估當下支出和收入趨勢，和務實建議」
+   做法：用而家嘅狀態（設定、人手、AI、存貨、應收應付）跑 26 週引擎，五個隨機情況（單量上下 8%），攞中間同最好最差；
+   唔包括之後你再做嘅決定同隨機事件（颱風、壞車、執笠潮）。 */
+const FC_W = 26, FC_N = 5;
+function fcRun() { const base = JSON.stringify(Object.assign({}, G.s, { hist: G.s.hist.slice(-8), log: [] })), runs = [];
+  for (let k = 0; k < FC_N; k++) { const s = JSON.parse(base), r1 = RNG(7100 + k * 31), r2 = RNG(9100 + k * 17), row = [];
+    for (let w = 0; w < FC_W; w++) { shopStep(s, { d: 0.92 + 0.16 * r1(), r: r2 }); const h = s.hist[s.hist.length - 1]; row.push({ cash: s.cash, rev: h.rev, profit: h.profit, cf: h.cf + (h.oneoff || 0), ar: h.ar, inv: h.inv, dead: !!h.dead, w: s.week }); }
+    runs.push(row); }
+  const q = (w, f, p) => { const v = runs.map(r => f(r[w])).sort((a, b) => a - b); return v[Math.min(v.length - 1, Math.max(0, Math.round(p * (v.length - 1))))]; };
+  const out = []; for (let w = 0; w < FC_W; w++) out.push({ lo: q(w, r => r.cash, 0), mid: q(w, r => r.cash, 0.5), hi: q(w, r => r.cash, 1), rev: q(w, r => r.rev, 0.5), profit: q(w, r => r.profit, 0.5), cf: q(w, r => r.cf, 0.5), week: runs[0][w].w });
+  G.fc = { w: G.s.week, day: G.day, out, dead: runs.filter(r => r.some(x => x.dead)).length }; }
+function fcChart() { const H = G.s.hist.slice(-12), F = G.fc.out, od = -(G.s.od || 0), n0 = H.length, n = n0 + F.length, W = 640, Hh = 230, L = 58, R = 16, T = 12, B = 26;
+  const all = H.map(h => h.cash).concat(F.map(f => f.lo), F.map(f => f.hi), [0, od * 0.6]); let lo = Math.min(...all), hi = Math.max(...all); const st = niceStep(hi - lo || 1, 4); lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+  const x = i => L + (W - L - R) * i / Math.max(1, n - 1), y = v => T + (Hh - T - B) * (1 - (v - lo) / (hi - lo)); let g = '';
+  for (let v = lo; v <= hi + 1; v += st) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--' + (Math.abs(v) < 1e-6 ? 'axis' : 'line') + ')"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtK(v) + '</text>';
+  if (od < 0 && od >= lo) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(od) + '" y2="' + y(od) + '" stroke="var(--neg)" stroke-dasharray="4 4"/><text x="' + (L + 4) + '" y="' + (y(od) - 5) + '" fill="var(--neg)">透支用晒（' + fmtK(od) + '）</text>';
+  const band = F.map((f, i) => x(n0 + i).toFixed(1) + ',' + y(f.hi).toFixed(1)).join(' ') + ' ' + F.map((f, i) => x(n0 + i).toFixed(1) + ',' + y(f.lo).toFixed(1)).reverse().join(' ');
+  g += '<polygon points="' + band + '" fill="var(--s1)" opacity="0.15"><title>五個情況最好同最差（單量上下 8%）</title></polygon>';
+  g += '<path d="' + H.map((h, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(h.cash).toFixed(1)).join('') + '" fill="none" stroke="var(--s1)" stroke-width="2.2"/>';
+  g += '<path d="M' + x(n0 - 1).toFixed(1) + ' ' + y(H[n0 - 1].cash).toFixed(1) + F.map((f, i) => 'L' + x(n0 + i).toFixed(1) + ' ' + y(f.mid).toFixed(1)).join('') + '" fill="none" stroke="var(--s1)" stroke-width="2.2" stroke-dasharray="6 4"/>';
+  g += '<line x1="' + x(n0 - 1) + '" x2="' + x(n0 - 1) + '" y1="' + T + '" y2="' + (Hh - B) + '" stroke="var(--axis)" stroke-dasharray="2 3"/><text x="' + (x(n0 - 1) + 4) + '" y="' + (T + 10) + '">而家</text>';
+  [0, Math.round(F.length / 2) - 1, F.length - 1].forEach(i => { g += '<text x="' + x(n0 + i) + '" y="' + (Hh - 6) + '" text-anchor="middle">第 ' + F[i].week + ' 週</text>'; });
+  g += '<text x="' + x(0) + '" y="' + (Hh - 6) + '">第 ' + H[0].w + ' 週</text>';
+  return '<svg class="fcchart" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="現金：過去 12 週同未來 26 週預測">' + g + '</svg><p class="hint">實線：過去 12 週現金。虛線：預測中間值。陰影：五個情況最好同最差（單量上下 8%）。</p>'; }
+const FC_COST = [['wage', '人工同強積金', ['wage', 'mpf', 'owner', 'hol', 'staffx']], ['ot', '超時補水', ['ot']], ['veh', '車（油、保養、隧道、告票）', ['veh', 'vsvc', 'vrep', 'fuel', 'tick', 'toll', 'vx']], ['ai', 'AI 同軟件', ['ai', 'aim', 'erp']], ['rent', '租、水電、保險', ['rent', 'util', 'ins', 'cold', 'park']], ['out', '外判同租車', ['out']]];
+function fcTrend() { const H = G.s.hist; if (H.length < 8) return null; const A = H.slice(-4), Bv = H.slice(-8, -4), av = (L, f) => L.reduce((a, h) => a + f(h), 0) / L.length, ch = (f) => { const a = av(A, f), b = av(Bv, f); return { a, b, p: b ? (a - b) / Math.abs(b) : 0 }; };
+  const sumC = (h, ks) => ks.reduce((a, k) => a + ((h.cost || {})[k] || 0), 0);
+  const rows = [['營業額', ch(h => h.rev), 1], ['入貨成本', ch(h => h.cogs), -1], ['毛利率', ch(h => h.rev ? (h.rev - h.cogs) / h.rev : 0), 1, 1]]
+    .concat(FC_COST.map(c => [c[1], ch(h => sumC(h, c[2])), -1]), [['利潤', ch(h => h.profit), 1], ['現金變動', ch(h => h.cf + (h.oneoff || 0)), 1], ['應收帳', ch(h => h.ar), -1], ['存貨', ch(h => h.inv), -1], ['客數', ch(h => h.cust), 1]]);
+  return rows; }
+function fcAdvice() { const s = G.s, F = G.fc.out, H = s.hist, h = H[H.length - 1], out = [], add = (lv, t, why, todo, go) => out.push({ lv, t, why, todo, go });
+  const minC = Math.min(...F.map(f => f.mid)), minLo = Math.min(...F.map(f => f.lo)), wkMin = F.find(f => f.mid === minC).week, od = s.od || 0;
+  if (minLo < -od) add(0, '現金：最差情況會用晒透支', '最差嗰個情況喺第 ' + F.find(f => f.lo === minLo).week + ' 週跌到 ' + fmtK(minLo) + '，透支上限 ' + fmtK(-od) + '。', '而家就收數（追逾期客、縮紅燈客數期）、減唔易壞貨存貨日數；未有把握唔好買車或者一次過部署幾個 L3。', ['money', 'ar', '睇應收帳']);
+  else if (minC < 0) add(1, '現金：會開始用透支', '預測第 ' + wkMin + ' 週左右現金最低 ' + fmtK(minC) + '（要用透支，有利息）。', '提早幾週準備：收緊數期、新年前唔好入多過需要嘅貨、大筆開支押後。', ['money', 'cash', '睇現金流']);
+  const T = fcTrend(); if (T) { const rv = T[0][1], gm = T[2][1];
+    if (rv.p < -0.03) add(1, '營業額跌緊', '近 4 週平均每週 ' + fmtK(rv.a) + '，比之前 4 週少 ' + Math.round(-rv.p * 100) + '%。', '睇客戶 › 分級策略跟高風險客；睇體驗面板邊度扣分（遲到、缺貨、錯單）。', ['cust', 'seg', '睇分級策略']);
+    if (gm.p < -0.02) add(1, '毛利率跌緊', '由 ' + (gm.b * 100).toFixed(1) + '% 跌到 ' + (gm.a * 100).toFixed(1) + '%：入貨加價冇轉嫁，或者損耗、錯單多咗。', '睇入貨渠道同存貨日數；加價時揀分段（慢送有折）或者只加入貨加咗嘅類別。', ['stock', '', '睇存貨']);
+    const up = T.slice(3, 3 + FC_COST.length).filter(r => r[1].b > 500 && r[1].p > Math.max(0.08, rv.p + 0.05)).sort((a, b) => (b[1].a - b[1].b) - (a[1].a - a[1].b))[0];
+    if (up) { const tip = { '人工同強積金': ['人工升得快過生意：睇邊個做唔切同閒住，閒嘅可以改職責或者減鐘。', ['staff', 'hours', '睇邊個做唔切']], '超時補水': ['補水升：睇司機工時同夜更執貨，人手唔夠先請人，夠就提早排班。', ['space', 'drv', '睇司機工時']], '車（油、保養、隧道、告票）': ['車費升：睇路線 AI、遠區外判、跟車派去難泊車區。', ['space', 'fleet', '睇車隊']], 'AI 同軟件': ['AI 月費升：試平價模型或者請兼職 AI 顧問壓月費。', ['ai', 'ov', '睇 AI 總覽']], '租、水電、保險': ['固定開支升：睇存貨保險同凍房用電。', ['space', 'ov', '睇空間']], '外判同租車': ['外判同日租車升：睇時段運力，日租貴過買車就考慮買。', ['space', 'slot', '睇時段運力']] }[up[0]];
+      add(2, up[0] + '升得快過生意', '近 4 週每週 ' + fmtK(up[1].a) + '，比之前多 ' + Math.round(up[1].p * 100) + '%（營業額 ' + (rv.p >= 0 ? '+' : '') + Math.round(rv.p * 100) + '%）。', tip[0], tip[1]); } }
+  if (h.dso > 50) add(2, '收數慢：平均 ' + Math.round(h.dso) + ' 日先收到錢', '應收帳 ' + fmtK(h.ar) + '；每快 10 日收數，大約放返 ' + fmtK(h.rev / 7 * 10) + ' 現金（估）。', '收數 AI L2 每週標逾期；紅燈客改現金或者 7 日數期。', ['money', 'ar', '睇應收帳']);
+  const be = typeof beOf === 'function' && H.length ? beOf(H.slice(-4)) : null; if (be && be.be && isFinite(be.be) && be.rev < be.be) add(1, '未保本：每月要多 ' + fmtK(be.be - be.rev) + ' 生意', '而家每月約 ' + fmtK(be.rev) + '，保本要 ' + fmtK(be.be) + '。', '兩條路：多做生意（新客、加大客單量）或者減固定成本（人手、車、租）；淨係減價唔幫到。', ['money', 'week', '睇保本']);
+  hintItems().filter(x => /存貨/.test(x.t)).slice(0, 1).forEach(x => add(2, x.t, x.now, x.fut, x.go));
+  const p26 = F.reduce((a, f) => a + f.profit, 0); if (!out.length) add(3, '照而家咁做大致穩定', '未來 26 週預計利潤合共 ' + fmtK(p26) + '、現金由 ' + fmtK(s.cash) + ' 到 ' + fmtK(F[F.length - 1].mid) + '。', '可以考慮下一個最抵嘅 AI 崗位（AI › 顧問）或者開發新客。', ['ai', 'adv', '睇 AI 顧問']);
+  return out.sort((a, b) => a.lv - b.lv).slice(0, 5); }
+function fcHTML() { if (!G.s.hist.length) return '<p class="empty">玩完第一個星期先有數。</p>';
+  if (!G.fc || G.fc.w !== G.s.week) return '<p class="sub">用你而家嘅設定、人手、AI、存貨同應收應付，模擬未來 26 週（五個情況，單量上下 8%）。唔包括你之後再做嘅決定同隨機事件（颱風、壞車、執笠潮），所以係「照而家咁落去」嘅樣。</p><button class="pill pri" data-act="fcGo">開始預測（大約一秒）</button>';
+  const F = G.fc.out, T = fcTrend(), A = fcAdvice(), last = F[F.length - 1], p13 = F.slice(0, 13).reduce((a, f) => a + f.profit, 0), r13 = F.slice(0, 13).reduce((a, f) => a + f.rev, 0), minC = Math.min(...F.map(f => f.mid)), lvc = ['red', 'amb', 'info', 'ok'];
+  const pct = r => (r.p >= 0 ? '+' : '') + (r.p * 100).toFixed(1) + '%';
+  return '<p class="sub">第 ' + G.fc.w + ' 週計。照而家咁落去（唔計之後嘅決定同隨機事件），估。<button class="mini ghost" data-act="fcGo">重新計</button></p>' +
+    '<div class="kcs"><div class="kc"><span>未來 13 週營業額</span><b>' + fmtK(r13) + '</b><i>每月約 ' + fmtK(r13 / 3) + '</i></div><div class="kc"><span>未來 13 週利潤</span><b class="' + (p13 < 0 ? 'down' : 'up') + '">' + fmtK(p13) + '</b><i>每月約 ' + fmtK(p13 / 3) + '</i></div><div class="kc"><span>26 週後現金</span><b>' + fmtK(last.mid) + '</b><i>最差 ' + fmtK(last.lo) + '、最好 ' + fmtK(last.hi) + '</i></div><div class="kc"><span>最低現金</span><b class="' + (minC < 0 ? 'down' : '') + '">' + fmtK(minC) + '</b><i>' + (G.fc.dead ? G.fc.dead + '／' + FC_N + ' 個情況結業' : '透支上限 ' + fmtK(G.s.od || 0)) + '</i></div></div>' +
+    fcChart() +
+    '<h4>務實建議</h4>' + (A.map(x => '<div class="hint1 ' + lvc[x.lv] + '"><b>' + x.t + '</b><p><small>點解</small>' + x.why + '</p><p><small>做乜</small>' + x.todo + '</p>' + (x.go ? '<button class="mini" data-act="hintGo" data-v="' + x.go[0] + '" data-k="' + x.go[1] + '">' + x.go[2] + '</button>' : '') + '</div>').join('')) +
+    (T ? '<h4>近 4 週對之前 4 週（每週平均）</h4><div class="fctr">' + T.map(r => { const good = r[3] ? r[1].p >= 0 : (r[1].p >= 0) === (r[2] > 0); return '<div><span>' + r[0] + '</span><b>' + (r[3] ? (r[1].a * 100).toFixed(1) + '%' : r[0] === '客數' ? Math.round(r[1].a) : fmtK(r[1].a)) + '</b><i class="' + (Math.abs(r[1].p) < 0.02 ? '' : good ? 'up' : 'down') + '">' + pct(r[1]) + '</i></div>'; }).join('') + '</div>' : '<p class="hint">玩夠 8 個星期先有收支趨勢。</p>'); }
+const _moneySubs31 = PDEF.money.subs; PDEF.money.subs = () => _moneySubs31().concat([['fcst', '預測同建議', G.fc && G.fc.w === G.s.week ? '' : '新']]);
+const _moneyBody31 = PBODY.money; PBODY.money = sub => sub === 'fcst' ? fcHTML() : _moneyBody31(sub);
+ACT.fcGo = () => { fcRun(); renderPanel(); };

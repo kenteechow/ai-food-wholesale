@@ -368,6 +368,18 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.31.1：兼職 AI 顧問、財務預測同建議（用戶「請個兼職顧問看看還可以降低費用百分比和磨合時間…加入對未來收入和現金流的預測」） ----------
+        v311 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, m0=s.aiMaint, o=(s.hist[s.hist.length-1]||{}).orders||500;
+          const L0=s.ai.ord.lvl, P0=s.ai.ord.prev, S0=s.ai.ord.since; s.ai.ord.lvl=2; s.ai.ord.prev=1; s.ai.ord.since=s.week;
+          s.aiMaint='pro'; const f0=aiFee(s,o), r0=aiRamp(s,'ord'); s.aiMaint='adv'; const f1=aiFee(s,o); s.ai.ord.since=s.week-2; const r2=aiRamp(s,'ord'); s.aiMaint='pro'; const r2p=aiRamp(s,'ord');
+          if(!(f1<f0*0.85)) e.push('顧問冇壓月費'); if(!(r2>=1&&r2p<1)) e.push('顧問冇縮磨合 '+r2+' '+r2p); s.aiMaint='adv'; if(aiDrift(s,'ord')!==0) e.push('顧問仲會跌'); if(!(aimFee(s)>=3000)) e.push('顧問費唔啱');
+          const a=JSON.parse(JSON.stringify(s)); a.aiMaint='adv'; a.ai.buy.lvl=0; a.ai.buy.p=null; const c0=a.buildTot||0; deployAI(a,'buy',2); const b=JSON.parse(JSON.stringify(s)); b.aiMaint='pro'; b.ai.buy.lvl=0; b.ai.buy.p=null; const c1=b.buildTot||0; deployAI(b,'buy',2);
+          if(!((a.buildTot-c0)<(b.buildTot-c1))) e.push('顧問冇平建置費'); if(!(a.ai.buy.p.ready<b.ai.buy.p.ready)) e.push('顧問冇快部署');
+          s.ai.ord.lvl=L0; s.ai.ord.prev=P0; s.ai.ord.since=S0; s.aiMaint=m0;
+          const cash0=s.cash, wk0=s.week, h0=s.hist.length; fcRun(); if(s.cash!==cash0||s.week!==wk0||s.hist.length!==h0) e.push('預測改咗真數'); const F=G.fc.out; if(F.length!==26) e.push('預測週數唔啱');
+          if(F.some(f=>!(f.lo<=f.mid&&f.mid<=f.hi))) e.push('預測上下限亂'); ACT.openP('money'); ACT.sub('fcst'); renderPanel(); const t=document.getElementById('panel').innerHTML; if(t.indexOf('務實建議')<0||t.indexOf('fcchart')<0) e.push('預測頁唔齊');
+          if(!fcAdvice().length) e.push('冇建議'); G.panel=null; renderPanel(); return e})()""")
+        if v311: errs.append('v0.31.1 %s' % v311)
         # ---------- v0.31.0：AI 模型種類、建置費六成、對手新客優惠（用戶「ai 月費和建制費沒那麽貴吧…外面的供應商降價，憑什麽」） ----------
         v310 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, k0=s.aiSrc, hw0=s.aiHW, c0=s.cash; if(DEPT.ord.levels[1].build!==11000) e.push('建置費冇調 '+DEPT.ord.levels[1].build);
           const L0=s.ai.ord.lvl, P0=s.ai.ord.prev; s.ai.ord.lvl=2; s.ai.ord.prev=2; const fp=aiSrcFee('pro'), fc=aiSrcFee('cheap'), fl=aiSrcFee('local'); if(!(fc<fp&&fl<fp)) e.push('平價或者自建冇平啲 '+[fp,fc,fl].map(Math.round));

@@ -51,13 +51,13 @@ const _titleRender24 = titleRender; titleRender = function () { _titleRender24()
   t.insertAdjacentHTML('afterend', '<div id="tsvc"><button class="pill" data-act="myCo"><b>用你間公司開局</b><small>入人數、車、客，玩完出崗位診斷</small></button><button class="pill" data-act="chGo"><b>三分鐘挑戰</b><small>今晚排車，同 AI 比</small></button></div>'); };
 
 /* ---------- AI 持續維護 ---------- */
-const AIM = { none: ['冇人理', '唔使錢；但菜單、貨名、客人寫法轉咗冇人更新，部署 8 週後效果每週跌 1.5%'], staff: ['員工兼顧', '文員每個 L2 以上崗位每週用 1 個鐘睇錯誤、更新貨品表；效果每週跌 0.6%'], pro: ['外判維護', '每月 $800 起（第一個 L2 以上崗位），之後每個 $400；定期更新同測試，效果唔跌'] };
+const AIM = { none: ['冇人理', '唔使錢；但菜單、貨名、客人寫法轉咗冇人更新，部署 8 週後效果每週跌 1.5%'], staff: ['員工兼顧', '文員每個 L2 以上崗位每週用 1 個鐘睇錯誤、更新貨品表；效果每週跌 0.6%'], pro: ['外判維護', '每月 $800 起（第一個 L2 以上崗位），之後每個 $400；定期更新同測試，效果唔跌'], adv: ['兼職 AI 顧問', '每月 $3,000 底，每個 L2 以上崗位加 $300（估）；除咗維護，仲會幫你壓低 AI 月費兩成、建置費少一成半、部署快一週、磨合期由 4 週縮到 2 週'] };
 function aiMaint() { return (G && G.s && G.s.aiMaint) || 'none'; }
 function driftRows() { return ALLD.filter(d => lvlOf(G.s, d.id) >= 1).map(d => ({ d, k: aiDrift(G.s, d.id) })); }
 function maintHTML() { const m = aiMaint(), R = driftRows(), n = aiOnN(G.s);
   return '<div class="stcard maintc"><b>AI 持續維護</b> ' + seg2('aiMaint', m, Object.keys(AIM).map(k => [k, AIM[k][0]])) + '<p class="hint">' + AIM[m][1] + '。AI 唔係裝完就一世：貨名、價錢、客人寫法、供應商模型都會變，冇人跟效果會慢慢跌（數字估）。</p>' +
     (R.length ? '<div class="mtl">' + R.map(x => '<span class="' + (x.k > 0.15 ? 'bad' : x.k > 0.02 ? 'warn' : '') + '">' + x.d.name + ' L' + lvlOf(G.s, x.d.id) + '：效果剩 ' + Math.round((1 - x.k) * 100) + '%</span>').join('') + '</div>' : '<small>未有部署 AI。</small>') +
-    (m !== 'pro' && R.some(x => x.k > 0) ? '<button class="mini" data-act="aiFix">做一次大檢查（$3,000，效果回復）</button>' : '') + (m === 'pro' ? '<small>而家每月 ' + fmt$(aimFee(G.s)) + '（' + n + ' 個崗位）</small>' : '') + '</div>'; }
+    (m !== 'pro' && m !== 'adv' && R.some(x => x.k > 0) ? '<button class="mini" data-act="aiFix">做一次大檢查（$3,000，效果回復）</button>' : '') + (m === 'pro' || m === 'adv' ? '<small>而家每月 ' + fmt$(aimFee(G.s)) + '（' + n + ' 個崗位）</small>' : '') + (m === 'adv' ? advSaveHTML() : '') + '</div>'; }
 Object.assign(ACT, { aiFix: () => { oneOff(G.s, -3000, 'AI 大檢查同更新（估）'); G.s.aiFix = G.s.week; glog('做咗一次 AI 大檢查：更新貨品表、睇返錯誤，效果回復', 'ai', { toast: 1 }); } });
 const _set24 = ACT.set; ACT.set = (v, b) => { const k = b && b.dataset.k;
   if (k === 'aiMaint') { G.s.aiMaint = v; glog('AI 維護改做「' + AIM[v][0] + '」', 'ai', { toast: 1 }); return; }
