@@ -368,6 +368,20 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.30.5：地圖撳車號顯示成條路線同全部站（跨區），其他路線收埋 ----------
+        v305 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P=G.plan; if(!P||!osmInit().dist) return [e,-1]; ACT.mapOpen();
+          const i=P.trucks.findIndex(k=>k.stops.length&&new Set(k.stops.map(id=>custDist(custOf(oById(id))))).size>1); if(i<0) return [e,-1];
+          MAP.show={}; P.trucks.forEach((t,k)=>MAP.show[k]=1); window._n305=Object.keys(MAP.show).length; ACT.mapSel(i);
+          if(MAP.dist!==null) e.push('撳車號唔應該揀區'); if(MAP.sel!==i) e.push('冇揀車'); P.trucks.forEach((t,k)=>{ if(k!==i&&lineOn(k)) e.push('其他路線冇收埋 '+(k+1)); });
+          if(!lineOn(i)) e.push('自己條線冇顯示'); const b=truckBox(i), vb=MAP.vb; if(!(vb[0]<=b[0]+0.05&&vb[1]<=b[1]+0.05&&vb[0]+vb[2]>=b[2]-0.05&&vb[1]+vb[3]>=b[3]-0.05)) e.push('地圖冇包晒成條路線');
+          return [e,i]})()""")
+        if v305[1] >= 0:
+            pg.wait_for_timeout(600)
+            v305[0] += pg.evaluate("""i=>{const e=[]; const P=G.plan, k=P.trucks[i].stops.length, ns=document.querySelectorAll('#map .mstop').length, nl=document.querySelectorAll('#map .mline:not(.past)').length;
+              if(ns<k*0.9) e.push('送貨點唔齊 '+ns+'/'+k); if(nl>1) e.push('其他路線仲喺度 '+nl);
+              ACT.mapSel(i); if(MAP.sel!==-1||Object.keys(MAP.show).length!==window._n305) e.push('再撳冇還原'); MAP.show={}; ACT.mapClose(); G.panel=null; renderPanel(); return e}""", v305[1])
+        v305 = v305[0]
+        if v305: errs.append('v0.30.5 %s' % v305)
         # ---------- v0.30.4：改職責下星期一先計入，「邊個做唔切」寫預計（用戶「怎麽我轉了3個采購還是不夠做」） ----------
         v304 = pg.evaluate("""(()=>{const e=[]; closeModal(); const st=G.s.staff, keep=st.map(p=>[p.role,p.train,p.h]); const cap0=capNext('buy');
           const k=st.findIndex(p=>p.role==='clerk'); if(k<0) return e; ACT.retrainDo('buyer',{dataset:{k:k}}); closeModal();
@@ -660,10 +674,9 @@ with sync_playwright() as pw:
         if v190: errs.append('v0.19.0 %s' % v190)
         # ---------- v0.18.0：地圖揀車去區、WASD、做唔做到、上限同保障運力、客戶分級策略 ----------
         v180 = pg.evaluate("""(()=>{const e=[];const P=G.plan;
-          if(P&&P.trucks.length&&osmInit().dist){ G.mapOn=1; const i=P.trucks.findIndex(k=>k.stops.length); MAP.tab='line'; ACT.mapSel(i); const w=truckDistNow(i);
-            if(w.d>=0&&MAP.dist!==w.d)e.push('撳車號冇轉去嗰架車所在嘅區'); if(MAP.sel!==i)e.push('撳車號冇揀車'); if(MAP.tab!=='line')e.push('撳車號唔應該轉分頁');
-            const sd=mapSide(); if(sd.indexOf('號車')<0||sd.indexOf('返全港')<0)e.push('路線分頁揀咗區冇區資料');
-            ACT.mapDist(-1); MAP.tab='line'; const d2=osmInit().dist.findIndex((d,k)=>distStats()[k].cust>0); ACT.mapDist(d2); if(MAP.tab!=='line'||mapSide().indexOf('呢區嘅客')<0)e.push('路線分頁撳區唔同分區一樣');
+          if(P&&P.trucks.length&&osmInit().dist){ G.mapOn=1; const i=P.trucks.findIndex(k=>k.stops.length); MAP.tab='line'; ACT.mapSel(i);
+            if(MAP.sel!==i)e.push('撳車號冇揀車'); if(MAP.tab!=='line')e.push('撳車號唔應該轉分頁'); /* v0.30.5 起撳車號睇成條路線（跨區），唔再轉區 */
+            ACT.mapSel(i); ACT.mapDist(-1); MAP.tab='line'; const d2=osmInit().dist.findIndex((d,k)=>distStats()[k].cust>0); ACT.mapDist(d2); if(MAP.tab!=='line'||mapSide().indexOf('呢區嘅客')<0)e.push('路線分頁撳區唔同分區一樣');
             const x0=MAP.vb[0]; MAP.keys={d:1}; mapKeyStep(0.2); MAP.keys={}; if(!(MAP.vb[0]>x0))e.push('WASD 冇郁地圖');
             ACT.mapDist(-1); G.mapOn=0; }
           const C=capPlan(); if(P&&P.trucks.length){ if(!C)e.push('冇運力計算'); else { C.rows.forEach((r,k)=>{ if(r.g>r.max)e.push('保障大過上限 '+hm(r.w)); if(k&&r.D<C.rows[k-1].D)e.push('累計要送跌咗'); if(k&&r.max<C.rows[k-1].max)e.push('上限運力跌咗'); });

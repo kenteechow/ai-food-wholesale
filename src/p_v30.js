@@ -157,3 +157,17 @@ const _staffBody304 = PBODY.staff; PBODY.staff = sub => { let h = _staffBody304(
     h = h.slice(0, j) + '<br><span class="hint nxcap">下星期一起有約 ' + nx.toFixed(0) + (tr ? '（' + tr + ' 人學緊嘢，效率一半）' : '') + '</span>' + h.slice(j); });
   return h; };
 const _retrainDo304 = ACT.retrainDo; ACT.retrainDo = (v, b) => { const p = G.s.staff[+b.dataset.k], r0 = p && p.role; _retrainDo304(v, b); if (p && p.role !== r0) toast(p.name + ' 下星期一起計入「邊個做唔切」，頭兩週效率一半'); };
+
+/* v0.30.5：地圖撳車號 → 顯示嗰架車成條路線同全部送貨點（跨區），其他路線收埋，地圖對準成條路線；再撳一次還原
+   用戶：「按那個多少號車的icon 應該要整條路綫和送貨點顯示，跨區域，其他送貨路綫隱藏」（取代 v0.18.0 轉去嗰架車所在嘅區） */
+function truckBox(i) { const P = G.plan, tk = P && P.trucks[i]; if (!tk) return null; const pts = [depotXY()];
+  tk.stops.forEach(id => { const c = custOf(oById(id)); if (c) pts.push(custXY(c)); });
+  try { const r = truckPos(tk, i); if (r && r.p) pts.push(r.p); } catch (e) {}
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+ACT.mapSel = v => { const i = +v, P = G.plan; if (!P || !P.trucks[i]) return;
+  if (MAP.sel === i && MAP.solo) { MAP.show = Object.assign({}, MAP.solo0 || {}); MAP.solo = 0; MAP.sel = -1; mapDirty(); mapBaseDirty(); return; }   /* 再撳一次：還原之前顯示緊嘅路線 */
+  if (!MAP.solo) MAP.solo0 = Object.assign({}, MAP.show);
+  MAP.solo = 1; MAP.dist = null; MAP.dline = {}; MAP.tab = 'line'; MAP.show = {}; MAP.show[i] = 1; MAP.sel = i; MAP.selAll = 1; MAP.selW = truckDistNow(i);
+  const b = truckBox(i); if (b) mapFitBox(b[0] - 0.3, b[1] - 0.3, b[2] + 0.3, b[3] + 0.3);
+  mapDirty(); mapBaseDirty(); };
+const _mapDist305 = ACT.mapDist; ACT.mapDist = v => { MAP.solo = 0; return _mapDist305(v); };
