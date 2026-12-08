@@ -1,0 +1,80 @@
+6151	Ah Shing
+6152	Ah Tak
+6153	Ah Yiu
+6154	Ah Chun
+6155	Ah Cheong
+6156	Ah Kwai
+6157	Relief
+6158	Relief driver day pay (casual 
+6159	)
+6160	Relief driver
+6161	 covered today's trucks, day pay 
+6162	 (booked next Monday)
+6163	Booked 
+6164	 relief driver(s) for tomorrow
+6165	; another 
+6166	 couldn't be found
+6167	Tried to book 
+6168	 for tomorrow but couldn't find anyone; the trucks stay in the depot.
+6169	No one is off tomorrow or no truck needs covering; no need to book.
+6170	Relief drivers (casual)
+6171	When your own drivers are off or sick
+6172	Don't book; trucks stay in the depot
+6173	Book a casual driver
+6174	+ Only pay on days a truck would otherwise sit idle: day pay about 
+6175	+ No need to hire another full-timer just to cover leave (full-time pay about $19,000 to $19,500 a month, about $750 a day)
+6176	− Doesn't know the routes or customers: unloading 
+6177	 slower (delivery AI gives navigation and customer notes)
+6178	 slower (delivery AI L2 or above cuts this to 10%)
+6179	− May not find anyone: about 90% for planned leave; about 60% for same-day sick leave (est.)
+6180	Last 4 weeks: 
+6181	used 
+6182	 days, 
+6183	 driver-days, total 
+6184	not used yet
+6185	. Only covers trucks that outnumber the drivers at work, never more than the number on leave or sick.
+6186	Relief drivers on: casual drivers will cover drivers on leave or sick
+6187	No more relief drivers
+6188	Book relief drivers
+6189	Stop booking relief drivers
+6190	, day pay about 
+6191	 each, unloading slower by 
+6192	Relief booked but 
+6193	 couldn't be found.
+6194	Book relief drivers
+6195	said goods were short; checked against the photo and temperature record, refunded 
+6196	staff arriving in the morning said goods were short or thawed; with no one signing on delivery it couldn't be settled, refunded 
+6197	 (key drop)
+6198	the key they gave us went missing; had to replace their lock (
+6199	), the owner wasn't happy
+6200	Key-drop dispute refunds (
+6201	 orders)
+6202	Lost key lock replacement (
+6203	Key drop: 
+6204	 disputes, refunded 
+6205	 customers lost keys and need lock changes
+6206	Key drop (put into the fridge before opening)
+6207	 customers gave keys or have back-lane receiving
+6208	 stops tomorrow arrive before opening: the driver lets himself in, frozen goods into the freezer, chilled into the fridge, dry goods in the kitchen, and leaves the delivery note
+6209	. Hotels have staffed receiving docks and aren't counted.
+6210	Drop and go
+6211	Only 
+6212	 extra minutes per stop (putting into the fridge)
+6213	No signature: about 
+6214	 "short" or "thawed" disputes per 100 stops, $150 to $600 refunded each
+6215	No temperature record, so responsibility is unclear; keys aren't logged, and lost keys mean paying for new locks
+6216	Photo, temperature check, notify customer
+6217	Photograph the goods once stored, write the temperature on the delivery note, WhatsApp the customer; keys logged in a key box
+6218	Disputes drop to about 
+6219	 per 100 stops, 70% fewer lost keys
+6220	Another 
+6221	 (delivery AI L3 takes photos and notifies automatically)
+6222	 (delivery AI L3 cuts this to 1 minute)
+6223	 key-drop stops, 
+6224	 disputes (refunded 
+6225	 lost keys
+6226	no records yet
+6227	. All figures are estimates.
+6228	Delivery AI L3 takes photos, logs temperatures and sends arrival notices automatically, halving disputes again.
+6229	Key drop changed to "
+6230	", from tomorrow's routes
