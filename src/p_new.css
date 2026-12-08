@@ -886,3 +886,5 @@ body:not(.m-film) #filmsub{display:none}
 .grhow { margin: 4px 0 10px; font-size: 12px; } .grhow summary { cursor: pointer; color: var(--mute); }
 /* v0.31.3 增長預警指標 */
 .grh { margin: 8px 0 2px; font-size: 12px; color: var(--mute); font-weight: 700; } .grw { align-items: start; } .grw > div { background: var(--panel); }
+/* v0.33.0：dock「空間同車隊」長咗，1500 以下收窄少少唔好壓住門面掣 */
+@media (max-width: 1500px) { .dockbar button { padding: 6px 6px; font-size: 13px; } .dockbar .dsep { margin: 6px 1px; } }

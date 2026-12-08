@@ -369,6 +369,18 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.33.0：第二日時間、司機凌晨更／下晝更、dock 全名、司機同車平衡（用戶「有些時間要改成"第二天"…司機要可以調整為凌晨更/下午更…提供一個司機和車輛的平衡建議」） ----------
+        v330 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P=G.plan; if(!P) return e;
+          const o=G.orders.find(x=>x.day===P.day&&!x.miss), c=o&&custOf(o); if(o){ const d0=G.day; G.day=P.day; const a=winTxt(o,c); G.day=P.day+1; const b=winTxt(o,c); G.day=d0; if(a.indexOf('第二日')<0) e.push('截單後冇寫第二日 '+a); if(b.indexOf('第二日')>=0) e.push('當日都寫第二日'); }
+          if(DOCK.find(d=>d[0]==='space')[1]!=='空間同車隊') e.push('dock 冇改全名');
+          const i=s.staff.findIndex(p=>p.role==='driver'); if(i>=0){ const pm0=s.staff[i].pm, n0=driversFor(P.day).n; s.staff[i].pm=0; const a=driversFor(P.day).n; ACT.drvSh(String(i)); const after=s.staff[i].pm, b=driversFor(P.day).n;
+            if(!SCEN[G.sc].owner.drive||s.staff.filter(p=>p.role==='driver'&&!p.pm).length>0){ if(after!==1) e.push('改唔到下晝更'); else if(!(b<=a)) e.push('改下晝更朝早司機冇少'); } s.staff[i].pm=pm0; }
+          G.hirePm=1; const q0=G.hireQ.length; G.cvs=genCVs('driver'); hireCV(G.cvs[0]); const q=G.hireQ[G.hireQ.length-1]; if(G.hireQ.length===q0||!q.p.pm) e.push('請唔到下晝更'); G.hireQ.length=q0; G.hirePm=0;
+          const B=balCalc(); if(!(B.V===s.veh.length&&B.dA+B.dP===s.staff.filter(p=>p.role==='driver').length)) e.push('平衡數唔對'); if(!balAdvice(B).length) e.push('冇平衡建議');
+          openP('space','fleet'); let h=document.getElementById('panel').innerHTML; if(h.indexOf('司機同車嘅平衡')<0) e.push('車隊冇平衡卡');
+          openP('staff','list'); h=document.getElementById('panel').innerHTML; if(h.indexOf('data-act="drvSh"')<0) e.push('名單冇改更掣');
+          if(P) buildPlan(P.day); G.panel=null; renderPanel(); return e})()""")
+        if v330: errs.append('v0.33.0 %s' % v330)
         # ---------- v0.32.1：隔日貨下晝送（用戶「有些可以安排送隔天的貨，這樣貨車遲到和利用率也比較好」） ----------
         v321 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, k={p:s.preDel, t2:s.trip2, dl:G.dLog22, oo:s.oneoff, ob:JSON.stringify(s.ooBy||{}), sl:s.log.length};
           const bad=()=>{let n=0; G.plan.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id); if(o&&(o.undel||o.lateW)) n++;})); return n;}, ids=()=>G.plan.trucks.reduce((a,t)=>a.concat(t.stops),[]).sort((x,y)=>x-y).join(',');
