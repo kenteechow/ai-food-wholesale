@@ -188,3 +188,13 @@ function legCut(tk, legs) { if (!planLive() || !tk.tl) { const kd = doneLegs(tk)
 /* 地圖重畫嘅 key 加埋行車進度：最多每 0.25 秒變一次，快進都唔會每格重砌 */
 const _mapKey306 = mapKey; let MPROG = { t: 0, k: '' };
 mapKey = function () { const k0 = _mapKey306(); const now = performance.now(); if (now - MPROG.t > 250 && G.plan && planLive()) { MPROG.t = now; MPROG.k = G.plan.trucks.map((tk, i) => lineOn(i) && G.t > tk.dep && G.t < tk.ret + 1 ? Math.floor(G.t) : '').join(','); } return k0 + '|' + (planLive() ? MPROG.k : ''); };
+
+/* v0.30.9：每架車寫低今轉過咗邊幾條收費隧道、去定返、幾錢（排程表同地圖車卡）。用戶：「過各種隧道來回要錢吧，替我加上」
+   錢一早每段路都計（v0.22.0，返倉嗰段都計），每晚 21:00 加埋入「車：隧道費」；呢度係將佢顯示出嚟 */
+function truckToll(tk) { const it = []; let sum = 0; if (!tk || !tk.tl) return { it, sum };
+  tk.tl.forEach(x => { if (x.k !== 'd') return; const r = routeN(x.a, x.b); if (!r.toll) return; const back = x.lab === '返倉' || /返倉/.test(x.lab || '');
+    (r.tun || []).forEach(n => it.push(n + (back ? '（返）' : '（去）'))); sum += r.toll; });
+  return { it, sum }; }
+const _loadBar309 = loadBarHTML; loadBarHTML = function (tk, i) { const h = _loadBar309.apply(this, arguments), T = truckToll(tk);
+  const txt = T.sum ? '隧道費 ' + fmt$(T.sum) + '：' + T.it.join('、') : '今轉冇過收費隧道';
+  return h.replace(/<\/div>$/, '<span class="ttoll' + (T.sum ? '' : ' none') + '" title="貨車隧道費（運輸署 2026）：過海 $50、大欖 $43、大老山 $24、獅子山 $8、青沙管制區 $8、城門 $5、香港仔 $5；去同返各收一次">' + txt + '</span></div>'); };

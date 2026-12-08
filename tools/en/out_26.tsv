@@ -1,0 +1,62 @@
+5879	Commercial frontier model
+5880	Low-cost model API
+5881	e.g. DeepSeek
+5882	Self-hosted open-source model
+5883	Qwen or open-weight DeepSeek on your own computer
+5884	Tsing Sha Control Area
+5885	+ Loading is part of the warehouse job: no extra pay if done within the night shift (22:00–05:00)
+5886	- Warehouse staff load on top of picking; only loading after the 05:00 shift end is paid at 1.5× overtime (est.)
+5887	min (
+5888	of which
+5889	min after the 05:00 shift end, paid as overtime
+5890	all within the night shift, no overtime
+5891	), reefer units waiting
+5892	Red = left undone.
+5893	Role changes, new hires and sick leave count from next Monday
+5894	; staff in a new role learn for the first two weeks at half speed. Order intake, customer service, purchasing and collections are office work: a team with spare time covers another (15% slower), so orange means someone covered it and nothing was missed.
+5895	From next Monday about
+5896	learning, half speed)
+5897	counts in "Who can't keep up" from next Monday; half speed for the first two weeks
+5898	(back)
+5899	(out)
+5900	Tunnel tolls
+5901	No toll tunnels on this run
+5902	" title="Goods vehicle tunnel tolls (Transport Department 2026): cross-harbour $50, Tai Lam $43, Tate's Cairn $24, Lion Rock $8, Tsing Sha Control Area $8, Shing Mun $5, Aberdeen $5; charged each way">
+5903	Most accurate: best at handwritten orders, photos, Cantonese voice and mixed English item names
+5904	Vendor maintains and updates it
+5905	Model is billed by usage, so more orders cost more
+5906	Data goes to overseas servers (needs customer consent under the Privacy Ordinance)
+5907	Model part costs about a tenth (est.)
+5908	Good enough for Chinese text, simple matching and drafting messages
+5909	A bit weaker on handwriting photos and Cantonese voice: about 10% more order errors (est.)
+5910	Data goes to the vendor's servers (e.g. DeepSeek's are in mainland China); hotels and institutions may refuse, check contracts
+5911	No usage fees; with self-hosted n8n and Odoo Community, software subscriptions drop about a quarter (est.)
+5912	Data never leaves the company: safest for privacy
+5913	One-off computer about
+5914	(a PC with a large graphics card, est.), electricity about
+5915	Needs someone to look after it: about
+5916	h a week (counted as clerk work); you fix breakdowns yourself
+5917	Open-source models are smaller: weakest on handwriting and voice, about 25% more order errors (est.)
+5918	Which AI model to use
+5919	The monthly AI fee has two parts: model usage (reading orders, drafting messages, analysis) and software subscriptions (WhatsApp platform, CRM, inventory, routing). Changing the model only changes the model part; order errors follow how accurate the model is.
+5920	No AI role at L2 or above yet; your choice applies once you deploy.
+5921	AI monthly fee about
+5922	+ computer
+5923	Self-hosted AI model computer (one-off, est.)
+5924	AI model switched to
+5925	): monthly fee about
+5926	, counted from next Monday
+5927	frozen meat, rice and oil
+5928	it has its own direct-import containers, buys cheaper in bulk, and head office subsidises the push for market share
+5929	it signed a big batch of Brazilian frozen chicken wings and pork this season, so each case costs less and it wants to clear the warehouse
+5930	dry goods and sauces
+5931	it has an annual contract with big brands that pays rebates, and uses them for new-customer offers
+5932	Chain wholesaler new-customer offer
+5933	Hung Cheong Chain Foods is running a new-customer offer in your area: 
+5934	 3–5% cheaper for the first three months (
+5935	). With inflation it won't stay this cheap, but regulars ask whether you'll match.
+5936	The pricing role (more revenue) can use each customer's history and margin to suggest which customers and categories are worth matching, rather than cutting everything.
+5937	Match those categories with a 2-point cut
+5938	Most customers stay; reverts after three months
+5939	Matched those categories with a 2-point cut (about 1 point company-wide); reverts after three months.
+5940	No cut: sell on service, punctuality and credit terms

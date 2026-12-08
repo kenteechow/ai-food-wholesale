@@ -368,6 +368,24 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.31.0：AI 模型種類、建置費六成、對手新客優惠（用戶「ai 月費和建制費沒那麽貴吧…外面的供應商降價，憑什麽」） ----------
+        v310 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, k0=s.aiSrc, hw0=s.aiHW, c0=s.cash; if(DEPT.ord.levels[1].build!==11000) e.push('建置費冇調 '+DEPT.ord.levels[1].build);
+          const L0=s.ai.ord.lvl, P0=s.ai.ord.prev; s.ai.ord.lvl=2; s.ai.ord.prev=2; const fp=aiSrcFee('pro'), fc=aiSrcFee('cheap'), fl=aiSrcFee('local'); if(!(fc<fp&&fl<fp)) e.push('平價或者自建冇平啲 '+[fp,fc,fl].map(Math.round));
+          const er=k=>{ const a=JSON.parse(JSON.stringify(s)); a.aiSrc=k; a.ai.ord.lvl=2; a.ai.ord.prev=2; shopStep(a,{d:1,r:RNG(5)}); return a.hist[a.hist.length-1].errRate; }; if(!(er('cheap')>er('pro')&&er('local')>er('cheap'))) e.push('錯單冇跟模型變');
+          s.aiHW=0; const n0=(s.oneoffs||[]).length; ACT.aiSrc('local'); if(s.aiSrc!=='local'||!s.aiHW) e.push('揀唔到自建'); ACT.aiSrc('pro'); ACT.aiSrc('local'); if(s.aiSrc!=='local') e.push('轉返自建失敗');
+          ACT.openP('ai'); ACT.sub('ov'); renderPanel(); if(document.getElementById('panel').innerHTML.indexOf('AI 模型用邊種')<0) e.push('總覽冇模型揀');
+          const m=EVN.rival.make(); for(let d=0; d<30; d++){ G.day+=1; const x=EVN.rival.make(); if(x&&/一成/.test(x.b||'')) e.push('對手仲係減一成'); } G.day-=30;
+          s.ai.ord.lvl=L0; s.ai.ord.prev=P0; s.aiSrc=k0; s.aiHW=hw0; G.panel=null; renderPanel(); return e})()""")
+        if v310: errs.append('v0.31.0 %s' % v310)
+        # ---------- v0.30.9：隧道費對返運輸署、青沙管制區一次 $8、每架車顯示去返隧道費 ----------
+        v309 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(!P) return e;
+          if(TOLL_GV['城門隧道']!==5||TOLL_GV['香港仔隧道']!==5||TOLL_GV['海底隧道']!==50||TOLL_GV['大欖隧道']!==43) e.push('收費唔啱');
+          let n=0; P.trucks.forEach(tk=>{ if(!tk.tl) return; tk.tl.filter(x=>x.k==='d').forEach(x=>{ const r=routeN(x.a,x.b); if(new Set(r.tun).size!==r.tun.length) e.push('同一段路重複收 '+r.tun.join(','));
+            const exp=r.tun.reduce((a,nm)=>a+(nm==='青沙管制區'?8:TOLL_GV[nm]),0); if(Math.abs(exp-r.toll)>0.01) e.push('隧道費加唔埋 '+r.tun.join(',')+' '+r.toll); n+=r.tun.length; });
+            const T=truckToll(tk), sm=tk.tl.filter(x=>x.k==='d').reduce((a,x)=>a+routeN(x.a,x.b).toll,0); if(Math.abs(T.sum-sm)>0.01) e.push('車卡隧道費唔啱'); });
+          const h=loadBarHTML(P.trucks[0],0); if(h.indexOf('ttoll')<0) e.push('排程車卡冇隧道費');
+          return e.slice(0,6)})()""")
+        if v309: errs.append('v0.30.9 %s' % v309)
         # ---------- v0.30.6：送完嘅站（包括分單）變淡、行過嘅路即刻變淡 ----------
         v306 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(!P||!planLive()) return e; const t0=G.t;
           const i=P.trucks.findIndex(tk=>tk.tl&&tk.tl.filter(x=>x.k==='d').length>2); if(i<0) return e; const tk=P.trucks[i], ds=tk.tl.filter(x=>x.k==='d'), legs=truckLegs(tk), x=ds[1];
@@ -591,7 +609,7 @@ with sync_playwright() as pw:
         # ---------- v0.22.0：隧道費、繁忙排隊、司機工時、畫面同錢、改聽日、提貨入存貨、對照店 ----------
         v220 = pg.evaluate("""(()=>{const e=[]; if(!osmInit()) return e; const a=nearNode(ll2km(114.172,22.279)), b=nearNode(ll2km(114.170,22.318)), r=routeN(a,b);
           if(!(r.toll>=50)) e.push('過海冇收隧道費 '+r.toll); if(!(r.tun||[]).some(n=>/海底隧道/.test(n))) e.push('冇記低過咗邊條隧道');
-          if(!(tunQ(a,b,480)>0)) e.push('繁忙時段過海冇排隊'); if(tunQ(a,b,700)!==0) e.push('非繁忙都排隊'); if(!(Math.abs(r.min-routeN(a,b).min)<1e-9)) e.push('快取唔一致');
+          if(!(tunQ(a,b,480)>0)) e.push('繁忙時段過海冇排隊'); if(_tunQ26(a,b,700)!==0) e.push('非繁忙都排隊');   /* v0.30.9：用未加天氣嘅排隊（落雨日會加車程，以前偶然失敗） */ if(!(Math.abs(r.min-routeN(a,b).min)<1e-9)) e.push('快取唔一致');
           const s=G.s; const w=JSON.parse(JSON.stringify(s)); w.obsLate=0.4; w.obsUnd=0.1; shopStep(w,{d:1,r:RNG(6)}); const w2=JSON.parse(JSON.stringify(s)); shopStep(w2,{d:1,r:RNG(6)});
           const h1=w.hist[w.hist.length-1], h2=w2.hist[w2.hist.length-1]; if(!(h1.lateRate>h2.lateRate)) e.push('引擎冇撈地圖遲到'); if(!(h1.delivered<h2.delivered)) e.push('引擎冇撈冇送到'); if(w.obsLate!==null) e.push('用完冇清');
           const w3=JSON.parse(JSON.stringify(s)); w3.tollPer=2; w3.xOT=1000; w3.xVeh=500; shopStep(w3,{d:1,r:RNG(6)}); const c3=w3.hist[w3.hist.length-1].cost; if(!(c3.toll>0&&c3.vx===500&&c3.ot>=1000)) e.push('隧道費／油錢／補水冇入帳'); if(!COSTN.toll||!COSTN.vx) e.push('帳目冇名');

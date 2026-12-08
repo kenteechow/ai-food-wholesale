@@ -113,9 +113,10 @@ function bayPen(s, ownW, outW, nOut) { if (nOut <= 0) return 0; const dd = s.day
 function vehCount(s, k) { return s.veh.filter(v => !k || v === k).length; }
 function aiFeeOf(s, id, lvl, orders) {
   if (!lvl) return 0; const d = DEPT[id], usage = 0.6 + 0.4 * orders / 500;
-  return d.levels[lvl - 1].fee * usage + (d.perVeh ? d.perVeh[lvl] * vehCount(s) : 0);
+  const src = AI_SRC[s.aiSrc] || AI_SRC.pro, sh = LLM_SHARE[id] === undefined ? 0.3 : LLM_SHARE[id];   /* v0.31.0：模型部分跟模型種類打折 */
+  return d.levels[lvl - 1].fee * usage * (sh * src.k + (1 - sh) * (src.saas || 1)) + (d.perVeh ? d.perVeh[lvl] * vehCount(s) : 0);
 }
-function aiFee(s, orders) { let f = 0; ALLD.forEach(d => { if (s.ai[d.id]) f += aiFeeOf(s, d.id, s.ai[d.id].lvl, orders); }); return f * s.mod.aifee * (s.aiFeeK || 1) + (s.aiPerOrd ? orders * WPM * s.aiPerOrd * aiOnN(s) : 0); }   /* v0.25.0：AI 成本測試（月費倍數、按單收費） */
+function aiFee(s, orders) { let f = 0; ALLD.forEach(d => { if (s.ai[d.id]) f += aiFeeOf(s, d.id, s.ai[d.id].lvl, orders); }); return f * s.mod.aifee * (s.aiFeeK || 1) + (s.aiPerOrd ? orders * WPM * s.aiPerOrd * aiOnN(s) : 0) + (s.aiSrc === 'local' && aiOnN(s) ? AI_SRC.local.elec : 0); }   /* v0.31.0：自建模型每月電費 */   /* v0.25.0：AI 成本測試（月費倍數、按單收費） */
 /* 附加崗位每週額外工時（按規模） */
 function xH(s, id) { return lvx(s, id, DEPT[id].hrs) * clamp(custTotal(s) / 120, 0.35, 2.5); }
 function custTotal(s) { let n = 0; CTYPE.forEach(c => n += s.cust[c.id]); return n; }
@@ -202,6 +203,7 @@ function shopStep(s, nz) {
   };
   /* v0.6 附加崗位嘅額外工時：開發新客 → 營業；定價 → 採購；對單索償 → 會計；凍房用電 → 倉務 */
   const needX = { cs: xH(s, 'lead'), buy: xH(s, 'price'), ar: xH(s, 'returns'), wh: xH(s, 'energy') };
+  if (s.aiSrc === 'local' && aiOnN(s)) needX.ord = (needX.ord || 0) + AI_SRC.local.maint;   /* v0.31.0：自建模型要人睇住（更新、重開、備份），每星期約 2 個鐘（估） */
   for (const k in needX) need[k] += needX[k];
 
   /* 3 人手：每個崗位先由自己職位做；寫字樓四個崗位可以互相頂（慢一成半）；再唔夠老闆頂；司機要有車先揸得 */
@@ -237,7 +239,7 @@ function shopStep(s, nz) {
   /* 4 結果：漏單、錯單、缺貨、送唔到、遲到 */
   const missRate = clamp(lv(s, 'ord', DEPT.ord.miss) + (1 - f.ord) * 0.25, 0, 0.6);
   const captured = orders * (1 - missRate);
-  const errE = dqLv(s, 'ord', s.review ? DEPT.ord.err : DEPT.ord.errN) * (1 + (1 - f.ord) * 2) * tmpF(s, 'err') * (s.staff.some(p => p.aiRev) && lvlOf(s, 'ord') >= 1 ? 0.75 : 1);   /* v0.25.0：有受訓 AI 覆核員，AI 出錯少四分一（估） */
+  const errE = dqLv(s, 'ord', s.review ? DEPT.ord.err : DEPT.ord.errN) * (lvlOf(s, 'ord') >= 2 ? (AI_SRC[s.aiSrc] || AI_SRC.pro).err : 1) * (1 + (1 - f.ord) * 2) * tmpF(s, 'err') * (s.staff.some(p => p.aiRev) && lvlOf(s, 'ord') >= 1 ? 0.75 : 1);   /* v0.25.0：有受訓 AI 覆核員，AI 出錯少四分一（估） */
   const newPk = s.staff.filter(p => p.role === 'picker' && p.ramp > 0).length, misp = dqLv(s, 'wh', DEPT.wh.mispick) * (1 + (1 - f.wh) * 2) * (1 + ((s.fatigue || 0) + (s.fatX || 0)) * 3) * (newPk ? lvx(s, 'train', DEPT.train.misp) : 1);
   const fill = clamp((dqLv(s, 'buy', DEPT.buy.fill) - (1 - f.buy) * 0.06 + fxOf(s, 'fill', 0)) * (s.fillK || 1), 0.5, 0.99);   /* fillK：遊戲存貨計劃（v0.7） */
   /* v0.22.0：遊戲地圖上星期實際冇送到（客唔要咗）嘅比例，同引擎估算撈埋（OBS_W），用完清走 */

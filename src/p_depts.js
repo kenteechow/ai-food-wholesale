@@ -142,6 +142,17 @@ const XDEPTS = [
       { title: '個人化培訓同執錯分析', build: 25000, fee: 1800, wk: 5, flow: '掃碼執錯紀錄 → AI 分析邊個常錯咩 → 出小測同重點提示', tools: ['Claude', 'Odoo 條碼'], guard: '唔可以用嚟扣人工或者炒人', steps: ['接通執貨紀錄', '每週小測', '師傅跟進'] }] }
 ];
 const ALLD = DEPTS.concat(XDEPTS);
+/* v0.31.0：建置費調低到六成（估）。用戶：「ai 月費和建制費沒那麽貴吧」；參考 HOS LAB 小型自動化試作 HK$3,800 起。大部分係設定同接駁嘅人工，唔係軟件本身 */
+ALLD.forEach(d => d.levels.forEach(L => { L.build = Math.round(L.build * 0.6 / 500) * 500; }));
+/* v0.31.0：AI 模型用邊種（全公司一個設定，`s.aiSrc`）。月費入面有一部分係模型用量（`LLM_SHARE`），其餘係軟件訂閱（WhatsApp 平台、CRM、Odoo、路線軟件等）
+   pro：商用大模型（Claude、GPT），最準；cheap：平價模型 API（例如 DeepSeek），模型部分約一成價錢，中文手寫同廣東話語音差少少；
+   local：自建開源模型（例如 Qwen、DeepSeek 開源權重喺自己電腦行），冇用量費、資料唔出公司，但要買機、交電費、自己維護，讀手寫同語音再弱啲（全部估） */
+const AI_SRC = {
+  pro: { n: '商用大模型', eg: 'Claude、GPT', k: 1, err: 1, elec: 0, hw: 0 },
+  cheap: { n: '平價模型 API', eg: 'DeepSeek 等', k: 0.12, err: 1.12, elec: 0, hw: 0 },
+  local: { n: '自建開源模型', eg: 'Qwen、DeepSeek 開源版喺自己電腦行', k: 0, saas: 0.75, err: 1.25, elec: 350, hw: 30000, maint: 2 }   /* saas：連埋自己裝 n8n、Odoo 社群版等開源軟件，訂閱少四分一（估） */
+};
+const LLM_SHARE = { ord: 0.5, cs: 0.35, buy: 0.3, wh: 0.1, drv: 0.05, ar: 0.3, mgmt: 0.6, lead: 0.4, price: 0.4, tender: 0.6, energy: 0.05, returns: 0.4, train: 0.6 };
 const KINDS = [['time', '節省時間'], ['earn', '增加收入'], ['cut', '慳成本']];
 const DEPT = {}; ALLD.forEach(d => DEPT[d.id] = d);
 

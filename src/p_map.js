@@ -75,7 +75,10 @@ function depotXY() { return nodeXY(depotNode()); }
 /* A*：最短時間（分鐘），回傳 {min, km, pts}；結果快取 */
 /* v0.22.0：貨車隧道費（運輸署收費表，2025–26）：三條過海隧道全日劃一 $50；大欖 $43（2025-05-31 起）；大老山輕型貨車 $24；獅子山、城門、香港仔、尖山、沙田嶺、大圍 $8。
    貨車冇分時段收費。將軍澳隧道 2022 年起免費。每次入隧道收一次（兩個方向都收，估）。 */
-const TOLL_GV = { '海底隧道': 50, '東區海底隧道': 50, '西區海底隧道': 50, '大欖隧道': 43, '大老山隧道': 24, '獅子山隧道': 8, '城門隧道': 8, '香港仔隧道': 8, '尖山隧道': 8, '沙田嶺隧道': 8, '大圍隧道': 8 }, TOLL_VOT = 3;
+/* v0.30.9 對返運輸署 2026 年收費（輕型貨車）：三條過海 $50、大欖 $43、大老山 $24、獅子山 $8、城門 $5、香港仔 $5；
+   尖山、沙田嶺、大圍三條隧道屬「青沙管制區」，經過一次只收 $8（以前逐條收，最多收 $24）。兩個方向都收，每段路經過一次收一次（去同返各收） */
+const TOLL_GV = { '海底隧道': 50, '東區海底隧道': 50, '西區海底隧道': 50, '大欖隧道': 43, '大老山隧道': 24, '獅子山隧道': 8, '城門隧道': 5, '香港仔隧道': 5, '尖山隧道': 8, '沙田嶺隧道': 8, '大圍隧道': 8 }, TOLL_VOT = 3,
+  TOLL_ZONE = { '尖山隧道': '青沙管制區', '沙田嶺隧道': '青沙管制區', '大圍隧道': '青沙管制區' };
 function tollE() { const O = osmInit(); if (O.te) return O.te; const te = new Float32Array(O.nE), byN = O.names.map(n => TOLL_GV[n] || 0); for (let i = 0; i < O.nE; i++) te[i] = byN[O.enm[i]] || 0; return (O.te = te); }
 /* v0.25.0：跟車由 `helperAssign` 逐架派（`tk.help`）；未派過就照舊頭幾架 */
 function tkHelp(tk, i, n) { return tk && tk.help !== undefined ? !!tk.help : i < n; }
@@ -91,8 +94,8 @@ function routeN(a, b) {
       if (stp[w] !== run || nd < g[w]) { stp[w] = run; g[w] = nd; pe[w] = e; push(nd + Math.hypot(O.nx[w] - tx, O.ny[w] - ty) * vm, w); } } }
   if (!found) { const km = Math.hypot(O.nx[a] - tx, O.ny[a] - ty) * 1.35; r = { min: km / 15 * 60, km, pts: [O.nx[a], O.ny[a], tx, ty] }; }
   else { const es = []; let v = b; while (v !== a) { const e = pe[v]; es.push(e); v = e < 0 ? O.eb[~e] : O.ea[e]; } es.reverse(); const pts = [O.nx[a], O.ny[a]]; let km = 0;
-    let tm = 0, toll = 0, pn = -1; const tun = [];
-    es.forEach(e => { const ei = e < 0 ? ~e : e, p = O.ept[ei]; km += O.elen[ei]; tm += O.elen[ei] / RSPD[O.erk[ei]] * 60; if (TE[ei] && O.enm[ei] !== pn) { toll += TE[ei]; tun.push(O.names[O.enm[ei]]); } pn = O.enm[ei]; if (e >= 0) for (let k = 2; k < p.length; k += 2) pts.push(p[k], p[k + 1]); else for (let k = p.length - 4; k >= 0; k -= 2) pts.push(p[k], p[k + 1]); });
+    let tm = 0, toll = 0, pn = -1; const tun = [], zs = new Set();   /* 一段路入面同一條收費隧道（或者同一個管制區）只收一次 */
+    es.forEach(e => { const ei = e < 0 ? ~e : e, p = O.ept[ei]; km += O.elen[ei]; tm += O.elen[ei] / RSPD[O.erk[ei]] * 60; if (TE[ei] && O.enm[ei] !== pn) { const nm = O.names[O.enm[ei]], zn = TOLL_ZONE[nm] || nm; if (!zs.has(zn)) { zs.add(zn); toll += TE[ei]; tun.push(TOLL_ZONE[nm] ? zn : nm); } } pn = O.enm[ei]; if (e >= 0) for (let k = 2; k < p.length; k += 2) pts.push(p[k], p[k + 1]); else for (let k = p.length - 4; k >= 0; k -= 2) pts.push(p[k], p[k + 1]); });
     r = { min: tm, km, pts: Float32Array.from(pts), toll, tun }; }   /* v0.23.0：Float32 慳一半記憶體，快取可以大啲 */
   if (O.rc.size > 80000) O.rc.clear(); O.rc.set(key, r); return r;   /* v0.23.0：由 3 萬加到 8 萬，中型分銷商玩耐咗唔會成日清快取再計過 */
 }
