@@ -1,0 +1,29 @@
+6354	Off
+6355	Sick
+6356	
+6357	No delivery
+6358	Night shift: starts 22:00 the night before, picks that day's goods
+6359	Early / afternoon shift
+6360	" title="Click: change rest day of 
+6361	 to 
+6362	Waiting to start (next Monday)
+6363	Not started
+6364	Forecast orders
+6365	 (incl. you)
+6366	 / est. trucks
+6367	Night warehouse / est. needed
+6368	7-day delivery, 5-day week: everyone has two rest days a week
+6369	7-day delivery: everyone has one rest day a week (Employment Ordinance)
+6370	All off on Sunday, 5-day week: everyone also has one weekday off
+6371	6-day week: all off on Sunday, everyone works Monday to Saturday
+6372	Who works and who is off over the next 7 days. 
+6373	Click a working or off cell to move that person's rest day to that day (from the next route planning).
+6374	To choose rest days per person: Business › Delivery days & holidays → "Deliver 7 days", or pick "5-day week" at the top of the staff list.
+6375	Daily orders vary by delivery weekday (est.): Monday restocks after the weekend and Friday/Saturday stock up for the weekend, so they're higher; Tuesday, Wednesday and Sunday are lower, with random weekly swings; the weekly total is unchanged. "Est. trucks" scales tomorrow's trucks by order volume; warehouse "est. needed" uses last week's warehouse hours at 7 hours a night. Sick leave is only known for today. Red = short-staffed.
+6376	6-day week: everyone is off on Sunday; switch to a 5-day week or 7-day delivery to choose rest days per person
+6377	's rest day changed to 
+6378	 (from the next route planning)
+6379	rest day change
+6380	Roster
+6381	Tomorrow 
+6382	 off

@@ -893,3 +893,9 @@ body:not(.m-film) #filmsub{display:none}
 .crew b { color: var(--txt, inherit); font-weight: 700; } .crew small { color: var(--mute); }
 .crew .sh { font-size: 10.5px; padding: 1px 7px; border-radius: 99px; font-weight: 700; } .crew .sh.am { background: #2c4a7a; color: #cfe0ff; } .crew .sh.pm { background: #6a4a1c; color: #ffe2b0; } .crew .arr { opacity: .7; }
 .schhelp { margin: 4px 0 8px; } .schhelp summary { cursor: pointer; font-size: 12px; color: var(--mute); }
+/* v0.34.0 員工更表 */
+.roster th, .roster td { text-align: center; font-size: 12px; padding: 4px 5px; } .roster th.today { color: var(--s1); } .roster th small { font-weight: 400; color: var(--mute); } .roster th .ho { color: var(--warn); }
+.roster td.lft { text-align: left; white-space: nowrap; } .roster td.lft em.sh { font-style: normal; font-size: 10px; margin-left: 5px; padding: 0 6px; border-radius: 99px; } .roster em.sh.am { background: #2c4a7a; color: #cfe0ff; } .roster em.sh.pm { background: #6a4a1c; color: #ffe2b0; } .roster td.lft small { margin-left: 4px; color: var(--mute); }
+.roster tr.grp td { text-align: left; font-weight: 700; padding-top: 8px; color: var(--mute); background: transparent; } .roster tr.grp small { font-weight: 400; margin-left: 6px; }
+.roster td.rs.on { background: rgba(80,160,255,.14); } .roster td.rs.rest { background: rgba(255,255,255,.04); color: var(--mute); } .roster td.rs.sick { background: rgba(255,90,90,.22); } .roster td.rs.close { color: var(--mute); font-size: 10.5px; } .roster td.rs.wait { color: var(--mute); font-size: 10.5px; }
+.roster td.rs.ed { cursor: pointer; } .roster td.rs.ed:hover { outline: 1px solid var(--s1); } .roster tr.sum td { font-weight: 700; border-top: 1px solid var(--line); } .roster tr.sum td.bad { color: var(--neg); } .roster tr.sum small { font-weight: 400; color: var(--mute); margin-left: 3px; }

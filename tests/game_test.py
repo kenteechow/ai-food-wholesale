@@ -372,6 +372,16 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.34.0：員工更表、每日單量按星期幾變（用戶「員工這裏加一個更表…你可以在周末看情況加減訂單，我對應安排人手」） ----------
+        v340 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, k={d7:s.days7, g7:G.days7, r:s.staff.map(p=>p.rest)};
+          const ks=[...Array(7)].map((_,i)=>dowK(G.day+i)); if(Math.max(...ks)-Math.min(...ks)<0.08) e.push('每日單量冇變'); if(ks.some(x=>!(x>0.5&&x<1.6))) e.push('單量倍數出界');
+          const d1=G.day+1, w0=d1-(d1%7); let sm=0,n=0; for(let i=0;i<7;i++){ const dd=w0+i; if(!delivDay(dd)) continue; sm+=dowK(dd-1); n++; } if(Math.abs(sm/n-1)>0.02) e.push('一星期總數變咗 '+(sm/n).toFixed(3));
+          s.days7=1; G.days7=1; const p=s.staff[0]; p.rest=2; if(rsCell(p, G.day+((2-G.day%7+7)%7)).k!=='rest') e.push('休息日格唔係休');
+          openP('staff','roster'); let h=document.getElementById('panel').innerHTML; if(h.indexOf('預計單量')<0||h.indexOf('class="sch roster"')<0) e.push('冇更表');
+          const dd=G.day+((4-G.day%7+7)%7); ACT.rsRest('4',{dataset:{k:'0'}}); if(p.rest!==4) e.push('撳格改唔到休息日');
+          s.days7=0; G.days7=0; s.week5=0; ACT.rsRest('3',{dataset:{k:'0'}}); if(p.rest!==4) e.push('六日工作周都改到');
+          s.days7=k.d7; G.days7=k.g7; s.staff.forEach((q,i)=>q.rest=k.r[i]); G.panel=null; renderPanel(); return e})()""")
+        if v340: errs.append('v0.34.0 %s' % v340)
         # ---------- v0.33.1：下晝轉貨溫規則、下晝更司機換更同更表、載貨按每轉計（用戶「雙溫車可以裝常溫和乾貨嗎？…會顯示司機名字和正在走的更表嗎」） ----------
         v331 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, k={p:s.preDel}, dr=s.staff.filter(p=>p.role==='driver'), last=dr[dr.length-1], pm0=last?last.pm:0;
           const fo=G.orders.find(o=>o.day===d&&!o.miss&&ordCargo(o).box.frz>0); if(fo){ if(t2Fits(fo,{cls:'dry'})) e.push('凍貨上咗常溫車'); if(!t2Fits(fo,{cls:'dual'})) e.push('雙溫車唔接凍貨'); }
