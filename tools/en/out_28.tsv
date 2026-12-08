@@ -1,0 +1,70 @@
+6029	Revenue, costs and credit terms (cash)
+6030	Weekly profit
+6031	; working capital
+6032	days (collection
+6033	+ stock
+6034	- supplier credit
+6035	); cash buffer
+6036	Collect faster, cut stock days, negotiate longer supplier terms, or raise margins
+6037	Capacity (staff and trucks)
+6038	% spare
+6039	over by
+6040	Hire (starts next Monday, slower for the first weeks) or add trucks before growing; tightest is
+6041	Reputation (service quality)
+6042	(no limit at 75+, max 0.5% a week at 65–75)
+6043	Fix stock-outs, wrong orders and slow replies first; expand once reputation is good
+6044	See experience
+6045	Punctuality (late rate)
+6046	Late over the last 4 weeks
+6047	% (no limit under 5%, max 0.5% a week at 5–10%, max 0.2% at 10–15%)
+6048	Fix lateness first: slot capacity, more or hired trucks, delivery AI routing, earlier loading
+6049	Market (new minus lost customers)
+6050	Net weekly change over the last 4 weeks
+6051	% customers (about 0.4% more with sales effort or lead-gen AI)
+6052	Use segment strategies to keep customers and lead-gen AI to find new ones
+6053	Healthy growth range
+6054	No healthy growth room: break-even needs more growth than is achievable
+6055	" text-anchor="end">Week
+6056	" role="img" aria-label="Weekly revenue and healthy growth range">
+6057	Solid: weekly revenue over the past 12 weeks. Dashed: forecast if you carry on like this.
+6058	Green
+6059	Red
+6060	area: healthy growth range (from now).
+6061	Growth curve
+6062	The growth coefficient appears after 8 weeks of play.
+6063	slower than the range
+6064	faster than the range
+6065	within the range
+6066	Growth alone can't reach break-even: you'd need weekly growth of
+6067	 (a year
+6068	) to break even within 26 weeks, which isn't possible. Cut fixed costs first (staff, trucks, rent, or adjust staffing once AI takes over) and raise margins, then think about growth; the tightest factor now is "
+6069	No healthy growth room:
+6070	you'd need weekly growth of
+6071	to break even within 26 weeks,
+6072	but "
+6073	" only allows
+6074	. First
+6075	, or cut fixed costs.
+6076	Growing too fast: "
+6077	" can't keep up (e.g. not enough cash to fund receivables, staff and trucks overloaded, service slipping);
+6078	Not growing enough to break even: find new customers, grow order sizes, or cut fixed costs.
+6079	Growing slower than inflation: the business is shrinking in real terms; find more customers.
+6080	Growing along this range keeps cash flow and service in good shape.
+6081	Growth coefficient (healthy ceiling)
+6082	about a year
+6083	; tightest:
+6084	Healthy range
+6085	Floor
+6086	above the ceiling
+6087	Current growth
+6088	 (last 4 weeks vs previous 4)
+6089	Tightest
+6090	What to do:
+6091	How is the growth coefficient worked out?
+6092	Each factor gives the most the business can grow each week while staying healthy; the smallest is the ceiling. The floor is the growth needed to break even (within 26 weeks if not yet profitable), or inflation (about 2% a year) once profitable. All estimates:
+6093	Revenue, costs and credit terms: each extra $1 of weekly sales needs "working capital days ÷ 7" of cash up front, funded from weekly profit plus a cash buffer (beyond 4 weeks of costs, spread over 26 weeks).
+6094	Capacity: how much room is left in the tightest of office, warehouse, driver hours and fleet, assumed to fill within 13 weeks.
+6095	Reputation: no limit at an experience score of 75+; max 0.5% a week at 65–75; below that, improve first.
+6096	Punctuality: no limit under 5% late; max 0.5% a week at 5–10%; max 0.2% at 10–15%; above that, fix lateness first, as more customers just means more late orders.
+6097	Market: new customers minus lost ones over the last 4 weeks, plus about 0.4% with sales effort or lead-gen AI.
+6098	Current growth compares the last 4 weeks with the previous 4; around New Year and Mid-Autumn it swings with the season, so allow for that.

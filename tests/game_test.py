@@ -368,6 +368,14 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.31.2：增長曲線同增長係數（用戶「加入增長曲綫…增長係數」「遲到率也可加入」） ----------
+        v312 = pg.evaluate("""(()=>{const e=[]; closeModal(); if(G.s.hist.length<8) return e; const R=grCalc(); if(!R) return ['冇計到'];
+          if(R.L.length!==5||!R.L.some(x=>x.k==='late')) e.push('因素唔齊（要有遲到率）'); if(Math.abs(R.hi-Math.min(...R.L.map(x=>x.g)))>1e-9) e.push('上限唔係最細因素');
+          if(!(R.lo<=0.01+1e-9)) e.push('下限冇封頂'); const h=G.s.hist, L4=h.slice(-4), late=L4.reduce((a,x)=>a+x.lateRate,0)/4, gl=R.L.find(x=>x.k==='late').g;
+          if(late>0.15&&gl!==0) e.push('遲到高都冇限'); if(late<=0.05&&gl<0.03) e.push('準時都限');
+          fcRun(); ACT.openP('money'); ACT.sub('fcst'); renderPanel(); const t=document.getElementById('panel').innerHTML; if(t.indexOf('增長曲線')<0||t.indexOf('增長係數')<0||t.indexOf('準時（遲到率）')<0) e.push('預測頁冇增長曲線');
+          G.panel=null; renderPanel(); return e})()""")
+        if v312: errs.append('v0.31.2 %s' % v312)
         # ---------- v0.31.1：兼職 AI 顧問、財務預測同建議（用戶「請個兼職顧問看看還可以降低費用百分比和磨合時間…加入對未來收入和現金流的預測」） ----------
         v311 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, m0=s.aiMaint, o=(s.hist[s.hist.length-1]||{}).orders||500;
           const L0=s.ai.ord.lvl, P0=s.ai.ord.prev, S0=s.ai.ord.since; s.ai.ord.lvl=2; s.ai.ord.prev=1; s.ai.ord.since=s.week;

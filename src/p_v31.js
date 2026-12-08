@@ -85,3 +85,53 @@ function fcHTML() { if (!G.s.hist.length) return '<p class="empty">玩完第一�
 const _moneySubs31 = PDEF.money.subs; PDEF.money.subs = () => _moneySubs31().concat([['fcst', '預測同建議', G.fc && G.fc.w === G.s.week ? '' : '新']]);
 const _moneyBody31 = PBODY.money; PBODY.money = sub => sub === 'fcst' ? fcHTML() : _moneyBody31(sub);
 ACT.fcGo = () => { fcRun(); renderPanel(); };
+
+/* ---------- v0.31.2：增長曲線同增長係數（財務 › 預測同建議）
+   用戶：「加入增長曲綫…收入支出，運力，客戶口碑，賬期等等因素組成的一個增長係數，基本上貼著那個區間就會變成正現金流和良好經營」
+   每個因素計一個「每週最多可以健康增長幾多」，最細嗰個就係上限（增長係數）；下限係保本要嘅增長（或者跟通脹）。全部估：
+   - 收入支出＋賬期（現金）：每多 $1 每週生意要先墊 營運資金日數（收數日數＋存貨日數－找數日數）÷ 7 嘅現金；用每週利潤加現金緩衝（保留 4 週開支之外，分 26 週用）去墊。
+   - 運力：寫字樓、倉務、司機工時同車隊用量，最緊嗰樣仲有幾多位；當 13 週內填滿，再多就要請人或者買車。
+   - 口碑（服務質素）：體驗分 75 以上兼遲到 8% 以下唔限；65–75 每週最多 0.5%；再差就要先改善服務。
+   - 市場：近 4 週新客減走咗嘅客（佔客數），加營業或者拓客 AI 可以再多 0.4%。 */
+const GR_SAFE_W = 4, GR_SPREAD = 26, GR_FILL = 13, GR_INFL = 0.0004, GR_LO_MAX = 0.01;
+function grCalc() { const s = G.s, H = s.hist; if (H.length < 8) return null; const L4 = H.slice(-4), P4 = H.slice(-8, -4), av = (L, f) => L.reduce((a, h) => a + f(h), 0) / L.length, h = H[H.length - 1];
+  const rev = av(L4, x => x.rev), prof = av(L4, x => x.profit), cogs = av(L4, x => x.cogs), purch = av(L4, x => x.purch || x.cogs), opex = av(L4, x => x.opex || 0);
+  const dso = h.dso || 0, dio = av(L4, x => x.inv) / Math.max(1, cogs / 7), dpo = av(L4, x => x.ap) / Math.max(1, purch / 7), wcd = Math.max(5, dso + dio - dpo);
+  const buf = Math.max(0, s.cash - GR_SAFE_W * opex), gCash = clamp((prof + buf / GR_SPREAD) / Math.max(1, rev * wcd / 7), -0.03, 0.03);
+  const sum = (o, ks) => ks.reduce((a, k) => a + ((o || {})[k] || 0), 0), OFF = ['ord', 'cs', 'buy', 'ar'];
+  const hd = [['寫字樓', sum(h.cap, OFF) / Math.max(1, sum(h.need, OFF)) - 1], ['倉務', (h.cap.wh || 0) / Math.max(1, h.need.wh) - 1], ['司機', (h.cap.drv || 0) / Math.max(1, h.need.drv) - 1], ['車隊', 0.9 / Math.max(0.2, h.utilDrv || 0.9) - 1]].sort((a, b) => a[1] - b[1]);
+  const head = hd[0][1], gCap = clamp(head > 0 ? Math.pow(1 + head, 1 / GR_FILL) - 1 : 0, 0, 0.03);   /* 已經超咗（靠超時、老闆或者同事頂）：唔再加得，但唔使縮 */
+  const exp = av(L4, x => x.exp), late = av(L4, x => x.lateRate), gQ = exp >= 75 ? 0.03 : exp >= 65 ? 0.005 : 0, gLate = late <= 0.05 ? 0.03 : late <= 0.10 ? 0.005 : late <= 0.15 ? 0.002 : 0;   /* v0.31.2：用戶「遲到率也可加入」，遲到率獨立一個因素 */
+  const net = av(L4, x => ((x.newC || 0) - (x.lostC || 0) - (x.closedC || 0)) / Math.max(1, x.cust)), gMkt = clamp(net + 0.004, -0.03, 0.03);
+  const L = [{ k: 'cash', n: '收入支出＋賬期（現金）', g: gCash, d: '每週利潤 ' + fmtK(prof) + '；營運資金 ' + Math.round(wcd) + ' 日（收數 ' + Math.round(dso) + '＋存貨 ' + Math.round(dio) + '－找數 ' + Math.round(dpo) + '）；現金緩衝 ' + fmtK(buf), todo: '收數快啲、存貨日數減啲、同供應商傾長啲數期，或者提高毛利', go: ['money', 'ar', '睇應收帳'] },
+    { k: 'cap', n: '運力（人手同車）', g: gCap, d: hd.map(x => x[0] + (x[1] >= 0 ? ' 有 ' + Math.round(x[1] * 100) + '% 位' : ' 超咗 ' + Math.round(-x[1] * 100) + '%')).join('、'), todo: '增長之前先請人（下星期一先返工、頭幾週慢）或者加車；最緊係' + hd[0][0], go: hd[0][0] === '車隊' ? ['space', 'fleet', '睇車隊'] : ['staff', 'hours', '睇邊個做唔切'] },
+    { k: 'q', n: '口碑（服務質素）', g: gQ, d: '體驗分 ' + exp.toFixed(0) + '（75 以上唔限、65 至 75 每週最多 0.5%）', todo: '先改善缺貨、錯單、回覆慢，口碑好先擴張', go: ['exp', '', '睇體驗'] },
+    { k: 'late', n: '準時（遲到率）', g: gLate, d: '近 4 週遲到 ' + (late * 100).toFixed(1) + '%（5% 以下唔限、5–10% 每週最多 0.5%、10–15% 最多 0.2%）', todo: '先解決遲到：時段運力、加車或者日租、送貨 AI 排車、提早裝車', go: ['space', 'slot', '睇時段運力'] },
+    { k: 'mkt', n: '市場（新客減流失）', g: gMkt, d: '近 4 週每週淨增 ' + (net * 100).toFixed(2) + '% 客（加營業或者拓客 AI 再多約 0.4%）', todo: '用客戶分級策略留客、拓客 AI 搵新客', go: ['cust', 'seg', '睇分級策略'] }];
+  const hi = Math.min(...L.map(x => x.g)), bind = L.find(x => x.g === hi), be = beOf(L4), gBE = be && isFinite(be.be) && be.rev < be.be ? Math.pow(be.be / Math.max(1, be.rev), 1 / GR_SPREAD) - 1 : 0, gLo = gBE > 0 ? Math.min(gBE, GR_LO_MAX) : GR_INFL;   /* 保本要嘅增長最多當每週 1%（每年約 68%）；再多淨靠增長追唔到 */
+  const now = Math.pow(Math.max(1, rev) / Math.max(1, av(P4, x => x.rev)), 1 / 4) - 1;
+  return { L, hi, lo: gLo, bind, now, rev, wcd, belowBE: gBE > 0, beFar: gBE > GR_LO_MAX, gBE }; }
+const pctW = g => (g >= 0 ? '+' : '') + (g * 100).toFixed(2) + '%', pctY = g => (g >= 0 ? '+' : '') + Math.round((Math.pow(1 + g, 52) - 1) * 100) + '%';
+function grChart(R) { const H = G.s.hist.slice(-12), F = G.fc.out, n0 = H.length, n = n0 + F.length, W = 640, Hh = 220, Lm = 58, Rm = 16, T = 12, B = 26, r0 = R.rev;
+  const lo = t => r0 * Math.pow(1 + Math.min(R.lo, R.hi), t), hi = t => r0 * Math.pow(1 + Math.max(R.lo, R.hi), t);
+  const all = H.map(h => h.rev).concat(F.map(f => f.rev), F.map((f, i) => lo(i + 1)), F.map((f, i) => hi(i + 1))); let a = Math.min(...all), b = Math.max(...all); const st = niceStep(b - a || 1, 4); a = Math.floor(a / st) * st; b = Math.ceil(b / st) * st;
+  const x = i => Lm + (W - Lm - Rm) * i / Math.max(1, n - 1), y = v => T + (Hh - T - B) * (1 - (v - a) / (b - a)); let g = '';
+  for (let v = a; v <= b + 1; v += st) g += '<line x1="' + Lm + '" x2="' + (W - Rm) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (Lm - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtK(v) + '</text>';
+  const ok = R.hi >= R.lo, band = F.map((f, i) => x(n0 + i).toFixed(1) + ',' + y(hi(i + 1)).toFixed(1)).join(' ') + ' ' + F.map((f, i) => x(n0 + i).toFixed(1) + ',' + y(lo(i + 1)).toFixed(1)).reverse().join(' ');
+  g += '<polygon points="' + x(n0 - 1).toFixed(1) + ',' + y(r0).toFixed(1) + ' ' + band + '" fill="var(--' + (ok ? 'pos' : 'neg') + ')" opacity="0.18"><title>' + (ok ? '健康增長區間' : '冇健康增長空間：保本要嘅增長大過做得到嘅') + '</title></polygon>';
+  g += '<path d="' + H.map((h, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(h.rev).toFixed(1)).join('') + '" fill="none" stroke="var(--s1)" stroke-width="2.2"/>';
+  g += '<path d="M' + x(n0 - 1).toFixed(1) + ' ' + y(H[n0 - 1].rev).toFixed(1) + F.map((f, i) => 'L' + x(n0 + i).toFixed(1) + ' ' + y(f.rev).toFixed(1)).join('') + '" fill="none" stroke="var(--s1)" stroke-width="2" stroke-dasharray="6 4"/>';
+  g += '<line x1="' + x(n0 - 1) + '" x2="' + x(n0 - 1) + '" y1="' + T + '" y2="' + (Hh - B) + '" stroke="var(--axis)" stroke-dasharray="2 3"/><text x="' + (x(n0 - 1) + 4) + '" y="' + (T + 10) + '">而家</text>';
+  g += '<text x="' + x(0) + '" y="' + (Hh - 6) + '">第 ' + H[0].w + ' 週</text><text x="' + x(n - 1) + '" y="' + (Hh - 6) + '" text-anchor="end">第 ' + F[F.length - 1].week + ' 週</text>';
+  return '<svg class="fcchart" viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="每週營業額同健康增長區間">' + g + '</svg><p class="hint">實線：過去 12 週每週營業額。虛線：照而家咁落去嘅預測。' + (ok ? '綠色' : '紅色') + '範圍：健康增長區間（由而家起計）。</p>'; }
+function grHTML() { const R = grCalc(); if (!R) return '<h4>增長曲線</h4><p class="hint">玩夠 8 個星期先計到增長係數。</p>';
+  const ok = R.hi >= R.lo, where = R.now < R.lo - 0.0005 ? ['down', '慢過區間'] : R.now > R.hi + 0.0005 ? ['down', '快過區間'] : ['up', '喺區間入面'];
+  const msg = R.beFar ? '淨靠增長追唔到保本：要每週增長 ' + pctW(R.gBE) + '（每年 ' + pctY(R.gBE) + '）先喺 26 週內保本，冇可能。先減固定成本（人手、車、租，或者用 AI 接手後調人手）同提高毛利，再諗增長；而家最緊嘅係「' + R.bind.n + '」（' + pctW(R.hi) + '）。'
+    : !ok ? '冇健康增長空間：' + (R.belowBE ? '要每週增長 ' + pctW(R.lo) + ' 先喺 26 週內保本，' : '') + '但「' + R.bind.n + '」只容許 ' + pctW(R.hi) + '。先' + R.bind.todo + '，或者減固定成本。'
+    : where[1] === '快過區間' ? '增長太快：「' + R.bind.n + '」頂唔順（例如現金唔夠墊應收帳、人手車做唔切、服務變差），' + R.bind.todo + '。'
+    : where[1] === '慢過區間' ? (R.belowBE ? '增長唔夠保本：要開發新客、加大客單量，或者減固定成本。' : '增長慢過通脹：生意實際縮緊，可以搵多啲客。') : '貼住呢個區間增長，現金流同服務都頂得順。';
+  return '<h4>增長曲線</h4><div class="kcs"><div class="kc"><span>增長係數（健康上限）</span><b class="' + (R.hi > 0 ? 'up' : 'down') + '">' + pctW(R.hi) + '／週</b><i>每年約 ' + pctY(R.hi) + '；最緊：' + R.bind.n + '</i></div><div class="kc"><span>健康區間</span><b>' + (ok ? pctW(R.lo) + ' 至 ' + pctW(R.hi) : '冇') + '</b><i>' + (ok ? '每年約 ' + pctY(R.lo) + ' 至 ' + pctY(R.hi) : '下限 ' + pctW(R.lo) + ' 高過上限') + '</i></div><div class="kc"><span>而家增長</span><b class="' + where[0] + '">' + pctW(R.now) + '／週</b><i>' + where[1] + '（近 4 週對之前 4 週）</i></div></div>' +
+    '<p class="grmsg ' + (ok && where[1] === '喺區間入面' ? 'ok' : 'warn') + '">' + msg + '</p>' + grChart(R) +
+    '<div class="grf">' + R.L.map(x => '<div class="' + (x === R.bind ? 'bind' : '') + '"><b>' + x.n + (x === R.bind ? '<em>最緊</em>' : '') + '</b><span class="num ' + (x.g > 0 ? 'up' : 'down') + '">' + pctW(x.g) + '／週</span><small>' + x.d + '</small>' + (x === R.bind ? '<small>做乜：' + x.todo + '</small><button class="mini" data-act="hintGo" data-v="' + x.go[0] + '" data-k="' + x.go[1] + '">' + x.go[2] + '</button>' : '') + '</div>').join('') + '</div>' +
+    '<details class="grhow"><summary>增長係數點計？</summary><p>每個因素計「每週最多可以健康增長幾多」，最細嗰個就係上限。下限係保本要嘅增長（未保本時，26 週內追到保本），已經保本就係跟通脹（每年約 2%）。全部係估算：</p><ul><li>收入支出＋賬期：每多 $1 每週生意要先墊「營運資金日數 ÷ 7」嘅現金；用每週利潤加現金緩衝（保留 4 週開支之外，分 26 週用）去墊。</li><li>運力：寫字樓、倉務、司機工時同車隊最緊嗰樣仲有幾多位，當 13 週內填滿。</li><li>口碑：體驗分 75 以上唔限；65 至 75 每週最多 0.5%；再差要先改善。</li><li>準時：遲到率 5% 以下唔限；5% 至 10% 每週最多 0.5%；10% 至 15% 最多 0.2%；再高要先解決遲到，加客只會令更多單遲。</li><li>市場：近 4 週新客減走咗嘅客，加營業或者拓客 AI 再多約 0.4%。</li></ul><p>而家增長用近 4 週對之前 4 週，新年、中秋前後會因為季節大上大落，睇嘅時候要扣返。</p></details>'; }
+const _fcHTML312 = fcHTML; fcHTML = function () { const h = _fcHTML312(); if (!G.fc || G.fc.w !== G.s.week) return h; const k = h.indexOf('<h4>務實建議</h4>'); return k < 0 ? h + grHTML() : h.slice(0, k) + grHTML() + h.slice(k); };
