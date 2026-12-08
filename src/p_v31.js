@@ -135,3 +135,51 @@ function grHTML() { const R = grCalc(); if (!R) return '<h4>增長曲線</h4><p 
     '<div class="grf">' + R.L.map(x => '<div class="' + (x === R.bind ? 'bind' : '') + '"><b>' + x.n + (x === R.bind ? '<em>最緊</em>' : '') + '</b><span class="num ' + (x.g > 0 ? 'up' : 'down') + '">' + pctW(x.g) + '／週</span><small>' + x.d + '</small>' + (x === R.bind ? '<small>做乜：' + x.todo + '</small><button class="mini" data-act="hintGo" data-v="' + x.go[0] + '" data-k="' + x.go[1] + '">' + x.go[2] + '</button>' : '') + '</div>').join('') + '</div>' +
     '<details class="grhow"><summary>增長係數點計？</summary><p>每個因素計「每週最多可以健康增長幾多」，最細嗰個就係上限。下限係保本要嘅增長（未保本時，26 週內追到保本），已經保本就係跟通脹（每年約 2%）。全部係估算：</p><ul><li>收入支出＋賬期：每多 $1 每週生意要先墊「營運資金日數 ÷ 7」嘅現金；用每週利潤加現金緩衝（保留 4 週開支之外，分 26 週用）去墊。</li><li>運力：寫字樓、倉務、司機工時同車隊最緊嗰樣仲有幾多位，當 13 週內填滿。</li><li>口碑：體驗分 75 以上唔限；65 至 75 每週最多 0.5%；再差要先改善。</li><li>準時：遲到率 5% 以下唔限；5% 至 10% 每週最多 0.5%；10% 至 15% 最多 0.2%；再高要先解決遲到，加客只會令更多單遲。</li><li>市場：近 4 週新客減走咗嘅客，加營業或者拓客 AI 再多約 0.4%。</li></ul><p>而家增長用近 4 週對之前 4 週，新年、中秋前後會因為季節大上大落，睇嘅時候要扣返。</p></details>'; }
 const _fcHTML312 = fcHTML; fcHTML = function () { const h = _fcHTML312(); if (!G.fc || G.fc.w !== G.s.week) return h; const k = h.indexOf('<h4>務實建議</h4>'); return k < 0 ? h + grHTML() : h.slice(0, k) + grHTML() + h.slice(k); };
+/* v0.31.3：用戶「增長係數還可以加入什麽指標衡量平衡，你就加入吧，可上網找案例」。
+   加 7 個「預警指標」，參考 overtrading（過度擴張）同早期財務警號嘅常見清單：
+   - 過度擴張：應收帳加存貨相對營業額越嚟越多（有盈利都會現金斷流；opentuition 分銷商例子：營業額翻倍要多墊 $270k）。
+   - 透支：長期靠透支、餘額返唔到正數（hardcore overdraft）。
+   - 支出增長快過營業額；毛利率下跌（減價搶生意）。
+   - 收數質素：壞帳率同逾期帳佔應收帳。
+   - 客戶集中：單一客戶超過 10% 營業額要披露（美國上市公司慣例；食品分銷商 AmeriServe 曾經約 21–25% 營業額來自同一集團）。
+   - 員工負荷：超時比例、老闆每週工時。
+   另外顯示「自籌增長率」（SGR 嘅簡化版：每週利潤 ÷ 營運淨資產），唔借錢可以支持嘅增長。全部門檻係示範估算。 */
+const GR_WARN = 1;
+const _grCalc313 = grCalc; grCalc = function () { const R = _grCalc313(); if (!R) return R; const s = G.s, H = s.hist, L4 = H.slice(-4), P4 = H.slice(-8, -4), L8 = H.slice(-8), av = (L, f) => L.reduce((a, h) => a + f(h), 0) / L.length, h = H[H.length - 1];
+  const step = (v, T) => { for (const t of T) if (v > t[0]) return t[1]; return 0.03; };   /* T：[[門檻, 上限], …] 由嚴到鬆 */
+  const revA = av(L4, x => x.rev), revP = av(P4, x => x.rev), rG = revA / Math.max(1, revP) - 1;
+  /* 1 過度擴張：每 $1 每週營業額綁住幾多應收加存貨 */
+  const tie = L => av(L, x => (x.ar || 0) + (x.inv || 0)) / Math.max(1, av(L, x => x.rev)), tA = tie(L4), tP = tie(P4), tR = tA / Math.max(0.01, tP) - 1;
+  /* 2 透支 */
+  const neg = L8.filter(x => x.cash < 0).length, minC = Math.min(...L8.map(x => x.cash)), odU = s.od > 0 ? Math.max(0, -minC) / s.od : (minC < 0 ? 1 : 0);
+  const gOD = neg >= 8 || odU > 0.8 ? 0 : neg >= 4 || odU > 0.5 ? 0.003 : neg >= 1 ? 0.01 : 0.03;
+  /* 3 支出增長 vs 營業額 */
+  const oG = av(L4, x => x.opex || 0) / Math.max(1, av(P4, x => x.opex || 0)) - 1, oD = oG - rG;
+  /* 4 毛利率 */
+  const gm = L => 1 - av(L, x => x.cogs) / Math.max(1, av(L, x => x.rev)), gmA = gm(L4), gmD = gm(P4) - gmA;
+  /* 5 收數質素 */
+  const badR = av(L4, x => x.bad || 0) / Math.max(1, revA), odR = (h.overdue || 0) / Math.max(1, h.ar || 0);
+  const gAR = Math.min(step(badR, [[0.03, 0], [0.02, 0.003], [0.01, 0.01]]), step(odR, [[0.5, 0.002], [0.3, 0.005], [0.2, 0.01]]));
+  /* 6 客戶集中：最大單一客戶（用嗰類客嘅平均）同最大客類 */
+  let big1 = 0, segN = '', seg = 0; CTYPE.forEach(c => { const n = (h.custBy || s.cust)[c.id] || 0, v = (h.revT || {})[c.id] || 0; if (n > 0.5) big1 = Math.max(big1, v / n / Math.max(1, h.rev)); if (v / Math.max(1, h.rev) > seg) { seg = v / Math.max(1, h.rev); segN = c.name; } });
+  const gCon = Math.min(step(big1, [[0.25, 0.002], [0.10, 0.01]]), step(seg, [[0.7, 0.01]]));
+  /* 7 員工負荷 */
+  const fat = av(L4, x => x.fatigue || 0), oh = av(L4, x => x.ownerH || 0), ohMax = (SCEN[s.sc] && SCEN[s.sc].owner.h) || 60;
+  const gLoad = Math.min(step(fat, [[0.2, 0], [0.1, 0.005], [0.05, 0.015]]), oh >= 66 ? 0.002 : oh >= 56 ? 0.008 : 0.03);
+  const W = [
+    { k: 'otr', w: GR_WARN, n: '過度擴張（應收＋存貨）', g: step(tR, [[0.15, 0.002], [0.08, 0.008], [0.04, 0.015]]), d: '每 $1 週營業額綁住 $' + tA.toFixed(2) + ' 應收同存貨（之前 4 週 $' + tP.toFixed(2) + '，' + (tR >= 0 ? '多咗 ' : '少咗 ') + Math.abs(Math.round(tR * 100)) + '%）', todo: '應收同存貨增長快過營業額係過度擴張嘅典型警號：先收數、減存貨，唔好再放長數期搶客', go: ['money', 'ar', '睇應收帳'] },
+    { k: 'od', w: GR_WARN, n: '透支依賴', g: gOD, d: '近 8 週有 ' + neg + ' 週現金係負數' + (s.od > 0 ? '；透支最多用咗 ' + Math.round(odU * 100) + '%（額度 ' + fmtK(s.od) + '）' : '；冇透支額'), todo: '長期透支（餘額返唔到正數）代表生意靠借錢維持：先減存貨、收數、慢啲加客', go: ['money', 'cash', '睇現金流'] },
+    { k: 'opx', w: GR_WARN, n: '支出增長對營業額', g: step(oD, [[0.10, 0.003], [0.04, 0.01]]), d: '近 4 週支出 ' + pctW(oG).replace('+', '＋') + '、營業額 ' + pctW(rG).replace('+', '＋') + '（對之前 4 週）', todo: '支出增長快過營業額：如果係為增長預先請人加車就正常，但幾週內營業額要追上；否則檢討人手、車、租', go: ['money', 'month', '睇每月開支'] },
+    { k: 'gm', w: GR_WARN, n: '毛利率走勢', g: step(gmD, [[0.015, 0.003], [0.007, 0.01]]), d: '近 4 週毛利率 ' + (gmA * 100).toFixed(1) + '%（' + (gmD > 0 ? '跌咗 ' : '升咗 ') + Math.abs(gmD * 100).toFixed(1) + ' 個百分點）', todo: '毛利跌住增長即係用平價買生意：檢討客戶折扣、入貨價、損耗', go: ['biz', 'strat', '睇經營策略'] },
+    { k: 'arq', w: GR_WARN, n: '收數質素（壞帳＋逾期）', g: gAR, d: '壞帳 ' + (badR * 100).toFixed(2) + '% 營業額；逾期佔應收 ' + Math.round(odR * 100) + '%', todo: '收數慢、壞帳多嘅時候加客，新客都會拖數：先追逾期、收緊新客賬期', go: ['money', 'ar', '睇應收帳'] },
+    { k: 'con', w: GR_WARN, n: '客戶集中', g: gCon, d: '最大單一客戶約 ' + (big1 * 100).toFixed(1) + '% 營業額；最大客類 ' + segN + ' ' + Math.round(seg * 100) + '%', todo: '大客走咗會即刻傷筋動骨：增長要搵唔同類型嘅客分散風險', go: ['cust', 'list', '睇客戶名單'] },
+    { k: 'load', w: GR_WARN, n: '員工同老闆負荷', g: gLoad, d: '超時佔工時 ' + Math.round(fat * 100) + '%；老闆每週做 ' + Math.round(oh) + ' 個鐘（上限 ' + ohMax + '）', todo: '長期超時會出錯、病、辭職：增長前先請人或者用 AI 減老闆工時', go: ['staff', 'hours', '睇邊個做唔切'] }];
+  R.W = W; const all = R.L.concat(W); R.hi = Math.min(...all.map(x => x.g)); R.bind = all.find(x => x.g === R.hi);
+  const eq = Math.max(1, s.cash + (h.ar || 0) + (h.inv || 0) - (h.ap || 0)), prof = av(L4, x => x.profit); R.sgr = eq > 1 ? prof / eq : 0; R.eq = eq;
+  return R; };
+const _grHTML313 = grHTML; grHTML = function () { const h = _grHTML313(), R = grCalc(); if (!R || !R.W) return h;
+  const sgr = '<div class="kc"><span>自籌增長率（SGR）</span><b class="' + (R.sgr > 0 ? 'up' : 'down') + '">' + pctW(R.sgr) + '／週</b><i>每週利潤 ÷ 營運淨資產 ' + fmtK(R.eq) + '；唔借錢頂得住嘅增長</i></div>';
+  const card = x => '<div class="' + (x === R.bind ? 'bind' : '') + '"><b>' + x.n + (x === R.bind ? '<em>最緊</em>' : '') + '</b><span class="num ' + (x.g >= 0.03 ? 'up' : x.g > 0 ? '' : 'down') + '">' + (x.g >= 0.03 ? '唔限' : pctW(x.g) + '／週') + '</span><small>' + x.d + '</small>' + (x === R.bind || x.g < 0.03 ? '<small>做乜：' + x.todo + '</small><button class="mini" data-act="hintGo" data-v="' + x.go[0] + '" data-k="' + x.go[1] + '">' + x.go[2] + '</button>' : '') + '</div>';
+  const warn = '<h5 class="grh">預警指標（財務健康）</h5><div class="grf grw">' + R.W.map(card).join('') + '</div>';
+  const how = '<li>過度擴張：應收加存貨相對營業額，近 4 週對之前 4 週多咗 4% 以上就開始限（有盈利都會因為墊錢而現金斷流）。</li><li>透支依賴：近 8 週有幾多週現金係負數、透支額用咗幾多；8 週都係負數（返唔到正數）當冇增長空間。</li><li>支出增長對營業額：支出升幅高過營業額 4 個百分點以上就限。</li><li>毛利率走勢：近 4 週毛利率跌 0.7 個百分點以上就限。</li><li>收數質素：壞帳超過營業額 1%，或者逾期帳超過應收帳 20%。</li><li>客戶集中：單一客戶超過營業額 10%（上市公司要披露嘅門檻），或者一類客超過 70%。</li><li>員工同老闆負荷：超時超過工時 5%，或者老闆每週做 56 個鐘以上。</li><li>自籌增長率（SGR）：簡化版「保留利潤 × 股東回報」，用每週利潤 ÷（現金＋應收＋存貨－應付）；只係參考，唔計入上限。</li>';
+  return h.replace('</div></div><p class="grmsg', '</div>' + sgr + '</div><p class="grmsg').replace('<details class="grhow">', warn + '<details class="grhow">').replace('</li></ul><p>而家增長', '</li>' + how + '</ul><p>案例同門檻參考：會計教材同英國營商指引對過度擴張（overtrading）嘅警號、美國財政部早期財務警號清單、可持續增長率（SGR）公式、食品分銷商 AmeriServe 嘅客戶集中披露。全部門檻係示範估算。</p><p>而家增長'); };

@@ -368,9 +368,20 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.31.3：增長係數加預警指標（用戶「增長係數還可以加入什麽指標衡量平衡，你就加入吧，可上網找案例」） ----------
+        v313 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s; if(s.hist.length<8) return e; const keep=JSON.stringify(s.hist), c0=s.cash; let R=grCalc(); if(!R||!R.W) return ['冇預警指標'];
+          const ks=['otr','od','opx','gm','arq','con','load']; if(R.W.length!==7||ks.some(k=>!R.W.some(x=>x.k===k))) e.push('預警指標唔齊'); if(R.W.some(x=>!isFinite(x.g)||x.g<0||x.g>0.03)) e.push('預警數值出界');
+          if(Math.abs(R.hi-Math.min(...R.L.concat(R.W).map(x=>x.g)))>1e-9) e.push('上限冇計預警'); if(!isFinite(R.sgr)) e.push('SGR 唔係數');
+          s.hist.slice(-8).forEach(x=>x.cash=-Math.max(1,s.od)*0.9-1000); R=grCalc(); if(R.W.find(x=>x.k==='od').g!==0) e.push('長期透支冇限'); if(R.hi!==0) e.push('透支冇拉低上限');
+          s.hist=JSON.parse(keep); s.hist.slice(-4).forEach(x=>x.ar=(x.ar||0)*1.6+x.rev*2); R=grCalc(); if(!(R.W.find(x=>x.k==='otr').g<0.01)) e.push('應收暴升冇限');
+          s.hist=JSON.parse(keep); s.hist.slice(-4).forEach(x=>x.cogs=x.cogs+x.rev*0.03); R=grCalc(); if(!(R.W.find(x=>x.k==='gm').g<=0.003)) e.push('毛利跌冇限');
+          s.hist=JSON.parse(keep); s.cash=c0; fcRun(); ACT.openP('money'); ACT.sub('fcst'); renderPanel(); const t=document.getElementById('panel').innerHTML;
+          ['預警指標','自籌增長率','過度擴張','透支依賴','客戶集中','AmeriServe'].forEach(w=>{ if(t.indexOf(w)<0) e.push('頁面冇 '+w); });
+          G.panel=null; renderPanel(); return e})()""")
+        if v313: errs.append('v0.31.3 %s' % v313)
         # ---------- v0.31.2：增長曲線同增長係數（用戶「加入增長曲綫…增長係數」「遲到率也可加入」） ----------
         v312 = pg.evaluate("""(()=>{const e=[]; closeModal(); if(G.s.hist.length<8) return e; const R=grCalc(); if(!R) return ['冇計到'];
-          if(R.L.length!==5||!R.L.some(x=>x.k==='late')) e.push('因素唔齊（要有遲到率）'); if(Math.abs(R.hi-Math.min(...R.L.map(x=>x.g)))>1e-9) e.push('上限唔係最細因素');
+          if(R.L.length!==5||!R.L.some(x=>x.k==='late')) e.push('因素唔齊（要有遲到率）'); if(Math.abs(R.hi-Math.min(...R.L.concat(R.W||[]).map(x=>x.g)))>1e-9) e.push('上限唔係最細因素');
           if(!(R.lo<=0.01+1e-9)) e.push('下限冇封頂'); const h=G.s.hist, L4=h.slice(-4), late=L4.reduce((a,x)=>a+x.lateRate,0)/4, gl=R.L.find(x=>x.k==='late').g;
           if(late>0.15&&gl!==0) e.push('遲到高都冇限'); if(late<=0.05&&gl<0.03) e.push('準時都限');
           fcRun(); ACT.openP('money'); ACT.sub('fcst'); renderPanel(); const t=document.getElementById('panel').innerHTML; if(t.indexOf('增長曲線')<0||t.indexOf('增長係數')<0||t.indexOf('準時（遲到率）')<0) e.push('預測頁冇增長曲線');
