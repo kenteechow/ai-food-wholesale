@@ -87,3 +87,54 @@ function kdCardHTML() { const pol = kdPol(), ai = kdAI(), st = kdStats(), cs = l
     '<p class="hint">近 4 週：' + (st.n ? st.n + ' 站鎖匙收貨，' + st.nd + ' 單爭拗（退 ' + fmt$(st.cost) + '）' + (st.lost ? '，' + st.lost + ' 間唔見鎖匙' : '') : '未有記錄') + '。數字全部係估。' + (ai ? '' : '送貨 AI L3 會自動影相、記溫度、發到達通知，爭拗再少一半。') + '</p></div>'; }
 ACT.kdPol = v => { if (v !== 'basic' && v !== 'photo') return; G.s.kdPol = v; glog('鎖匙收貨改做「' + (v === 'photo' ? '影相、探溫、通知客' : '放低就走') + '」，聽朝排車起計', 'biz', { toast: 1 }); if (G.plan) planEta(); renderPanel(); };
 const _bizBody32 = PBODY.biz; PBODY.biz = sub => { const h = _bizBody32(sub); return sub === 'strat' ? kdCardHTML() + h : h; };
+
+/* v0.32.1：用戶「而且送貨的也不一定是凌晨才送吧，有些可以安排送隔天的貨，這樣貨車遲到和利用率也比較好，替我看看網上怎麽說的。畢竟你叫別人凌晨4點上班也沒車到吧」
+   隔日貨下晝送：肯早一日落單嘅客，張單改喺前一日開門後至晚市前（17:30 前，午市唔收）送，有人收、即場簽，第二日先用。
+   遊戲入面：呢啲客嘅單收貨時限改 17:30，由朝早送完返倉嘅車行下晝轉（同第二轉一樣），朝早少咗站、遲到少咗，車下晝唔使閒住。
+   代價（估）：
+   - 客要早一日落單，唔係個個肯：茶餐廳、小店約三成，酒樓兩成（朝早點心要新鮮貨），日本餐廳四成，西餐廳、飯堂五成；酒店有 24 小時收貨區，唔使。
+   - 冰鮮、蔬果、蛋奶喺客雪櫃過一晚，間中話唔夠新鮮（每 100 張有冷貨嘅單約 1.5 張，退 $80–200）。
+   - 下晝轉每架車油錢 $100、司機可能超時補水（沿用第二轉計法）。
+   參考：紐約 off-hour delivery、多倫多離峰送貨研究：日夜都送令每架車用得多啲、要少啲車。 */
+const PRE = { acc: { cha: 0.3, jau: 0.2, jp: 0.4, west: 0.5, fast: 0.3, canteen: 0.5, hotel: 0 }, win: 17 * 60 + 30, fresh: 0.015, rMin: 80, rMax: 200 };
+function preOn() { return !!(G && G.s && G.s.preDel); }
+function preCust(c) { if (!c || c.trial) return false; if (c.preOK === undefined) c.preOK = grng(c.id * 53 + 11)() < (PRE.acc[c.t] || 0) ? 1 : 0; return !!c.preOK; }
+function preAssign(P) { if (!P || P.auto === 0 || !preOn() || !osmInit()) return; const d0 = depotNode(); let moved = 0, stay = 0;
+  P.trucks.forEach(tk => tk.stops.forEach(id => { const o = oById(id); if (o && !o.part && preCust(custOf(o))) { o.pre = 1; o.winT = PRE.win; } }));
+  const host = P.trucks.map((tk, i) => { const m = tk.t2 !== undefined ? tk.stops.slice(0, tk.t2) : tk.stops; return { i, L: tk.t2 !== undefined ? tk.stops.slice(tk.t2).map(oById).filter(Boolean) : [], m: m.slice(), r1: tk.t2 !== undefined ? null : tk.ret }; });
+  const cands = []; host.forEach(h => { const tk = P.trucks[h.i]; h.m.forEach(id => { const o = oById(id); if (o && o.pre) cands.push({ o, h }); }); });
+  if (!cands.length) return; planEta();
+  /* 朝早轉幾點返倉：已經有第二轉嘅車當 13:00（佢一早喺 13:00 前返到）；其他車用而家返倉時間（未扣走 pre 站，保守） */
+  host.forEach(h => { const tk = P.trucks[h.i]; h.r1 = tk.t2 !== undefined ? T2_RET : (tk.stops.length ? tk.ret : (tk.dep || loadStart() + 35)); });
+  cands.forEach(({ o, h: src }) => { let best = null;
+    host.forEach(h => { const H = P.trucks[h.i]; if (H.hire || h.r1 > 14 * 60) return;
+      const cap = capOf(H), bx = boxesOf(h.L.concat([o])); if (bx.box > cap.box || bx.kg > cap.kg) return;
+      const TH = seqTools(h.i, H.dep, d0, Math.max(h.r1, 12 * 60) + T2_LOAD + bx.box * 0.3); for (let k = 0; k <= h.L.length; k++) { const L2 = h.L.slice(0, k).concat([o], h.L.slice(k));
+        let tt = TH.t0, cur = d0; L2.forEach(x => { tt += TH.tt(cur, TH.nd(x)) + TH.u * stopUnK(x); cur = TH.nd(x); }); if (tt + TH.tt(cur, d0) > (typeof drvEnd === 'function' ? Math.min(T2_END, drvEnd(H)) : T2_END)) continue;
+        const c = TH.lateCost(L2, TH.t0, d0) + 2 * TH.kmOf(L2) - (TH.lateCost(h.L, TH.t0, d0) + 2 * (h.L.length ? TH.kmOf(h.L) : 0)); if (!best || c < best.c) best = { h, L2, c }; } });
+    if (best) { best.h.L = best.L2; src.m = src.m.filter(id => id !== o.id); moved++; } else stay++; });
+  host.forEach(h => { const H = P.trucks[h.i]; if (!h.L.length) { H.stops = h.m; return; } if (!h.m.length) { H.stops = h.L.map(x => x.id); delete H.t2; H.ev = (H.ev || []).filter(e => !e.t2); H.dep = Math.max(H.dep || 0, 12 * 60 + 30); H.pmRun = 1; return; } const bx = boxesOf(h.L); H.t2 = h.m.length; H.ev = (H.ev || []).filter(e => !e.t2);
+    H.ev.push({ k: 'load', idx: H.t2, min: Math.round(T2_LOAD + bx.box * 0.3), lab: '返倉裝下晝轉', t2: 1 }); H.stops = h.m.concat(h.L.map(x => x.id)); });
+  P.trucks.forEach(tk => { if (tk.t2 !== undefined && tk.t2 >= tk.stops.length) { delete tk.t2; tk.ev = (tk.ev || []).filter(e => !e.t2); } });
+  planEta(); const nH = P.trucks.filter(t => t.t2 !== undefined).length; G.t2Log = G.t2Log || {}; const g = G.t2Log[P.day] || (G.t2Log[P.day] = { n: 0, moved: 0, gain: 0, b0: 0 }); g.n = nH;
+  P.pre = { moved, stay }; if (!G.title && moved) glog('隔日貨下晝送：' + moved + ' 站改由朝早送完返倉嘅車下晝轉送（17:30 前、避開午市）' + (stay ? '，' + stay + ' 站冇車接照朝早送' : ''), 'order'); }
+const _reseq32 = resequence; resequence = function (P) { _reseq32.apply(this, arguments); try { if (P && P.auto !== 0) preAssign(P); } catch (e) { console.warn('pre', e); } };
+/* 唔夠新鮮：每晚日結 */
+const _dayLog32c = dayLog22; dayLog22 = function (day) { const P = G.plan, fresh = G.dLog22 !== day && P && P.day === day - 1; const r = _dayLog32c.apply(this, arguments);
+  if (fresh && G.dLog22 === day && preOn()) { let n = 0, nf = 0, cost = 0; P.trucks.forEach(tk => tk.stops.forEach((id, i) => { const o = oById(id); if (!o || !o.pre || o.undel || tk.t2 === undefined || i < tk.t2) return; n++;
+      const cg = typeof ordCargo === 'function' ? ordCargo(o) : null, chill = cg ? cg.kg.chl : 1; if (!chill) return; const g = grng(day * 211 + o.id);
+      if (g() < PRE.fresh) { const v = Math.round((PRE.rMin + g() * (PRE.rMax - PRE.rMin)) / 10) * 10; nf++; cost += v; const c = custOf(o); if (c) custStory(c, '隔日貨：冰鮮同菜喺雪櫃過咗一晚，主廚話唔夠新鮮，退 ' + fmt$(v)); } }));
+    if (cost) oneOff(G.s, -cost, '隔日貨唔夠新鮮賠償（' + nf + ' 單）'); (G.preLog = G.preLog || []).push({ day, w: G.s.week, n, nf, cost }); G.preLog = G.preLog.slice(-60); }
+  return r; };
+function preStats() { const L = (G.preLog || []).filter(x => x.w >= G.s.week - 4); return { n: L.reduce((a, x) => a + x.n, 0), nf: L.reduce((a, x) => a + x.nf, 0), cost: L.reduce((a, x) => a + x.cost, 0) }; }
+function preCardHTML() { const on = preOn(), cs = liveCusts(), ok = cs.filter(preCust), st = preStats(), P = G.plan, pp = P && P.pre;
+  const byT = CTYPE.filter(t => PRE.acc[t.id] > 0).map(t => t.name + ' ' + Math.round(PRE.acc[t.id] * 100) + '%').join('、');
+  const opt = (k, t, pro, con) => '<button class="evopt' + ((on ? 1 : 0) === k ? ' now' : '') + '" data-act="preDel" data-v="' + k + '"><b>' + t + ((on ? 1 : 0) === k ? '（而家）' : '') + '</b><ul class="pc2">' + pro.map(x => '<li class="pro">＋ ' + x + '</li>').join('') + con.map(x => '<li class="con">－ ' + x + '</li>').join('') + '</ul></button>';
+  return '<div class="stcard pre"><b>隔日貨下晝送（前一日送，第二日用）</b><p class="hint">肯早一日落單嘅客，張單喺前一日開咗門之後、晚市之前送（17:30 前，避開午市），有人收、即場簽，第二日先用。由朝早送完返倉嘅車行下晝轉。' + ok.length + ' / ' + cs.length + ' 間客肯（估：' + byT + '；酒店有收貨區唔使）。' + (on && pp ? '聽朝：' + pp.moved + ' 站改咗下晝送' + (pp.stay ? '，' + pp.stay + ' 站冇車接照朝早送' : '') + '。' : '') + '</p>' +
+    '<div class="evopts">' + opt(0, '全部朝早送', ['冰鮮蔬果最新鮮', '客唔使早一日落單'], ['全部擠喺 04:00–11:00，朝早要多車、多人凌晨返工；車下晝閒住']) +
+    opt(1, '肯嘅客改前一日下晝送', ['朝早少咗站，遲到少；車下晝都有嘢做（同一架車兩轉）', '下晝有人收貨，唔使鎖匙收貨，少爭拗'], ['冰鮮、菜、蛋奶過一晚：每 100 張有冷貨嘅單約 1.5 張話唔夠新鮮（退 $80–200）', '每架車多一轉油錢 $100；司機工時長咗可能要補水']) + '</div>' +
+    '<p class="hint">近 4 週：' + (st.n ? st.n + ' 站下晝送，' + st.nf + ' 單話唔夠新鮮（退 ' + fmt$(st.cost) + '）' : '未有記錄') + '。數字全部係估；要開「下晝第二轉」先有車接（空間 › 時段運力）。</p></div>'; }
+ACT.preDel = v => { G.s.preDel = +v ? 1 : 0; glog(G.s.preDel ? '開咗隔日貨下晝送：肯嘅客改前一日下晝送' : '隔日貨改返全部朝早送', 'biz', { toast: 1 });
+  if (!G.s.preDel && G.plan) G.plan.trucks.forEach(tk => tk.stops.forEach(id => { const o = oById(id); if (o && o.pre) { delete o.pre; delete o.winT; } }));
+  if (typeof replanIf === 'function') replanIf('改隔日貨下晝送'); renderPanel(); };
+const _bizBody32b = PBODY.biz; PBODY.biz = sub => { const h = _bizBody32b(sub); return sub === 'strat' ? preCardHTML() + h : h; };

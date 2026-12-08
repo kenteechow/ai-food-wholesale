@@ -368,11 +368,23 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.32.1：隔日貨下晝送（用戶「有些可以安排送隔天的貨，這樣貨車遲到和利用率也比較好」） ----------
+        v321 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, k={p:s.preDel, t2:s.trip2, dl:G.dLog22, oo:s.oneoff, ob:JSON.stringify(s.ooBy||{}), sl:s.log.length};
+          const bad=()=>{let n=0; G.plan.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id); if(o&&(o.undel||o.lateW)) n++;})); return n;}, ids=()=>G.plan.trucks.reduce((a,t)=>a.concat(t.stops),[]).sort((x,y)=>x-y).join(',');
+          s.preDel=0; buildPlan(d); pickSched(d); const b0=bad(), i0=ids(); s.preDel=1; buildPlan(d); pickSched(d); const b1=bad(), i1=ids();
+          if(i0!==i1) e.push('改下晝送漏咗或者重複咗站'); const P=G.plan; if(!P.pre) e.push('冇行 preAssign');
+          if(P.pre&&P.pre.moved&&!(b1<=b0+2)) e.push('下晝送令遲到多咗 '+b0+'→'+b1);
+          P.trucks.forEach(tk=>{ if(tk.t2===undefined) return; tk.stops.slice(tk.t2).forEach(id=>{const o=oById(id),c=o&&custOf(o); if(o&&o.pre&&c&&o.arr<recvOpen(c)-0.5) e.push('下晝轉未開門就到');}); });
+          if(liveCusts().some(c=>c.t==='hotel'&&preCust(c))) e.push('酒店都轉隔日');
+          const oo=s.oneoff; G.dLog22=null; dayLog22(d+1); if(!(G.preLog&&G.preLog.length)) e.push('冇記隔日貨');
+          ACT.openP('biz'); ACT.sub('strat'); renderPanel(); if(document.getElementById('panel').innerHTML.indexOf('隔日貨下晝送')<0) e.push('經營策略冇隔日貨卡');
+          s.preDel=k.p; s.oneoff=k.oo; s.ooBy=JSON.parse(k.ob); s.log.length=k.sl; G.dLog22=k.dl; P.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id); if(o){delete o.pre; delete o.winT;}})); buildPlan(d); pickSched(d); G.panel=null; renderPanel(); return e})()""")
+        if v321: errs.append('v0.32.1 %s' % v321)
         # ---------- v0.32.0：替更司機、排車用聽朝休息名單、鎖匙收貨（用戶「可以單獨請個司機替更嗎」「你把送貨沒做好的補上」） ----------
         v320 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, k={w5:s.week5, rel:s.relief, kd:s.kdPol, oo:s.oneoff, dl:G.dLog22, lg:(G.kdLog||[]).length, rl:(G.relLog||[]).length, ob:JSON.stringify(s.ooBy||{}), sl:s.log.length};
           s.week5=1; s.relief=0; const a=driversFor(d); buildPlan(d); if(G.plan.trucks.some(t=>a.rest.indexOf(t.drv)>=0)) e.push('聽朝放假嘅司機都派咗車');
           s.relief=1; const b=driversFor(d); buildPlan(d); const rel=G.plan.trucks.filter(t=>t.relief);
-          if(a.rest.length&&s.veh.length>a.n&&!(b.n>a.n)) e.push('開咗替更冇多車'); if(b.relief>a.rest.length) e.push('替更多過放假人數'); if(rel.length!==b.relief) e.push('替更車數唔對 '+rel.length+' '+b.relief);
+          if(a.rest.length&&s.veh.length>a.n&&!(b.n>a.n)&&!b.reliefMiss) e.push('開咗替更冇多車');   /* 叫唔到人（隨機）唔算錯 */ if(b.relief>a.rest.length) e.push('替更多過放假人數'); if(rel.length!==b.relief) e.push('替更車數唔對 '+rel.length+' '+b.relief);
           if(rel.some(t=>!(t.drvK>1))) e.push('替更唔慢'); const oo=s.oneoff; G.dLog22=null; dayLog22(d+1); const nr=G.plan.trucks.filter(t=>t.relief&&t.stops.length).length; if(nr&&Math.abs((oo-s.oneoff)-nr*RELIEF.pay)>1&&s.kdPol!=='x') { const kd=(G.kdLog||[]).slice(-1)[0]; if(!kd||Math.abs((oo-s.oneoff)-nr*RELIEF.pay-kd.cost-kd.lost*KD.lock)>1) e.push('替更日薪唔啱'); }
           s.relief=0; buildPlan(d); if(G.plan.trucks.some(t=>t.relief)) e.push('關咗仲有替更');
           const c=G.custs.find(x=>{recvOf(x); return x.key&&RECV[x.t].open>0;}); if(c){ if(!isKD(c,RECV[c.t].open-30)) e.push('鎖匙客開門前唔當鎖匙收貨'); if(isKD(c,RECV[c.t].open+5)) e.push('開咗門都當鎖匙收貨'); }
