@@ -144,3 +144,16 @@ function stockOpt(H, ai2) { const have = stockDays(H.c), nm = (CAT.find(x => x.i
 (() => { const st = CNY_ST[2]; if (!st) return; const o0 = st.o;
   Object.defineProperty(st, 'o', { configurable: true, get: () => { const have = stockDays('frozen'), ok = have >= 14;
     return [{ l: '用倉存頂過年', pro: '唔使跟佢加價、唔使預付', con: '過年後要補返貨', dis: ok ? '' : '凍肉存貨得 ' + have + ' 日，要 14 日先頂得過年前兩星期', f: () => '倉入面嘅凍肉同海味夠用過年，冇跟代理入貴貨。' }].concat(o0); } }); })();
+
+/* v0.30.4：「邊個做唔切」係每個星期一引擎計好嘅數；今週改職責、請人要下星期一先計入（用戶「怎麽我轉了3個采購還是不夠做」）
+   每個崗位寫下星期一預計有幾多鐘（改職責頭兩週學嘢效率一半），同埋寫字樓崗位（收單、客服、採購、收數）本身會互相頂 */
+function capNext(did) { let c = 0; G.s.staff.forEach(p => { if (p.role === 'helper' || !ROLES[p.role] || ROLES[p.role].dept !== did) return; c += effH(p); }); return c; }
+const _staffBody304 = PBODY.staff; PBODY.staff = sub => { let h = _staffBody304(sub); if (sub !== 'hours' || !G.wk || !G.wk.cap) return h;
+  h = h.replace('紅＝最後做唔晒。</p>', '紅＝最後做唔晒。<b>改職責、請人、病假要下星期一先計入</b>；改職責頭兩週學嘢，效率一半。收單、客服、採購、收數係寫字樓工作，一個崗位有空就會頂另一個（慢一成半），橙色即係有人頂咗、冇做漏。</p>');
+  DEPTS.forEach(d => { const now = G.wk.cap[d.id] || 0, nx = capNext(d.id); if (Math.abs(nx - now) < Math.max(4, now * 0.05)) return;
+    const tr = G.s.staff.filter(p => ROLES[p.role] && ROLES[p.role].dept === d.id && p.train > 0).length;
+    const i = h.indexOf('<span class="seal">' + d.seal + '</span>'); if (i < 0) return;
+    const j = h.indexOf('</span></div>', h.indexOf('<span class="capv num">', i)); if (j < 0) return;
+    h = h.slice(0, j) + '<br><span class="hint nxcap">下星期一起有約 ' + nx.toFixed(0) + (tr ? '（' + tr + ' 人學緊嘢，效率一半）' : '') + '</span>' + h.slice(j); });
+  return h; };
+const _retrainDo304 = ACT.retrainDo; ACT.retrainDo = (v, b) => { const p = G.s.staff[+b.dataset.k], r0 = p && p.role; _retrainDo304(v, b); if (p && p.role !== r0) toast(p.name + ' 下星期一起計入「邊個做唔切」，頭兩週效率一半'); };

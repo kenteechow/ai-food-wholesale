@@ -368,6 +368,14 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.30.4：改職責下星期一先計入，「邊個做唔切」寫預計（用戶「怎麽我轉了3個采購還是不夠做」） ----------
+        v304 = pg.evaluate("""(()=>{const e=[]; closeModal(); const st=G.s.staff, keep=st.map(p=>[p.role,p.train,p.h]); const cap0=capNext('buy');
+          const k=st.findIndex(p=>p.role==='clerk'); if(k<0) return e; ACT.retrainDo('buyer',{dataset:{k:k}}); closeModal();
+          const exp=cap0+effH(st[k]); if(Math.abs(capNext('buy')-exp)>0.5) e.push('預計唔啱 '+capNext('buy')+' vs '+exp); if(!(st[k].train>0)) e.push('冇學嘢期');
+          if(Math.abs(effH(st[k])-st[k].h*(st[k].spd||1)*0.5*(st[k].ramp>0?0.7:1)+(st[k].absH||0)*0.5*(st[k].spd||1))>1) e.push('學嘢期唔係一半');
+          ACT.openP('staff'); ACT.sub('hours'); renderPanel(); const t=document.getElementById('panel').innerHTML; if(t.indexOf('下星期一先計入')<0) e.push('冇講下星期一先計入'); if(t.indexOf('nxcap')<0) e.push('冇寫下星期預計');
+          st.forEach((p,i)=>{ p.role=keep[i][0]; p.train=keep[i][1]; p.h=keep[i][2]; }); G.panel=null; renderPanel(); return e})()""")
+        if v304: errs.append('v0.30.4 %s' % v304)
         # ---------- v0.30.3：夜更裝車只有過咗 05:00 收工先補水（用戶「倉務要裝車不是他本身應該做的嗎？爲什麽要補水」） ----------
         v303 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P0=G.plan; if(!P0) return e; const keep=G.s.nightLoad, D0=P0.day; G.s.nightLoad=1; buildPlan(D0); const P=G.plan;
           let ot=0; P.trucks.forEach(t=>{ if(t.load) ot+=Math.max(0,t.load.t1-Math.max(t.load.t0,300)); });
