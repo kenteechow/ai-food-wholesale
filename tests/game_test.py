@@ -368,14 +368,22 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.30.3：夜更裝車只有過咗 05:00 收工先補水（用戶「倉務要裝車不是他本身應該做的嗎？爲什麽要補水」） ----------
+        v303 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P0=G.plan; if(!P0) return e; const keep=G.s.nightLoad, D0=P0.day; G.s.nightLoad=1; buildPlan(D0); const P=G.plan;
+          let ot=0; P.trucks.forEach(t=>{ if(t.load) ot+=Math.max(0,t.load.t1-Math.max(t.load.t0,300)); });
+          if(P.nl.ot!==Math.round(ot)) e.push('補水分鐘唔啱 '+P.nl.ot+' vs '+ot); if(P.nl.ot>P.nl.min) e.push('補水多過裝車時間');
+          if(nlOTcost({otm:0})!==0) e.push('全部喺更入面都收補水'); const d=nlOTcost({otm:60}); if(Math.abs(d-Math.round(nlPickWage()*1.5))>1) e.push('過咗收工 60 分鐘補水唔啱 '+d);
+          const h=nlCardHTML(); if(h.indexOf('本份工作')<0||h.indexOf('05:00')<0) e.push('卡冇講更入面唔使補水');
+          G.s.nightLoad=keep; buildPlan(D0); return e})()""")
+        if v303: errs.append('v0.30.3 %s' % v303)
         # ---------- v0.30.2：English 版全部轉英文（片段字典＋逐段譯、名、日期單位） ----------
         v302 = pg.evaluate("""(()=>{const e=[], L0=LANG; closeModal(); langSet('en'); const cjk=t=>(t.match(/[\u3400-\u9fff]/g)||[]).length;
           const T={'八號風球':'Typhoon Signal No. 8','熟客執笠':'Regular customer closed','人手審核':'Human review','成果報告':'Results report','油麻地':'Yau Ma Tei'}; for(const k in T) if(enOf(k)!==T[k]) e.push('譯錯 '+k+' → '+enOf(k));
           [['2027 年 1 月 14 日 06:58','14 Jan 2027'],['按上星期同 1 月 13 日（星期三） 嗰批','Wed 13 Jan'],['長沙灣、旺角、油麻地','Yau Ma Tei'],['發小學飯堂','Fat '],['頭 10 日唔使買貴貨','first 10 days']].forEach(x=>{ const r=enOf(x[0]); if(r.indexOf(x[1])<0||cjk(r)) e.push('句子 '+x[0]+' → '+r); });
-          let n=0, z=0; DOCK.forEach(d=>{ ACT.openP(d[0]); renderPanel(); i18nNode(document.getElementById('panel')); const t=document.getElementById('panel').innerText;   /* MutationObserver 喺下一個 microtask 先轉，測試同步讀就自己轉 */ n+=t.length; z+=cjk(t); });
+          let n=0, z=0; const left=[]; DOCK.forEach(d=>{ ACT.openP(d[0]); renderPanel(); i18nNode(document.getElementById('panel')); const t=document.getElementById('panel').innerText;   /* MutationObserver 喺下一個 microtask 先轉，測試同步讀就自己轉 */ n+=t.length; z+=cjk(t); (t.match(/.{0,12}[\u3400-\u9fff]+.{0,8}/g)||[]).forEach(x=>left.push(d[0]+':'+x)); });
           ['hud-tl','hud-tr','hud-bl'].forEach(id=>{ const el=document.getElementById(id); if(el){ i18nNode(el); n+=el.innerText.length; z+=cjk(el.innerText); } });
-          if(z>3) e.push('面板仲有中文字 '+z+'/'+n);
-          const d0=G.day; EVENTS.forEach(ev=>{ for(let d=0; d<6; d++){ G.day=d0+d*5; try{ const m=ev.make(); if(!m) continue; [m.t,m.b].concat((m.o||[]).map(o=>o.l)).forEach(p=>{ if(typeof p==='string'&&cjk(enOf(p.replace(/<[^>]+>/g,'')))) e.push('事件 '+ev.id+' '+p.slice(0,20)); }); }catch(x){} } }); G.day=d0;
+          if(z>3) e.push('面板仲有中文字 '+z+'/'+n+' '+left.slice(0,6).join(' | '));
+          const d0=G.day, sG=Object.assign({},G), sS=Object.assign({},G.s); EVENTS.forEach(ev=>{ for(let d=0; d<6; d++){ G.day=d0+d*5; try{ const m=ev.make(); if(!m) continue; [m.t,m.b].concat((m.o||[]).map(o=>o.l)).forEach(p=>{ if(typeof p==='string'&&cjk(enOf(p.replace(/<[^>]+>/g,'')))) e.push('事件 '+ev.id+' '+p.slice(0,20)); }); }catch(x){} } }); G.day=d0; Object.keys(G).forEach(k=>{ if(!(k in sG)) delete G[k]; }); Object.assign(G,sG); Object.keys(G.s).forEach(k=>{ if(!(k in sS)) delete G.s[k]; }); Object.assign(G.s,sS);   /* make() 可能改狀態（例如落雨），測完還原 */
           G.panel=null; renderPanel(); langSet(L0); return e.slice(0,12)})()""")
         if v302: errs.append('v0.30.2 %s' % v302)
         # ---------- v0.30.1：存貨夠就可以用倉存頂斷貨，唔夠就灰咗 ----------
