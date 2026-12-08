@@ -141,3 +141,4 @@
 139. 斷貨類事件要加「用倉存頂」就喺 `STOCK_HOLD` 加一行（事件標題 → 貨類、要幾多日、有冇部分頂）；選項放第一個，存貨唔夠一定要 `dis` 寫差幾多日。新年劇情選項而家支援 `dis`。
 
 140. English：加或者改中文字串之後跑 `python3 tools/make_en.py extract`，將 `tools/en/todo.txt` 譯好寫入 `tools/en/out_new_*.tsv`（`編號\t英文`），再跑 `python3 tools/make_en.py` 生成 `src/p_en.js`；唔好直接改 `p_en.js`。插名或者數字嘅句拆開之後寫入 `extra.tsv`（`中文\t英文`）；常用字詞入 `words.tsv`。批量譯完要檢查有冇錯位（例如數字、英文字對唔對得上），v0.30.2 試過成批向後移一格。
+141. 路線點（`routeN(...).pts`）係 Float32Array：用 `concat`、`slice` 拼普通陣列之前要 `Array.from`，唔係會變成一個元素，畫線出錯而地圖停咗更新（v0.30.6 試過）。

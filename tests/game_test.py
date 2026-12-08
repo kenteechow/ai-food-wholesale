@@ -371,7 +371,7 @@ with sync_playwright() as pw:
         # ---------- v0.30.6：送完嘅站（包括分單）變淡、行過嘅路即刻變淡 ----------
         v306 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(!P||!planLive()) return e; const t0=G.t;
           const i=P.trucks.findIndex(tk=>tk.tl&&tk.tl.filter(x=>x.k==='d').length>2); if(i<0) return e; const tk=P.trucks[i], ds=tk.tl.filter(x=>x.k==='d'), legs=truckLegs(tk), x=ds[1];
-          G.t=(x.t0+x.t1)/2; const c=legCut(tk,legs); if(c[0].length!==2) e.push('行緊第二段，行過嘅應該有兩截 '+c[0].length); if(c[1].length!==legs.length-1) e.push('未行嘅段數唔啱');
+          G.t=(x.t0+x.t1)/2; const c=legCut(tk,legs); if(c[0].concat(c[1]).some(l=>Array.from(l).some(v=>typeof v!=='number'||!isFinite(v)))) e.push('切開嘅點唔係數字'); try{ legsD(c[0],0,0.01); legsD(c[1],0,0.01); }catch(z){ e.push('畫唔到切開嘅路 '+z.message); } if(c[0].length!==2) e.push('行緊第二段，行過嘅應該有兩截 '+c[0].length); if(c[1].length!==legs.length-1) e.push('未行嘅段數唔啱');
           const a=c[0][1], b=c[1][0], L=legs[1]; if(Math.hypot(a[a.length-2]-b[0],a[a.length-1]-b[1])>1e-9) e.push('切開位唔接');
           if(Math.abs(a[0]-L[0])>1e-9||Math.abs(b[b.length-1]-L[L.length-1])>1e-9) e.push('頭尾唔啱');
           const s=tk.tl.find(x=>x.k==='s'); G.t=s.t1+0.1; if(!stopDone(tk,s.id)) e.push('落完貨唔當送咗'); G.t=s.t0-0.1; if(stopDone(tk,s.id)) e.push('未落貨當咗送咗');

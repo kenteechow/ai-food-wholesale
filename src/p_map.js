@@ -309,7 +309,7 @@ const _schedBody = PBODY.sched; PBODY.sched = sub => { let h = _schedBody(sub); 
    - 底圖改用 canvas：畫一次存做圖（四邊多留三成），拖動同縮放期間只係搬／縮放張圖，停手先重畫；拉遠只畫大路。以前係成幅 SVG（幾 MB 路線）每郁一下都重畫，所以卡。
    - 路線、站、車仲係 SVG（細，郁得快），疊喺底圖上面。
    - 分區：十八區界線；「分區」分頁按今轉落單客數深淺上色；撳一區就放大去嗰區，右邊列出嗰區每間客（有冇落單、邊架車、幾點到）同去緊嗰區嘅車。 */
-const LCOL = ['#e8483f', '#2f8fe8', '#21a776', '#f2a516', '#a65be0', '#e0559b', '#14a6b8', '#8a6d3b', '#6e7f0f', '#d4561b', '#3a55c9', '#7a7a7a'];
+const LCOL = ['#e8483f', '#2f8fe8', '#21a776', '#f2a516', '#a65be0', '#e0559b', '#14a6b8', '#8a6d3b', '#6e7f0f', '#d4561b', '#3a55c9', '#263238'];   /* v0.30.7：12 號車由灰色改深藍黑，灰色留畀行過嘅路 */
 const MAP = { vb: null, sel: -1, hide: {}, show: {}, simple: 1, drag: null, key: '', zk: '', raf: 0, tab: 'line', dist: null, cache: null, cvb: null, need: 1, settle: 0, lastT: -1, lastVb: '' };
 function mapDirty() { MAP.key = ''; }
 /* v0.8.6 用戶：「地圖頁面先是簡化的不同區邊界，而且會顯示多少車在送，先不會顯示路綫，要在右側按顯示，才會顯示當前路綫」
@@ -439,7 +439,7 @@ function mapDyn(sw) {
   if (anyLine() || MAP.dist !== null) liveCusts().forEach(c => { if (onRoute.has(c.id)) return; const p = custXY(c); h += '<circle class="mcust' + (inD(c) ? '' : ' dim') + '" cx="' + f3(p[0]) + '" cy="' + f3(p[1]) + '" r="' + f3(sw * 3.2) + '"><title>' + esc(c.name) + '（' + c.dist + '，今轉冇單）</title></circle>'; });
   if (P) { const order = P.trucks.map((t, i) => i).filter(lineOn).sort((a, b) => (a === MAP.sel) - (b === MAP.sel));
     order.forEach(i => { const tk = P.trucks[i], col = LCOL[i % LCOL.length], dim = MAP.sel >= 0 && MAP.sel !== i, off = laneOff(i, sw), legs = truckLegs(tk), cut = legCut(tk, legs), pd = cut[0].length ? legsD(cut[0], off, sw) : '', rd = legsD(cut[1], off, sw), wv = sw * (MAP.sel === i ? 6 : 4);
-      if (pd) h += '<path class="mline past' + (dim ? ' dim' : '') + '" data-line="' + i + '" d="' + pd + '" stroke="' + col + '" stroke-width="' + f3(wv) + '"/>';
+      if (pd) h += '<path class="mlcase pastc' + (dim ? ' dim' : '') + '" d="' + pd + '" stroke-width="' + f3(wv + sw * 2.5) + '"/><path class="mline past' + (dim ? ' dim' : '') + '" data-line="' + i + '" d="' + pd + '" stroke="' + col + '" stroke-width="' + f3(wv * 0.8) + '"/>';
       h += '<path class="mlcase' + (dim ? ' dim' : '') + '" d="' + rd + '" stroke-width="' + f3(sw * (MAP.sel === i ? 9 : 6.5)) + '"/><path class="mline' + (dim ? ' dim' : '') + '" data-line="' + i + '" d="' + rd + '" stroke="' + col + '" stroke-width="' + f3(wv) + '"/>'; });
     order.forEach(i => { const tk = P.trucks[i], col = LCOL[i % LCOL.length], dimL = MAP.sel >= 0 && MAP.sel !== i;
       tk.stops.forEach((id, k) => { const o = oById(id), c = custOf(o); if (!c) return; const p = custXY(c), done = /done|late|undel/.test(o.st) || stopDone(tk, id), dim = dimL || !inD(c);

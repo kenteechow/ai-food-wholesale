@@ -868,3 +868,6 @@ body:not(.m-film) #filmsub{display:none}
 .hint.capx{margin:4px 0 8px}
 @media (max-height:760px){.hint1 p{font-size:11px}}
 @media (max-width:860px){.hintbar{max-width:none}}
+/* v0.30.7：行過嘅路好似谷歌地圖咁變淺灰（唔理架車咩顏色），未行嘅照舊車色加白邊 */
+.mline.past { stroke: #8f969e !important; opacity: 0.9; stroke-dasharray: none; } .mlcase.pastc { opacity: 0.9; }
+.mline.past.dim { opacity: 0.2; }
