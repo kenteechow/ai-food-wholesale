@@ -368,6 +368,17 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.30.6：送完嘅站（包括分單）變淡、行過嘅路即刻變淡 ----------
+        v306 = pg.evaluate("""(()=>{const e=[]; const P=G.plan; if(!P||!planLive()) return e; const t0=G.t;
+          const i=P.trucks.findIndex(tk=>tk.tl&&tk.tl.filter(x=>x.k==='d').length>2); if(i<0) return e; const tk=P.trucks[i], ds=tk.tl.filter(x=>x.k==='d'), legs=truckLegs(tk), x=ds[1];
+          G.t=(x.t0+x.t1)/2; const c=legCut(tk,legs); if(c[0].length!==2) e.push('行緊第二段，行過嘅應該有兩截 '+c[0].length); if(c[1].length!==legs.length-1) e.push('未行嘅段數唔啱');
+          const a=c[0][1], b=c[1][0], L=legs[1]; if(Math.hypot(a[a.length-2]-b[0],a[a.length-1]-b[1])>1e-9) e.push('切開位唔接');
+          if(Math.abs(a[0]-L[0])>1e-9||Math.abs(b[b.length-1]-L[L.length-1])>1e-9) e.push('頭尾唔啱');
+          const s=tk.tl.find(x=>x.k==='s'); G.t=s.t1+0.1; if(!stopDone(tk,s.id)) e.push('落完貨唔當送咗'); G.t=s.t0-0.1; if(stopDone(tk,s.id)) e.push('未落貨當咗送咗');
+          G.t=tk.ret+1; if(legCut(tk,legs)[1].length) e.push('返咗倉仲有未行嘅路');
+          const pt=P.trucks.findIndex(t=>t.stops.some(id=>id<0)); if(pt>=0){ const T=P.trucks[pt], id=T.stops.find(id=>id<0), ev=T.tl&&T.tl.find(x=>x.k==='s'&&x.id===id); if(ev){ G.t=ev.t1+0.1; if(!stopDone(T,id)) e.push('分單送完唔變淡'); } }
+          G.t=t0; return e})()""")
+        if v306: errs.append('v0.30.6 %s' % v306)
         # ---------- v0.30.5：地圖撳車號顯示成條路線同全部站（跨區），其他路線收埋 ----------
         v305 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P=G.plan; if(!P||!osmInit().dist) return [e,-1]; ACT.mapOpen();
           const i=P.trucks.findIndex(k=>k.stops.length&&new Set(k.stops.map(id=>custDist(custOf(oById(id))))).size>1); if(i<0) return [e,-1];

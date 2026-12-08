@@ -171,3 +171,20 @@ ACT.mapSel = v => { const i = +v, P = G.plan; if (!P || !P.trucks[i]) return;
   const b = truckBox(i); if (b) mapFitBox(b[0] - 0.3, b[1] - 0.3, b[2] + 0.3, b[3] + 0.3);
   mapDirty(); mapBaseDirty(); };
 const _mapDist305 = ACT.mapDist; ACT.mapDist = v => { MAP.solo = 0; return _mapDist305(v); };
+
+/* v0.30.6：地圖送完嘅站一定變淡、車行過嘅路即刻變淡（行到一半都分開畫）
+   用戶：「送完有些送貨點沒有變透明，而且你看能不能車輛走過那些路綫，路綫就變透明」
+   原因：送貨狀態只更新 G.orders；分單（乾貨另送、冷貨分格，id 係負數）、第二轉等站冇改狀態，所以一直唔變淡；路線以前要成段行完先變淡。
+   而家：睇架車時間線，落完貨（`k:'s'` 嘅 t1）就當送咗；而家行緊嗰段路喺架車位置切開，行過嘅一截變淡。 */
+function stopDone(tk, id) { if (!planLive() || !tk || !tk.tl) return false; for (const x of tk.tl) if (x.k === 's' && x.id === id) return x.t1 <= G.t; return false; }
+function legFrac(x, t) { if (x.stall) { const s = x.stall, te = t < s.at ? t : t < s.at + s.min ? s.at : t - s.min; return clamp((te - x.t0) / Math.max(0.01, x.t1 - s.min - x.t0), 0, 1); } return clamp((t - x.t0) / Math.max(0.01, x.t1 - x.t0), 0, 1); }
+function splitPts(p, f) { let L = 0; for (let k = 2; k < p.length; k += 2) L += Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]); let d = clamp(f, 0, 1) * L; const a = [p[0], p[1]];
+  for (let k = 2; k < p.length; k += 2) { const s = Math.hypot(p[k] - p[k - 2], p[k + 1] - p[k - 1]); if (d <= s) { const u = s ? d / s : 0, q = [p[k - 2] + (p[k] - p[k - 2]) * u, p[k - 1] + (p[k + 1] - p[k - 1]) * u]; a.push(q[0], q[1]); return [a, q.concat(p.slice(k))]; } d -= s; a.push(p[k], p[k + 1]); }
+  return [p.slice(), p.slice(-2)]; }
+function legCut(tk, legs) { if (!planLive() || !tk.tl) { const kd = doneLegs(tk); return [legs.slice(0, kd), legs.slice(kd)]; }
+  const t = G.t; if (t >= tk.ret) return [legs.slice(), []]; let j = 0; const ds = tk.tl.filter(x => x.k === 'd');
+  for (; j < ds.length && j < legs.length; j++) { const x = ds[j]; if (x.t1 <= t) continue; if (x.t0 < t) { const sp = splitPts(legs[j], legFrac(x, t)); return [legs.slice(0, j).concat([sp[0]]), [sp[1]].concat(legs.slice(j + 1))]; } break; }
+  return [legs.slice(0, j), legs.slice(j)]; }
+/* 地圖重畫嘅 key 加埋行車進度：最多每 0.25 秒變一次，快進都唔會每格重砌 */
+const _mapKey306 = mapKey; let MPROG = { t: 0, k: '' };
+mapKey = function () { const k0 = _mapKey306(); const now = performance.now(); if (now - MPROG.t > 250 && G.plan && planLive()) { MPROG.t = now; MPROG.k = G.plan.trucks.map((tk, i) => lineOn(i) && G.t > tk.dep && G.t < tk.ret + 1 ? Math.floor(G.t) : '').join(','); } return k0 + '|' + (planLive() ? MPROG.k : ''); };
