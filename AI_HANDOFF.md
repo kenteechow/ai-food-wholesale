@@ -144,3 +144,4 @@
 141. 路線點（`routeN(...).pts`）係 Float32Array：用 `concat`、`slice` 拼普通陣列之前要 `Array.from`，唔係會變成一個元素，畫線出錯而地圖停咗更新（v0.30.6 試過）。
 142. 新加「揀做法」嘅選項一律用 `segCardHTML`（經營策略款式：一行分段掣、揀咗藍底寫「（而家）」、下面列好處同代價），唔好用 `.evopt` 三格大卡（用戶 v0.32.2 要求）。
 143. three.js r128 嘅 `MeshLambertMaterial` 冇 `flatShading`，加咗會每個物件出警告；game_test 起頁有 THREE 警告就當錯。
+144. 下晝轉（第二轉、隔日貨）搬站要經 `t2Fits`（貨溫）同 `t2CapOK`（每格裝唔裝得落）；下晝更司機喺 `pmCrew`（resequence 最後一步）分，唔好喺第二轉之前分。

@@ -95,7 +95,7 @@ function preAssign(P) { if (!P || P.auto === 0 || !preOn() || !osmInit()) return
   host.forEach(h => { const tk = P.trucks[h.i]; h.r1 = tk.t2 !== undefined ? T2_RET : (tk.stops.length ? tk.ret : (tk.dep || loadStart() + 35)); });
   cands.forEach(({ o, h: src }) => { let best = null;
     host.forEach(h => { const H = P.trucks[h.i]; if (H.hire || h.r1 > 14 * 60) return;
-      const cap = capOf(H), bx = boxesOf(h.L.concat([o])); if (bx.box > cap.box || bx.kg > cap.kg) return;
+      const cap = capOf(H), bx = boxesOf(h.L.concat([o])); if (bx.box > cap.box || bx.kg > cap.kg) return; if (typeof t2Fits === 'function' && !t2Fits(o, H)) return; if (typeof t2CapOK === 'function' && !t2CapOK(H, h.L.concat([o]))) return;
       const TH = seqTools(h.i, H.dep, d0, Math.max(h.r1, 12 * 60) + T2_LOAD + bx.box * 0.3); for (let k = 0; k <= h.L.length; k++) { const L2 = h.L.slice(0, k).concat([o], h.L.slice(k));
         let tt = TH.t0, cur = d0; L2.forEach(x => { tt += TH.tt(cur, TH.nd(x)) + TH.u * stopUnK(x); cur = TH.nd(x); }); if (tt + TH.tt(cur, d0) > (typeof drvEnd === 'function' ? Math.min(T2_END, drvEnd(H)) : T2_END)) continue;
         const c = TH.lateCost(L2, TH.t0, d0) + 2 * TH.kmOf(L2) - (TH.lateCost(h.L, TH.t0, d0) + 2 * (h.L.length ? TH.kmOf(h.L) : 0)); if (!best || c < best.c) best = { h, L2, c }; } });

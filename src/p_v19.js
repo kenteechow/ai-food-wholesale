@@ -36,7 +36,7 @@ function trip2Assign(P) { if (!P || P.auto === 0 || !osmInit()) return; const da
   cands.sort((a, b) => (b.o.lateW - a.o.lateW) || (winOf(a.o) - winOf(b.o)));
   cands.forEach(({ o, si }) => { const S = P.trucks[si], TS = seqTools(si, S.dep), Ls = S.stops.map(oById).filter(Boolean), Ls2 = Ls.filter(x => x !== o);
     const gainS = TS.lateCost(Ls, S.dep + 6, d0) - TS.lateCost(Ls2, S.dep + 6, d0) + 2 * (TS.kmOf(Ls) - TS.kmOf(Ls2)); let best = null;
-    host.forEach(h => { if (h.i === si) return; const H = P.trucks[h.i], cap = capOf(H), bx = boxesOf(h.L.concat([o])); if (bx.box > cap.box || bx.kg > cap.kg) return;
+    host.forEach(h => { if (h.i === si) return; const H = P.trucks[h.i], cap = capOf(H), bx = boxesOf(h.L.concat([o])); if (bx.box > cap.box || bx.kg > cap.kg) return; if (typeof t2Fits === 'function' && !t2Fits(o, H)) return;   /* v0.33.1：凍冷貨要有啱嘅格 */ if (typeof t2CapOK === 'function' && !t2CapOK(H, h.L.concat([o]))) return;
       const TH = seqTools(h.i, H.dep, d0, h.r1 + T2_LOAD + bx.box * 0.3); for (let k = 0; k <= h.L.length; k++) { const L2 = h.L.slice(0, k).concat([o], h.L.slice(k));
         const c0 = TH.lateCost(h.L, TH.t0, d0) + 2 * (h.L.length ? TH.kmOf(h.L) : 0), c1 = TH.lateCost(L2, TH.t0, d0) + 2 * TH.kmOf(L2); let tt = TH.t0, cur = d0; L2.forEach(x => { tt += TH.tt(cur, TH.nd(x)) + TH.u * stopUnK(x); cur = TH.nd(x); });
         if (tt + TH.tt(cur, d0) > (typeof drvEnd === 'function' ? Math.min(T2_END, drvEnd(H)) : T2_END)) continue;   /* v0.22.0：司機每日工時上限 */ const net = gainS - (c1 - c0); if (net > 3 && (!best || net > best.net)) best = { h, L2, net }; } });

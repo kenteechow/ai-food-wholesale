@@ -888,3 +888,8 @@ body:not(.m-film) #filmsub{display:none}
 .grh { margin: 8px 0 2px; font-size: 12px; color: var(--mute); font-weight: 700; } .grw { align-items: start; } .grw > div { background: var(--panel); }
 /* v0.33.0：dock「空間同車隊」長咗，1500 以下收窄少少唔好壓住門面掣 */
 @media (max-width: 1500px) { .dockbar button { padding: 6px 6px; font-size: 13px; } .dockbar .dsep { margin: 6px 1px; } }
+/* v0.33.1 排程車卡更表 */
+.crew { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; margin: 2px 0 4px; color: var(--mute); }
+.crew b { color: var(--txt, inherit); font-weight: 700; } .crew small { color: var(--mute); }
+.crew .sh { font-size: 10.5px; padding: 1px 7px; border-radius: 99px; font-weight: 700; } .crew .sh.am { background: #2c4a7a; color: #cfe0ff; } .crew .sh.pm { background: #6a4a1c; color: #ffe2b0; } .crew .arr { opacity: .7; }
+.schhelp { margin: 4px 0 8px; } .schhelp summary { cursor: pointer; font-size: 12px; color: var(--mute); }

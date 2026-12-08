@@ -268,7 +268,10 @@ with sync_playwright() as pw:
           const sv=JSON.stringify(P.trucks.map(t=>t.stops)), day0=P.day, t0=G.t;
           const tk=P.trucks.find(t=>t.stops.length>=3); if(!tk) return ['冇一架車有三站'];
           const a=oById(tk.stops[0]), b=oById(tk.stops[1]); const ca=G.custs.find(x=>x.id===a.cid), cb=G.custs.find(x=>x.id===b.cid);
-          if(Math.abs((b.arr-a.leave)-legMin(custNode(ca),custNode(cb))-(b.late&&!b.out?b.jam||0:0))>1.01) e.push('到達時間唔係按路程計');
+          /* v0.33.1：揀中間冇等開門、等午市、停低嘅兩站先比（以前揀頭兩站，遇到等就偶然失敗） */
+          const clean=(T,j)=>{const x=oById(T.stops[j]),y=oById(T.stops[j+1]); return x&&y&&!y.wOpen&&!(T.tl||[]).some(q=>q.k==='w'&&q.t0>=x.leave-0.01&&q.t1<=y.arr+0.01)&&!(T.tl||[]).some(q=>q.k==='d'&&q.stall&&q.t0>=x.leave-0.01&&q.t1<=y.arr+0.01);};
+          let pr=null; P.trucks.forEach(T=>{ if(pr) return; for(let j=0;j+1<Math.min(T.stops.length,8);j++) if(clean(T,j)){ pr=[oById(T.stops[j]),oById(T.stops[j+1])]; break; } });
+          if(pr){ const a2=pr[0], b2=pr[1], c2=G.custs.find(x=>x.id===a2.cid), d2=G.custs.find(x=>x.id===b2.cid); if(Math.abs((b2.arr-a2.leave)-legMin(custNode(c2),custNode(d2))-(b2.late&&!b2.out?b2.jam||0:0))>1.01) e.push('到達時間唔係按路程計'); }
           if(!(tk.km>0)) e.push('冇計公里');
           P.day=G.day; let oid=null, ti=-1, si=-1; P.trucks.some((t0,a)=>t0.stops.some(id=>{const k=P.trucks.findIndex((t,i)=>i!==a&&t.stops.length&&stopFits(oById(id),t)&&capFits(t,oById(id)));if(k>=0){oid=id;ti=k;si=a;return true;}return false;}));   /* v0.13.1：車種分咗五類，搵一對夾得埋嘅車試 */
           if(ti<0) console.log('v0.8.1 呢局冇兩架夾得埋嘅車，跳過改站'); else if(!moveStopTo(oid,ti,1)) e.push('未出車都改唔到站'); else if(P.trucks[ti].stops.indexOf(oid)!==1) e.push('插錯位 '+P.trucks[ti].stops.indexOf(oid));
@@ -369,6 +372,18 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.33.1：下晝轉貨溫規則、下晝更司機換更同更表、載貨按每轉計（用戶「雙溫車可以裝常溫和乾貨嗎？…會顯示司機名字和正在走的更表嗎」） ----------
+        v331 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, k={p:s.preDel}, dr=s.staff.filter(p=>p.role==='driver'), last=dr[dr.length-1], pm0=last?last.pm:0;
+          const fo=G.orders.find(o=>o.day===d&&!o.miss&&ordCargo(o).box.frz>0); if(fo){ if(t2Fits(fo,{cls:'dry'})) e.push('凍貨上咗常溫車'); if(!t2Fits(fo,{cls:'dual'})) e.push('雙溫車唔接凍貨'); }
+          const dy=G.orders.find(o=>o.day===d&&!o.miss&&ordCargo(o).box.dry>0&&!(ordCargo(o).box.frz>0)&&!(ordCargo(o).box.chl>0)); if(dy&&!t2Fits(dy,{cls:'dual'})) e.push('下晝轉雙溫車唔接乾貨');
+          s.preDel=1; if(last) last.pm=1; buildPlan(d); pickSched(d); const P=G.plan;
+          P.trucks.forEach(tk=>{ if(tk.t2===undefined) return; tk.stops.slice(tk.t2).forEach(id=>{const o=oById(id); if(o&&!t2Fits(o,tk)) e.push('下晝轉貨溫唔啱');}); if(!t2CapOK(tk,tk.stops.slice(tk.t2).map(oById).filter(Boolean))&&tk.stops.slice(tk.t2).length>1) e.push('下晝轉超格'); });
+          const pmT=P.trucks.filter(t=>t.pmD); if(last&&P.trucks.some(t=>t.t2!==undefined)&&!pmT.length) e.push('有下晝轉但冇派下晝更');
+          pmT.forEach(tk=>{ if(tk.pmRun) return; const st=tk.stops.slice(tk.t2).map(oById).filter(Boolean); if(st.some(o=>o.arr<PM_START)) e.push('下晝更未返工就送'); if(crewHTML(tk).indexOf('下晝更')<0) e.push('更表冇下晝更'); });
+          P.trucks.forEach(tk=>{ if(tk.t2!==undefined&&tk.t2>0){ const z=truckLoad(tk); if(!z.trips) e.push('載貨冇分轉'); } });
+          openP('sched','deliver'); const h=document.getElementById('panel').innerHTML; if(h.indexOf('class="crew"')<0) e.push('車卡冇更表'); if(h.indexOf('schhelp')<0) e.push('說明冇收埋');
+          s.preDel=k.p; if(last) last.pm=pm0; G.orders.forEach(o=>{delete o.pre; delete o.winT;}); if(G.plan&&G.plan.parts) Object.values(G.plan.parts).forEach(o=>{ if(o){delete o.pre; delete o.winT;} }); buildPlan(d); pickSched(d); G.panel=null; renderPanel(); return e})()""")
+        if v331: errs.append('v0.33.1 %s' % v331)
         # ---------- v0.33.0：第二日時間、司機凌晨更／下晝更、dock 全名、司機同車平衡（用戶「有些時間要改成"第二天"…司機要可以調整為凌晨更/下午更…提供一個司機和車輛的平衡建議」） ----------
         v330 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P=G.plan; if(!P) return e;
           const o=G.orders.find(x=>x.day===P.day&&!x.miss), c=o&&custOf(o); if(o){ const d0=G.day; G.day=P.day; const a=winTxt(o,c); G.day=P.day+1; const b=winTxt(o,c); G.day=d0; if(a.indexOf('第二日')<0) e.push('截單後冇寫第二日 '+a); if(b.indexOf('第二日')>=0) e.push('當日都寫第二日'); }
@@ -391,7 +406,7 @@ with sync_playwright() as pw:
           if(liveCusts().some(c=>c.t==='hotel'&&preCust(c))) e.push('酒店都轉隔日');
           const oo=s.oneoff; G.dLog22=null; dayLog22(d+1); if(!(G.preLog&&G.preLog.length)) e.push('冇記隔日貨');
           ACT.openP('biz'); ACT.sub('strat'); renderPanel(); if(document.getElementById('panel').innerHTML.indexOf('隔日貨下晝送')<0) e.push('經營策略冇隔日貨卡');
-          s.preDel=k.p; s.oneoff=k.oo; s.ooBy=JSON.parse(k.ob); s.log.length=k.sl; G.dLog22=k.dl; P.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id); if(o){delete o.pre; delete o.winT;}})); buildPlan(d); pickSched(d); G.panel=null; renderPanel(); return e})()""")
+          s.preDel=k.p; s.oneoff=k.oo; s.ooBy=JSON.parse(k.ob); s.log.length=k.sl; G.dLog22=k.dl; G.orders.forEach(o=>{delete o.pre; delete o.winT;}); if(G.plan&&G.plan.parts) Object.values(G.plan.parts).forEach(o=>{ if(o){delete o.pre; delete o.winT;} }); buildPlan(d); pickSched(d); G.panel=null; renderPanel(); return e})()""")
         if v321: errs.append('v0.32.1 %s' % v321)
         # ---------- v0.32.0：替更司機、排車用聽朝休息名單、鎖匙收貨（用戶「可以單獨請個司機替更嗎」「你把送貨沒做好的補上」） ----------
         v320 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, k={w5:s.week5, rel:s.relief, kd:s.kdPol, oo:s.oneoff, dl:G.dLog22, lg:(G.kdLog||[]).length, rl:(G.relLog||[]).length, ob:JSON.stringify(s.ooBy||{}), sl:s.log.length};
