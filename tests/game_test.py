@@ -372,6 +372,17 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.35.0：司機最多 12 個鐘、下晝更換更配貨、更表週曆（用戶「不需要讓一個司機做15小時。司機最多能做12小時吧…你把時間表改成類似圖片這種」） ----------
+        v350 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, dr=s.staff.filter(p=>p.role==='driver'), pm0=dr.map(p=>p.pm), dm=s.drvMax;
+          if(DRV_OPT.some(x=>x>12)) e.push('上限仲有超過 12'); s.drvMax=14; if(drvMax()>12) e.push('drvMax 超過 12'); s.drvMax=dm;
+          const chk=tag=>{ G.plan.trucks.forEach(tk=>{ if(tk.hire||!tk.stops.length) return; const x=drvShift(tk); if(!x) return; const am=tk.pmD&&tk.t2!==undefined?tkMornH(tk):x.h; if(am>drvMax()+0.25) e.push(tag+' 凌晨更做 '+am.toFixed(1)+' 個鐘'); if(tk.pmD&&tk.t2!==undefined&&!tk.pmRun){ if((tk.ret-PM_START)/60>drvMax()+0.25) e.push(tag+' 下晝更超時'); const st=tk.stops.slice(tk.t2).map(oById).filter(Boolean); if(st.some(o=>!o.undel&&o.arr<PM_START)) e.push(tag+' 下晝更未返工就送'); } }); };
+          buildPlan(d); pickSched(d); chk('冇下晝更'); const ids0=G.plan.trucks.reduce((a,t)=>a.concat(t.stops),[]).concat(G.plan.cutIds||[]).sort((a,b)=>a-b).join(',');
+          (G.plan.cutIds||[]).forEach(id=>{const o=oById(id); if(!o||!o.undel) e.push('剪咗嘅站唔係冇送到');});
+          dr.slice(0,Math.max(1,Math.floor(dr.length/4))).forEach(p=>p.pm=1); buildPlan(d); pickSched(d); chk('有下晝更'); if(!G.plan.trucks.some(t=>t.pmD)) e.push('有下晝更但冇換更');
+          const sp=G.plan.trucks.find(t=>t.split); if(sp&&!(sp.ev||[]).some(x=>x.split&&x.fromT>=0)) e.push('換更冇等 12:00');
+          openP('staff','roster'); const h=document.getElementById('panel').innerHTML; if(h.indexOf('class="rgrid"')<0||h.indexOf('rcard')<0) e.push('更表唔係週曆');
+          dr.forEach((p,i)=>p.pm=pm0[i]); buildPlan(d); pickSched(d); G.panel=null; renderPanel(); return e})()""")
+        if v350: errs.append('v0.35.0 %s' % v350)
         # ---------- v0.34.1：撳掣唔會自動向下捲（用戶「爲什麽我在ui 上面調數字就會莫名其妙自動往下滑」「按什麽也是」） ----------
         v341 = pg.evaluate("""(async()=>{const e=[]; closeModal(); const W=ms=>new Promise(r=>setTimeout(r,ms));
           const T=[['stock','plan','[data-act="invD"][data-v="1"]','[data-act="invD"][data-v="-1"]'],['biz','strat','[data-act="kdPol"][data-v="photo"]','[data-act="kdPol"][data-v="basic"]'],['staff','hire','[data-act="hirePm"][data-v="1"]','[data-act="hirePm"][data-v="0"]']];
@@ -384,8 +395,8 @@ with sync_playwright() as pw:
           const ks=[...Array(7)].map((_,i)=>dowK(G.day+i)); if(Math.max(...ks)-Math.min(...ks)<0.08) e.push('每日單量冇變'); if(ks.some(x=>!(x>0.5&&x<1.6))) e.push('單量倍數出界');
           const d1=G.day+1, w0=d1-(d1%7); let sm=0,n=0; for(let i=0;i<7;i++){ const dd=w0+i; if(!delivDay(dd)) continue; sm+=dowK(dd-1); n++; } if(Math.abs(sm/n-1)>0.02) e.push('一星期總數變咗 '+(sm/n).toFixed(3));
           s.days7=1; G.days7=1; const p=s.staff[0]; p.rest=2; if(rsCell(p, G.day+((2-G.day%7+7)%7)).k!=='rest') e.push('休息日格唔係休');
-          openP('staff','roster'); let h=document.getElementById('panel').innerHTML; if(h.indexOf('預計單量')<0||h.indexOf('class="sch roster"')<0) e.push('冇更表');
-          const dd=G.day+((4-G.day%7+7)%7); ACT.rsRest('4',{dataset:{k:'0'}}); if(p.rest!==4) e.push('撳格改唔到休息日');
+          openP('staff','roster'); let h=document.getElementById('panel').innerHTML; if(h.indexOf('rgrid')<0) e.push('冇更表');
+          ACT.rsRest('4',{dataset:{k:'0'}}); if(p.rest!==4) e.push('撳格改唔到休息日');
           s.days7=0; G.days7=0; s.week5=0; ACT.rsRest('3',{dataset:{k:'0'}}); if(p.rest!==4) e.push('六日工作周都改到');
           s.days7=k.d7; G.days7=k.g7; s.staff.forEach((q,i)=>q.rest=k.r[i]); G.panel=null; renderPanel(); return e})()""")
         if v340: errs.append('v0.34.0 %s' % v340)
@@ -394,7 +405,7 @@ with sync_playwright() as pw:
           const fo=G.orders.find(o=>o.day===d&&!o.miss&&ordCargo(o).box.frz>0); if(fo){ if(t2Fits(fo,{cls:'dry'})) e.push('凍貨上咗常溫車'); if(!t2Fits(fo,{cls:'dual'})) e.push('雙溫車唔接凍貨'); }
           const dy=G.orders.find(o=>o.day===d&&!o.miss&&ordCargo(o).box.dry>0&&!(ordCargo(o).box.frz>0)&&!(ordCargo(o).box.chl>0)); if(dy&&!t2Fits(dy,{cls:'dual'})) e.push('下晝轉雙溫車唔接乾貨');
           s.preDel=1; if(last) last.pm=1; buildPlan(d); pickSched(d); const P=G.plan;
-          P.trucks.forEach(tk=>{ if(tk.t2===undefined) return; tk.stops.slice(tk.t2).forEach(id=>{const o=oById(id); if(o&&!t2Fits(o,tk)) e.push('下晝轉貨溫唔啱');}); if(!t2CapOK(tk,tk.stops.slice(tk.t2).map(oById).filter(Boolean))&&tk.stops.slice(tk.t2).length>1) e.push('下晝轉超格'); });
+          P.trucks.forEach(tk=>{ if(tk.t2===undefined) return; tk.stops.slice(tk.t2).forEach(id=>{const o=oById(id); if(o&&!t2Fits(o,tk)) e.push('下晝轉貨溫唔啱');}); if(!tk.split&&!t2CapOK(tk,tk.stops.slice(tk.t2).map(oById).filter(Boolean))&&tk.stops.slice(tk.t2).length>1) e.push('下晝轉超格');   /* 換更拆開嘅車：下晝段係原本一車貨嘅一部分 */ });
           const pmT=P.trucks.filter(t=>t.pmD); if(last&&P.trucks.some(t=>t.t2!==undefined)&&!pmT.length) e.push('有下晝轉但冇派下晝更');
           pmT.forEach(tk=>{ if(tk.pmRun) return; const st=tk.stops.slice(tk.t2).map(oById).filter(Boolean); if(st.some(o=>o.arr<PM_START)) e.push('下晝更未返工就送'); if(crewHTML(tk).indexOf('下晝更')<0) e.push('更表冇下晝更'); });
           P.trucks.forEach(tk=>{ if(tk.t2!==undefined&&tk.t2>0){ const z=truckLoad(tk); if(!z.trips) e.push('載貨冇分轉'); } });
@@ -415,7 +426,7 @@ with sync_playwright() as pw:
         if v330: errs.append('v0.33.0 %s' % v330)
         # ---------- v0.32.1：隔日貨下晝送（用戶「有些可以安排送隔天的貨，這樣貨車遲到和利用率也比較好」） ----------
         v321 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, k={p:s.preDel, t2:s.trip2, dl:G.dLog22, oo:s.oneoff, ob:JSON.stringify(s.ooBy||{}), sl:s.log.length};
-          const bad=()=>{let n=0; G.plan.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id); if(o&&(o.undel||o.lateW)) n++;})); return n;}, ids=()=>G.plan.trucks.reduce((a,t)=>a.concat(t.stops),[]).sort((x,y)=>x-y).join(',');
+          const bad=()=>{let n=0; G.plan.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id); if(o&&(o.undel||o.lateW)) n++;})); return n;}, ids=()=>G.plan.trucks.reduce((a,t)=>a.concat(t.stops),[]).concat(G.plan.cutIds||[]).sort((x,y)=>x-y).join(',');
           s.preDel=0; buildPlan(d); pickSched(d); const b0=bad(), i0=ids(); s.preDel=1; buildPlan(d); pickSched(d); const b1=bad(), i1=ids();
           if(i0!==i1) e.push('改下晝送漏咗或者重複咗站'); const P=G.plan; if(!P.pre) e.push('冇行 preAssign');
           if(P.pre&&P.pre.moved&&!(b1<=b0+2)) e.push('下晝送令遲到多咗 '+b0+'→'+b1);

@@ -1,0 +1,33 @@
+6383	Back to depot: shift change, reload
+6384	Back to depot: shift change, reload; early driver finishes, afternoon driver 
+6385	Driver has worked the full 
+6386	 hours and must stop
+6387	 hours and must stop: 
+6388	 stops with no driver, moved to tomorrow
+6389	 stops moved to afternoon-shift trucks
+6390	. Hiring afternoon-shift drivers or using relief drivers reduces this
+6391	 stops with no driver
+6392	: drivers have worked the full 
+6393	 hours and must stop (
+6394	); they'll be delivered tomorrow. Afternoon-shift drivers (shift change and reload), relief drivers or next-day afternoon delivery reduce this.
+6395	Morning
+6396	Afternoon
+6397	H
+6398	S
+6399	" data-tip="Click: change rest day of 
+6400	">
+6401	 · no delivery
+6402	Nobody
+6403	Off
+6404	Sick / off
+6405	New
+6406	Waiting to start
+6407	 starts
+6408	vs est.
+6409	 (high)
+6410	 (low)
+6411	">Drivers
+6412	">Warehouse
+6413	Click a card to move that person's rest day to that day (from the next route planning).
+6414	Drivers work at most 
+6415	 hours a day; with afternoon-shift drivers, the longest trucks come back at midday for a shift change and reload, and the early driver finishes. Daily orders vary by delivery weekday (est.), with the weekly total unchanged. "Est." scales tomorrow's trucks and last week's warehouse hours by order volume. Red = short-staffed.
