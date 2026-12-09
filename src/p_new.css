@@ -899,3 +899,5 @@ body:not(.m-film) #filmsub{display:none}
 .roster tr.grp td { text-align: left; font-weight: 700; padding-top: 8px; color: var(--mute); background: transparent; } .roster tr.grp small { font-weight: 400; margin-left: 6px; }
 .roster td.rs.on { background: rgba(80,160,255,.14); } .roster td.rs.rest { background: rgba(255,255,255,.04); color: var(--mute); } .roster td.rs.sick { background: rgba(255,90,90,.22); } .roster td.rs.close { color: var(--mute); font-size: 10.5px; } .roster td.rs.wait { color: var(--mute); font-size: 10.5px; }
 .roster td.rs.ed { cursor: pointer; } .roster td.rs.ed:hover { outline: 1px solid var(--s1); } .roster tr.sum td { font-weight: 700; border-top: 1px solid var(--line); } .roster tr.sum td.bad { color: var(--neg); } .roster tr.sum small { font-weight: 400; color: var(--mute); margin-left: 3px; }
+/* v0.34.1：用戶「爲什麽我在ui 上面調數字就會莫名其妙自動往下滑」「按什麽也是」：面板每撳一下成頁重砌，瀏覽器嘅捲動錨定（scroll anchoring）會以為上面內容變咗而自動向下捲。全部關咗，捲動位置由 renderPanel 自己保留。 */
+html, body, body * { overflow-anchor: none !important; }

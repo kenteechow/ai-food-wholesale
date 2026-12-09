@@ -372,6 +372,13 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.34.1：撳掣唔會自動向下捲（用戶「爲什麽我在ui 上面調數字就會莫名其妙自動往下滑」「按什麽也是」） ----------
+        v341 = pg.evaluate("""(async()=>{const e=[]; closeModal(); const W=ms=>new Promise(r=>setTimeout(r,ms));
+          const T=[['stock','plan','[data-act="invD"][data-v="1"]','[data-act="invD"][data-v="-1"]'],['biz','strat','[data-act="kdPol"][data-v="photo"]','[data-act="kdPol"][data-v="basic"]'],['staff','hire','[data-act="hirePm"][data-v="1"]','[data-act="hirePm"][data-v="0"]']];
+          for(const [p,s,a,b] of T){ openP(p,s); await W(80); const pb=document.querySelector('#panel .pbody'); if(!pb||pb.scrollHeight<pb.clientHeight+150) continue; pb.scrollTop=150; await W(80);
+            for(const sel of [a,b]){ const bt=document.querySelector('#panel '+sel); if(!bt) { e.push(p+' 冇掣 '+sel); continue; } bt.click(); await W(150); const pb2=document.querySelector('#panel .pbody'); if(Math.abs(pb2.scrollTop-Math.min(150,pb2.scrollHeight-pb2.clientHeight))>2) e.push(p+'/'+s+' 撳完捲咗去 '+pb2.scrollTop); } }
+          G.panel=null; renderPanel(); return e})()""")
+        if v341: errs.append('v0.34.1 %s' % v341)
         # ---------- v0.34.0：員工更表、每日單量按星期幾變（用戶「員工這裏加一個更表…你可以在周末看情況加減訂單，我對應安排人手」） ----------
         v340 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, k={d7:s.days7, g7:G.days7, r:s.staff.map(p=>p.rest)};
           const ks=[...Array(7)].map((_,i)=>dowK(G.day+i)); if(Math.max(...ks)-Math.min(...ks)<0.08) e.push('每日單量冇變'); if(ks.some(x=>!(x>0.5&&x<1.6))) e.push('單量倍數出界');

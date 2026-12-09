@@ -41,3 +41,7 @@ ACT.rsRest = (v, b) => { const i = +b.dataset.k, p = G.s.staff[i], dow = +v; if 
   if (G.plan && typeof replanIf === 'function' && (p.role === 'driver' || p.role === 'helper')) replanIf(p.name + ' 改休息日'); renderPanel(); };
 const _staffSubs35 = PDEF.staff.subs; PDEF.staff.subs = () => { const L = _staffSubs35(); const i = L.findIndex(x => x[0] === 'list'); const off = G.s.staff.filter(p => rsCell(p, G.day + 1).k !== 'on').length; L.splice(i + 1, 0, ['roster', '更表', off ? '聽日 ' + off + ' 人休' : '']); return L; };
 const _staffBody35 = PBODY.staff; PBODY.staff = sub => sub === 'roster' ? rosterHTML() : _staffBody35(sub);
+/* v0.34.1：面板重砌之後，後面嘅包裝（說明框、分組、篩選）會再改內容高度，令保留咗嘅捲動位置走咗；喺最外層最後再還原一次（同一個面板同分頁先還原） */
+let _rpKey341 = null;
+const _renderPanel341 = renderPanel; renderPanel = function () { const el = document.getElementById('panel'), b = el && el.querySelector('.pbody'), st = b ? b.scrollTop : 0, key = G && G.panel ? G.panel.id + '/' + (G.panel.sub || '') : null;
+  const r = _renderPanel341.apply(this, arguments); const b2 = el && el.querySelector('.pbody'); if (b2 && b && b2 !== b && key && key === _rpKey341 && Math.abs(b2.scrollTop - st) > 1) b2.scrollTop = st; _rpKey341 = key; return r; };
