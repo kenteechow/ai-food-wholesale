@@ -372,6 +372,14 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.35.4：隔日貨下晝送唔切改聽朝送，唔當冇送到（用戶「這不第二天才要送到嗎，怎麽沒送到」） ----------
+        v354 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=planLive()?G.day:P0.day, keep=s.preDel; s.preDel=1;
+          buildPlan(d); pickSched(d); const P=G.plan; P.trucks.forEach(tk=>tk.stops.forEach((id,i)=>{ const o=oById(id); if(!o||!o.pre||!(tk.pmRun||(tk.t2!==undefined&&i>=tk.t2))) return; if(o.undel) e.push('下晝轉隔日貨仲有冇送到'); else if(o.arr>PRE.win+0.5) e.push('下晝轉隔日貨 17:30 後先到 '+hm(o.arr)); }));
+          (P.cutIds||[]).forEach(id=>{const o=oById(id); if(o&&o.pre) e.push('隔日貨被剪走當冇送到');}); (P.preBack||[]).forEach(id=>{const o=oById(id); if(!o||o.undel||!o.preBack) e.push('改聽朝送嘅單標記唔啱'); if(P.trucks.some(t=>t.stops.includes(id))) e.push('改聽朝送嘅站仲喺車上');});
+          if(winTxt({pre:1},null).indexOf('先用')<0) e.push('隔日貨字眼冇講幾時用');
+          if((P.preBack||[]).length){ openP('sched','deliver'); if(document.getElementById('panel').innerHTML.indexOf('隔日貨改聽朝送')<0) e.push('排程冇講改聽朝送'); }
+          s.preDel=keep; G.orders.forEach(o=>{delete o.pre; delete o.winT; if(!o.preNext) delete o.preBack;}); buildPlan(P0.day); pickSched(P0.day); G.panel=null; renderPanel(); return e})()""")
+        if v354: errs.append('v0.35.4 %s' % v354)
         # ---------- v0.35.3：車廂加兩成（用戶「加2成車廂空間和可放的箱子」） ----------
         v353 = pg.evaluate("""(()=>{const e=[]; const W={truck:110,chill:110,dual:105,dry:130,van:45}; for(const k in W){ const r=VCAP[k].box/W[k]; if(Math.abs(r-1.2)>0.01) e.push(k+' 唔係加兩成 '+VCAP[k].box); }
           if(VCAP.dual.frz+VCAP.dual.chl!==VCAP.dual.box) e.push('雙溫車兩格加埋唔等於總箱數'); if(VCAP.dry.kg!==2500||VCAP.truck.kg!==2000) e.push('載重唔應該改'); return e})()""")
@@ -451,7 +459,7 @@ with sync_playwright() as pw:
         if v330: errs.append('v0.33.0 %s' % v330)
         # ---------- v0.32.1：隔日貨下晝送（用戶「有些可以安排送隔天的貨，這樣貨車遲到和利用率也比較好」） ----------
         v321 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, k={p:s.preDel, t2:s.trip2, dl:G.dLog22, oo:s.oneoff, ob:JSON.stringify(s.ooBy||{}), sl:s.log.length};
-          const bad=()=>{let n=0; G.plan.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id); if(o&&(o.undel||o.lateW)) n++;})); return n;}, ids=()=>G.plan.trucks.reduce((a,t)=>a.concat(t.stops),[]).concat(G.plan.cutIds||[]).sort((x,y)=>x-y).join(',');
+          const bad=()=>{let n=0; G.plan.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id); if(o&&(o.undel||o.lateW)) n++;})); return n;}, ids=()=>G.plan.trucks.reduce((a,t)=>a.concat(t.stops),[]).concat(G.plan.cutIds||[],G.plan.preBack||[]).sort((x,y)=>x-y).join(',');
           s.preDel=0; buildPlan(d); pickSched(d); const b0=bad(), i0=ids(); s.preDel=1; buildPlan(d); pickSched(d); const b1=bad(), i1=ids();
           if(i0!==i1) e.push('改下晝送漏咗或者重複咗站'); const P=G.plan; if(!P.pre) e.push('冇行 preAssign');
           if(P.pre&&P.pre.moved&&!(b1<=b0+2)) e.push('下晝送令遲到多咗 '+b0+'→'+b1);

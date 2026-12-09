@@ -26,3 +26,21 @@ const _schedBody38 = PBODY.sched; PBODY.sched = sub => { const h = _schedBody38(
 function coldMerge(tk, z) { if (!z || !tk) return z; const a = ALLOW[tk.cls] || ALLOW.van; if (a.includes('amb') || !(a.includes('chl') || a.includes('frz')) || !(z.amb > 0)) return z; const k = a.includes('chl') ? 'chl' : 'frz'; z[k] = (z[k] || 0) + z.amb; z.amb = 0; return z; }
 const _truckLoad38 = truckLoad; truckLoad = function (tk, extra) { const z = _truckLoad38.apply(this, arguments); if (!z) return z;
   if (z.trips) { z.trips.forEach(q => coldMerge(tk, q)); ['frz', 'chl', 'amb', 'box', 'kg'].forEach(k => { z[k] = Math.max.apply(null, z.trips.map(q => q[k] || 0)); }); return z; } return coldMerge(tk, z); };
+/* v0.35.4：用戶「這不第二天才要送到嗎，怎麽沒送到」：隔日貨（客第二朝先用）下晝轉送唔切 17:30，唔好當冇送到。
+   排完車（換更、做滿 12 個鐘、車廂裝唔落之後）最後一步 `preFix`：下晝轉入面預計 17:30 後先到（或者已經被剪走）嘅隔日貨站拎走，
+   改「聽朝同正常貨一齊送」：司機唔使夜晚兜去餐廳；17:30 嗰陣記做已安排（唔當遲到、唔當冇送到），張單併入今日收嘅單聽朝送（`redoOrder`）。 */
+function preFix(P) { if (!P) return; G.orders.forEach(o => { if (o.day === P.day && o.preBack && !o.preNext) { delete o.preBack; if (o.eta === 9999) delete o.eta; } }); P.preBack = []; if (typeof preOn !== 'function' || !preOn()) return; planEta(); const back = [];
+  (P.cutIds || []).slice().forEach(id => { const o = oById(id); if (o && o.pre) { P.cutIds = P.cutIds.filter(x => x !== id); delete o.capCut; delete o.rej; o.undel = 0; back.push(o); } });
+  const pmPart = (tk, i) => tk.pmRun || (tk.t2 !== undefined && i >= tk.t2);
+  for (let it = 0; it < 80; it++) { let w = null; P.trucks.forEach(tk => { if (tk.hire) return; tk.stops.forEach((id, i) => { if (!pmPart(tk, i)) return; const o = oById(id); if (!o || !o.pre) return; const l = o.undel ? 9999 : (o.arr || 0) - PRE.win; if (l > 0 && (!w || l > w.l)) w = { tk, o, i, l }; }); });
+    if (!w) break; const tk = w.tk; tk.stops.splice(w.i, 1); if (tk.t2 !== undefined && w.i < tk.t2) tk.t2--; if (tk.t2 !== undefined && tk.t2 >= tk.stops.length) { delete tk.t2; tk.ev = (tk.ev || []).filter(e => !e.t2); } back.push(w.o); planEta(); }
+  back.forEach(o => { o.preBack = 1; o.undel = 0; delete o.lateW; delete o.rej; o.eta = 9999; });
+  P.preBack = back.map(o => o.id); if (back.length && !G.title) glog('隔日貨下晝轉送唔切 17:30：' + back.length + ' 站改聽朝同正常貨一齊送（客第二朝先用，趕得切，唔當遲到）', 'order'); }
+const _pmCrew38b = pmCrew; pmCrew = function (P) { const r = _pmCrew38b.apply(this, arguments); try { preFix(P); } catch (e) { console.warn('preFix', e); } return r; };
+/* 17:30 嗰陣將呢啲單記做已安排，併入今日收嘅單（聽朝送） */
+function preBackTick() { const P = G.plan; if (!P || !(P.preBack || []).length || P.day !== G.day - 1 || G.t < PRE.win) return;
+  P.preBack.forEach(id => { const o = oById(id); if (!o || o.preNext || !['picked', 'out', 'wait', 'ok'].includes(o.st)) return; o.preNext = 1; o.st = 'done'; o.eta = PRE.win; const c = custOf(o);
+    if (c) { c.n++; custStory(c, '隔日貨：下晝轉送唔切 17:30，改咗聽朝同正常貨一齊送（朝早用貨趕得切，唔當遲到）'); } if (typeof redoOrder === 'function') { const x = redoOrder(o); if (x) x.preRe = 1; } }); }
+const _tick38 = tick; tick = function () { const r = _tick38.apply(this, arguments); try { if (!G.title) preBackTick(); } catch (e) { console.warn('preBack', e); } return r; };
+const _schedBody38b = PBODY.sched; PBODY.sched = sub => { const h = _schedBody38b(sub), P = G.plan; if ((sub && sub !== 'deliver') || !P || !(P.preBack || []).length) return h;
+  const L = P.preBack.map(oById).filter(Boolean); return '<div class="pmode"><b>' + L.length + ' 站隔日貨改聽朝送</b>：下晝轉趕唔切 17:30（' + L.slice(0, 6).map(o => { const c = custOf(o); return c ? esc(c.name) : '#' + o.id; }).join('、') + (L.length > 6 ? ' 等' : '') + '），聽朝同正常貨一齊送；客第二朝先用貨，唔當遲到。想下晝送多啲：開下晝更司機或者加車。</div>' + h; };

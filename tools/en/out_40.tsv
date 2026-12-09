@@ -1,0 +1,9 @@
+6464	Next-day goods, tomorrow 
+6465	 (used the morning after)
+6466	 (used tomorrow morning)
+6467	Next-day goods missed the 17:30 afternoon run: 
+6468	 stops moved to tomorrow morning with the regular goods (the customer uses them the next morning, so in time, not counted as late)
+6469	Next-day goods: missed the 17:30 afternoon run, moved to tomorrow morning with the regular goods (in time for morning use, not counted as late)
+6470	 next-day stops moved to tomorrow morning
+6471	: the afternoon run can't make 17:30 (
+6472	); they go tomorrow morning with the regular goods. The customer uses them the next morning, so this is not counted as late. To deliver more in the afternoon: hire afternoon-shift drivers or add trucks.
