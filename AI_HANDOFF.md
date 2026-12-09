@@ -147,3 +147,4 @@
 144. 下晝轉（第二轉、隔日貨）搬站要經 `t2Fits`（貨溫）同 `t2CapOK`（每格裝唔裝得落）；下晝更司機喺 `pmCrew`（resequence 最後一步）分，唔好喺第二轉之前分。
 145. 面板捲動：`renderPanel` 會成頁重砌，之後仲有幾層包裝改內容；捲動位置喺 `p_v35.js` 最外層最後還原，瀏覽器捲動錨定全部關咗（`overflow-anchor: none`）。再包 `renderPanel` 要放喺 p_v35.js 之前，或者自己保留捲動位置。
 146. 司機每日上限硬性 12 個鐘（`DRV_CAP`），排車最後一步 `pmCrew` → `capCut`：做唔切嘅站會由路線拎走、記入 `G.plan.cutIds`、當冇送到。改排車要保持呢個次序。
+147. 車廂容量一律用標準紙箱（`BOX_STD`）。排車加站之後如果車可能超載，`overflowFix`（喺 `pmCrew` 前）會搬去第二轉或者剪走；凍、冷、雙溫車嘅乾貨計入冷格，用 `coldMerge`，唔好另開 amb 格。

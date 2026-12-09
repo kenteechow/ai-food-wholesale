@@ -916,3 +916,5 @@ html, body, body * { overflow-anchor: none !important; }
 .rgc.rest { flex-direction: row; flex-wrap: wrap; align-content: flex-start; } .rgt.rest b, .rgt.sum b { font-family: inherit; }
 .rgc.sum { font-size: 11px; gap: 1px; } .rgc.sum .bad { color: var(--neg); font-weight: 700; }
 .rcard { grid-template-columns: 14px 1fr; padding: 3px 6px 3px 6px; } .rcard i { grid-row: auto; } .rgc { gap: 3px; } .rcard b small { color: var(--mute); font-weight: 400; }
+.arres td.bad { color: var(--neg); font-weight: 700; } .arres td.loose { color: var(--mute); } .arres td small { color: var(--mute); font-size: 10px; }
+.boxnote { font-size: 11px; color: var(--mute); margin: 2px 0 8px; }

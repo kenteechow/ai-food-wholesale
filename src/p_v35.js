@@ -19,7 +19,10 @@ function rsCell(p, day) { const dow = day % 7, s = G.s;
 function rsNeed(day) { const h = G.wk || {}, dd = G.s.days7 ? 7 : 6, k = dowK(day - 1), ord = Math.round((h.orders || 0) / dd * k);
   const P = G.plan, base = P ? P.trucks.filter(t => !t.hire && t.stops.length && !t.pmRun).length : null, kP = P ? dowK(P.day) : 1;
   const trucks = base != null ? Math.max(1, Math.round(base / Math.max(0.5, kP) * k)) : null, picks = h.need && h.need.wh ? Math.max(1, Math.round(h.need.wh / dd / 7 * k)) : null;
-  return { ord, trucks, picks, k }; }
+  /* v0.35.2：寫字樓同下晝更估算：每人每日約 44 ÷ 送貨日數 個鐘；下晝更＝聽朝做超過 10 個鐘或者有下晝轉嘅車（按單量比例） */
+  const hpd = 44 / dd, N = h.need || {}, clerks = N.ord ? Math.max(1, Math.round(N.ord / dd * k / hpd)) : null, office = (N.cs || N.buy || N.ar) ? Math.max(1, Math.round(((N.cs || 0) + (N.buy || 0) + (N.ar || 0)) / dd * k / hpd)) : null;
+  const longT = P ? P.trucks.filter(t => !t.hire && t.stops.length && (t.t2 !== undefined || t.pmRun || ((typeof drvShift === 'function' && drvShift(t)) || { h: 0 }).h > 10)).length : null, pm = longT != null ? Math.round(longT / Math.max(0.5, kP) * k) : null;
+  return { ord, trucks, picks, k, clerks, office, pm }; }
 function rosterHTML() { const s = G.s, days = []; for (let k = 0; k < 7; k++) days.push(G.day + k);
   const edit = !!(s.days7 || s.week5), grp = RS_ORDER.filter(r => s.staff.some(p => p.role === r));
   const head = '<tr><th class="lft">人</th>' + days.map(d => { const x = dateOf(d), ho = holOf(d), dv = delivDay(d); return '<th class="' + (d === G.day ? 'today' : '') + '">' + x.m + '/' + x.d + '<br>星期' + DAYN[x.wd] + (ho ? '<br><small class="ho">' + ho.n + '</small>' : '') + (dv ? '' : '<br><small>唔送貨</small>') + '</th>'; }).join('') + '</tr>';

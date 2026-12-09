@@ -372,6 +372,27 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.35.2：車廂用標準紙箱計、車廂裝唔落搬第二轉、更表人手估算（用戶「合理化貨車能搭載的箱子，你用標準箱來做正常一個箱子，而且小字説明」「同時看能不能加入寫字樓裏面員工的估算和把司機拆成上下午的估算需要多少」） ----------
+        v352 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P0=G.plan; if(!P0) return e; const d=planLive()?G.day:P0.day;   /* 已出車嘅日唔會再分車，用聽朝嗰批試 */
+          if(!(VCAP.dry.box>=110&&VCAP.dry.box<=140)) e.push('常溫貨車箱數唔合理 '+VCAP.dry.box); if(VCAP.truck.box>VCAP.dry.box||VCAP.dual.frz+VCAP.dual.chl!==VCAP.dual.box) e.push('凍車／雙溫車箱數唔對'); if(BOX_STD.indexOf('50 × 40 × 35')<0) e.push('冇標準箱尺寸');
+          buildPlan(d); pickSched(d); G.plan.trucks.forEach(tk=>{ if(tk.hire||!tk.stops.length) return; if(!loadOK(tk,truckLoad(tk))) e.push(tk.cls+' 超載 '+truckLoad(tk).box+'/'+capOf(tk).box); });
+          (G.plan.cutIds||[]).forEach(id=>{const o=oById(id); if(!o||!o.undel||!o.rej) e.push('剪咗嘅站冇原因');});
+          const z={amb:5,chl:3,frz:1}; coldMerge({cls:'dual'},z); if(z.amb||z.chl!==8) e.push('雙溫車常溫貨冇放冷格');
+          openP('sched','deliver'); if(document.getElementById('panel').innerHTML.indexOf('boxnote')<0) e.push('排程冇小字說明');
+          const n=rsNeed(d); ['clerks','office','pm'].forEach(k=>{ if(!(k in n)) e.push('rsNeed 冇 '+k); }); if(n.office!=null&&!(n.office>=1&&n.office<40)) e.push('寫字樓估算出界 '+n.office);
+          openP('staff','roster'); const h=document.getElementById('panel').innerHTML; ['凌晨司機','下晝司機','文員','寫字樓'].forEach(w=>{ if(h.indexOf(w)<0) e.push('更表人手行冇 '+w); });
+          if(d!==P0.day){ buildPlan(P0.day); pickSched(P0.day); } G.panel=null; renderPanel(); return e})()""")
+        if v352: errs.append('v0.35.2 %s' % v352)
+        # ---------- v0.35.1：自動排更（用戶「加入自動排更表的功能，可選擇打開或否，最大化滿足需求爲準」） ----------
+        v351 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, k={d7:s.days7, g7:G.days7, w5:s.week5, ar:s.autoRoster, r:s.staff.map(p=>p.rest)};
+          s.days7=0; G.days7=0; s.week5=0; if(autoRoster('t')!==null) e.push('六日工作周都排咗');
+          s.days7=1; G.days7=1; s.staff.forEach(p=>p.rest=0); const R=autoRoster('t'); if(!R||!R.length) e.push('冇排到'); else {
+            R.forEach(g=>{ const tot=g.on.reduce((a,b)=>a+b,0), nd=g.need.reduce((a,b)=>a+b,0); if(Math.abs(tot-nd)>0.6) e.push(g.nm+' 人日唔對'); const mx=Math.max(...g.on.map((v,w)=>Math.abs(v-g.need[w]))); if(mx>1.6) e.push(g.nm+' 某日差太遠 '+mx.toFixed(1)); });
+            const dr=s.staff.filter(p=>p.role==='driver'); if(dr.length>=4&&new Set(dr.map(p=>p.rest)).size<2) e.push('司機全部同一日休'); }
+          s.staff.forEach(p=>{ const c=[0,1,2,3,4,5,6].filter(w=>isRest(p,w)).length; if(c<1) e.push(p.name+' 冇休息日'); });
+          ACT.autoRoster('1'); if(!s.autoRoster) e.push('開唔到'); openP('staff','roster'); if(document.getElementById('panel').innerHTML.indexOf('自動排更')<0) e.push('更表冇自動排更卡');
+          s.days7=k.d7; G.days7=k.g7; s.week5=k.w5; s.autoRoster=k.ar; s.staff.forEach((p,i)=>p.rest=k.r[i]); G.panel=null; renderPanel(); return e})()""")
+        if v351: errs.append('v0.35.1 %s' % v351)
         # ---------- v0.35.0：司機最多 12 個鐘、下晝更換更配貨、更表週曆（用戶「不需要讓一個司機做15小時。司機最多能做12小時吧…你把時間表改成類似圖片這種」） ----------
         v350 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=P0.day, dr=s.staff.filter(p=>p.role==='driver'), pm0=dr.map(p=>p.pm), dm=s.drvMax;
           if(DRV_OPT.some(x=>x>12)) e.push('上限仲有超過 12'); s.drvMax=14; if(drvMax()>12) e.push('drvMax 超過 12'); s.drvMax=dm;
@@ -544,7 +565,7 @@ with sync_playwright() as pw:
           const T={'八號風球':'Typhoon Signal No. 8','熟客執笠':'Regular customer closed','人手審核':'Human review','成果報告':'Results report','油麻地':'Yau Ma Tei'}; for(const k in T) if(enOf(k)!==T[k]) e.push('譯錯 '+k+' → '+enOf(k));
           [['2027 年 1 月 14 日 06:58','14 Jan 2027'],['按上星期同 1 月 13 日（星期三） 嗰批','Wed 13 Jan'],['長沙灣、旺角、油麻地','Yau Ma Tei'],['發小學飯堂','Fat '],['頭 10 日唔使買貴貨','first 10 days']].forEach(x=>{ const r=enOf(x[0]); if(r.indexOf(x[1])<0||cjk(r)) e.push('句子 '+x[0]+' → '+r); });
           let n=0, z=0; const left=[]; DOCK.forEach(d=>{ ACT.openP(d[0]); renderPanel(); i18nNode(document.getElementById('panel')); const t=document.getElementById('panel').innerText;   /* MutationObserver 喺下一個 microtask 先轉，測試同步讀就自己轉 */ n+=t.length; z+=cjk(t); (t.match(/.{0,12}[\u3400-\u9fff]+.{0,8}/g)||[]).forEach(x=>left.push(d[0]+':'+x)); });
-          ['hud-tl','hud-tr','hud-bl'].forEach(id=>{ const el=document.getElementById(id); if(el){ i18nNode(el); n+=el.innerText.length; z+=cjk(el.innerText); } });
+          ['hud-tl','hud-tr','hud-bl'].forEach(id=>{ const el=document.getElementById(id); if(el){ i18nNode(el); n+=el.innerText.length; z+=cjk(el.innerText); (el.innerText.match(/.{0,12}[\u3400-\u9fff]+.{0,8}/g)||[]).forEach(x=>left.push(id+':'+x)); } });
           if(z>3) e.push('面板仲有中文字 '+z+'/'+n+' '+left.slice(0,6).join(' | '));
           const d0=G.day, sG=Object.assign({},G), sS=Object.assign({},G.s); EVENTS.forEach(ev=>{ for(let d=0; d<6; d++){ G.day=d0+d*5; try{ const m=ev.make(); if(!m) continue; [m.t,m.b].concat((m.o||[]).map(o=>o.l)).forEach(p=>{ if(typeof p==='string'&&cjk(enOf(p.replace(/<[^>]+>/g,'')))) e.push('事件 '+ev.id+' '+p.slice(0,20)); }); }catch(x){} } }); G.day=d0; Object.keys(G).forEach(k=>{ if(!(k in sG)) delete G[k]; }); Object.assign(G,sG); Object.keys(G.s).forEach(k=>{ if(!(k in sS)) delete G.s[k]; }); Object.assign(G.s,sS);   /* make() 可能改狀態（例如落雨），測完還原 */
           G.panel=null; renderPanel(); langSet(L0); return e.slice(0,12)})()""")
@@ -797,7 +818,7 @@ with sync_playwright() as pw:
           let early=0, after=0; P.trucks.forEach(tk=>tk.stops.forEach(id=>{const o=oById(id),c=o&&custOf(o); if(!c)return; if(o.arr<recvOpen(c)-0.5) early++; if(!o.undel&&o.arr>((RECV[c.t]||{}).close||1080)) after++;   /* o.arr 四捨五入：17:59.6 到嘅照收，會顯示 18:00 */ }));
           if(early) e.push(early+' 站未開門就落貨'); if(after) e.push(after+' 站收咗工都當送到');
           const jp=liveCusts().find(c=>c.t==='jp'||c.t==='west'); if(jp){ const k=jp.key; jp.key=0; if(!(recvOpen(jp)>=540)) e.push('西餐日本餐廳冇開門時間'); jp.key=1; if(recvOpen(jp)!==0) e.push('有鎖匙都要等開門'); jp.key=k; }
-          const t2=P.trucks.filter(t=>t.t2!==undefined); t2.forEach(tk=>{ if(!(tk.tl||[]).some(x=>x.lab==='返倉裝第二轉')) e.push('第二轉冇返倉裝貨'); tk.stops.slice(tk.t2).forEach(id=>{const o=oById(id); if(o&&winOf(o)<T2_WIN) e.push('第二轉送咗朝早要嘅站');}); });
+          const t2=P.trucks.filter(t=>t.t2!==undefined); t2.forEach(tk=>{ if(!(tk.tl||[]).some(x=>x.lab==='返倉裝第二轉')) e.push('第二轉冇返倉裝貨'); tk.stops.slice(tk.t2).forEach(id=>{const o=oById(id); if(o&&!o.ovf&&winOf(o)<T2_WIN) e.push('第二轉送咗朝早要嘅站');}); });
           const L=(G.t2Log||{})[P.day]; if(L&&L.n&&L.gain<0) e.push('第二轉反而差咗');
           const cg=capGroups(); if(!cg||!cg.cold||!cg.dry) e.push('冇分貨類運力'); else ['cold','dry'].forEach(k=>cg[k].rows.forEach(r=>{ if(r.g>r.max) e.push('分類保障大過上限'); }));
           const drv=P.trucks.find(t=>t.drv&&t.drv!=='–'&&!t.hire); if(drv){ const n0=driversFor(P.day).n, keep=G.absToday; G.absToday=Object.assign({},keep||{}); G.absToday[drv.drv]='病假'; const n1=driversFor(P.day).n; if(!(n1===n0-1)) e.push('即日病假冇減出車司機 '+n0+'→'+n1); G.absToday=keep; }

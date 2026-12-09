@@ -1,0 +1,24 @@
+6416	Drivers (early shift)
+6417	Drivers (afternoon shift)
+6418	Auto roster
+6419	Auto roster (
+6420	next week
+6421	): rest days re-planned by daily orders for 
+6422	 staff
+6423	Sunday, planning next week
+6424	6-day week: everyone is off on Sunday, nothing to plan; switch to a 5-day week or 7-day delivery
+6425	just turned on
+6426	Auto roster off: rest days no longer change automatically
+6427	Role
+6428	Every Sunday, picks each person's rest day from next week's daily order forecast so the number at work each day tracks demand as closely as possible.
+6429	It's a 6-day week now (everyone off on Sunday), so there's nothing to choose; switch to a 5-day week or 7-day delivery.
+6430	Manual
+6431	You decide who's off which day by clicking cards
+6432	Order volumes change every week; you have to keep up yourself
+6433	Auto (by orders)
+6434	Busy days (Mon, Fri, Sat) get more people; quiet days get more rest
+6435	Each role is planned separately: drivers, warehouse and clerks all covered
+6436	Rest days may change week to week and staff may not like it (morale effect not modelled)
+6437	Your manual changes are overwritten by the next auto run
+6438	Last run: 
+6439	). The table shows next week's "working / needed" per day; red is short, grey has spare.

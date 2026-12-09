@@ -1,6 +1,6 @@
 /* p_consts: 版本、常數、客戶類型、落單渠道、貨品類別、季節、車、開局。
    標「估」嘅數字係示範估算，見 docs/GAME_DATA.md；有出處嘅數字喺 docs/GAME_DATA.md 列明來源同年份。 */
-const VERSION = '0.35.0';
+const VERSION = '0.35.2';
 const WPM = 52 / 12;            /* 每月週數 */
 const OWNER_PAY = 15000;        /* 老闆底薪（規範） */
 const MIN_WAGE = 43.1;          /* 2026-05-01 起法定最低時薪（勞工處） */
@@ -109,7 +109,11 @@ const KGP = { frozen: 38, chill: 60, dairy: 25, veg: 14, dry: 12, sauce: 22, sup
 const TBOX = { frz: 15, chl: 10, dry: 20, amb: 12 };   /* 每箱（空間單位，約一個標準紙箱）平均幾公斤（估） */
 const TNAME = { frz: '凍貨', chl: '冷貨', dry: '乾貨', amb: '常溫貨' }, TTEMP = { frz: '−18°C 或以下，凍車或者雙溫車凍格', chl: '0–4°C，冷車或者雙溫車冷格，唔可以同凍貨同一格', dry: '常溫乾爽，常溫車；雞蛋、玻璃樽易碎唔疊重嘢', amb: '常溫，常溫車（調味粉、用品）' };
 /* 每類車可以載幾多（估）：5.5 噸車總重 5.5 噸，扣車身、凍櫃箱同凍櫃機約可載 2 噸；雙溫車中間係固定隔熱板，兩格各自有冷氣，唔會混；amb ＝ 乾貨加常溫貨 */
-const VCAP = { truck: { kg: 2000, box: 200, frz: 200 }, chill: { kg: 2100, box: 210, chl: 210 }, dual: { kg: 1900, box: 190, frz: 90, chl: 100 }, dry: { kg: 2500, box: 240, amb: 240 }, van: { kg: 900, box: 60, frz: 10, chl: 14, amb: 40 } };
+/* v0.35.2：用戶「合理化貨車能搭載的箱子，你用標準箱來做正常一個箱子，而且小字説明」：1 箱＝標準紙箱 50 × 40 × 35 厘米（約 0.07 立方米）。
+   5.5 噸常溫貨車車斗約 11.5 尺（345 × 190 × 190 厘米，約 12 立方米），扣疊放空隙約 110–140 箱，用 130；凍車、冷車有隔熱牆同要留冷氣流通位，約 110；雙溫車中間有隔板，凍格 50、冷格 55；
+   客貨 van 車廂約 5–6 立方米，放保溫箱：凍 8、冷 12、常溫 25（全部估）。 */
+const VCAP = { truck: { kg: 2000, box: 110, frz: 110 }, chill: { kg: 2100, box: 110, chl: 110 }, dual: { kg: 1900, box: 105, frz: 50, chl: 55 }, dry: { kg: 2500, box: 130, amb: 130 }, van: { kg: 900, box: 45, frz: 18, chl: 12, amb: 20 } };
+const BOX_STD = '標準紙箱 50 × 40 × 35 厘米（約 0.07 立方米）';
 /* v0.13 提早裝車：04:00 前返工冇港鐵、巴士，交通要安排（估）：報銷的士每人每程 $150；老闆揸車接每日用 1.5 個鐘 */
 const EARLY_T = 240, TAXI_NIGHT = 150, BOSS_RIDE_H = 1.5;
 function loadStart() { return (typeof G !== 'undefined' && G && G.s && G.s.loadT) || LOAD0; }
