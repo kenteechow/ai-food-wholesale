@@ -38,7 +38,7 @@ function capCut(P) { if (!P) return; planEta(); const pmT = P.trucks.filter(t =>
     over.forEach(o => { const H = o.undel ? null : pmT.find(h => h !== tk && t2Fits(o, h) && t2CapOK(h, h.stops.slice(h.t2).map(oById).filter(Boolean).concat([o])) && (h.ret || 0) + 30 < capEndOf(h, 'pm'));
       tk.stops = tk.stops.filter(x => x !== o.id);
       if (H) { H.stops.push(o.id); o.truck = P.trucks.indexOf(H); moved++; planEta(); }
-      else { const was = o.undel; o.capCut = 1; o.undel = 1; if (!was) o.rej = '司機做滿 ' + drvMax() + ' 個鐘要收工'; o.eta = end; if (P.cutIds.indexOf(o.id) < 0) P.cutIds.push(o.id); } }); planEta(); });
+      else { const was = o.undel; o.capCut = 1; o.undel = 1; if (!was || !o.rej) o.rej = '司機做滿 ' + drvMax() + ' 個鐘要收工'; o.eta = end; if (P.cutIds.indexOf(o.id) < 0) P.cutIds.push(o.id); } }); planEta(); });
   P.cap = { moved, cut: P.cutIds.length }; if (!G.title && P.cutIds.length) glog('司機做滿 ' + drvMax() + ' 個鐘要收工：' + P.cutIds.length + ' 站冇人送，改聽日' + (moved ? '；' + moved + ' 站搬咗去下晝更車' : '') + '。請下晝更司機或者開替更可以減少', 'order'); }
 const _schedBody36 = PBODY.sched; PBODY.sched = sub => { const h = _schedBody36(sub), P = G.plan; if ((sub && sub !== 'deliver') || !P || !(P.cutIds || []).length) return h;
   const L = P.cutIds.map(oById).filter(Boolean); return '<div class="pmode bad"><b>' + L.length + ' 站冇人送</b>：司機做滿 ' + drvMax() + ' 個鐘要收工（' + L.slice(0, 6).map(o => { const c = custOf(o); return c ? esc(c.name) : '#' + o.id; }).join('、') + (L.length > 6 ? ' 等' : '') + '），會改聽日送。請下晝更司機（換更配貨）、開替更或者隔日貨下晝送可以減少。</div>' + h; };
@@ -58,7 +58,7 @@ rosterHTML = function () { const s = G.s, days = []; for (let k = 0; k < 7; k++)
   const nm = G.day + ((7 - G.day % 7) % 7 || 7), q = (G.hireQ || []).map(x => x.p).filter(Boolean);
   const wait = q.length ? '<div class="rgt"><b>新人</b><small>等返工</small></div>' + days.map(d => '<div class="rgc">' + (d >= nm ? q.map(p => '<span class="rchip" style="--rc:' + (ROLE_COL[p.role] || '#888') + '">' + esc(p.name) + ' 起返</span>').join('') : '') + '</div>').join('') : '';
   const cnt = (d, f) => s.staff.filter(p => f(p) && rsCell(p, d).k === 'on').length;
-  const bad = (a, n) => n != null && a < n ? ' class="bad"' : '', frac = (a, n) => a + (n != null ? '／' + n : '');
+  const bad = (a, n) => n != null && a < n ? ' class="bad golink" data-act="go" data-v="staff|hire" title="唔夠人：撳去請人同買車"' : '', frac = (a, n) => a + (n != null ? '／' + n : '');
   const sum = '<div class="rgt sum"><b>人手</b><small>返工／估要</small></div>' + days.map(d => { if (!delivDay(d)) return '<div class="rgc sum">–</div>'; const n = rsNeed(d), m = n.trucks != null ? Math.min(s.veh.length, n.trucks) : null;
     const am = cnt(d, p => p.role === 'driver' && !p.pm) + (SCEN[G.sc].owner.drive ? 1 : 0), pm = cnt(d, p => p.role === 'driver' && p.pm), w = cnt(d, p => p.role === 'picker'), cl = cnt(d, p => p.role === 'clerk'), of = cnt(d, p => ['sales', 'buyer', 'acct'].includes(p.role));
     return '<div class="rgc sum"><span>單 ' + n.ord + (n.k >= 1.03 ? '（多）' : n.k <= 0.97 ? '（少）' : '') + '</span><span' + bad(am, m) + '>凌晨司機 ' + frac(am, n.trucks) + '</span><span' + bad(pm, n.pm) + '>下晝司機 ' + frac(pm, n.pm) + '</span><span' + bad(w, n.picks) + '>倉務 ' + frac(w, n.picks) + '</span><span' + bad(cl, n.clerks) + '>文員 ' + frac(cl, n.clerks) + '</span><span' + bad(of, n.office) + '>寫字樓 ' + frac(of, n.office) + '</span></div>'; }).join('');

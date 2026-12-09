@@ -372,6 +372,23 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.36.0：易用同跳轉（用戶「還有什麽可以改善的，包括可視度和容易使用度，跳轉的容易程度等等」→「全部做了吧」） ----------
+        v360 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P=()=>document.getElementById('panel'); NAVH.length=0;
+          openP('orders','morning'); renderGameUI(); if(!P().querySelector('.relrow [data-act="go"]')) e.push('冇相關掣'); if((P().querySelector('.phead h2')||{}).textContent.indexOf('›')<0) e.push('冇寫喺邊度');
+          if(!P().querySelectorAll('.pbody .ent').length) e.push('客名車號冇連結'); const rows=P().querySelectorAll('.pbody table.otab tr:not(:first-child)').length; if(rows>PG_N&&!P().querySelector('.pgmore')) e.push('長列表冇分頁');
+          if(rows>PG_N&&P().querySelectorAll('.pbody table.otab tr.pghide').length!==rows-PG_N) e.push('分頁收埋數唔啱');
+          openP('money','week'); renderGameUI(); if(!P().querySelector('.navback')) e.push('冇返回掣'); ACT.back(); if(!(G.panel.id==='orders'&&G.panel.sub==='morning')) e.push('返回唔啱 '+G.panel.id);
+          const c=liveCusts()[0]; ACT.ent('c:'+c.id); if(!(G.panel.id==='cust'&&G.panel.sub==='file'&&G.cSel===c.id)) e.push('撳客名冇去檔案'); ACT.ent('s:'+G.s.staff[0].name); if(G.panel.id!=='staff') e.push('撳員工名冇去員工');
+          renderGameUI(); const tr=document.getElementById('hud-tr'); if(tr.querySelectorAll('.kgo[data-act="go"]').length<6) e.push('右上數字撳唔到');
+          const lg=G.log.find(x=>x.day); openP('log','all'); renderGameUI(); const ln=(P().querySelector('.lrow .num')||{}).textContent||''; if(/^年/.test(ln.trim())) e.push('日誌日子仲有「年」');
+          openP('todo'); renderGameUI(); if(!P().querySelector('.pbody')) e.push('冇待處理頁'); if(!document.querySelector('.dockbar [data-v="todo"]')) e.push('dock 冇待處理');
+          const L=todoItems(); if(!Array.isArray(L)) e.push('todoItems 錯'); if(L.some((x,i)=>i&&x.lv>L[i-1].lv)) e.push('待處理冇按緊急排');
+          G.fq='阿'; const fh=finderHTML(); if(fh.indexOf('客、車、員工')<0) e.push('搵功能冇員工'); G.fq='';
+          if(segCardHTML({t:'x',act:'relief',cur:0,opts:[{v:0,l:'a'}]}).indexOf('class="when"')<0) e.push('設定卡冇寫幾時生效');
+          if(typeof keysHTML!=='function'||keysHTML().indexOf('Backspace')<0) e.push('冇快捷鍵表');
+          MAP.sel=-1; const fake={trucks:[{stops:Array(40).fill(0)}]}; lblCrowd(fake,[0]); if(!MAP._crowd||lblOK({lateW:0},0,false)||!lblOK({lateW:1},0,false)) e.push('地圖標籤收細唔啱'); MAP._crowd=false;
+          G.panel=null; renderGameUI(); return e})()""")
+        if v360: errs.append('v0.36.0 %s' % v360)
         # ---------- v0.35.4：隔日貨下晝送唔切改聽朝送，唔當冇送到（用戶「這不第二天才要送到嗎，怎麽沒送到」） ----------
         v354 = pg.evaluate("""(()=>{const e=[]; closeModal(); const s=G.s, P0=G.plan; if(!P0) return e; const d=planLive()?G.day:P0.day, keep=s.preDel; s.preDel=1;
           buildPlan(d); pickSched(d); const P=G.plan; P.trucks.forEach(tk=>tk.stops.forEach((id,i)=>{ const o=oById(id); if(!o||!o.pre||!(tk.pmRun||(tk.t2!==undefined&&i>=tk.t2))) return; if(o.undel) e.push('下晝轉隔日貨仲有冇送到'); else if(o.arr>PRE.win+0.5) e.push('下晝轉隔日貨 17:30 後先到 '+hm(o.arr)); }));

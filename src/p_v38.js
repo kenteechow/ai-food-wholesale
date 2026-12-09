@@ -3,7 +3,7 @@
    2. 車廂裝唔落（`overflowFix`）：容量細咗之後，排車照放嘅「超載」車要將多出嘅站拎走：遲要嘅站先拎，搬去 14:00 前返倉、有位、啱貨溫嘅車做第二轉；搬唔到就當冇送到（「車廂裝唔落」）。
    3. 排程頂加一行小字講箱點計；貨類說明、車隊運輸標準都寫明標準紙箱。 */
 function overflowFix(P) { if (!P || P.supT || (P === G.plan && typeof planLive === 'function' && planLive() && G.t > Math.min.apply(null, P.trucks.filter(x => x.stops.length).map(x => x.dep || 0).concat([1440])))) return; /* 車出咗門就唔可以再分車（支援、路上改線唔做） */ planEta(); P.cutIds = P.cutIds || []; let moved = 0, cut = 0; const d0 = depotNode();
-  P.trucks.forEach(tk => tk.stops.forEach(id => { const o = oById(id); if (o) delete o.ovf; }));
+  P.trucks.forEach(tk => tk.stops.forEach((id, i) => { const o = oById(id); if (o && !(tk.t2 !== undefined && i >= tk.t2)) delete o.ovf; }));   /* 已經喺第二轉嘅搬站保留標記（重排會再行一次） */
   P.trucks.forEach((tk, ti) => { if (tk.hire || !tk.stops.length) return; const mEnd = tk.t2 !== undefined ? tk.t2 : tk.stops.length, part = () => Object.assign({}, tk, { stops: tk.stops.slice(0, tk.t2 !== undefined ? tk.t2 : tk.stops.length) });
     if (loadOK(tk, coldMerge(tk, _truckLoad34(part())))) return;
     let left = []; const order = tk.stops.slice(0, mEnd).map(oById).filter(Boolean).sort((a, b) => winOf(b) - winOf(a));

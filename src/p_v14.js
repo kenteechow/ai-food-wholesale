@@ -70,7 +70,7 @@ ACT.ufc = v => { const [k, ck, val] = v.split('|'), S = UFs(k), L = S.c[ck] = S.
 ACT.ufClr = k => { G.uf[k] = { q: '', c: {} }; };
 document.addEventListener('input', e => { const t = e.target; if (!t.classList || !t.classList.contains('fq')) return; UFs(t.dataset.fk).q = t.value; const el = document.getElementById('panel'); fApply(el); });
 /* 日誌：每行記低日子，畀「今日／近 7 日」篩；多睇啲（400 條） */
-PBODY.log = (f => sub => { const l = G.log.filter(x => sub === 'all' || x.k === sub).slice(0, 400); return l.length ? '<div class="loglist">' + l.map(x => '<div class="lrow k-' + x.k + '" data-d="' + x.day + '"><span class="num">' + dateStr(x.day).slice(5, -5) + ' ' + hm(x.t) + '</span><p>' + esc(x.txt) + '</p></div>').join('') + '</div>' : '<p class="empty">未有。</p>'; })(PBODY.log);
+PBODY.log = (f => sub => { const l = G.log.filter(x => sub === 'all' || x.k === sub).slice(0, 400); return l.length ? '<div class="loglist">' + l.map(x => '<div class="lrow k-' + x.k + '" data-d="' + x.day + '"><span class="num">' + logDate(x.day) + ' ' + hm(x.t) + '</span><p>' + esc(x.txt) + '</p></div>').join('') + '</div>' : '<p class="empty">未有。</p>'; })(PBODY.log);
 PBODY.log = (f => sub => { const k = 'log', html = f(sub); return /class="empty"/.test(html) ? html : fbarHTML(k) + html; })(PBODY.log);
 
 /* 面板重畫之後：分頁分組、套篩選、搜尋格保留焦點同游標 */

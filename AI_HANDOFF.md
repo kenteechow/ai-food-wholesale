@@ -149,3 +149,4 @@
 146. 司機每日上限硬性 12 個鐘（`DRV_CAP`），排車最後一步 `pmCrew` → `capCut`：做唔切嘅站會由路線拎走、記入 `G.plan.cutIds`、當冇送到。改排車要保持呢個次序。
 147. 車廂容量一律用標準紙箱（`BOX_STD`）。排車加站之後如果車可能超載，`overflowFix`（喺 `pmCrew` 前）會搬去第二轉或者剪走；凍、冷、雙溫車嘅乾貨計入冷格，用 `coldMerge`，唔好另開 amb 格。
 148. 排車最後一步係 `preFix`（包喺最外層 `pmCrew`）：隔日貨（`o.pre`）喺下晝轉 17:30 後先到就拎走，`o.preBack` 改聽朝送，`o.eta = 9999` 唔俾原本 `tick` 當冇送到，由 `preBackTick` 17:30 處理。新加排車步驟要放喺佢之前。
+149. 面板砌好之後 `panelDeco` 先加返回、喺邊度、相關掣（放 `.phead`／`.psubs` 後面，唔好放入 `.pbody` 頂，否則捲動位置會跳）同 `linkify`。新加會撳嘅元素要有 `data-act`，咁 `linkify` 先唔會喺入面加連結。新面板記得喺 `REL` 加相關頁。
