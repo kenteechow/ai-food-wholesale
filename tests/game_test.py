@@ -372,9 +372,13 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.35.3：車廂加兩成（用戶「加2成車廂空間和可放的箱子」） ----------
+        v353 = pg.evaluate("""(()=>{const e=[]; const W={truck:110,chill:110,dual:105,dry:130,van:45}; for(const k in W){ const r=VCAP[k].box/W[k]; if(Math.abs(r-1.2)>0.01) e.push(k+' 唔係加兩成 '+VCAP[k].box); }
+          if(VCAP.dual.frz+VCAP.dual.chl!==VCAP.dual.box) e.push('雙溫車兩格加埋唔等於總箱數'); if(VCAP.dry.kg!==2500||VCAP.truck.kg!==2000) e.push('載重唔應該改'); return e})()""")
+        if v353: errs.append('v0.35.3 %s' % v353)
         # ---------- v0.35.2：車廂用標準紙箱計、車廂裝唔落搬第二轉、更表人手估算（用戶「合理化貨車能搭載的箱子，你用標準箱來做正常一個箱子，而且小字説明」「同時看能不能加入寫字樓裏面員工的估算和把司機拆成上下午的估算需要多少」） ----------
         v352 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P0=G.plan; if(!P0) return e; const d=planLive()?G.day:P0.day;   /* 已出車嘅日唔會再分車，用聽朝嗰批試 */
-          if(!(VCAP.dry.box>=110&&VCAP.dry.box<=140)) e.push('常溫貨車箱數唔合理 '+VCAP.dry.box); if(VCAP.truck.box>VCAP.dry.box||VCAP.dual.frz+VCAP.dual.chl!==VCAP.dual.box) e.push('凍車／雙溫車箱數唔對'); if(BOX_STD.indexOf('50 × 40 × 35')<0) e.push('冇標準箱尺寸');
+          if(!(VCAP.dry.box>=110&&VCAP.dry.box<=170)) e.push('常溫貨車箱數唔合理 '+VCAP.dry.box); if(VCAP.truck.box>VCAP.dry.box||VCAP.dual.frz+VCAP.dual.chl!==VCAP.dual.box) e.push('凍車／雙溫車箱數唔對'); if(BOX_STD.indexOf('50 × 40 × 35')<0) e.push('冇標準箱尺寸');
           buildPlan(d); pickSched(d); G.plan.trucks.forEach(tk=>{ if(tk.hire||!tk.stops.length) return; if(!loadOK(tk,truckLoad(tk))) e.push(tk.cls+' 超載 '+truckLoad(tk).box+'/'+capOf(tk).box); });
           (G.plan.cutIds||[]).forEach(id=>{const o=oById(id); if(!o||!o.undel||!o.rej) e.push('剪咗嘅站冇原因');});
           const z={amb:5,chl:3,frz:1}; coldMerge({cls:'dual'},z); if(z.amb||z.chl!==8) e.push('雙溫車常溫貨冇放冷格');
