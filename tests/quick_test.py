@@ -5,6 +5,7 @@
 import sys, re, pathlib, textwrap, time
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tests')); from _env import launch   # v0.37.0
 URL = (ROOT / 'dist' / 'standalone.html').as_uri()
 MIN = tuple(int(x) for x in (sys.argv[1] if len(sys.argv) > 1 else '0.17').split('.'))
 src = open(ROOT / 'tests' / 'game_test.py', encoding='utf-8').read().split('\n')
@@ -30,7 +31,7 @@ def bad(pg, where):
         for w in ['NaN', 'undefined', 'Infinity', '[object']:
             if w in t: errs.append('bad text %s in %s %s' % (w, sel, where))
 with sync_playwright() as pw:
-    br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    br = launch(pw)
     pg = br.new_page(viewport={'width': 1440, 'height': 900}, color_scheme='dark'); pg.set_default_timeout(90000)
     pg.on('pageerror', lambda e: errs.append('pageerror ' + str(e)))
     pg.on('console', lambda m: errs.append('console ' + m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)

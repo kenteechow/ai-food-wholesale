@@ -3,12 +3,13 @@
 import sys, os, pathlib
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tests')); from _env import launch   # v0.37.0
 URL = (ROOT / 'dist' / 'standalone.html').as_uri()
 SHOTS = 'shots' in sys.argv
 errs = []
 os.makedirs(ROOT / 'shots', exist_ok=True)
 with sync_playwright() as pw:
-    br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    br = launch(pw)
     for scheme in ['light', 'dark']:
         pg = br.new_page(viewport={'width': 1440, 'height': 900}, color_scheme=scheme)
         pg.on('pageerror', lambda e: errs.append('pageerror ' + str(e)))

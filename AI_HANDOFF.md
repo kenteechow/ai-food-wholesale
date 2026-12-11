@@ -150,3 +150,9 @@
 147. 車廂容量一律用標準紙箱（`BOX_STD`）。排車加站之後如果車可能超載，`overflowFix`（喺 `pmCrew` 前）會搬去第二轉或者剪走；凍、冷、雙溫車嘅乾貨計入冷格，用 `coldMerge`，唔好另開 amb 格。
 148. 排車最後一步係 `preFix`（包喺最外層 `pmCrew`）：隔日貨（`o.pre`）喺下晝轉 17:30 後先到就拎走，`o.preBack` 改聽朝送，`o.eta = 9999` 唔俾原本 `tick` 當冇送到，由 `preBackTick` 17:30 處理。新加排車步驟要放喺佢之前。
 149. 面板砌好之後 `panelDeco` 先加返回、喺邊度、相關掣（放 `.phead`／`.psubs` 後面，唔好放入 `.pbody` 頂，否則捲動位置會跳）同 `linkify`。新加會撳嘅元素要有 `data-act`，咁 `linkify` 先唔會喺入面加連結。新面板記得喺 `REL` 加相關頁。
+150. **排車唔准用時間做上限**（v0.37.0）：`realRepair`、`orOpt`、`aiPlan` 用 `PLAN_EV` 計算次數（每毫秒預算 × 12／10／300 次），`evStop` 只係超過 60 倍時間嘅保險。新寫嘅改善迴圈都要數次數，唔好用 `performance.now()` 停，否則同一個種子喺唔同電腦會排出唔同結果，地圖結果又會入錢。
+151. **排車估算唔准讀路線快取 `O.rc`**（v0.37.0）：快取由背景 `rwStep` 慢慢填，讀咗結果就跟住電腦快慢變。估算用 `ttEst`、`kmQ`、`kmE`（直線 × 係數），真路線（`routeN`）只喺 `planEta`、`realRepair` 核對用。`ttRatio` 按 `G.sc|G.seed` 記，唔好改返全頁一個。
+152. **新寫嘅排車成本 function 要計 `ruleAt(o, t)` 同 `mealIn(t, dep, ate)`**（`p_map.js`）：`ruleAt` 回 `[加分鐘, 罰分]`（禁區 `RESTR_MIN` 同 `RULE_PEN.restr`；過咗 `recvOf(c).close` 罰 `RULE_PEN.shut`，當遲到）；`mealIn` 喺出車 `MEAL_AFTER` 分鐘後加一次 `MEAL_MIN`。`planEta` 同呢套規則要一致。
+153. **`pickSched` 由 `p_v40.js` 一個 function 做晒**（`pickCore` → `loadSched` → `planEta` → 自動就 `resequence`），取代 `p_v12`／`p_v13` 兩層。執貨按出車次序：每條倉務線揀最早得閒，夜更裝車工作優先，之後揀第一張「嗰架車同時揀緊少過 `PICK_TK` 人」嘅單。分咗開嘅單用 `pickPid` 搵返原單。結果喺 `G.pkInfo`（`n`、`crowd`、`cap`、`waitTk`、`loadMin`、`end`）。
+154. **右上現金**（v0.37.0）：`cashNow = G.cash0 + 流動 × 已過份額 + 固定 × 已過日數 ÷ 7 + G.s.oneoff`；份額由 `cashSplit`（按 `delivDay` 同 `dowK`）計，快取 key 係 `週|cash0|cash`。`startWeek` 包住：開新一週前 `G.cash0 += 上星期已顯示嘅 s.oneoff`，所以一次性唔會計兩次。改 `startWeek`、`oneOff` 或者 `G.cash0` 要諗呢度。
+155. **Windows 冇 Python**：`powershell -ExecutionPolicy Bypass -File tools\build.ps1`（JS 次序讀 `build.py`，輸出同 `build.py` 一樣）；`tools\serve.ps1` 開 http://localhost:8765/（內置瀏覽器開唔到 3 MB 嘅 file://）。測試路徑集中喺 `tests/_env.py`（`AIWS_CHROME`、`AIWS_THREE`、`AIWS_NODE`）。

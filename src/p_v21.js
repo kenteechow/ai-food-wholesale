@@ -27,7 +27,7 @@ function bhNeed() { const h = G.s.hist[G.s.hist.length - 1] || {}, pur = (h.purc
   S.forEach(x => { x.cat.forEach(c => { const share = CAT.find(k => k.id === c).share, n = S.filter(y => y.cat.includes(c)).length; need[x.id] = (need[x.id] || 0) + pur * share / n; }); }); return need; }
 function bhFits(tk, x) { return x.cat.every(c => !BH_CAN[c] || BH_CAN[c].includes(tk.cls)); }
 function bhBoxOf(x, val) { return x.cat.reduce((a, c) => a + val / x.cat.length / KGP[c] / TBOX[BH_GRP[c]], 0); }
-function kmE(a, b) { const O = osmInit(), r = O.rc.get(a * 65536 + b); return r ? r.km : Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.35; }
+function kmE(a, b) { const O = osmInit(); return Math.hypot(O.nx[a] - O.nx[b], O.ny[a] - O.ny[b]) * 1.35; }   /* v0.37.0：唔睇快取，結果唔跟背景計路變 */
 function bhAssign(P) { if (!P || P.auto === 0 || !osmInit()) return; P.trucks.forEach(tk => { tk.ev = (tk.ev || []).filter(e => !e.bh); }); delete P.bh;
   if (!bhOn()) { planEta(); return; } planEta();
   const ai = lvlOf(G.s, 'buy') >= 2, maxT = ai ? 99 : 2, d0 = depotNode(), need = bhNeed(), left = Object.assign({}, need), trips = [];

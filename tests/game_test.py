@@ -3,8 +3,8 @@
 import sys, os, pathlib, json
 from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tests')); from _env import THREE, launch   # v0.37.0：Windows 都跑到
 URL = (ROOT / 'dist' / 'standalone.html').as_uri()
-THREE = '/tmp/three/node_modules/three/build/three.min.js'
 SHOTS = 'shots' in sys.argv
 V = 'v0800'
 PART = next((a.split('=')[1] for a in sys.argv if a.startswith('part=')), 'all')   # v0.27.0：tests/run_all.py 分三部分同時跑
@@ -46,7 +46,7 @@ _js = re.findall(r'<script>(.*?)</script>', open(ROOT / 'dist' / 'standalone.htm
 _dup = [k for k, n in collections.Counter(re.findall(r'^function ([A-Za-z0-9_]+)', _js, re.M)).items() if n > 1]
 if _dup: errs.append('頂層 function 重複 %s' % _dup)
 with sync_playwright() as pw:
-    br = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
+    br = launch(pw, ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
     # 3D 截圖（swiftshader 好慢，只截重點；加 no3d 跳過）
     def threeD():
         pg = page(br, gl=True); pg.wait_for_timeout(2500); shot(pg, 'title')
@@ -372,6 +372,25 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.37.0：現金逐日、揀貨上限同夜更裝車、排車固定次數、排車避禁區同收咗工（用戶「1，2，3，4可以開始做了，在相應面板加小字説明」） ----------
+        v370 = pg.evaluate("""(()=>{const e=[]; closeModal(); G.autoEv=1; let nn=0; while(!(G.t>=1390)&&nn++<1500) tick(1); G.autoEv=0; G.evQ=[]; closeModal();   /* 推到截單後：今晚嘅單同聽朝排程 */
+          const P0=G.plan; if(!P0||P0.day!==G.day) return ['截單後冇聽朝排程']; const d=G.day, H=s=>JSON.stringify(s.trucks.map(t=>t.stops));
+          /* 3：同一批單排兩次要一樣（固定計算次數，唔睇路線快取） */
+          buildPlan(d); pickSched(d); const a=H(G.plan); buildPlan(d); pickSched(d); if(H(G.plan)!==a) e.push('同一批單排兩次唔一樣'); if(PLAN_EV.safe<20) e.push('保險時限太細');
+          /* 2：同一架車同一時間最多 PICK_TK 人揀；每張單有人揀 */
+          const os=G.orders.filter(o=>o.day===d&&o.st==='ok'); if(os.some(o=>o.pickAt===undefined)) e.push('有單冇人揀');
+          const R={}; G.plan.trucks.map((tk,i)=>[i,tk.dep]).sort((x,y)=>x[1]-y[1]).forEach((x,r)=>G.plan.trucks[x[0]].stops.forEach(id=>{const p=pickPid(id); if(R[p]===undefined||R[p]>r) R[p]=r;}));
+          os.forEach(o=>{ const g=R[o.id]; if(g===undefined) return; const n=os.filter(x=>R[x.id]===g&&x.pickT0<o.pickT0+1e-6&&x.pickAt>o.pickT0+1e-6).length; if(n>PICK_TK) e.push('一架車同時 '+n+' 人揀'); });
+          if(pickCrowdK(spaceOf(G.s).pick)!==1||!(pickCrowdK(spaceOf(G.s).pick+2)>1)) e.push('執貨位唔夠冇慢');
+          const keep=G.s.nightLoad; G.s.nightLoad=1; buildPlan(d); pickSched(d); if(!(G.pkInfo.loadMin>0)) e.push('夜更裝車冇用倉務時間'); if(G.plan.trucks.some(t=>t.stops.length&&t.load&&t.nlStart!==undefined&&t.load.t0<Math.round(t.nlStart-1440)-0.5)) e.push('倉務未得閒就開始裝車'); G.s.nightLoad=keep; buildPlan(d); pickSched(d);
+          /* 4：排車計禁區、收咗工 */
+          const o=os.find(x=>custOf(x)); if(o){ const c=custOf(o), dk=c.dist; c.dist='旺角'; if(!(ruleAt(o,500)[1]>0)) e.push('禁區冇成本'); c.dist=dk; if(!(ruleAt(o,1300)[1]>=RULE_PEN.shut)) e.push('收咗工冇成本'); }
+          /* 1：現金逐日，一次性即日見，週尾等於引擎 */
+          const c0=cashNow(); oneOff(G.s,-1000,'測試一次性'); if(Math.abs(c0-cashNow()-1000)>1) e.push('一次性冇即日見'); G.s.oneoff+=1000; G.s.log.pop();
+          const C=cashSplit(); if(Math.abs(C.flow+C.fixed-(G.s.cash-G.cash0))>1) e.push('逐日加埋唔等於成星期'); if(C.ws&&C.w[6]&&!G.s.days7) e.push('星期日冇送貨都入收數');
+          openP('sched','pick'); if(document.getElementById('panel').innerHTML.indexOf('揀貨規則')<0) e.push('夜更執貨冇小字'); openP('sched','deliver'); if(document.getElementById('panel').innerHTML.indexOf('禁區')<0) e.push('送貨排程冇小字'); openP('money','week'); if(document.getElementById('panel').innerHTML.indexOf('逐日入帳')<0) e.push('財務冇小字');
+          G.panel=null; renderPanel(); return e})()""")
+        if v370: errs.append('v0.37.0 %s' % v370)
         # ---------- v0.36.0：易用同跳轉（用戶「還有什麽可以改善的，包括可視度和容易使用度，跳轉的容易程度等等」→「全部做了吧」） ----------
         v360 = pg.evaluate("""(()=>{const e=[]; closeModal(); const P=()=>document.getElementById('panel'); NAVH.length=0;
           openP('orders','morning'); renderGameUI(); if(!P().querySelector('.relrow [data-act="go"]')) e.push('冇相關掣'); if((P().querySelector('.phead h2')||{}).textContent.indexOf('›')<0) e.push('冇寫喺邊度');
