@@ -156,3 +156,8 @@
 153. **`pickSched` 由 `p_v40.js` 一個 function 做晒**（`pickCore` → `loadSched` → `planEta` → 自動就 `resequence`），取代 `p_v12`／`p_v13` 兩層。執貨按出車次序：每條倉務線揀最早得閒，夜更裝車工作優先，之後揀第一張「嗰架車同時揀緊少過 `PICK_TK` 人」嘅單。分咗開嘅單用 `pickPid` 搵返原單。結果喺 `G.pkInfo`（`n`、`crowd`、`cap`、`waitTk`、`loadMin`、`end`）。
 154. **右上現金**（v0.37.0）：`cashNow = G.cash0 + 流動 × 已過份額 + 固定 × 已過日數 ÷ 7 + G.s.oneoff`；份額由 `cashSplit`（按 `delivDay` 同 `dowK`）計，快取 key 係 `週|cash0|cash`。`startWeek` 包住：開新一週前 `G.cash0 += 上星期已顯示嘅 s.oneoff`，所以一次性唔會計兩次。改 `startWeek`、`oneOff` 或者 `G.cash0` 要諗呢度。
 155. **Windows 冇 Python**：`powershell -ExecutionPolicy Bypass -File tools\build.ps1`（JS 次序讀 `build.py`，輸出同 `build.py` 一樣）；`tools\serve.ps1` 開 http://localhost:8765/（內置瀏覽器開唔到 3 MB 嘅 file://）。測試路徑集中喺 `tests/_env.py`（`AIWS_CHROME`、`AIWS_THREE`、`AIWS_NODE`）。
+156. **執貨由 22:00 計**（v0.37.1 `p_v41.js` `pickCore`）：截單（23:00）嗰下排，會補返 22:00–23:00 已經執咗嘅單（只執 `procOf(o)` 之前處理好嘅）；之後重排（`nowAbs > CUTOFF + 2`）已經 `st === 'picked'` 嘅單固定，未執嘅由而家開始。唔好再用 `PICK0` 做執貨開始時間。
+157. **`pickSched` 喺 `resequence` 搬過站之後會再行一次 `pickCore` → `loadSched` → `planEta`**（p_v41）。新加會搬站嘅步驟要喺 `resequence` 入面，或者自己重計執貨同裝車。
+158. **夜更裝車時間由 `pickCore` 決定**：每架車兩段（`tk.nlA` 六成箱數執好、`tk.nlB` 執晒之後），用 `s.nlCrew` 個倉務、一個上落貨位；`loadSched`（p_v41 包住）直接用呢兩段，唔再用「執晒先裝」。`tk.load.t0` 可以係負數（截單後、午夜前）。
+159. **替更分兩樣**：`s.relief`＝病假（只頂 `r.sick`）；`s.relIdle`＝有車冇人開最多幾多個（0 唔叫）。`driversFor`（p_v41 包住）重計 `r.relief`、`r.relSick`、`r.relIdle`、`r.idleLeft`。系統唔可以自己加 `relIdle`。
+160. **隔日貨時間跟每張單**：`o.winT = preWinOf(o)`（有鎖匙客開咗 `s.preLate` 係 21:30，其餘 `PRE.win`）；下晝轉最遲返倉 `preEnd()`。`preFix`、`winTxt` 用 `o.winT`；`recvShut`、`ruleAt` 對 `o.pre` 喺 `o.winT` 前唔當收咗工。

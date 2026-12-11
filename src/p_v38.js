@@ -32,10 +32,10 @@ const _truckLoad38 = truckLoad; truckLoad = function (tk, extra) { const z = _tr
 function preFix(P) { if (!P) return; G.orders.forEach(o => { if (o.day === P.day && o.preBack && !o.preNext) { delete o.preBack; if (o.eta === 9999) delete o.eta; } }); P.preBack = []; if (typeof preOn !== 'function' || !preOn()) return; planEta(); const back = [];
   (P.cutIds || []).slice().forEach(id => { const o = oById(id); if (o && o.pre) { P.cutIds = P.cutIds.filter(x => x !== id); delete o.capCut; delete o.rej; o.undel = 0; back.push(o); } });
   const pmPart = (tk, i) => tk.pmRun || (tk.t2 !== undefined && i >= tk.t2);
-  for (let it = 0; it < 80; it++) { let w = null; P.trucks.forEach(tk => { if (tk.hire) return; tk.stops.forEach((id, i) => { if (!pmPart(tk, i)) return; const o = oById(id); if (!o || !o.pre) return; const l = o.undel ? 9999 : (o.arr || 0) - PRE.win; if (l > 0 && (!w || l > w.l)) w = { tk, o, i, l }; }); });
+  for (let it = 0; it < 80; it++) { let w = null; P.trucks.forEach(tk => { if (tk.hire) return; tk.stops.forEach((id, i) => { if (!pmPart(tk, i)) return; const o = oById(id); if (!o || !o.pre) return; const l = o.undel ? 9999 : (o.arr || 0) - (o.winT || PRE.win); if (l > 0 && (!w || l > w.l)) w = { tk, o, i, l }; }); });
     if (!w) break; const tk = w.tk; tk.stops.splice(w.i, 1); if (tk.t2 !== undefined && w.i < tk.t2) tk.t2--; if (tk.t2 !== undefined && tk.t2 >= tk.stops.length) { delete tk.t2; tk.ev = (tk.ev || []).filter(e => !e.t2); } back.push(w.o); planEta(); }
   back.forEach(o => { o.preBack = 1; o.undel = 0; delete o.lateW; delete o.rej; o.eta = 9999; });
-  P.preBack = back.map(o => o.id); if (back.length && !G.title) glog('隔日貨下晝轉送唔切 17:30：' + back.length + ' 站改聽朝同正常貨一齊送（客第二朝先用，趕得切，唔當遲到）', 'order'); }
+  P.preBack = back.map(o => o.id); if (back.length && !G.title) glog('隔日貨下晝轉送唔切約好嘅時間（一般 17:30）：' + back.length + ' 站改聽朝同正常貨一齊送（客第二朝先用，趕得切，唔當遲到）', 'order'); }
 const _pmCrew38b = pmCrew; pmCrew = function (P) { const r = _pmCrew38b.apply(this, arguments); try { preFix(P); } catch (e) { console.warn('preFix', e); } return r; };
 /* 17:30 嗰陣將呢啲單記做已安排，併入今日收嘅單（聽朝送） */
 function preBackTick() { const P = G.plan; if (!P || !(P.preBack || []).length || P.day !== G.day - 1 || G.t < PRE.win) return;

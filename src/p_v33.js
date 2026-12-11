@@ -4,7 +4,7 @@
    3. dock「空間」改做「空間同車隊」。
    4. 空間同車隊 › 車隊頂加「司機同車嘅平衡」：聽朝要幾多架車、每日平均有幾多個凌晨更司機返工、幾多架車冇人揸、幾多個司機冇車揸、下晝轉要幾多個下晝更，同埋建議請人、轉更、開替更或者賣車。 */
 function nextDayView() { const P = G.plan; return !!(P && P.day === G.day); }
-const _winTxt33 = winTxt; winTxt = function (o, c) { if (o && o.pre) return nextDayView() ? '隔日貨 第二日 ' + hm(PRE.win) + ' 前（後日朝早先用）' : '隔日貨 ' + hm(PRE.win) + ' 前（聽朝先用）';   /* v0.35.4：講清楚幾時要用，送唔切會改聽朝送 */ const s = _winTxt33.apply(this, arguments); return nextDayView() ? s.replace(/^(要 |乾貨 )/, '$1第二日 ') : s; };
+const _winTxt33 = winTxt; winTxt = function (o, c) { if (o && o.pre) return nextDayView() ? '隔日貨 第二日 ' + hm(o.winT || PRE.win) + ' 前（後日朝早先用）' : '隔日貨 ' + hm(o.winT || PRE.win) + ' 前（聽朝先用）';   /* v0.35.4：講清楚幾時要用，送唔切會改聽朝送 */ const s = _winTxt33.apply(this, arguments); return nextDayView() ? s.replace(/^(要 |乾貨 )/, '$1第二日 ') : s; };
 /* 3. dock 名 */
 (function () { const d = DOCK.find(x => x[0] === 'space'); if (d) d[1] = '空間同車隊'; })();
 /* 2. 司機改更 */

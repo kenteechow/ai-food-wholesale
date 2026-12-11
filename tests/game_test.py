@@ -372,6 +372,30 @@ with sync_playwright() as pw:
           const w2=JSON.parse(JSON.stringify(s)); w2.loadT=165; w2.ride='boss'; shopStep(w2,{d:1,r:RNG(6)}); const w3=JSON.parse(JSON.stringify(s)); w3.loadT=0; shopStep(w3,{d:1,r:RNG(6)}); if(!(w2.hist[w2.hist.length-1].ownerH>=w3.hist[w3.hist.length-1].ownerH)) e.push('老闆接人冇用老闆時間');
           s.loadT=keep.lt; s.ride=keep.ride; G.schF=keep.f; G.schOpen=keep.o; G.plan=keep.plan; if(G.plan) buildPlan(G.plan.day); return e})()""")
         if v13: errs.append('v0.13.0 %s' % v13)
+        # ---------- v0.37.1：倉務 22:00 開始執、邊執邊裝、裝車人數、替更分病假同有車冇人開、隔日貨夜啲送（用戶「倉務晚上10：00上班，爲什麽12點才裝貨」→「照呢三點改，同時每輛車的裝車倉務數量也要控制……我爲什麽不能再17：30 后送明天要到的貨？」） ----------
+        v371 = pg.evaluate("""(()=>{const e=[]; closeModal(); G.autoEv=1; let nn=0; while(!(G.t>=1390)&&nn++<1500) tick(1); G.autoEv=0; G.evQ=[]; closeModal();
+          const P0=G.plan; if(!P0||P0.day!==G.day) return ['截單後冇聽朝排程']; const d=G.day, s=G.s, keep={nl:s.nightLoad,c:s.nlCrew,r:s.relief,i:s.relIdle,v:s.veh.slice(),pd:s.preDel,pl:s.preLate};
+          /* 1：22:00 開始執已處理嘅單；截單前唔會執未處理嘅單 */
+          buildPlan(d); pickSched(d); const os=G.orders.filter(o=>o.day===d&&o.st==='ok'); if(!(G.pkInfo.pre>0)) e.push('22:00–23:00 冇執貨'); if(os.some(o=>o.pickT0<PICK_SHIFT-1e-6)) e.push('22:00 前就執貨');
+          if(os.some(o=>o.pickT0<CUTOFF&&procOf(o)>o.pickT0+1e-6)) e.push('執咗未處理好嘅單');
+          /* 2：夜更裝車：每架有站嘅車都有裝車時間、六成先裝、執晒先裝完、人數跟設定 */
+          s.nightLoad=1; for(const c of [1,3]){ s.nlCrew=c; buildPlan(d); pickSched(d); const T=G.plan.trucks.filter(t=>t.stops.length);
+            if(T.some(t=>!t.nlA||!t.nlB||!t.load)) e.push('有車冇計裝車時間 '+c); T.forEach(t=>{ const last=Math.max.apply(null,t.stops.map(id=>{const o=oById(pickPid(id)); return o&&o.day===d&&o.pickAt!==undefined?o.pickAt:CUTOFF;}));
+              if(t.nlB&&t.nlB[1]<last) e.push('貨未執晒已經裝完'); if(t.nlA&&t.nlA[0]<CUTOFF) e.push('截單前已經裝車'); if(t.nlCrew!==Math.min(c,G.pkInfo.n)) e.push('裝車人數唔跟設定'); if(t.dep<t.load.t1) e.push('未裝完就開'); });
+            if(G.pkInfo.crew!==Math.min(c,G.pkInfo.n)) e.push('pkInfo 人數錯'); }
+          /* 3：有車冇人開唔會自己叫替更；設咗上限唔會超 */
+          s.relief=1; s.relIdle=0; s.veh.push('dry','dry'); let r=driversFor(d); if(r.relIdle) e.push('冇設上限都叫咗替更');
+          s.relIdle=1; r=driversFor(d); if(r.relIdle>1) e.push('替更超過上限'); s.relief=0; s.relIdle=0; r=driversFor(d); if(r.relief) e.push('兩樣都關仲有替更');
+          /* 4：隔日貨：有鎖匙嘅客最遲 21:30，冇鎖匙照 17:30；過咗 18:00 唔當收咗工 */
+          s.preDel=1; s.preLate=1; const c0=liveCusts().find(c=>{recvOf(c); return c.key;}), c1=liveCusts().find(c=>{recvOf(c); return !c.key;});
+          if(c0&&preWinOf({cid:c0.id})!==PRE_LATE.win) e.push('有鎖匙客唔可以夜啲送'); if(c1&&preWinOf({cid:c1.id})!==PRE.win) e.push('冇鎖匙客都夜送');
+          if(c0){ const o={cid:c0.id,pre:1,winT:PRE_LATE.win}; if(recvShut(c0,20*60,o)) e.push('隔日貨夜送當咗收工'); if(ruleAt(o,20*60)[1]>=RULE_PEN.shut) e.push('隔日貨夜送有收工成本'); }
+          s.preLate=0; if(preEnd()!==T2_END) e.push('關咗仲用夜晚返倉時間');
+          openP('staff','hire'); const H=document.getElementById('panel').innerHTML; if(H.indexOf('有車冇人開')<0||H.indexOf('司機病假')<0) e.push('替更冇分兩種');
+          openP('space','load'); s.nightLoad=1; renderPanel(); if(document.getElementById('panel').innerHTML.indexOf('每架車幾多個倉務裝')<0) e.push('冇裝車人數設定');
+          openP('biz','strat'); s.preDel=1; renderPanel(); if(document.getElementById('panel').innerHTML.indexOf('隔日貨最遲送到幾點')<0) e.push('冇隔日貨時間設定');
+          s.nightLoad=keep.nl; s.nlCrew=keep.c; s.relief=keep.r; s.relIdle=keep.i; s.veh=keep.v; s.preDel=keep.pd; s.preLate=keep.pl; buildPlan(d); pickSched(d); G.panel=null; renderPanel(); return e})()""")
+        if v371: errs.append('v0.37.1 %s' % v371)
         # ---------- v0.37.0：現金逐日、揀貨上限同夜更裝車、排車固定次數、排車避禁區同收咗工（用戶「1，2，3，4可以開始做了，在相應面板加小字説明」） ----------
         v370 = pg.evaluate("""(()=>{const e=[]; closeModal(); G.autoEv=1; let nn=0; while(!(G.t>=1390)&&nn++<1500) tick(1); G.autoEv=0; G.evQ=[]; closeModal();   /* 推到截單後：今晚嘅單同聽朝排程 */
           const P0=G.plan; if(!P0||P0.day!==G.day) return ['截單後冇聽朝排程']; const d=G.day, H=s=>JSON.stringify(s.trucks.map(t=>t.stops));
@@ -380,7 +404,8 @@ with sync_playwright() as pw:
           /* 2：同一架車同一時間最多 PICK_TK 人揀；每張單有人揀 */
           const os=G.orders.filter(o=>o.day===d&&o.st==='ok'); if(os.some(o=>o.pickAt===undefined)) e.push('有單冇人揀');
           const R={}; G.plan.trucks.map((tk,i)=>[i,tk.dep]).sort((x,y)=>x[1]-y[1]).forEach((x,r)=>G.plan.trucks[x[0]].stops.forEach(id=>{const p=pickPid(id); if(R[p]===undefined||R[p]>r) R[p]=r;}));
-          os.forEach(o=>{ const g=R[o.id]; if(g===undefined) return; const n=os.filter(x=>R[x.id]===g&&x.pickT0<o.pickT0+1e-6&&x.pickAt>o.pickT0+1e-6).length; if(n>PICK_TK) e.push('一架車同時 '+n+' 人揀'); });
+          const po=os.filter(o=>o.pickT0>=CUTOFF);   /* v0.37.1：截單前按客執、放分貨區，未分車，唔計一架車幾多人 */
+          po.forEach(o=>{ const g=R[o.id]; if(g===undefined) return; const n=po.filter(x=>R[x.id]===g&&x.pickT0<o.pickT0+1e-6&&x.pickAt>o.pickT0+1e-6).length; if(n>PICK_TK) e.push('一架車同時 '+n+' 人揀'); });
           if(pickCrowdK(spaceOf(G.s).pick)!==1||!(pickCrowdK(spaceOf(G.s).pick+2)>1)) e.push('執貨位唔夠冇慢');
           const keep=G.s.nightLoad; G.s.nightLoad=1; buildPlan(d); pickSched(d); if(!(G.pkInfo.loadMin>0)) e.push('夜更裝車冇用倉務時間'); if(G.plan.trucks.some(t=>t.stops.length&&t.load&&t.nlStart!==undefined&&t.load.t0<Math.round(t.nlStart-1440)-0.5)) e.push('倉務未得閒就開始裝車'); G.s.nightLoad=keep; buildPlan(d); pickSched(d);
           /* 4：排車計禁區、收咗工 */

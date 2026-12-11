@@ -84,10 +84,12 @@ const _bizBody32 = PBODY.biz; PBODY.biz = sub => { const h = _bizBody32(sub); re
    - 下晝轉每架車油錢 $100、司機可能超時補水（沿用第二轉計法）。
    參考：紐約 off-hour delivery、多倫多離峰送貨研究：日夜都送令每架車用得多啲、要少啲車。 */
 const PRE = { acc: { cha: 0.3, jau: 0.2, jp: 0.4, west: 0.5, fast: 0.3, canteen: 0.5, hotel: 0 }, win: 17 * 60 + 30, fresh: 0.015, rMin: 80, rMax: 200 };
+function preWinOf(o) { return PRE.win; }   /* v0.37.1：p_v41 按客改（有鎖匙、後巷收貨可以夜啲） */
+function preEnd() { return T2_END; }
 function preOn() { return !!(G && G.s && G.s.preDel); }
 function preCust(c) { if (!c || c.trial) return false; if (c.preOK === undefined) c.preOK = grng(c.id * 53 + 11)() < (PRE.acc[c.t] || 0) ? 1 : 0; return !!c.preOK; }
 function preAssign(P) { if (!P || P.auto === 0 || !preOn() || !osmInit()) return; const d0 = depotNode(); let moved = 0, stay = 0;
-  P.trucks.forEach(tk => tk.stops.forEach(id => { const o = oById(id); if (o && !o.part && preCust(custOf(o))) { o.pre = 1; o.winT = PRE.win; } }));
+  P.trucks.forEach(tk => tk.stops.forEach(id => { const o = oById(id); if (o && !o.part && preCust(custOf(o))) { o.pre = 1; o.winT = preWinOf(o); } }));
   const host = P.trucks.map((tk, i) => { const m = tk.t2 !== undefined ? tk.stops.slice(0, tk.t2) : tk.stops; return { i, L: tk.t2 !== undefined ? tk.stops.slice(tk.t2).map(oById).filter(Boolean) : [], m: m.slice(), r1: tk.t2 !== undefined ? null : tk.ret }; });
   const cands = []; host.forEach(h => { const tk = P.trucks[h.i]; h.m.forEach(id => { const o = oById(id); if (o && o.pre) cands.push({ o, h }); }); });
   if (!cands.length) return; planEta();
@@ -97,7 +99,7 @@ function preAssign(P) { if (!P || P.auto === 0 || !preOn() || !osmInit()) return
     host.forEach(h => { const H = P.trucks[h.i]; if (H.hire || h.r1 > 14 * 60) return;
       const cap = capOf(H), bx = boxesOf(h.L.concat([o])); if (bx.box > cap.box || bx.kg > cap.kg) return; if (typeof t2Fits === 'function' && !t2Fits(o, H)) return; if (typeof t2CapOK === 'function' && !t2CapOK(H, h.L.concat([o]))) return;
       const TH = seqTools(h.i, H.dep, d0, Math.max(h.r1, 12 * 60) + T2_LOAD + bx.box * 0.3); for (let k = 0; k <= h.L.length; k++) { const L2 = h.L.slice(0, k).concat([o], h.L.slice(k));
-        let tt = TH.t0, cur = d0, bad = 0; L2.forEach(x => { tt += TH.tt(cur, TH.nd(x)); if (x.pre && tt > PRE.win - 15) bad = 1; tt += TH.u * stopUnK(x); cur = TH.nd(x); }); /* v0.35.4：隔日貨要 17:30 前到先搬，唔係就照朝早送 */ if (bad) continue; if (tt + TH.tt(cur, d0) > (typeof drvEnd === 'function' ? Math.min(T2_END, drvEnd(H)) : T2_END)) continue;
+        let tt = TH.t0, cur = d0, bad = 0; L2.forEach(x => { tt += TH.tt(cur, TH.nd(x)); if (x.pre && tt > (x.winT || PRE.win) - 15) bad = 1; tt += TH.u * stopUnK(x); cur = TH.nd(x); }); /* v0.35.4：隔日貨要 17:30 前到先搬，唔係就照朝早送 */ if (bad) continue; if (tt + TH.tt(cur, d0) > (typeof drvEnd === 'function' ? Math.min(preEnd(), drvEnd(H)) : preEnd())) continue;
         const c = TH.lateCost(L2, TH.t0, d0) + 2 * TH.kmOf(L2) - (TH.lateCost(h.L, TH.t0, d0) + 2 * (h.L.length ? TH.kmOf(h.L) : 0)); if (!best || c < best.c) best = { h, L2, c }; } });
     if (best) { best.h.L = best.L2; src.m = src.m.filter(id => id !== o.id); moved++; } else stay++; });
   host.forEach(h => { const H = P.trucks[h.i]; if (!h.L.length) { H.stops = h.m; return; } if (!h.m.length) { H.stops = h.L.map(x => x.id); delete H.t2; H.ev = (H.ev || []).filter(e => !e.t2); H.dep = Math.max(H.dep || 0, 12 * 60 + 30); H.pmRun = 1; return; } const bx = boxesOf(h.L); H.t2 = h.m.length; H.ev = (H.ev || []).filter(e => !e.t2);

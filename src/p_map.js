@@ -148,7 +148,7 @@ planEta = function () {
 const RULE_PEN = { restr: 12, shut: 240 };
 function ruleAt(o, t) { const c = custOf(o); if (!c) return [0, 0]; let add = 0, pen = 0;
   if (typeof inRestr === 'function' && inRestr(c, t)) { add += RESTR_MIN; pen += RULE_PEN.restr; }
-  if (typeof recvOf === 'function') { const R = recvOf(c); if (R && t >= (R.close || RECV_CLOSE)) pen += RULE_PEN.shut; }
+  if (typeof recvOf === 'function') { const R = recvOf(c); if (R && t >= (R.close || RECV_CLOSE) && !(o.pre && o.winT && t <= o.winT)) pen += RULE_PEN.shut; }   /* v0.37.1：隔日貨夜啲送（有鎖匙、後巷收貨）唔當收咗工 */
   return [add, pen]; }
 function mealIn(t, dep, ate) { return !ate && typeof MEAL_AFTER === 'number' && dep !== undefined && t - dep >= MEAL_AFTER ? MEAL_MIN : 0; }
 function seqTools(ti, dep, start, t0) {
